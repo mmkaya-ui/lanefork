@@ -1142,8 +1142,15 @@ object TunFlowManager : KoinComponent {
         // treat the forwarder apps as spl apps and use auto/exit based on the below setting
         // block those traffic when the global lockdown is enabled
         val splAppProxy = if (persistentState.autoProxyEnabled) Backend.Auto else if (isGlobalLockdown) Backend.Block else Backend.Exit
-        if (FirewallManager.isAppExcludedFromProxy(uid)) {
-            if (isGlobalLockdown) {
+        val strictApp = AppKillSwitch.isOn(uid)
+        // proxied dns (rule#9) is routed when the query itself is handled, see TunDnsManager
+        val addressRoute =
+            if (uid == rethinkUid || connTracker.blockedByRule == FirewallRuleset.RULE9.id) null
+            else AddressRoutes.forFlow(uid, connTracker.query, connTracker.destIP, connTracker.destPort)
+        // a tunnel or "direct" set for the address outranks the app being excluded from proxies
+        val routedByAddress = addressRoute != null && addressRoute.mode != AddressRoute.Mode.AVOID
+        if (!routedByAddress && FirewallManager.isAppExcludedFromProxy(uid)) {
+            if (isGlobalLockdown || strictApp) {
                 logd("flow/upstream: app excluded from proxy, but lockdown is enabled, so block, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}")
                 connTracker.isBlocked = true
                 connTracker.blockedByRule = FirewallRuleset.RULE17.id
@@ -1253,6 +1260,34 @@ object TunFlowManager : KoinComponent {
         val hasActiveNetwork = flowNetworkState.hasActiveNetwork
         val ssid = flowNetworkState.ssid
 
+        val decision =
+            AddressRoutes.decide(addressRoute, isGlobalLockdown, strictApp) {
+                WireguardManager.isUsable(it, usesMobileNw, ssid, isWifiActive, hasActiveNetwork)
+            }
+        val avoid =
+            when (decision) {
+                is RouteDecision.Use -> {
+                    val ids = decision.ids.joinToString(",")
+                    logd("flow/upstream: address rule, via $ids, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}")
+                    return persistAndConstructFlowResponse(ctx, connTracker, ids, connId, uid, forUpstreamAnswer)
+                }
+                RouteDecision.Direct -> {
+                    logd("flow/upstream: address rule, direct, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}")
+                    if (connTracker.blockedByRule == FirewallRuleset.RULE0.id) {
+                        connTracker.blockedByRule = FirewallRuleset.RULE15.id
+                    }
+                    // Exit and not Auto: auto may pick a proxy
+                    return persistAndConstructFlowResponse(ctx, connTracker, Backend.Exit, connId, uid, forUpstreamAnswer)
+                }
+                RouteDecision.Block -> {
+                    logd("flow/upstream: address rule, no usable tunnel, block, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}")
+                    connTracker.isBlocked = true
+                    connTracker.blockedByRule = FirewallRuleset.RULE17.id
+                    return persistAndConstructFlowResponse(ctx, connTracker, Backend.Block, connId, uid, forUpstreamAnswer)
+                }
+                is RouteDecision.Default -> decision.avoid
+            }
+
         val packageName = FirewallManager.getPackageNameByUid(uid)
         val appMappedPids = ProxyManager.getProxyIdsForApp(uid)
 
@@ -1318,7 +1353,8 @@ object TunFlowManager : KoinComponent {
                 ssid,
                 "",
                 isWifiActive = isWifiActive,
-                hasActiveNetwork = hasActiveNetwork
+                hasActiveNetwork = hasActiveNetwork,
+                avoid = avoid
             )
 
         // canRoute may fail for all configs. if that happens:
@@ -1397,6 +1433,19 @@ object TunFlowManager : KoinComponent {
                 add(ProxyManager.ID_HTTP_BASE)
             }
         }.distinct().toMutableList()
+
+        if (strictApp) {
+            // app-level kill switch: only its own proxies if it has any, else the catch-all ones,
+            // and never Base/Exit
+            val ids = AppKillSwitch.pick(tier1Ids, combined, appMappedPids)
+            if (ids.isEmpty()) {
+                logd("flow/upstream: app kill switch, block $connId, $uid, ${connTracker.query}, ${connTracker.destIP}")
+                connTracker.isBlocked = true
+                connTracker.blockedByRule = FirewallRuleset.RULE17.id
+                return persistAndConstructFlowResponse(ctx, connTracker, Backend.Block, connId, uid, forUpstreamAnswer)
+            }
+            return persistAndConstructFlowResponse(ctx, connTracker, ids.joinToString(","), connId, uid, forUpstreamAnswer)
+        }
 
         // carry out no-proxy / global-lockdown fallback after evaluating wireguard, rpn, and
         // local proxies because wireguard and rpn have catchAll and lockdown

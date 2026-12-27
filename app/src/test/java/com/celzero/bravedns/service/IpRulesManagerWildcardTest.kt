@@ -311,14 +311,14 @@ class IpRulesManagerWildcardTest {
             IpRulesManager.IpRuleStatus.NONE,
             IpRulesManager.getMostSpecificRuleMatch(10042, "not-an-ip")
         )
-        // proxy lookup path shares the same treeKey/iptree guards
+        // route lookup path shares the same treeKey/iptree guards
         assertEquals(
-            Pair("", ""),
-            IpRulesManager.getMostSpecificMatchProxies(10042, "0.0.6.178-228")
+            "",
+            IpRulesManager.getRoute(10042, "0.0.6.178-228", 443)
         )
         assertEquals(
-            Pair("", ""),
-            IpRulesManager.getMostSpecificMatchProxies(10042, "*.255.255.255")
+            "",
+            IpRulesManager.getRoute(10042, "*.255.255.255", 443)
         )
     }
 }

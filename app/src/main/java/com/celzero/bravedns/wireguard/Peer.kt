@@ -161,7 +161,7 @@ class Peer private constructor(builder: Builder) {
      *
      * @return the `Peer` represented as a series of "key=value" lines
      */
-    suspend fun toWgUserspaceString(isAmz: Boolean): String {
+    suspend fun toWgUserspaceString(isAmz: Boolean, ignoreKeepalive: Boolean = false): String {
         val sb = StringBuilder()
         // The order here is important: public_key signifies the beginning of a new peer.
         sb.append("public_key=").append(publicKey.hex()).append('\n')
@@ -174,7 +174,7 @@ class Peer private constructor(builder: Builder) {
         }
         // the endpoint is passed as-is; the go layer resolves the host, if needed.
         endpoint.ifPresent { ep: String? -> sb.append("endpoint=").append(ep).append('\n') }
-        persistentKeepalive.ifPresent { pk: Int? ->
+        if (!ignoreKeepalive) persistentKeepalive.ifPresent { pk: Int? ->
             sb.append("persistent_keepalive_interval=").append(pk).append('\n')
         }
         preSharedKey.ifPresent { psk: WgKey ->

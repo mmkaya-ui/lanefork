@@ -147,14 +147,17 @@ internal fun <T : Serializable> RulesPage(domain: Boolean, uid: Int, rules: Cust
             }
         }
     }
-    if (state.editorOpen) RuleEditor(domain, (state.editing as? CustomIp)?.uid ?: uid, state, actions::submit)
+    if (state.editorOpen) RuleEditor(domain, (state.editing as? CustomIp)?.uid ?: uid, state, actions::submit) {
+        @Suppress("UNCHECKED_CAST")
+        actions.submitForRoute { onDetails(it as T) }
+    }
     if (state.deleteOpen) RuleConfirmDialog(stringResource(if (domain) R.string.univ_delete_domain_dialog_title else R.string.univ_delete_firewall_dialog_title),
         stringResource(if (domain) R.string.univ_delete_domain_dialog_message else R.string.univ_delete_firewall_dialog_message), stringResource(R.string.univ_ip_delete_dialog_positive),
         actions::deleteConfirmed, { state.deleteOpen = false; state.clearSelection() }, { state.deleteOpen = false })
 }
 
 @Composable
-internal fun RuleEditor(domain: Boolean, uid: Int, state: RulesPageState, onSubmit: (Boolean) -> Unit) {
+internal fun RuleEditor(domain: Boolean, uid: Int, state: RulesPageState, onSubmit: (Boolean) -> Unit, onRoute: (() -> Unit)? = null) {
     RuleDialog(stringResource(if (domain) R.string.cd_dialog_title else R.string.ci_dialog_title), { state.editorOpen = false }, sourceLayout = true) {
         Text(stringResource(if (domain) R.string.cd_dialog_desc else R.string.ci_dialog_desc),
             Modifier.fillMaxWidth().padding(start = 5.dp).padding(5.dp).testTag("rule_editor_description"),
@@ -182,6 +185,10 @@ internal fun RuleEditor(domain: Boolean, uid: Int, state: RulesPageState, onSubm
         state.error?.let { Text(stringResource(it), Modifier.fillMaxWidth().padding(start = 10.dp, top = 10.dp, end = 10.dp).padding(5.dp)
             .semantics { liveRegion = LiveRegionMode.Polite }.testTag("rule_error"), color = themeColor(androidx.appcompat.R.attr.colorError),
             style = utilityTextStyle(androidx.appcompat.R.style.TextAppearance_AppCompat_Body1, size = 12f)) }
+        // a rule that exists already has its vpn choice in its details
+        if (onRoute != null && state.editing == null) RuleButtons(Modifier.padding(top = 10.dp)) {
+            TextButton(onRoute, Modifier.testTag("rule_route")) { Text(stringResource(R.string.route_add_button)) }
+        }
         RuleButtons(Modifier.padding(top = 10.dp)) {
             OriginalButton(if (domain) "dialog_add_custom_domain:dacd_cancel_btn" else "dialog_add_custom_ip:daci_cancel_btn", { state.editorOpen = false }, Modifier.testTag("rule_editor_done")) { Text(stringResource(R.string.fapps_info_dialog_positive_btn)) }
             OriginalButton(if (domain) "dialog_add_custom_domain:dacd_trust_btn" else "dialog_add_custom_ip:daci_trust_btn", { onSubmit(false) }, Modifier.padding(start = if (domain) 10.dp else 0.dp).testTag("rule_allow")) { Text(stringResource(if (!domain && uid == Constants.UID_EVERYBODY) R.string.bypass_universal else R.string.ci_trust_rule)) }
@@ -263,7 +270,7 @@ internal data class RuleAppMetadata(val name: String = "", val icon: ImageBitmap
     Row(Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(5.dp), verticalAlignment = Alignment.CenterVertically) {
         if (selecting) { val label = stringResource(R.string.compose_rule_select, title); OriginalCheckbox(if (domain) { if (header) "list_item_custom_all_domain:custom_domain_checkbox" else "list_item_custom_domain:custom_domain_checkbox" } else { if (header) "list_item_custom_all_ip:custom_ip_checkbox" else "list_item_custom_ip:custom_ip_checkbox" }, selected, { onCheck() }, Modifier.semantics { contentDescription = label }) }
         if (item is CustomIp) Text(rememberRuleFlag(item), Modifier.padding(end = 8.dp), fontSize = 30.sp)
-        Column(Modifier.weight(1f)) { Text(title, fontSize = 16.sp); RuleStatusDescription(domain, status, modified, if (domain && !header) R.string.ci_trust_rule else R.string.ci_trust_txt, true) }
+        Column(Modifier.weight(1f)) { Text(title, fontSize = 16.sp); RuleStatusDescription(domain, status, modified, if (domain && !header) R.string.ci_trust_rule else R.string.ci_trust_txt, true); RouteSummaryLine(if (item is CustomDomain) item.proxyId else (item as CustomIp).proxyId) }
         RuleStatusBadge(domain, status, modifier = Modifier.padding(start = 5.dp, end = 10.dp))
         IconButton(onEdit) { Icon(painterResource(R.drawable.ic_edit_icon_grey), stringResource(R.string.compose_rule_edit), Modifier.size(24.dp).alpha(.5f), tint = Color.Unspecified) }
         IconButton(onDetails) { Icon(painterResource(R.drawable.ic_arrow_down_small), stringResource(R.string.compose_rule_details), Modifier.alpha(.5f), tint = Color.Unspecified) }

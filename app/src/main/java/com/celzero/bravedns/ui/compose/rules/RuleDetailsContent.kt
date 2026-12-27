@@ -29,15 +29,15 @@ import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.util.Constants.Companion.UID_EVERYBODY
 import java.io.Serializable
 
-@Composable internal fun StoredRuleDetails(item: Serializable, selected: Int, displayed: Int, modified: Long, onStatus: (Int) -> Unit, onDelete: () -> Unit) {
+@Composable internal fun StoredRuleDetails(item: Serializable, selected: Int, displayed: Int, modified: Long, onStatus: (Int) -> Unit, onDelete: () -> Unit, route: @Composable () -> Unit = {}) {
     val domain = item is CustomDomain
     RuleDetailsContent(domain, ruleUid(item), if (item is CustomDomain) item.domain else (item as CustomIp).ipAddress,
         rememberRuleApp(ruleUid(item), domain, true), if (item is CustomIp && item.uid == UID_EVERYBODY) rememberRuleFlag(item) else null,
-        selected, displayed, modified, onStatus, onDelete)
+        selected, displayed, modified, onStatus, onDelete, route)
 }
 /** Presentation-only entry point for fake-content tests; no manager/service access. */
 @Composable internal fun RuleDetailsContent(domain: Boolean, uid: Int, title: String, app: RuleAppMetadata, flag: String?,
-    selected: Int, displayed: Int, modified: Long, onStatus: (Int) -> Unit, onDelete: () -> Unit) {
+    selected: Int, displayed: Int, modified: Long, onStatus: (Int) -> Unit, onDelete: () -> Unit, route: @Composable () -> Unit = {}) {
     var deleteOpen by remember { mutableStateOf(false) }
     Surface {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
@@ -75,6 +75,7 @@ import java.io.Serializable
                     Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) { RuleStatusDescription(domain, displayed, modified) }
                 }
             }
+            Box(Modifier.padding(top = 16.dp)) { route() }
         }
     }
     if (deleteOpen) RuleConfirmDialog(stringResource(if (domain) R.string.cd_remove_dialog_title else R.string.univ_firewall_dialog_title),

@@ -19,6 +19,7 @@ import com.celzero.bravedns.ui.compose.wireguard.*
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.setContent
 import com.celzero.bravedns.ui.compose.RethinkTheme
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -95,11 +96,10 @@ class WgMainActivity :
                         val qrCodeFromFileScanner =
                             QrCodeFromFileScanner(contentResolver, QRCodeReader())
                         val result = qrCodeFromFileScanner.scan(data)
-                        Logger.i(LOG_TAG_PROXY, "result: $result, data: $data")
+                        Logger.i(LOG_TAG_PROXY, "qr code found? ${result != null}, data: $data")
                         if (result != null) {
                             withContext(Dispatchers.Main) {
                                 if (isFinishing || isDestroyed) return@withContext
-                                Logger.i(LOG_TAG_PROXY, "result: ${result.text}")
                                 TunnelImporter.importTunnel(result.text) {
                                     Utilities.showToastUiCentered(
                                         this@WgMainActivity,
@@ -359,6 +359,26 @@ class WgMainActivity :
                 Utilities.showToastUiCentered(this, getString(R.string.blocklist_update_check_failure), Toast.LENGTH_SHORT)
             }
         }
+        b.pasteFab.setOnClickListener {
+            val clip = getSystemService(ClipboardManager::class.java)
+                ?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString().orEmpty()
+            // prefill only what looks like a config, so that nothing else copied is ever shown
+            b.pasteText = if (clip.contains("[Interface]", ignoreCase = true)) clip.trim() else ""
+            b.pasteOpen = true
+        }
+        b.onPaste = { text ->
+            b.pasteOpen = false
+            b.pasteText = ""
+            lifecycleScope.launch {
+                TunnelImporter.importTunnel(text) {
+                    lifecycleScope.launch(Dispatchers.Main) {
+                        Utilities.showToastUiCentered(this@WgMainActivity, it.toString(), Toast.LENGTH_LONG)
+                    }
+                }
+                logEvent("Wireguard import", "imported from pasted text")
+            }
+        }
+        b.shareFab.setOnClickListener { startActivity(Intent(this, GuestShareActivity::class.java)) }
         b.createFab.setOnClickListener { openTunnelEditorActivity() }
         b.deleteAllFab.setOnClickListener { showDeleteAllInterfacesDialog() }
 
@@ -476,6 +496,8 @@ class WgMainActivity :
     private fun expendFab() {
         b.createFab.visibility = View.VISIBLE
         b.importFab.visibility = View.VISIBLE
+        b.pasteFab.visibility = View.VISIBLE
+        b.shareFab.visibility = View.VISIBLE
         b.qrCodeFab.visibility = View.VISIBLE
         b.deleteAllFab.visibility = View.VISIBLE
     }
@@ -483,6 +505,8 @@ class WgMainActivity :
     private fun collapseFab() {
         b.createFab.visibility = View.GONE
         b.importFab.visibility = View.GONE
+        b.pasteFab.visibility = View.GONE
+        b.shareFab.visibility = View.GONE
         b.qrCodeFab.visibility = View.GONE
         b.deleteAllFab.visibility = View.GONE
     }

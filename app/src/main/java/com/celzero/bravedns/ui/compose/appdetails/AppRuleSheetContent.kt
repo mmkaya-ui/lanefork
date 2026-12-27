@@ -28,7 +28,7 @@ class DomainRuleRowState {
         if (b.bsacUniversalRuleHint.isVisible) Text(stringResource(R.string.bsac_universal_rule_hint), Modifier.padding(horizontal = 20.dp))
         if(b.bsacIpRuleTxt.isVisible) Text(wgAnnotatedText(b.bsacIpRuleTxt.text),Modifier.padding(10.dp),fontSize=16.sp)
         RuleToggleRow(b.bsacIpAddressTv,b.trustIcon,b.blockIcon)
-        // choose_proxy_card was GONE in the shared baseline layout and never enabled.
+        b.route?.let { Box(Modifier.padding(horizontal=20.dp,vertical=10.dp)) { it() } }
         if(b.bsacDomainLl.isVisible) {
             if(b.bsacDomainRuleTxt.isVisible) Text(wgAnnotatedText(b.bsacDomainRuleTxt.text),Modifier.padding(10.dp),fontSize=16.sp)
             b.bsacDomainList.adapter?.Content()

@@ -19,6 +19,7 @@ import com.celzero.bravedns.service.IpRulesManager.IpRuleStatus
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.ui.compose.RethinkTheme
+import com.celzero.bravedns.ui.compose.rules.AddressRouteCard
 import com.celzero.bravedns.ui.compose.rules.StoredRuleDetails
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
@@ -58,7 +59,13 @@ class CustomDomainRulesBtmSheet : BaseBottomSheetDialogFragment(), ProxyCountrie
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent { RethinkTheme { if (::cd.isInitialized) {
             revision
-            StoredRuleDetails(cd, selectedStatus, displayedStatus, modified, { handleDomainRuleClick(DomainRulesManager.Status.getStatus(it)) }, ::deleteConfirmed)
+            StoredRuleDetails(cd, selectedStatus, displayedStatus, modified, { handleDomainRuleClick(DomainRulesManager.Status.getStatus(it)) }, ::deleteConfirmed) {
+                AddressRouteCard(cd.uid, true, { DomainRulesManager.getObj(cd.uid, cd.domain)?.proxyId.orEmpty() }, { route ->
+                    // cd is written back whole when the status changes, so it must hold the route too
+                    cd = DomainRulesManager.setRoute(cd.uid, cd.domain, DomainRulesManager.DomainType.getType(cd.type), route)
+                    logEvent("Route of ${cd.domain} set to '$route'")
+                })
+            }
         } } }
     }
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

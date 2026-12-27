@@ -575,6 +575,13 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
     // proxy dns requests over proxy
     var proxyDns by booleanPref(PROXY_DNS).withDefault<Boolean>(true)
 
+    // csv of package names that never connect outside a vpn tunnel, see AppKillSwitch
+    var vpnOnlyApps by stringPref("vpn_only_apps").withDefault<String>("")
+
+    // drop the PersistentKeepalive of every wireguard config, so that idle tunnels send nothing
+    // and the radio can sleep
+    var wgIgnoreKeepalive by booleanPref("wg_ignore_keepalive").withDefault<Boolean>(true)
+
     // exclude apps which are configured in proxy (socks5, http, dns proxy)
     var excludeAppsInProxy by booleanPref("exclude_apps_in_proxy").withDefault<Boolean>(true)
 

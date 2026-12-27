@@ -83,7 +83,7 @@ val abiVersionCodes = mapOf(
 // get the git version from the command line
 val gitVersion = providers.exec {
     commandLine("git", "describe", "--tags", "--always")
-}.standardOutput.asText.get().trim()
+}.standardOutput.asText.get().trim().let { "v059-multi-$it" }
 
 fun getVersionCode(): Int {
     val envVersionCode = System.getenv("VERSION_CODE")
@@ -253,9 +253,8 @@ android {
                 signingConfig = signingConfigs.getByName("config")
             }
             // IzzyOnDroid builds ship as com.celzero.bravedns.izzy
-            if (isIzzyBuild) {
-                applicationIdSuffix = ".izzy"
-            }
+            // this private build has its own id, so that it installs next to the original app
+            applicationIdSuffix = if (isIzzyBuild) ".izzy" else ".multivpn"
         }
         register("leakCanary") {
             matchingFallbacks += listOf("debug")

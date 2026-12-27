@@ -126,6 +126,13 @@ class TunnelSettingsState(context: Context) {
     val dvFloodWgDesc = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.settings_flood_wg_desc); textColor = UIUtils.fetchColor(context, R.attr.colorOnSurfaceVariant) }
     val dvFloodWgSwitch = WgControlState(context, checkable = true) .apply { switchThemeOverlay = R.style.CustomCompoundButtonSwitch }
     val node108 = WgControlState(context, checkable = false)
+    val dvWgIgnoreKeepaliveRl = WgControlState(context, checkable = false)
+    val dvWgIgnoreKeepaliveIcon = WgControlState(context, checkable = false) .apply { alpha = 0.5f; imageResource = R.drawable.ic_tcp_keep_alive }
+    val nodeIgnoreKeepalive = WgControlState(context, checkable = false)
+    val dvWgIgnoreKeepaliveTxt = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.wg_ignore_keepalive) }
+    val dvWgIgnoreKeepaliveDesc = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.wg_ignore_keepalive_desc); textColor = UIUtils.fetchColor(context, R.attr.colorOnSurfaceVariant) }
+    val dvWgIgnoreKeepaliveSwitch = WgControlState(context, checkable = true) .apply { switchThemeOverlay = R.style.CustomCompoundButtonSwitch }
+    val nodeIgnoreKeepaliveDivider = WgControlState(context, checkable = false)
     val dvWgSmartPersistentKeepaliveRl = WgControlState(context, checkable = false)
     val dvWgSmartPersistentKeepaliveIcon = WgControlState(context, checkable = false) .apply { alpha = 0.5f; imageResource = R.drawable.ic_tcp_keep_alive }
     val node111 = WgControlState(context, checkable = false)
@@ -353,6 +360,15 @@ class TunnelSettingsState(context: Context) {
                         NetworkNode(NetworkKind.SWITCH, control = dvFloodWgSwitch, key = "network.dv_flood_wg_switch", padding = NetworkInsets(10f, 10f, 10f, 10f), trailing = true)
                     )),
                     NetworkNode(NetworkKind.DIVIDER, control = node108, margin = NetworkInsets(56f, 5f, 16f, 5f), fillWidth = true),
+                    NetworkNode(NetworkKind.ROW, control = dvWgIgnoreKeepaliveRl, key = "network.dv_wg_ignore_keepalive_rl", padding = NetworkInsets(0f, 15f, 0f, 15f), children = listOf(
+                        NetworkNode(NetworkKind.ICON, control = dvWgIgnoreKeepaliveIcon, key = "network.dv_wg_ignore_keepalive_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),
+                        NetworkNode(NetworkKind.COLUMN, control = nodeIgnoreKeepalive, flexible = true, children = listOf(
+                            NetworkNode(NetworkKind.TEXT, control = dvWgIgnoreKeepaliveTxt, key = "network.dv_wg_ignore_keepalive_txt", appearance = R.style.TextAppearance_Material3_BodyLarge_Emphasized),
+                            NetworkNode(NetworkKind.TEXT, control = dvWgIgnoreKeepaliveDesc, key = "network.dv_wg_ignore_keepalive_desc", appearance = R.style.TextAppearance_Material3_BodyMedium, padding = NetworkInsets(0f, 3f, 0f, 0f))
+                        )),
+                        NetworkNode(NetworkKind.SWITCH, control = dvWgIgnoreKeepaliveSwitch, key = "network.dv_wg_ignore_keepalive_switch", padding = NetworkInsets(10f, 10f, 10f, 10f), trailing = true)
+                    )),
+                    NetworkNode(NetworkKind.DIVIDER, control = nodeIgnoreKeepaliveDivider, margin = NetworkInsets(56f, 5f, 16f, 5f), fillWidth = true),
                     NetworkNode(NetworkKind.ROW, control = dvWgSmartPersistentKeepaliveRl, key = "network.dv_wg_smart_persistent_keepalive_rl", padding = NetworkInsets(0f, 15f, 0f, 15f), children = listOf(
                         NetworkNode(NetworkKind.ICON, control = dvWgSmartPersistentKeepaliveIcon, key = "network.dv_wg_smart_persistent_keepalive_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),
                         NetworkNode(NetworkKind.COLUMN, control = node111, flexible = true, children = listOf(
@@ -476,6 +492,7 @@ class TunnelSettingsState(context: Context) {
         bundle.putBoolean("compose.TunnelSettingsState.dvWgAllowIncomingSwitch", dvWgAllowIncomingSwitch.isChecked)
         bundle.putBoolean("compose.TunnelSettingsState.dvWgLockdownSwitch", dvWgLockdownSwitch.isChecked)
         bundle.putBoolean("compose.TunnelSettingsState.dvFloodWgSwitch", dvFloodWgSwitch.isChecked)
+        bundle.putBoolean("compose.TunnelSettingsState.dvWgIgnoreKeepaliveSwitch", dvWgIgnoreKeepaliveSwitch.isChecked)
         bundle.putBoolean("compose.TunnelSettingsState.dvWgSmartPersistentKeepaliveSwitch", dvWgSmartPersistentKeepaliveSwitch.isChecked)
         bundle.putBoolean("compose.TunnelSettingsState.dvTcpKeepAliveSwitch", dvTcpKeepAliveSwitch.isChecked)
         bundle.putBoolean("compose.TunnelSettingsState.dvEimfSwitch", dvEimfSwitch.isChecked)
@@ -497,6 +514,7 @@ class TunnelSettingsState(context: Context) {
         if (bundle.containsKey("compose.TunnelSettingsState.dvWgAllowIncomingSwitch")) dvWgAllowIncomingSwitch.isChecked = bundle.getBoolean("compose.TunnelSettingsState.dvWgAllowIncomingSwitch")
         if (bundle.containsKey("compose.TunnelSettingsState.dvWgLockdownSwitch")) dvWgLockdownSwitch.isChecked = bundle.getBoolean("compose.TunnelSettingsState.dvWgLockdownSwitch")
         if (bundle.containsKey("compose.TunnelSettingsState.dvFloodWgSwitch")) dvFloodWgSwitch.isChecked = bundle.getBoolean("compose.TunnelSettingsState.dvFloodWgSwitch")
+        if (bundle.containsKey("compose.TunnelSettingsState.dvWgIgnoreKeepaliveSwitch")) dvWgIgnoreKeepaliveSwitch.isChecked = bundle.getBoolean("compose.TunnelSettingsState.dvWgIgnoreKeepaliveSwitch")
         if (bundle.containsKey("compose.TunnelSettingsState.dvWgSmartPersistentKeepaliveSwitch")) dvWgSmartPersistentKeepaliveSwitch.isChecked = bundle.getBoolean("compose.TunnelSettingsState.dvWgSmartPersistentKeepaliveSwitch")
         if (bundle.containsKey("compose.TunnelSettingsState.dvTcpKeepAliveSwitch")) dvTcpKeepAliveSwitch.isChecked = bundle.getBoolean("compose.TunnelSettingsState.dvTcpKeepAliveSwitch")
         if (bundle.containsKey("compose.TunnelSettingsState.dvEimfSwitch")) dvEimfSwitch.isChecked = bundle.getBoolean("compose.TunnelSettingsState.dvEimfSwitch")

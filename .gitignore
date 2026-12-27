@@ -32,3 +32,9 @@ app/google-services.json
 app/fdroidFull/release
 app/playFull/release
 app/websiteFull/release
+
+# signing key of this private build, never commit it
+keystore.properties
+*.jks
+*.p12
+*.keystore

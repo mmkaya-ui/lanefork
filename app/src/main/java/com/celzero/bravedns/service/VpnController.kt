@@ -283,6 +283,19 @@ object VpnController : KoinComponent {
         rvpn?.stopRemoteServicesForServer(serverKey)
     }
 
+    suspend fun startGuestProxy(
+        type: GoVpnAdapter.RemoteServiceType,
+        config: RemoteServiceConfig,
+        bindHost: String,
+        proxyId: String
+    ): Int? = rvpn?.startGuestProxy(type, config, bindHost, proxyId)
+
+    suspend fun stopGuestProxies() {
+        rvpn?.stopGuestProxies()
+    }
+
+    fun areGuestProxiesRunning(): Boolean = rvpn?.areGuestProxiesRunning() == true
+
     suspend fun stopAllRemoteServices() {
         rvpn?.stopAllRemoteServices()
     }

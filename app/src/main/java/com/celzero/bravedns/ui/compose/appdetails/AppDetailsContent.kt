@@ -85,6 +85,7 @@ private data class Section(val type:AppInsightsSection,val heading:WgControlStat
                             RuleCount(b.aadDomainBlockHeader,b.aadDomainBlockCard,R.string.lbl_domain_rules,Modifier.weight(1f))
                         }
                         SwitchRow("exclude_proxy_switch",b.excludeProxyRl,b.excludeProxySwitch,R.string.exclude_apps_from_proxy,R.drawable.ic_proxy_white,if(b.aadProxyDetails.isVisible)b.aadProxyDetails.text.toString() else "")
+                        SwitchRow("exclude_proxy_switch",b.vpnOnlyRl,b.vpnOnlySwitch,R.string.app_vpn_only,R.drawable.ic_firewall_lockdown_off,stringResource(R.string.app_vpn_only_desc))
                         SwitchRow("temp_allow_switch",b.tempAllowRl,b.tempAllowSwitch,R.string.temp_allow_label,R.drawable.ic_firewall_shield,b.tempAllowDesc.text.toString().ifEmpty{stringResource(R.string.temp_allow_desc)})
                     }
                 }

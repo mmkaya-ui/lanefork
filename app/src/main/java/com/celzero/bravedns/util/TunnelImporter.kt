@@ -149,7 +149,8 @@ object TunnelImporter : KoinComponent {
     suspend fun importTunnel(configText: String, messageCallback: (CharSequence) -> Unit) {
         withContext(Dispatchers.IO) {
             try {
-                Logger.d(LOG_TAG_PROXY, "Importing tunnel: $configText")
+                // never log the text, it holds the private key
+                Logger.d(LOG_TAG_PROXY, "importing tunnel, ${configText.length} chars")
                 val config =
                     Config.parse(
                         ByteArrayInputStream(configText.toByteArray(StandardCharsets.UTF_8))

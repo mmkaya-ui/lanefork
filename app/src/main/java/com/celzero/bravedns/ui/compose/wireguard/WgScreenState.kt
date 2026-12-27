@@ -1,6 +1,8 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.wireguard
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import android.content.Context
 import android.os.Bundle
 import android.view.View
@@ -58,6 +60,21 @@ class WgMainState(context: Context) : WgFormState() {
     }
     val importFab = WgControlState(context).apply {
         text = context.getString(R.string.lbl_import)
+        isClickable = true
+        textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
+        isFocusable = true
+    }
+    val pasteFab = WgControlState(context).apply {
+        text = context.getString(R.string.wg_paste)
+        isClickable = true
+        textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
+        isFocusable = true
+    }
+    var pasteOpen by androidx.compose.runtime.mutableStateOf(false)
+    var pasteText by androidx.compose.runtime.mutableStateOf("")
+    var onPaste: (String) -> Unit = {}
+    val shareFab = WgControlState(context).apply {
+        text = context.getString(R.string.guest_title)
         isClickable = true
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         isFocusable = true

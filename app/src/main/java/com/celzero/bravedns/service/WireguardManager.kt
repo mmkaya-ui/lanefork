@@ -616,7 +616,9 @@ object WireguardManager : KoinComponent {
         ssid: String,
         default: String,
         isWifiActive: Boolean = !usesMobileNw,
-        hasActiveNetwork: Boolean = true
+        hasActiveNetwork: Boolean = true,
+        // tunnels the user excluded for the address being connected to
+        avoid: Set<String> = emptySet()
     ): List<String> {
         val proxyIds: MutableList<String> = mutableListOf()
 
@@ -625,6 +627,9 @@ object WireguardManager : KoinComponent {
             if (id == null || id == INVALID_CONF_ID) {
                 Logger.e(LOG_TAG_PROXY, "canAdd: one-wg not found, id: $id, return empty")
                 return emptyList()
+            }
+            if (ID_WG_BASE + id in avoid) {
+                return if (default.isEmpty()) emptyList() else listOf(default)
             }
 
             proxyIds.add(ID_WG_BASE + id)
@@ -641,7 +646,7 @@ object WireguardManager : KoinComponent {
 
         // collect all proxy-ids for this uid and keep only WireGuard ones (wgX)
         val allProxyIdsForApp = ProxyManager.getProxyIdsForApp(uid)
-        val wgProxyIdsForApp = allProxyIdsForApp.filter { isWgProxyId(it) }
+        val wgProxyIdsForApp = allProxyIdsForApp.filter { isWgProxyId(it) && it !in avoid }
 
         // app-specific configs may be empty if the app is not configured
         if (wgProxyIdsForApp.isNotEmpty()) {
@@ -669,7 +674,7 @@ object WireguardManager : KoinComponent {
 
         // once the app-specific config is added, check if any catch-all config is enabled
         // if catch-all config is enabled, then add the config id to the list
-        val cac = mappings.filter { it.isActive && it.isCatchAll }
+        val cac = mappings.filter { it.isActive && it.isCatchAll && (ID_WG_BASE + it.id) !in avoid }
         cac.forEach {
             if (isEligibleForNetwork(it.id, usesMobileNw, isWifiActive, hasActiveNetwork, ssid, it.useOnlyOnMetered, it.ssidEnabled, it.ssids) &&
                 !proxyIds.contains(ID_WG_BASE + it.id)
@@ -705,6 +710,19 @@ object WireguardManager : KoinComponent {
         // the go-tun will check the routing based on the order of the list
         Logger.i(LOG_TAG_PROXY, "returning proxy ids for $uid, $ip, $port, $domain: $proxyIds")
         return proxyIds
+    }
+
+    /** Whether traffic can be handed to this tunnel now: switched on, and allowed on this network. */
+    fun isUsable(
+        proxyId: String,
+        usesMobileNw: Boolean,
+        ssid: String,
+        isWifiActive: Boolean = !usesMobileNw,
+        hasActiveNetwork: Boolean = true
+    ): Boolean {
+        val config = mappings.find { it.id == convertStringIdToId(proxyId) } ?: return false
+        return config.isActive &&
+            canUseConfig(proxyId, "address", usesMobileNw, isWifiActive, hasActiveNetwork, ssid)
     }
 
     fun isWgProxyId(pid: String): Boolean {
@@ -919,6 +937,7 @@ object WireguardManager : KoinComponent {
             db.deleteConfig(id)
             val proxyId = ID_WG_BASE + id
             ProxyManager.removeProxyId(proxyId)
+            AddressRoutes.onTunnelDeleted(proxyId)
             mappings.remove(mappings.find { it.id == id })
             if (config != null) configs.remove(config)
             WgHopManager.handleWgDelete(id)

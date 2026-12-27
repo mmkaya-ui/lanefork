@@ -7,7 +7,10 @@ import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.data.ConnTrackerMetaData
 import com.celzero.bravedns.database.ConnectionTracker
 import com.celzero.bravedns.rpnproxy.RpnProxyManager
+import com.celzero.bravedns.service.AddressRoutes
+import com.celzero.bravedns.service.AppKillSwitch
 import com.celzero.bravedns.service.ConnectionMonitor
+import com.celzero.bravedns.service.RouteDecision
 import com.celzero.bravedns.service.DomainRulesManager
 import com.celzero.bravedns.service.FirewallManager
 import com.celzero.bravedns.service.FirewallRuleset
@@ -503,6 +506,28 @@ object TunDnsManager: KoinComponent {
             defaultTid
         }
 
+        // names with a route of their own are resolved where their traffic goes; this comes before
+        // split dns, as a route set for all apps holds even when the asking app is not known
+        val avoid =
+            when (val d = addressDecision(uid, domain, isIfaceCellular, ssid, isWifiActive, hasActiveNetwork)) {
+                is RouteDecision.Use -> {
+                    val withDns = d.ids.filter(::hasTunnelDns)
+                    logd("(onQuery) fid: $fid, address rule, via ${d.ids}, tunnel dns: $withDns")
+                    // without a dns server in the tunnel's config, the user's own dns is used and
+                    // proxyIdForOnQuery sends the query to it through the tunnel
+                    return Pair(withDns.joinToString(",").ifEmpty { defaultTid }, "")
+                }
+                RouteDecision.Direct -> {
+                    logd("(onQuery) fid: $fid, address rule, direct, returning $defaultTid")
+                    return Pair(defaultTid, "")
+                }
+                RouteDecision.Block -> {
+                    logd("(onQuery) fid: $fid, address rule, no usable tunnel, block")
+                    return Pair(Backend.BlockAll, "")
+                }
+                is RouteDecision.Default -> d.avoid
+            }
+
         if ((uid == INVALID_UID || uid == AndroidUidConfig.ANDROID.uid || uid == AndroidUidConfig.DNS.uid) && !isOriginInternal) {
             val tid = if (FirewallManager.isAppExcludedFromProxy(uid)) {
                 fallbackTid
@@ -543,7 +568,7 @@ object TunDnsManager: KoinComponent {
             val ssid = ssid ?: ""
             val rpnIds = if (RpnProxyManager.isRpnActive()) RpnProxyManager.getAllPossibleConfigIdsForApp(uid, ip = "", port = 0, domain, usesCellularNw, ssid, isWifiActive = isWifiActive, hasActiveNetwork = hasActiveNetwork) else emptyList()
             val defTid = if (rpnIds.isNotEmpty()) "" else defaultTid
-            val wgIds = WireguardManager.getAllPossibleConfigIdsForApp(uid, ip = "", port = 0, domain, usesCellularNw, ssid, defTid, isWifiActive = isWifiActive, hasActiveNetwork = hasActiveNetwork)
+            val wgIds = WireguardManager.getAllPossibleConfigIdsForApp(uid, ip = "", port = 0, domain, usesCellularNw, ssid, defTid, isWifiActive = isWifiActive, hasActiveNetwork = hasActiveNetwork, avoid = avoid)
             val updatedRpnIds = rpnIds.map { if (it == Backend.Block) Backend.BlockAll else it }.distinct()
             val updatedWgIds = wgIds.map { if (it == Backend.Block) Backend.BlockAll else it }.distinct()
 
@@ -567,6 +592,28 @@ object TunDnsManager: KoinComponent {
             logd("(onQuery) fid: $fid, dns ids($rpnOrWgOrDefaultTid) found for uid: $uid")
             return Pair(rpnOrWgOrDefaultTid, "")
         }
+    }
+
+    private suspend fun addressDecision(
+        uid: Int,
+        domain: String,
+        isIfaceCellular: Boolean,
+        ssid: String?,
+        isWifiActive: Boolean,
+        hasActiveNetwork: Boolean
+    ): RouteDecision {
+        // rethink itself resolves the tunnels' endpoints, which cannot go through the tunnels
+        if (uid == rethinkUid) return RouteDecision.Default()
+        val route = AddressRoutes.forDomain(uid, domain) ?: return RouteDecision.Default()
+        return AddressRoutes.decide(route, persistentState.wgGlobalLockdown, AppKillSwitch.isOn(uid)) {
+            WireguardManager.isUsable(it, isIfaceCellular, ssid.orEmpty(), isWifiActive, hasActiveNetwork)
+        }
+    }
+
+    private fun hasTunnelDns(proxyId: String): Boolean {
+        val id = proxyId.removePrefix(ID_WG_BASE).toIntOrNull() ?: return false
+        val iface = WireguardManager.getConfigById(id)?.getInterface() ?: return false
+        return iface.dnsServers.isNotEmpty() || iface.dnsSearchDomains.isNotEmpty()
     }
 
     private suspend fun isAppRoutedByLocalProxy(uid: Int): Boolean {
@@ -747,13 +794,25 @@ object TunDnsManager: KoinComponent {
             return defaultProxy
         }
 
-        // user setting to disable proxy dns
-        if (!persistentState.proxyDns) {
+        // before the checks below, as those are about the app and not about the address
+        val avoid =
+            when (val d = addressDecision(uid, domain, isIfaceCellular, ssid, isWifiActive, hasActiveNetwork)) {
+                is RouteDecision.Use -> return d.ids.joinToString(",")
+                RouteDecision.Direct -> return defaultProxy
+                RouteDecision.Block -> return Backend.Block
+                is RouteDecision.Default -> d.avoid
+            }
+        val strictApp = AppKillSwitch.isOn(uid)
+
+        // user setting to disable proxy dns; the names an app with a kill switch looks up are held
+        // to its tunnels regardless
+        if (!persistentState.proxyDns && !strictApp) {
             logd("(onQuery-pid) fid: $fid, proxyDns is disabled, return $fallbackProxy, global-proxy-lockdown? $isGlobalProxyLockdown")
             return fallbackProxy
         }
 
         if (FirewallManager.isAppExcludedFromProxy(uid)) {
+            if (strictApp) return Backend.Block
             logd("(onQuery-pid) fid: $fid, app excluded from proxy, return $fallbackProxy, global-proxy-lockdown? $isGlobalProxyLockdown")
             return fallbackProxy
         }
@@ -810,7 +869,8 @@ object TunDnsManager: KoinComponent {
                 ssidStr,
                 "",
                 isWifiActive = isWifiActive,
-                hasActiveNetwork = hasActiveNetwork
+                hasActiveNetwork = hasActiveNetwork,
+                avoid = avoid
             )
 
         if (
@@ -877,6 +937,12 @@ object TunDnsManager: KoinComponent {
                 add(ProxyManager.ID_HTTP_BASE)
             }
         }.distinct().toMutableList()
+
+        if (strictApp) {
+            val ids = AppKillSwitch.pick(tier1Ids, combined, appMappedPids)
+            logd("(onQuery-pid) fid: $fid, app kill switch for uid: $uid => $ids")
+            return if (ids.isEmpty()) Backend.Block else ids.joinToString(",")
+        }
 
         if (combined.isEmpty()) {
             logd("(onQuery-pid) fid: $fid, no proxy found, return $fallbackProxy, global-proxy-lockdown? $isGlobalProxyLockdown for uid: $uid")

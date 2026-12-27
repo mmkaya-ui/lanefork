@@ -70,6 +70,7 @@ import com.celzero.bravedns.database.EventSource
 import com.celzero.bravedns.database.EventType
 import com.celzero.bravedns.database.Severity
 import com.celzero.bravedns.rpnproxy.RpnProxyManager
+import com.celzero.bravedns.service.AppKillSwitch
 import com.celzero.bravedns.service.DomainRulesManager
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.FirewallManager
@@ -350,12 +351,14 @@ class AppInfoActivity : BaseActivity() {
             val packages = FirewallManager.getPackageNamesByUid(appInfo.uid)
             appStatus = FirewallManager.appStatus(appInfo.uid)
             connStatus = FirewallManager.connectionStatus(appInfo.uid)
+            val vpnOnly = AppKillSwitch.isOn(appInfo.uid)
             uiCtx {
                 this.appInfo = appInfo
 
                 b.aadAppDetailName.text = appName(packages.count())
                 b.aadPkgName.text = getString(R.string.app_id_package, appInfo.uid, appInfo.packageName)
                 b.excludeProxySwitch.isChecked = appInfo.isProxyExcluded
+                b.vpnOnlySwitch.isChecked = vpnOnly
                 
                 // Set temporary allow toggle state
                 val tempAllowExpiry = FirewallManager.getTempAllowExpiry(appInfo.uid)
@@ -917,6 +920,18 @@ class AppInfoActivity : BaseActivity() {
 
         b.excludeProxyRl.setOnClickListener {
             b.excludeProxySwitch.isChecked = !b.excludeProxySwitch.isChecked
+        }
+
+        b.vpnOnlyRl.setOnClickListener {
+            val on = !b.vpnOnlySwitch.isChecked
+            b.vpnOnlySwitch.isChecked = on
+            // an app kept out of every vpn would never connect, so the two exclude each other
+            if (on && b.excludeProxySwitch.isChecked) b.excludeProxySwitch.isChecked = false
+            io {
+                AppKillSwitch.set(uid, on)
+                VpnController.closeConnectionsIfNeeded(uid, "app-kill-switch-changed")
+                logEvent("app kill switch change", "UID: $uid, only through vpn: $on")
+            }
         }
 
         b.tempAllowSwitch.setOnCheckedChangeListener { _, isChecked ->

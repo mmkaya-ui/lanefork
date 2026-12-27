@@ -374,34 +374,68 @@ object IpRulesManager : KoinComponent {
     }
 
 
-    fun hasProxy(uid: Int, ipstr: String, port: Int): Pair<String, String> {
-        getMostSpecificMatchProxies(uid, ipstr, port).let {
-            logv("proxy for $uid $ipstr $port => ${it.first}, ${it.second}")
-            if (it.first.isNotEmpty() && it.second.isNotEmpty()) {
-                return it
-            }
+    /**
+     * The [AddressRoute] spec that applies to [ipstr] for exactly this [uid], or "". The
+     * narrowest subnet that has a route wins. As with block and trust rules, rules made for
+     * the port are looked at before those for any port.
+     */
+    fun getRoute(uid: Int, ipstr: String, port: Int): String {
+        val k = treeKey(ipstr)
+        if (k.isNullOrEmpty()) return ""
+        val csv = try {
+            // values of every subnet that contains ipstr, widest first
+            iptree.valuesLike(k, treeValLike(uid))
+        } catch (e: Exception) {
+            Logger.e(LOG_TAG_FIREWALL, "err getRoute($k) for uid: $uid", e)
+            return ""
         }
-        getMostSpecificMatchProxies(uid, ipstr).let {
-            logv("proxy for $uid $ipstr => ${it.first}, ${it.second}")
-            if (it.first.isNotEmpty() && it.second.isNotEmpty()) {
-                return it
-            }
-        }
-        getMostSpecificRouteProxies(uid, ipstr, port).let {
-            logv("route rule for $uid $ipstr $port => ${it.first}, ${it.second}")
-            if (it.first.isNotEmpty() && it.second.isNotEmpty()) {
-                return it
-            }
-        }
-        getMostSpecificRouteProxies(uid, ipstr).let {
-            logv("route rule for $uid $ipstr => ${it.first}, ${it.second}")
-            if (it.first.isNotEmpty() && it.second.isNotEmpty()) {
-                return it
-            }
-        }
+        return pickRoute(csv, uid, port)
+    }
 
-        Logger.i(LOG_TAG_FIREWALL, "hasProxy? NO $uid, $ipstr, $port")
-        return Pair("","")
+    internal fun pickRoute(csv: String?, uid: Int, port: Int): String {
+        if (csv.isNullOrEmpty()) return ""
+        val vals =
+            csv.split(Backend.Vsep)
+                .mapNotNull { convertStringToTreeVal(it) }
+                .filter { it.uid == uid && it.proxyId.isNotEmpty() }
+                .reversed()
+        val rule =
+            vals.firstOrNull { it.port == port && port != UNSPECIFIED_PORT }
+                ?: vals.firstOrNull { it.port == UNSPECIFIED_PORT }
+        return rule?.proxyId.orEmpty()
+    }
+
+    /**
+     * Sets where [ipstr] goes, creating a rule that neither blocks nor trusts if needed. With a
+     * null [route], an existing rule keeps the one it has.
+     */
+    suspend fun setRoute(uid: Int, ipstr: String, port: Int, route: String?): CustomIp? {
+        val existing = db.getCustomIpDetail(uid, ipstr, port)
+        if (existing != null) {
+            if (route != null) updateProxyId(existing, route)
+            return existing
+        }
+        val ip = getIpNetPort(ipstr).first ?: return null
+        val normalized = padAndNormalize(ip)
+        val normalizedRule = db.getCustomIpDetail(uid, normalized, port)
+        if (normalizedRule != null) {
+            if (route != null) updateProxyId(normalizedRule, route)
+            return normalizedRule
+        }
+        return addIpRule(uid, ip, port, IpRuleStatus.NONE, route.orEmpty(), "")
+    }
+
+    suspend fun rewriteRoutes(rewrite: (String) -> String) {
+        db.getIpRules().filter { it.proxyId.isNotEmpty() }.forEach { ci ->
+            val route = rewrite(ci.proxyId)
+            if (route == ci.proxyId) return@forEach
+            if (ci.uid >= 0 || ci.uid == Constants.UID_EVERYBODY) {
+                updateProxyId(ci, route)
+            } else {
+                ci.proxyId = route
+                db.update(ci)
+            }
+        }
     }
 
     private fun hostAddr(ipstr: String, p: Int? = null): Pair<IPAddress, Int> {
@@ -482,36 +516,6 @@ object IpRulesManager : KoinComponent {
         }
     }
 
-    fun getMostSpecificMatchProxies(uid: Int, ipstr: String, port: Int = 0): Pair<String, String> {
-        val k = treeKey(ipstr)
-        if (!k.isNullOrEmpty()) {
-            val vlike = treeValLike(uid, port)
-            // rules at the end of the list have higher precedence as they're more specific
-            // (think: 0.0.0.0/0 vs 1.1.1.1/32)
-            val x = try {
-                iptree.getLike(k, vlike)
-            } catch (e: Exception) {
-                Logger.e(LOG_TAG_FIREWALL, "err iptree.getLike($k, $vlike) for uid: $uid", e)
-                return Pair("", "")
-            }
-            if (DEBUG) logv("getMostSpecificRuleMatch: $uid, $k, $vlike => $x")
-            val treeVals = x?.split(Backend.Vsep) ?: return Pair("","")
-
-            treeVals.reversed().forEach {
-                val treeVal = convertStringToTreeVal(it)
-                if (treeVal == null) {
-                    logv("getMostSpecificMatchProxies: $uid, $k, $vlike => no match for $it")
-                    return Pair("", "")
-                }
-                if (treeVal.uid == uid && treeVal.port == port) {
-                    logv("getMostSpecificMatchProxies: $uid, $k, $vlike => found match for $it")
-                    return Pair(treeVal.proxyId, treeVal.proxyCC)
-                }
-            }
-        }
-        return Pair("","")
-    }
-
     private fun getMostSpecificRouteMatch(uid: Int, ipstr: String, port: Int = 0): IpRuleStatus {
         val k = treeKey(ipstr)
         if (!k.isNullOrEmpty()) {
@@ -541,37 +545,6 @@ object IpRulesManager : KoinComponent {
             }
         }
         return IpRuleStatus.NONE
-    }
-
-    private fun getMostSpecificRouteProxies(uid: Int, ipstr: String, port: Int = 0): Pair<String, String> {
-        val k = treeKey(ipstr)
-        if (!k.isNullOrEmpty()) {
-            val vlike = treeValLike(uid, port)
-            // rules at the end of the list have higher precedence as they're more specific
-            // (think: 0.0.0.0/0 vs 1.1.1.1/32)
-            val x = try {
-                iptree.valuesLike(k, vlike)
-            } catch (e: Exception) {
-                Logger.e(LOG_TAG_FIREWALL, "err iptree.valuesLike($k, $vlike) for uid: $uid", e)
-                return Pair("", "")
-            }
-            // ex: uid: 10169, k: 142.250.67.78, vlike: 10169:443 => x: 10169:443:0
-            // (10169:443:0) => (uid : port : rule[0->none, 1-> block, 2 -> trust, 3 -> bypass])
-            logv("getMostSpecificRouteMatch: $uid, $k, $vlike => $x")
-            val treeVals = x?.split(Backend.Vsep) ?: return Pair("","")
-            treeVals.reversed().forEach {
-                val treeVal = convertStringToTreeVal(it)
-                if (treeVal == null) {
-                    logv("getMostSpecificRouteProxies: $uid, $k, $vlike => no match for $it")
-                    return Pair("", "")
-                }
-                if (treeVal.uid == uid && treeVal.port == port) {
-                    logv("getMostSpecificRouteProxies: $uid, $k, $vlike => $it")
-                    return Pair(treeVal.proxyId, treeVal.proxyCC)
-                }
-            }
-        }
-        return Pair("","")
     }
 
     suspend fun deleteRulesByUid(uid: Int) {
@@ -822,14 +795,17 @@ object IpRulesManager : KoinComponent {
             "ip rule, add rule for ($uid) ip: $ipstr, $port with status: ${status.name}"
         )
         val normalizedIp = padAndNormalize(ipstr)
-        val c = makeCustomIp(uid, normalizedIp, port, status, wildcard = false, proxyId, proxyCC)
+        // changing block/trust from another screen must not wipe the route set for this address
+        val prev = if (proxyId.isEmpty() && proxyCC.isEmpty()) db.getCustomIpDetail(uid, normalizedIp, port ?: UNSPECIFIED_PORT) else null
+        val c = makeCustomIp(uid, normalizedIp, port, status, wildcard = false, prev?.proxyId ?: proxyId, prev?.proxyCC ?: proxyCC)
         db.insert(c)
         val k = treeKey(normalizedIp)
         if (!k.isNullOrEmpty()) {
             try {
                 iptree.escLike(k, treeValLike(uid, port ?: 0))
-                iptree.add(k, treeVal(uid, port ?: 0, status.id, proxyId, proxyCC))
-                Logger.d(LOG_TAG_FIREWALL, "iptree.add($k, ${treeVal(uid, port ?: 0, status.id, proxyId, proxyCC)})")
+                val v = treeVal(uid, port ?: 0, status.id, c.proxyId, c.proxyCC)
+                iptree.add(k, v)
+                Logger.d(LOG_TAG_FIREWALL, "iptree.add($k, $v)")
             } catch (e: Exception) {
                 Logger.e(LOG_TAG_FIREWALL, "err iptree.add($k) for uid: $uid", e)
             }

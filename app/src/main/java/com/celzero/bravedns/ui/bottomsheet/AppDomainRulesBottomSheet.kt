@@ -16,6 +16,7 @@
 package com.celzero.bravedns.ui.bottomsheet
 import com.celzero.bravedns.ui.compose.appdetails.*
 import com.celzero.bravedns.ui.compose.RethinkTheme
+import com.celzero.bravedns.ui.compose.rules.AddressRouteCard
 
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_FIREWALL
@@ -121,6 +122,12 @@ class AppDomainRulesBottomSheet : BaseBottomSheetDialogFragment(), WireguardList
             if (cd == null) {
                 cd = DomainRulesManager.makeCustomDomain(uid, domain)
             }
+        }
+        b.route = {
+            AddressRouteCard(uid, true, { DomainRulesManager.getObj(uid, domain)?.proxyId.orEmpty() }, { route ->
+                DomainRulesManager.setRoute(uid, domain, DomainRulesManager.DomainType.DOMAIN, route)
+                logEvent("Route of $domain set to '$route', $uid")
+            })
         }
         updateAppDetails()
         // making use of the same layout used for ip rules, so changing the text and

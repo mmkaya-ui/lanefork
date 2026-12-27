@@ -1023,6 +1023,8 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         val verifiedIp = getRemoteServiceLanIp()
         if (verifiedIp.isNullOrEmpty()) {
             adapter.stopAllRemoteServices()
+            // that also stopped the proxies for guests
+            GuestShare.ensureRunning(this@BraveVPNService)
             clearActiveRemoteServiceState()
             cancelRemoteServiceRunningNotification()
             showRemoteServiceErrorNotification()
@@ -1091,6 +1093,8 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
             val ip = getRemoteServiceLanIp()
             if (ip.isNullOrEmpty()) {
                 adapter?.stopAllRemoteServices()
+                // that also stopped the proxies for guests
+                GuestShare.ensureRunning(this@BraveVPNService)
                 clearActiveRemoteServiceState()
                 cancelRemoteServiceRunningNotification()
                 showRemoteServiceErrorNotification()
@@ -1112,10 +1116,23 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         }
     }
 
+    suspend fun startGuestProxy(
+        type: GoVpnAdapter.RemoteServiceType,
+        config: RemoteServiceConfig,
+        bindHost: String,
+        proxyId: String
+    ): Int? = withContext(NonCancellable) { vpnAdapter?.startGuestProxy(type, config, bindHost, proxyId) }
+
+    suspend fun stopGuestProxies() = withContext(NonCancellable) { vpnAdapter?.stopGuestProxies() }
+
+    fun areGuestProxiesRunning(): Boolean = vpnAdapter?.areGuestProxiesRunning() == true
+
     suspend fun stopAllRemoteServices() {
         withContext(NonCancellable) {
             remoteServiceMutex.withLock {
                 vpnAdapter?.stopAllRemoteServices()
+                // that also stopped the proxies for guests
+                GuestShare.ensureRunning(this@BraveVPNService)
                 clearActiveRemoteServiceState()
                 cancelRemoteServiceRunningNotification()
                 RemoteServiceFlowManager.markOrphanedActiveClosed()
@@ -1180,6 +1197,8 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
             }
             if (!RpnProxyManager.isRpnActive()) {
                 adapter.stopAllRemoteServices()
+                // that also stopped the proxies for guests
+                GuestShare.ensureRunning(this@BraveVPNService)
                 clearActiveRemoteServiceState()
                 cancelRemoteServiceRunningNotification()
                 return@withLock
@@ -1189,6 +1208,8 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
                 val names = currentActive.joinToString(",") { "${it.serverKey}:${it.type.name}" }
                 Logger.i(LOG_TAG_VPN, "$TAG no active Wi-Fi for remote service($names), stopping")
                 adapter.stopAllRemoteServices()
+                // that also stopped the proxies for guests
+                GuestShare.ensureRunning(this@BraveVPNService)
                 clearActiveRemoteServiceState()
                 cancelRemoteServiceRunningNotification()
                 showRemoteServiceErrorNotification()
@@ -1221,6 +1242,8 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
                 val latestIp = getRemoteServiceLanIp()
                 if (latestIp.isNullOrEmpty() || rebound.isEmpty()) {
                     adapter.stopAllRemoteServices()
+                    // that also stopped the proxies for guests
+                    GuestShare.ensureRunning(this@BraveVPNService)
                     clearActiveRemoteServiceState()
                     cancelRemoteServiceRunningNotification()
                     showRemoteServiceErrorNotification()
@@ -3789,6 +3812,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
                 notifyConnectionStateChangeIfNeeded()
                 informVpnControllerForProtoChange(builderRoutes)
                 io("remoteSvcRestart") { reconcileRemoteServiceWithNetwork() }
+                GuestShare.ensureRunning(this@BraveVPNService)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -5015,6 +5039,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         }
         persistentState.setVpnEnabled(false)
         clearRemoteServiceOnTeardown()
+        GuestShare.stop(this, R.string.guest_err_stopped)
         lastExcludedS5Forwarder = null
         lastExcludedHttpForwarder = null
         lastExcludedOrbotForwarder = null

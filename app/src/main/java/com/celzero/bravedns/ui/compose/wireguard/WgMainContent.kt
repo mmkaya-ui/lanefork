@@ -42,14 +42,14 @@ import com.celzero.bravedns.R
                 Image(painterResource(R.drawable.illustrations_no_record), null, Modifier.sizeIn(maxWidth = 280.dp, maxHeight = 280.dp))
             }
             Column(Modifier.align(Alignment.BottomEnd).padding(16.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf(b.deleteAllFab, b.qrCodeFab, b.importFab, b.createFab).forEach { node ->
+                listOf(b.deleteAllFab, b.shareFab, b.pasteFab, b.qrCodeFab, b.importFab, b.createFab).forEach { node ->
                     if (node.isVisible) ExtendedFloatingActionButton(
                         onClick = { node.performClick() },
                         containerColor = if (node === b.deleteAllFab) colorResource(R.color.accentBadLight) else themeColor(R.attr.chipColorBgNormal),
                         contentColor = themeColor(R.attr.primaryTextColor),
                         icon = {
                             // XML uses transparent ADD tint, which preserves the drawable's own colors.
-                            utilityImage(when (node) { b.deleteAllFab -> android.R.drawable.ic_menu_delete; b.qrCodeFab -> R.drawable.ic_qr_code_scanner; b.importFab -> R.drawable.ic_import_conf; else -> R.drawable.ic_add }, Modifier.size(24.dp))
+                            utilityImage(when (node) { b.deleteAllFab -> android.R.drawable.ic_menu_delete; b.qrCodeFab -> R.drawable.ic_qr_code_scanner; b.importFab -> R.drawable.ic_import_conf; b.pasteFab -> R.drawable.ic_copy; b.shareFab -> R.drawable.ic_share; else -> R.drawable.ic_add }, Modifier.size(24.dp))
                         },
                         text = { Text(node.text.toString()) })
                 }
@@ -59,4 +59,16 @@ import com.celzero.bravedns.R
             }
         }
     }
+    if (b.pasteOpen) AlertDialog(
+        onDismissRequest = { b.pasteOpen = false; b.pasteText = "" },
+        title = { Text(stringResource(R.string.wg_paste_title)) },
+        text = {
+            OutlinedTextField(b.pasteText, { b.pasteText = it }, Modifier.fillMaxWidth().heightIn(max = 320.dp).testTag("wg_paste_text"),
+                placeholder = { Text(stringResource(R.string.wg_paste_hint)) }, minLines = 8,
+                textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+                // passwords stay out of the keyboard's dictionary, and so must private keys
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(autoCorrectEnabled = false))
+        },
+        confirmButton = { TextButton({ b.onPaste(b.pasteText) }, enabled = b.pasteText.isNotBlank()) { Text(stringResource(R.string.lbl_import)) } },
+        dismissButton = { TextButton({ b.pasteOpen = false; b.pasteText = "" }) { Text(stringResource(R.string.lbl_cancel)) } })
 }

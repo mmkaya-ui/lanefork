@@ -42,7 +42,7 @@
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
-            android:label="@string/app_name"
+            android:label="@string/app_label"
             android:targetActivity=".ui.activity.AppLockActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -55,7 +55,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
-            android:label="@string/app_name"
+            android:label="@string/app_label"
             android:targetActivity=".ui.HomeScreenActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -211,6 +211,8 @@
                     android:finishOnTaskLaunch="true" />
         <activity android:name=".ui.activity.RemoteServiceLogsActivity"
             android:finishOnTaskLaunch="true" />
+        <activity android:name=".ui.activity.GuestShareActivity"
+            android:finishOnTaskLaunch="true" />
         <activity android:name=".ui.activity.RpnRemoteServiceActivity"
             android:finishOnTaskLaunch="true" />
         <activity
@@ -222,7 +224,7 @@
             android:name=".receiver.BraveAutoStartReceiver"
             android:directBootAware="false"
             android:exported="true"
-            android:label="@string/app_name"
+            android:label="@string/app_label"
             android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
             <intent-filter android:priority="999">
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -234,7 +236,7 @@
         <receiver
             android:name=".receiver.VpnControlReceiver"
             android:exported="true"
-            android:label="@string/app_name">
+            android:label="@string/app_label">
             <intent-filter>
                 <action android:name="com.celzero.bravedns.intent.action.VPN_START" />
                 <action android:name="com.celzero.bravedns.intent.action.VPN_STOP" />
@@ -249,7 +251,7 @@
         <receiver
             android:name=".receiver.NotificationActionReceiver"
             android:exported="false"
-            android:label="@string/app_name" />
+            android:label="@string/app_label" />
         <receiver android:name=".receiver.UserPresentReceiver"
             android:exported="false">
             <intent-filter>
@@ -272,7 +274,7 @@
         <service
             android:name=".util.BackgroundAccessibilityService"
             android:exported="true"
-            android:label="@string/app_name"
+            android:label="@string/app_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />

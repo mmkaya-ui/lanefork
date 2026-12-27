@@ -16,4 +16,6 @@ class AppRuleSheetState {
     val bsacIpRuleTxt = WgControlState()
     val chooseProxyRl = WgControlState()
     val trustIcon = WgControlState()
+    // where this address goes; set once the address is known
+    var route by androidx.compose.runtime.mutableStateOf<(@androidx.compose.runtime.Composable () -> Unit)?>(null)
 }

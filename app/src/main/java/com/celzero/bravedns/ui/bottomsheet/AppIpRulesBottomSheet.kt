@@ -16,6 +16,7 @@
 package com.celzero.bravedns.ui.bottomsheet
 import com.celzero.bravedns.ui.compose.appdetails.*
 import com.celzero.bravedns.ui.compose.RethinkTheme
+import com.celzero.bravedns.ui.compose.rules.AddressRouteCard
 
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_FIREWALL
@@ -134,6 +135,12 @@ class AppIpRulesBottomSheet : BaseBottomSheetDialogFragment(), WireguardListBtmS
             }
         }
 
+        b.route = {
+            AddressRouteCard(uid, false, { IpRulesManager.getObj(uid, ipAddress)?.proxyId.orEmpty() }, { route ->
+                IpRulesManager.setRoute(uid, ipAddress, 0, route)?.let { ci = it }
+                logEvent("Route of $ipAddress set to '$route', UID: $uid")
+            })
+        }
         updateAppDetails()
         b.bsacIpAddressTv.text = ipAddress
 

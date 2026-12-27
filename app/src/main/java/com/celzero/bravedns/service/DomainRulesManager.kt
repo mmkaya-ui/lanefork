@@ -324,42 +324,63 @@ object DomainRulesManager : KoinComponent {
         }
     }
 
-    fun getProxyForDomain(uid: Int, domain: String): Pair<String, String> {
-        try {
-            val key = mkTrieKey(domain, uid)
-            var proxyId = ""
-            var proxyCC = ""
-            val match = trie.get(key)
-            if (match.isNullOrEmpty()) {
-                return Pair("", "")
+    /**
+     * The [AddressRoute] spec that applies to [domain] for exactly this [uid], or "". An exact
+     * rule beats a wildcard, a narrower wildcard beats a wider one, and rules without a route
+     * are skipped, so that blocking or trusting a name never hides the route of its parent.
+     */
+    fun getRoute(uid: Int, domain: String): String {
+        return try {
+            val d = domain.lowercase(Locale.ROOT).trimEnd('.')
+            // most names have no rule at all; settle those with two lookups
+            if (trie.get(mkTrieKey(d, uid)).isNullOrEmpty() && trie.getAny(mkTrieKey(d, uid)).isNullOrEmpty()) {
+                return ""
             }
-            val parts = match.split(KV_SEP)
-
-            if (parts.size <= 2) return Pair("", "")
-
-            // not expecting index out of bounds here, as the value is constructed while inserting
-            // still adding try-catch to avoid any crashes
-            // status:proxyId:proxyCC
-            proxyId = parts[1]
-            proxyCC = parts[2]
-
-            // empty proxyId means no proxy rule for the domain, check for wildcard
-            if (proxyId.isNotEmpty() || proxyCC.isNotEmpty()) {
-                return Pair(proxyId, proxyCC)
-            } else {
-                val wild = trie.getAny(key)
-                if (wild.isNullOrEmpty()) return Pair("", "")
-
-                val wildParts = wild.split(KV_SEP)
-                if (wildParts.size <= 2) return Pair("", "")
-
-                proxyId = wildParts[1]
-                proxyCC = wildParts[2]
-                return Pair(proxyId, proxyCC)
-            }
-        } catch (_: Exception) {
-            return Pair("", "")
+            AddressRoutes.domainCandidates(d).firstNotNullOfOrNull { candidate ->
+                routeOf(trie.get(mkTrieKey(candidate, uid))).ifEmpty { null }
+            }.orEmpty()
+        } catch (e: Exception) {
+            Logger.e(LOG_TAG_DNS, "err getRoute($domain, $uid): ${e.message}", e)
+            ""
         }
+    }
+
+    // status:proxyId:proxyCC
+    private fun routeOf(trieValue: String?): String =
+        trieValue?.split(KV_SEP)?.getOrNull(1).orEmpty()
+
+    /**
+     * Sets where [domain] goes, creating a rule that neither blocks nor trusts if needed. With a
+     * null [route], an existing rule keeps the one it has.
+     */
+    suspend fun setRoute(uid: Int, domain: String, type: DomainType, route: String?): CustomDomain {
+        val new = mkCustomDomain(domain, uid, "", type, Status.NONE.id)
+        val cd = db.getCustomDomain(uid, new.domain) ?: new
+        if (route != null) cd.proxyId = route
+        cd.modifiedTs = Calendar.getInstance().timeInMillis
+        dbInsertOrUpdate(cd)
+        updateTrie(cd)
+        return cd
+    }
+
+    suspend fun rewriteRoutes(rewrite: (String) -> String) {
+        db.getAllCustomDomains().filter { it.proxyId.isNotEmpty() }.forEach { cd ->
+            val route = rewrite(cd.proxyId)
+            if (route == cd.proxyId) return@forEach
+            cd.proxyId = route
+            dbInsertOrUpdate(cd)
+            // rules of uninstalled apps are kept in the db with a negative uid, not in the trie
+            if (cd.uid >= 0 || cd.uid == Constants.UID_EVERYBODY) updateTrie(cd)
+        }
+    }
+
+    // changing block/trust from another screen must not wipe the route set for this address
+    private suspend fun keepRoute(cd: CustomDomain): CustomDomain {
+        db.getCustomDomain(cd.uid, cd.domain)?.let {
+            cd.proxyId = it.proxyId
+            cd.proxyCC = it.proxyCC
+        }
+        return cd
     }
 
     fun isDomainTrusted(d: String?): Boolean {
@@ -389,14 +410,14 @@ object DomainRulesManager : KoinComponent {
         type: DomainType,
         status: Status
     ) {
-        val cd = mkCustomDomain(domain, uid, ips, type, status.id)
+        val cd = keepRoute(mkCustomDomain(domain, uid, ips, type, status.id))
         dbInsertOrUpdate(cd)
         updateTrie(cd)
         maybeUpdateTrustedMap(uid, cd.domain, status)
     }
 
     suspend fun block(domain: String, uid: Int, ips: String = "", type: DomainType) {
-        val cd = mkCustomDomain(domain, uid, ips, type, Status.BLOCK.id)
+        val cd = keepRoute(mkCustomDomain(domain, uid, ips, type, Status.BLOCK.id))
         dbInsertOrUpdate(cd)
         updateTrie(cd)
         maybeUpdateTrustedMap(uid, cd.domain, Status.BLOCK)
@@ -419,7 +440,7 @@ object DomainRulesManager : KoinComponent {
     }
 
     suspend fun addDomainRule(d: String, status: Status, type: DomainType, uid: Int) {
-        val cd = mkCustomDomain(d, uid, "", type, status.id)
+        val cd = keepRoute(mkCustomDomain(d, uid, "", type, status.id))
         dbInsertOrUpdate(cd)
         updateTrie(cd)
         maybeUpdateTrustedMap(uid, cd.domain, status)

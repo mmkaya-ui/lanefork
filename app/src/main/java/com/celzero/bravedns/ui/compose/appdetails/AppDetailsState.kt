@@ -73,6 +73,8 @@ class AppDetailsState {
     val aadViewModeToggleGroup = WgControlState()
     val excludeProxyRl = WgControlState()
     val excludeProxySwitch = WgControlState(checkable = true)
+    val vpnOnlyRl = WgControlState()
+    val vpnOnlySwitch = WgControlState(checkable = true)
     val tempAllowDesc = WgControlState()
     val tempAllowRl = WgControlState()
     val tempAllowSwitch = WgControlState(checkable = true)

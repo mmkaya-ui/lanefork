@@ -19,6 +19,7 @@ import com.celzero.bravedns.service.IpRulesManager.IpRuleStatus
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.ui.compose.RethinkTheme
+import com.celzero.bravedns.ui.compose.rules.AddressRouteCard
 import com.celzero.bravedns.ui.compose.rules.StoredRuleDetails
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
@@ -58,7 +59,12 @@ class CustomIpRulesBtmSheet : BaseBottomSheetDialogFragment(), ProxyCountriesBtm
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent { RethinkTheme { if (::ci.isInitialized) {
             revision
-            StoredRuleDetails(ci, selectedStatus, displayedStatus, modified, { handleIpRuleClick(IpRuleStatus.getStatus(it)) }, ::deleteConfirmed)
+            StoredRuleDetails(ci, selectedStatus, displayedStatus, modified, { handleIpRuleClick(IpRuleStatus.getStatus(it)) }, ::deleteConfirmed) {
+                AddressRouteCard(ci.uid, false, { ci.proxyId }, { route ->
+                    IpRulesManager.setRoute(ci.uid, ci.ipAddress, ci.port, route)?.let { ci = it }
+                    logEvent("Route of ${ci.ipAddress} set to '$route'")
+                })
+            }
         } } }
     }
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

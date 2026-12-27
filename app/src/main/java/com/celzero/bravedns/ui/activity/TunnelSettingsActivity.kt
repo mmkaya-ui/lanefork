@@ -41,7 +41,9 @@ import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.FirewallManager
 import com.celzero.bravedns.service.PersistentState
+import com.celzero.bravedns.service.ProxyManager
 import com.celzero.bravedns.service.VpnController
+import com.celzero.bravedns.service.WireguardManager
 import com.celzero.bravedns.ui.BaseActivity
 import com.celzero.bravedns.ui.bottomsheet.RethinkInRethinkWarningBottomSheet
 import com.celzero.bravedns.ui.dialog.NetworkReachabilityDialog
@@ -210,6 +212,7 @@ class TunnelSettingsActivity : BaseActivity() {
 
         b.dvFloodWgSwitch.isChecked = persistentState.floodWireGuard
 
+        b.dvWgIgnoreKeepaliveSwitch.isChecked = persistentState.wgIgnoreKeepalive
         b.dvWgSmartPersistentKeepaliveSwitch.isChecked = persistentState.smartPersistentKeepalive
 
         // endpoint independent mapping (eim) / endpoint independent filtering (eif)
@@ -619,6 +622,21 @@ class TunnelSettingsActivity : BaseActivity() {
 
         b.dvFloodWgRl.setOnClickListener {
             b.dvFloodWgSwitch.isChecked = !b.dvFloodWgSwitch.isChecked
+        }
+
+        b.dvWgIgnoreKeepaliveSwitch.setOnCheckedChangeListener { _, isChecked ->
+            persistentState.wgIgnoreKeepalive = isChecked
+            // running tunnels were set up with the old value
+            io {
+                WireguardManager.getActiveConfigs().forEach {
+                    VpnController.addWireGuardProxy(ProxyManager.ID_WG_BASE + it.getId(), force = true)
+                }
+            }
+            logEvent("wg ignore keepalive", "Ignore PersistentKeepalive of configs: $isChecked")
+        }
+
+        b.dvWgIgnoreKeepaliveRl.setOnClickListener {
+            b.dvWgIgnoreKeepaliveSwitch.isChecked = !b.dvWgIgnoreKeepaliveSwitch.isChecked
         }
 
         b.dvWgSmartPersistentKeepaliveSwitch.setOnCheckedChangeListener { _, isChecked ->

@@ -125,6 +125,10 @@ class MultiProxyRoutingTest {
         mockkObject(WireguardManager)
         mockkObject(RpnProxyManager)
 
+        mockkObject(AddressRoutes)
+        mockkObject(AppKillSwitch)
+        every { AddressRoutes.forFlow(any(), any(), any(), any()) } returns null
+        coEvery { AppKillSwitch.isOn(any()) } returns false
         coEvery { FirewallManager.isAppExcludedFromProxy(any()) } returns false
         coEvery { FirewallManager.getPackageNameByUid(any()) } returns "com.example.app"
         every { ProxyManager.getProxyIdsForApp(any()) } returns emptySet()
@@ -154,6 +158,8 @@ class MultiProxyRoutingTest {
     fun tearDown() {
         TunFlowManager.setMarkFactoryForTest(::Mark)
         TunFlowManager.clear()
+        unmockkObject(AddressRoutes)
+        unmockkObject(AppKillSwitch)
         unmockkObject(FirewallManager)
         unmockkObject(ProxyManager)
         unmockkObject(WireguardManager)
@@ -812,4 +818,88 @@ class MultiProxyRoutingTest {
         assertEquals(FirewallRuleset.RULE17.id, meta.blockedByRule)
         assertEquals(Backend.Block, mark.pidcsv)
     }
+
+    // region address routes and the app kill switch
+
+    private suspend fun route(spec: String, meta: ConnTrackerMetaData = createConnMeta(), universal: Boolean = false): String? {
+        every { AddressRoutes.forFlow(any(), any(), any(), any()) } returns AddressRoute.parse(spec, universal)
+        return TunFlowManager.determineProxyDetails(createFlowContext(), meta, rinr = false).pidcsv
+    }
+
+    private fun tunnels(app: List<String>, up: Set<String>) {
+        every { ProxyManager.getProxyIdsForApp(any()) } returns app.toSet()
+        coEvery {
+            WireguardManager.getAllPossibleConfigIdsForApp(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } answers { app.filter { it in up && it !in arg<Set<String>>(9) } }
+        every { WireguardManager.isUsable(any(), any(), any(), any(), any()) } answers { firstArg<String>() in up }
+    }
+
+    @Test
+    fun `address route sends an address through its own tunnel only`() = runTest {
+        tunnels(app = listOf("wg1"), up = setOf("wg1", "wg2"))
+        assertEquals("wg2", route("wg2"))
+    }
+
+    @Test
+    fun `address route blocks when its tunnel is down although the app's tunnel is up`() = runTest {
+        tunnels(app = listOf("wg1"), up = setOf("wg1"))
+        val meta = createConnMeta()
+        assertEquals(Backend.Block, route("wg2", meta))
+        assertTrue(meta.isBlocked)
+        assertEquals(FirewallRuleset.RULE17.id, meta.blockedByRule)
+    }
+
+    @Test
+    fun `address route direct leaves the app's tunnel`() = runTest {
+        tunnels(app = listOf("wg1"), up = setOf("wg1"))
+        assertEquals(Backend.Exit, route("direct"))
+    }
+
+    @Test
+    fun `address route avoid drops only the named tunnel`() = runTest {
+        tunnels(app = listOf("wg1", "wg2"), up = setOf("wg1", "wg2"))
+        val pids = route("!wg1").orEmpty().split(",")
+        assertTrue("wg2" in pids)
+        assertFalse("wg1" in pids)
+    }
+
+    @Test
+    fun `address route holds for apps excluded from proxies`() = runTest {
+        tunnels(app = emptyList(), up = setOf("wg2"))
+        coEvery { FirewallManager.isAppExcludedFromProxy(any()) } returns true
+        assertEquals("wg2", route("wg2"))
+        assertEquals(Backend.Exit, route(""))
+    }
+
+    @Test
+    fun `app kill switch never falls back to a direct connection`() = runTest {
+        coEvery { AppKillSwitch.isOn(any()) } returns true
+        tunnels(app = listOf("wg1"), up = setOf("wg1"))
+        assertEquals("wg1", route(""))
+
+        tunnels(app = listOf("wg1"), up = emptySet())
+        val meta = createConnMeta()
+        assertEquals(Backend.Block, route("", meta))
+        assertTrue(meta.isBlocked)
+
+        tunnels(app = emptyList(), up = emptySet())
+        assertEquals(Backend.Block, route(""))
+    }
+
+    @Test
+    fun `app kill switch blocks an app that is excluded from proxies`() = runTest {
+        coEvery { AppKillSwitch.isOn(any()) } returns true
+        coEvery { FirewallManager.isAppExcludedFromProxy(any()) } returns true
+        assertEquals(Backend.Block, route(""))
+    }
+
+    @Test
+    fun `without the kill switch the same app connects directly when its tunnel is down`() = runTest {
+        tunnels(app = emptyList(), up = emptySet())
+        val meta = createConnMeta()
+        assertFalse(route("", meta) == Backend.Block)
+        assertFalse(meta.isBlocked)
+    }
+
+    // endregion
 }

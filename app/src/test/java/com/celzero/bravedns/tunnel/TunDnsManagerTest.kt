@@ -124,6 +124,10 @@ class TunDnsManagerTest {
         mockkObject(RpnProxyManager)
         mockkObject(com.celzero.bravedns.service.ProxyManager)
 
+        mockkObject(com.celzero.bravedns.service.AddressRoutes)
+        mockkObject(com.celzero.bravedns.service.AppKillSwitch)
+        every { com.celzero.bravedns.service.AddressRoutes.forDomain(any(), any()) } returns null
+        coEvery { com.celzero.bravedns.service.AppKillSwitch.isOn(any()) } returns false
         every { Utilities.isAtleastR() } returns true
         every { Utilities.isMissingOrInvalidUid(any()) } answers { it.invocation.args[0] as Int == INVALID_UID }
         every { DomainRulesManager.getDomainRule(any(), any()) } returns DomainRulesManager.Status.NONE
@@ -145,6 +149,8 @@ class TunDnsManagerTest {
     fun tearDown() {
         TunDnsManager.setDnsOptsFactoryForTest(::DNSOpts) // restore real constructor
         stopKoin()
+        unmockkObject(com.celzero.bravedns.service.AddressRoutes)
+        unmockkObject(com.celzero.bravedns.service.AppKillSwitch)
         unmockkObject(FirewallManager)
         unmockkObject(IpRulesManager)
         unmockkObject(TunFirewallManager)
@@ -1455,6 +1461,64 @@ class TunDnsManagerTest {
             isCaptivePortal = isCaptivePortal,
             fid = fid
         )
+    }
+
+    private suspend fun routedQuery(spec: String, up: Set<String>, withDns: Set<Int>, uid: Int = 10123): String {
+        TunDnsManager.setDnsOptsFactoryForTest(::DNSOpts)
+        stubDfModeDefaults()
+        every { persistentState.proxyDns } returns true
+        every { persistentState.enableDnsCache } returns false
+        every { persistentState.wgGlobalLockdown } returns false
+        every { WireguardManager.oneWireGuardEnabled() } returns false
+        every { WireguardManager.isAnyProxyLockdown(any()) } returns false
+        coEvery {
+            WireguardManager.getAllPossibleConfigIdsForApp(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } returns emptyList()
+        every { WireguardManager.isUsable(any(), any(), any(), any(), any()) } answers { firstArg<String>() in up }
+        every { WireguardManager.getConfigById(any()) } answers {
+            val dns = firstArg<Int>() in withDns
+            mockk(relaxed = true) {
+                every { getInterface() } returns mockk(relaxed = true) {
+                    every { dnsServers } returns if (dns) setOf(java.net.InetAddress.getLoopbackAddress()) else emptySet()
+                    every { dnsSearchDomains } returns emptySet()
+                }
+            }
+        }
+        every { com.celzero.bravedns.service.AddressRoutes.forDomain(any(), any()) } returns
+            com.celzero.bravedns.service.AddressRoute.parse(spec)
+        return TunDnsManager.handleOnQuery(createQueryParams(isCaptivePortal = false, uidStr = uid.toString())).tidcsv
+    }
+
+    @Test
+    fun `address route - name is resolved by the dns of its tunnel`() = runTest {
+        assertEquals("wg2", routedQuery("wg2", up = setOf("wg2"), withDns = setOf(2)))
+    }
+
+    @Test
+    fun `address route - without tunnel dns the query itself goes through the tunnel`() = runTest {
+        assertEquals("Preferred:wg2", routedQuery("wg2", up = setOf("wg2"), withDns = emptySet()))
+    }
+
+    @Test
+    fun `address route - name is not resolved while its tunnel is down`() = runTest {
+        assertTrue(routedQuery("wg2", up = emptySet(), withDns = setOf(2)).startsWith(Backend.BlockAll))
+    }
+
+    @Test
+    fun `address route - direct names are resolved outside tunnels`() = runTest {
+        assertEquals("Preferred:Base", routedQuery("direct", up = setOf("wg1"), withDns = setOf(1)))
+    }
+
+    @Test
+    fun `address route - rethink's own lookups are never routed`() = runTest {
+        // else a tunnel whose endpoint is a name could wait for itself
+        assertFalse(routedQuery("wg2", up = setOf("wg2"), withDns = setOf(2), uid = android.os.Process.myUid()).contains("wg2"))
+    }
+
+    @Test
+    fun `app kill switch - names are not looked up outside its tunnels`() = runTest {
+        coEvery { com.celzero.bravedns.service.AppKillSwitch.isOn(any()) } returns true
+        assertEquals("Preferred:${Backend.Block}", routedQuery("", up = emptySet(), withDns = emptySet()))
     }
 
     // endregion

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings of the features this build adds on top of Rethink. -->
+<resources>
+    <string name="app_label" translatable="false">Rethink Multi</string>
+    <!-- where an address goes -->
+    <string name="route_heading" translatable="false">VPN for this address</string>
+    <string name="route_auto" translatable="false">Same as the app</string>
+    <string name="route_auto_desc" translatable="false">No rule of its own.</string>
+    <string name="route_direct" translatable="false">Outside every VPN</string>
+    <string name="route_direct_desc" translatable="false">Connects directly, even if the app uses a VPN.</string>
+    <string name="route_via" translatable="false">Only through a VPN</string>
+    <string name="route_via_desc" translatable="false">Pick one or more. Blocked while none of them can be used.</string>
+    <string name="route_avoid" translatable="false">Never through a VPN</string>
+    <string name="route_avoid_desc" translatable="false">Pick the VPNs that this address must stay out of.</string>
+    <string name="route_direct_if_down" translatable="false">Connect directly when they are off</string>
+    <string name="route_direct_if_down_desc" translatable="false">Turns off the kill switch for this address.</string>
+    <string name="route_removed" translatable="false">The VPN chosen for this address was deleted, so the address is blocked. Pick another VPN.</string>
+    <string name="route_no_vpns" translatable="false">Add a WireGuard VPN first.</string>
+    <string name="route_vpn_off" translatable="false">%1$s (off)</string>
+    <string name="route_accuracy" translatable="false">Different sites can share one IP address. If the wrong site ends up in a VPN, turn on Advanced DNS filtering in the DNS settings.</string>
+    <string name="route_add_button" translatable="false">VPN…</string>
+    <string name="route_summary_direct" translatable="false">Outside every VPN</string>
+    <string name="route_summary_via" translatable="false">Only through %1$s</string>
+    <string name="route_summary_via_fallback" translatable="false">Through %1$s, direct when off</string>
+    <string name="route_summary_avoid" translatable="false">Never through %1$s</string>
+    <string name="route_summary_removed" translatable="false">Blocked: its VPN was deleted</string>
+
+    <!-- app kill switch -->
+    <string name="app_vpn_only" translatable="false">Only through VPN</string>
+    <string name="app_vpn_only_desc" translatable="false">Blocks the app whenever its VPN cannot be used. Has no effect while the app is set to Exclude.</string>
+
+    <!-- paste a config -->
+    <string name="wg_paste" translatable="false">Paste</string>
+    <string name="wg_paste_title" translatable="false">Paste a WireGuard config</string>
+    <string name="wg_paste_hint" translatable="false">[Interface] …</string>
+
+    <!-- battery -->
+    <string name="wg_ignore_keepalive" translatable="false">Ignore keepalive in configs</string>
+    <string name="wg_ignore_keepalive_desc" translatable="false">Saves battery: an idle VPN sends nothing. Turn this off if notifications arrive late through a VPN, or if you need to reach this phone through one.</string>
+
+    <!-- guest sharing -->
+    <string name="guest_title" translatable="false">Share a VPN</string>
+    <string name="guest_intro" translatable="false">Starts a separate Wi-Fi network without internet, and a proxy on this phone that leads only into the VPN you pick. If the VPN stops, guests have no connection. Apps on the guest device that ignore its proxy setting stay offline.</string>
+    <string name="guest_pick" translatable="false">VPN to share</string>
+    <string name="guest_none" translatable="false">Turn on a WireGuard VPN first. Only VPNs that are on can be shared.</string>
+    <string name="guest_no_dns" translatable="false">Cannot be shared: its config has no DNS server, so the names of the sites that guests visit could not be looked up inside the VPN.</string>
+    <string name="guest_start" translatable="false">Start sharing</string>
+    <string name="guest_starting" translatable="false">Starting…</string>
+    <string name="guest_stop" translatable="false">Stop sharing</string>
+    <string name="guest_step_wifi" translatable="false">1. Join this Wi-Fi network</string>
+    <string name="guest_step_proxy" translatable="false">2. Set the proxy of that network to Manual</string>
+    <string name="guest_wifi_name" translatable="false">Name: %1$s</string>
+    <string name="guest_wifi_password" translatable="false">Password: %1$s</string>
+    <string name="guest_proxy_host" translatable="false">Host: %1$s</string>
+    <string name="guest_proxy_http" translatable="false">HTTP port: %1$s</string>
+    <string name="guest_proxy_socks" translatable="false">SOCKS5 port: %1$s</string>
+    <string name="guest_proxy_user" translatable="false">Username: %1$s</string>
+    <string name="guest_proxy_password" translatable="false">Password: %1$s</string>
+    <string name="guest_sharing" translatable="false">Sharing %1$s</string>
+    <string name="guest_notification" translatable="false">Guests on %1$s go through %2$s</string>
+    <string name="guest_err_vpn_off" translatable="false">Rethink or the chosen VPN is off.</string>
+    <string name="guest_err_permission" translatable="false">Allow nearby devices and local network access, then try again.</string>
+    <string name="guest_err_wifi" translatable="false">Android could not start the Wi-Fi network. Turn off the normal hotspot and turn on location, then try again.</string>
+    <string name="guest_err_proxy" translatable="false">The proxy could not start.</string>
+    <string name="guest_err_stopped" translatable="false">Sharing stopped.</string>
+</resources>

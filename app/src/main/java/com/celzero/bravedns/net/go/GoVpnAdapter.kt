@@ -1688,7 +1688,7 @@ class GoVpnAdapter : KoinComponent {
             val isOneWg = WireguardManager.getOneWireGuardProxyId() == proxyId
             if (!isOneWg) checkAndAddProxyForHopIfNeeded(id)
             val skipListenPort = !isOneWg && persistentState.randomizeListenPort
-            val wgUserSpaceString = wgConfig?.toWgUserspaceString(skipListenPort)
+            val wgUserSpaceString = wgConfig?.toWgUserspaceString(skipListenPort, ignoreKeepalive = persistentState.wgIgnoreKeepalive)
             val p = getProxies()?.addProxy(id, wgUserSpaceString)
             // track the add so that the global proxy handler can re-add if it goes missing
             if (p != null) {
@@ -2936,6 +2936,9 @@ class GoVpnAdapter : KoinComponent {
             return status == SVC_STOPPED || status == SVC_END
         }
 
+        // server key of the proxies for guests, see [GoVpnAdapter.startGuestProxy]
+        private const val GUEST_SERVER_KEY = "guest"
+
         // firestack Start() binds synchronously; one short check catches immediate goroutine exits
         private const val LISTEN_CHECK_ATTEMPTS = 1
         private const val LISTEN_CHECK_INTERVAL_MS = 50L
@@ -4029,6 +4032,59 @@ class GoVpnAdapter : KoinComponent {
         } catch (e: Exception) {
             Logger.e(LOG_TAG_VPN, "$TAG err stop all remote services: ${e.message}", e)
         }
+    }
+
+    /**
+     * A proxy server for guests of [com.celzero.bravedns.service.GuestShare]. Its traffic can
+     * only leave through [proxyId]: a server that was never bridged dials directly, so it is
+     * bridged before it listens, and a bridged one fails when its proxy is gone.
+     *
+     * @return the port it listens on
+     */
+    suspend fun startGuestProxy(
+        type: RemoteServiceType,
+        config: RemoteServiceConfig,
+        bindHost: String,
+        proxyId: String
+    ): Int? = remoteServiceMutex.withLock {
+        if (!tunnel.isConnected || !config.hasAuth || !config.isValid || bindHost.isEmpty()) return@withLock null
+        stopGuestProxyLocked(type)
+        val sid = serverId(type, GUEST_SERVER_KEY)
+        val url = config.url(if (type == RemoteServiceType.SOCKS5) "socks5" else "http", bindHost)
+        if (url.isEmpty()) return@withLock null
+        var port: Int? = null
+        try {
+            // throws when there is no such proxy
+            if (getProxies()?.getProxy(proxyId) == null) return@withLock null
+            val services = tunnel.services ?: return@withLock null
+            val server = services.addServer(type.label, sid, url) ?: return@withLock null
+            services.bridge(server.id(), proxyId)
+            if (listen(server, type, config)) {
+                port = serviceInfo(type, server, config.port, GUEST_SERVER_KEY, bindHost).port.toIntOrNull()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e(LOG_TAG_VPN, "$TAG err start guest proxy(${type.name}): ${redactUrlCredentials(e.message)}")
+        } finally {
+            if (port == null) stopGuestProxyLocked(type)
+        }
+        port
+    }
+
+    suspend fun stopGuestProxies() = remoteServiceMutex.withLock {
+        RemoteServiceType.entries.forEach { stopGuestProxyLocked(it) }
+    }
+
+    fun areGuestProxiesRunning(): Boolean =
+        RemoteServiceType.entries.all { type ->
+            val server = getRemoteServer(type, GUEST_SERVER_KEY)
+            server != null && !isRemoteServiceStopped(statusOf(server))
+        }
+
+    private fun stopGuestProxyLocked(type: RemoteServiceType) {
+        val server = getRemoteServer(type, GUEST_SERVER_KEY) ?: return
+        discardRemoteService(tunnel.services, server, serverId(type, GUEST_SERVER_KEY))
     }
 
     private fun rebridgeRemoteServiceKeysLocked(

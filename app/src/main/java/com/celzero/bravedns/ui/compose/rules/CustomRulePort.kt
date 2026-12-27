@@ -17,6 +17,9 @@ internal interface CustomRulePort {
     suspend fun replaceIp(previous: CustomIp, ip: IPAddress, port: Int, status: IpRulesManager.IpRuleStatus)
     suspend fun addDomain(domain: String, status: DomainRulesManager.Status, type: DomainRulesManager.DomainType, uid: Int)
     suspend fun replaceDomain(domain: String, status: DomainRulesManager.Status, type: DomainRulesManager.DomainType, previous: CustomDomain)
+    /** The rule for this address as it is, or a new one that neither blocks nor trusts. */
+    suspend fun ruleForDomain(domain: String, type: DomainRulesManager.DomainType, uid: Int): CustomDomain
+    suspend fun ruleForIp(uid: Int, ip: IPAddress, port: Int): CustomIp?
     suspend fun deleteIps(items: List<CustomIp>)
     suspend fun deleteIpsByUid(uid: Int)
     suspend fun deleteAllIps()
@@ -29,9 +32,11 @@ internal object ManagerCustomRulePort : CustomRulePort {
     override fun parseIp(input: String) = IpRulesManager.getIpNetPort(input)
     override fun isCidrEnforceable(ip: IPAddress?) = IpRulesManager.isCidrEnforceable(ip)
     override suspend fun addIp(uid: Int, ip: IPAddress, port: Int, status: IpRulesManager.IpRuleStatus) { IpRulesManager.addIpRule(uid, ip, port, status, proxyId = "", proxyCC = "") }
-    override suspend fun replaceIp(previous: CustomIp, ip: IPAddress, port: Int, status: IpRulesManager.IpRuleStatus) { IpRulesManager.replaceIpRule(previous, ip, port, status, "", "") }
+    override suspend fun replaceIp(previous: CustomIp, ip: IPAddress, port: Int, status: IpRulesManager.IpRuleStatus) { IpRulesManager.replaceIpRule(previous, ip, port, status, previous.proxyId, previous.proxyCC) }
     override suspend fun addDomain(domain: String, status: DomainRulesManager.Status, type: DomainRulesManager.DomainType, uid: Int) { DomainRulesManager.addDomainRule(domain, status, type, uid = uid) }
     override suspend fun replaceDomain(domain: String, status: DomainRulesManager.Status, type: DomainRulesManager.DomainType, previous: CustomDomain) { DomainRulesManager.updateDomainRule(domain, status, type, previous) }
+    override suspend fun ruleForDomain(domain: String, type: DomainRulesManager.DomainType, uid: Int) = DomainRulesManager.setRoute(uid, domain, type, null)
+    override suspend fun ruleForIp(uid: Int, ip: IPAddress, port: Int) = IpRulesManager.setRoute(uid, ip.toNormalizedString(), port, null)
     override suspend fun deleteIps(items: List<CustomIp>) { IpRulesManager.deleteRules(items) }
     override suspend fun deleteIpsByUid(uid: Int) { IpRulesManager.deleteRulesByUid(uid) }
     override suspend fun deleteAllIps() { IpRulesManager.deleteAllAppsRules() }
