@@ -115,7 +115,7 @@ private fun OrbotChoice(sourceId: String, row: WgControlState, radio: WgControlS
         .semantics { selected = radio.isChecked }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(start = 15.dp, end = 5.dp)) {
             Text(label, color = themeColor(R.attr.primaryTextColor), style = utilityTextStyle(size = dimen(R.dimen.large_font_text_view)))
-            Text(stringResource(description), Modifier.alpha(.75f), color = themeColor(R.attr.primaryLightColorText), style = utilityTextStyle(size = dimen(R.dimen.default_font_text_view)))
+            Text(stringResource(description), Modifier.alpha(.88f), color = themeColor(R.attr.primaryLightColorText), style = utilityTextStyle(size = dimen(R.dimen.default_font_text_view)))
         }
         OriginalRadioButton("bottom_sheet_orbot:$sourceId", radio.isChecked, if (radio.isClickable) ({ clickSheetRadio(radio) }) else null, Modifier.testTag("orbot_radio_$title").semantics { contentDescription = label; if (!radio.isClickable) disabled() },
             enabled = radio.isEnabled)
@@ -149,10 +149,10 @@ fun BackupRestoreSheetContent(b: BackupRestoreSheetState) {
                 BackupRow(b.brbsBackup, R.drawable.ic_backup, R.string.brbs_backup_title, R.string.brbs_backup_desc)
                 Spacer(Modifier.height(20.dp))
                 BackupRow(b.brbsRestore, R.drawable.ic_restore, R.string.brbs_restore_title, R.string.brbs_restore_desc)
-                Text(stringResource(R.string.brbs_backup_restore_desc), Modifier.fillMaxWidth().padding(top = 20.dp).alpha(.75f),
+                Text(stringResource(R.string.brbs_backup_restore_desc), Modifier.fillMaxWidth().padding(top = 20.dp).alpha(.88f),
                     color = themeColor(R.attr.primaryLightColorText), textAlign = TextAlign.Center, style = utilityTextStyle(size = dimen(R.dimen.default_font_text_view)))
                 SelectionContainer {
-                    Text(b.brbsAppVersion.text.toString(), Modifier.fillMaxWidth().alpha(.75f), textAlign = TextAlign.Center,
+                    Text(b.brbsAppVersion.text.toString(), Modifier.fillMaxWidth().alpha(.88f), textAlign = TextAlign.Center,
                         color = themeColor(android.R.attr.textColorPrimary), style = utilityTextStyle(size = dimen(R.dimen.default_font_text_view), family = "monospace"))
                 }
             }
@@ -213,7 +213,7 @@ fun ProxyCountriesSheetContent(b: ProxyCountriesSheetState) {
             itemsIndexed(b.rows) { _, conf ->
                 val checked = b.supportsCountryDetails && conf == selected
                 Row(Modifier.fillMaxWidth().testTag("country_row_$conf").padding(.5.dp).clickable(role = Role.RadioButton) { b.click(conf) }.semantics { this.selected = checked }, verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (b.supportsCountryDetails) b.flagFor(conf) else "", Modifier.padding(5.dp).size(40.dp).alpha(.75f), textAlign = TextAlign.Center,
+                    Text(if (b.supportsCountryDetails) b.flagFor(conf) else "", Modifier.padding(5.dp).size(40.dp).alpha(.88f), textAlign = TextAlign.Center,
                         style = utilityTextStyle(androidx.appcompat.R.style.TextAppearance_AppCompat_Headline, 26f))
                     Column(Modifier.weight(1f).padding(10.dp).padding(horizontal = 5.dp)) {
                         Text(if (b.supportsCountryDetails) conf else "", color = themeColor(R.attr.primaryTextColor), style = utilityTextStyle(size = dimen(R.dimen.large_font_text_view)))

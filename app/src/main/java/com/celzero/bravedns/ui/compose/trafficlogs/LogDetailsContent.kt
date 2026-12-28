@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.trafficlogs
@@ -89,7 +90,7 @@ internal fun logAnnotated(text: CharSequence): AnnotatedString {
 }
 @Composable private fun DetailLabel(label: Int, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(stringResource(label).uppercase(), Modifier.alpha(.55f), fontSize = logTextSize(R.dimen.mini_font_text_view), color = themeColor(R.attr.primaryLightColorText)); content()
+        Text(stringResource(label).uppercase(), Modifier.alpha(.88f), fontSize = logTextSize(R.dimen.mini_font_text_view), color = themeColor(R.attr.primaryLightColorText)); content()
     }
 }
 @Composable private fun ColumnScope.Handle() { Spacer(Modifier.height(10.dp)); Box(Modifier.align(Alignment.CenterHorizontally).size(60.dp, 3.dp).background(themeColor(R.attr.border))); Spacer(Modifier.height(34.dp)) }
@@ -136,7 +137,7 @@ internal fun logAnnotated(text: CharSequence): AnnotatedString {
         if (b.bsConnBlockedRule2HeaderLl.isVisible) DetailCard(Modifier.padding(bottom = 10.dp)) {
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.univ_firewall_rule_3), Modifier.weight(1f), fontSize = logTextSize(R.dimen.large_font_text_view)); OriginalSwitch("bottom_sheet_conn_track:bs_conn_unknown_app_check", b.bsConnUnknownAppCheck.isChecked, { b.bsConnUnknownAppCheck.performClick() }, enabled = b.bsConnUnknownAppCheck.isEnabled) }
         }
-        SelectionContainer { Text(b.connectionMessage.text?.toString().orEmpty(), Modifier.fillMaxWidth().then(if (b.connectionMessage.hasClickListener) Modifier.clickable { b.connectionMessage.performClick() } else Modifier).padding(top = 10.dp, start = 8.dp, end = 8.dp).alpha(.7f), fontSize = logTextSize(R.dimen.mini_font_text_view), textAlign = TextAlign.Center, color = themeColor(R.attr.primaryLightColorText)) }
+        SelectionContainer { Text(b.connectionMessage.text?.toString().orEmpty(), Modifier.fillMaxWidth().then(if (b.connectionMessage.hasClickListener) Modifier.clickable { b.connectionMessage.performClick() } else Modifier).padding(top = 10.dp, start = 8.dp, end = 8.dp).alpha(.88f), fontSize = logTextSize(R.dimen.mini_font_text_view), textAlign = TextAlign.Center, color = themeColor(R.attr.primaryLightColorText)) }
     }
     b.infoDialog?.let { LogInfoDialog(it) { b.infoDialog = null } }
 }
@@ -185,7 +186,7 @@ internal fun logAnnotated(text: CharSequence): AnnotatedString {
             RuleRow(b.bsdlRuleRowApp, b.bsdlRuleAppTitle.text?.toString()?.ifEmpty { null } ?: stringResource(R.string.bsdl_rule_scope_app_title), b.bsdlAppRuleState, b.bsdlAppRuleSwitch)
             RuleRow(b.bsdlRuleRowGlobal, stringResource(R.string.bsdl_rule_scope_global_title), b.bsdlGlobalRuleState, b.bsdlGlobalRuleSwitch)
         }
-        SelectionContainer { Text(b.dnsMessage.text?.toString().orEmpty(), Modifier.fillMaxWidth().then(if (b.dnsMessage.hasClickListener) Modifier.clickable { b.dnsMessage.performClick() } else Modifier).padding(top = 10.dp, start = 8.dp, end = 8.dp).alpha(.7f), fontSize = logTextSize(R.dimen.mini_font_text_view), textAlign = TextAlign.Center, maxLines = 5, color = themeColor(R.attr.primaryLightColorText)) }
+        SelectionContainer { Text(b.dnsMessage.text?.toString().orEmpty(), Modifier.fillMaxWidth().then(if (b.dnsMessage.hasClickListener) Modifier.clickable { b.dnsMessage.performClick() } else Modifier).padding(top = 10.dp, start = 8.dp, end = 8.dp).alpha(.88f), fontSize = logTextSize(R.dimen.mini_font_text_view), textAlign = TextAlign.Center, maxLines = 5, color = themeColor(R.attr.primaryLightColorText)) }
     }
     b.infoDialog?.let { LogInfoDialog(it) { b.infoDialog = null } }
 }

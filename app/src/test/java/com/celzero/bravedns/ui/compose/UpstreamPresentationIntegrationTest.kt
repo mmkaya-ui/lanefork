@@ -37,7 +37,7 @@ class UpstreamPresentationIntegrationTest {
         val state = HomePresentation(ctx)
         assertEquals(View.GONE, state.fhsProxyInactiveTxt.visibility)
         assertEquals(ctx.getText(R.string.hsf_proxy_off_indicator), state.fhsProxyInactiveTxt.text)
-        assertEquals(0.5f, state.fhsProxyInactiveTxt.alpha, 0f)
+        assertEquals(com.celzero.bravedns.ui.compose.home.OFF_ALPHA, state.fhsProxyInactiveTxt.alpha, 0f)
         state.fhsCardOtherProxyCount.text = "WireGuard"
         state.fhsCardOtherProxyCount.visibility = View.GONE
         state.fhsProxyHeaderSpace.visibility = View.GONE

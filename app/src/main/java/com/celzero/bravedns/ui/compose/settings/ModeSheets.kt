@@ -103,7 +103,7 @@ fun HomeModeContent(b: HomeModeState) {
             HomeModeRow("bs_home_screen_radio_firewall", b.bsHsFirewallRl, b.bsHomeScreenRadioFirewall, R.drawable.firewall_home_screen, R.string.app_mode_firewall, R.string.firewall_mode_info_explanation_new)
             HomeModeRow("bs_home_screen_radio_dns_firewall", b.bsHsDnsFirewallRl, b.bsHomeScreenRadioDnsFirewall, R.drawable.ic_dns_firewall, R.string.app_mode_dns_firewall, R.string.dns_firewall_mode_info_explanation_new)
             if (b.bsHomeScreenConnectedStatus.isVisible) SelectionContainer { Text(b.bsHomeScreenConnectedStatus.text.toString(), Modifier.fillMaxWidth().padding(5.dp), fontSize = 12.sp, textAlign = TextAlign.Center) }
-            if (b.bsHomeScreenAppUptime.isVisible) Text(b.bsHomeScreenAppUptime.text.toString(), Modifier.fillMaxWidth().padding(10.dp).alpha(.75f), fontSize = 10.sp, color = themeColor(R.attr.primaryTextColor), textAlign = TextAlign.Center)
+            if (b.bsHomeScreenAppUptime.isVisible) Text(b.bsHomeScreenAppUptime.text.toString(), Modifier.fillMaxWidth().padding(10.dp).alpha(.88f), fontSize = 10.sp, color = themeColor(R.attr.primaryTextColor), textAlign = TextAlign.Center)
         }
     }
 }

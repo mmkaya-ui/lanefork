@@ -37,7 +37,6 @@ class WgMainState(context: Context) : WgFormState() {
     }
     val wgWireguardDisclaimer = WgControlState(context, textSource = "activity_wireguard_main:wg_wireguard_disclaimer").apply {
         text = ""  // filled in once the DNS name is known
-        alpha = 0.7f
         textSizeSp = wgTextDimensionSp(context, R.dimen.default_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryLightColorText)
     }
@@ -175,7 +174,6 @@ class WgEditorState(context: Context) : WgFormState() {
     val dismissBtn = WgControlState(context, textSource = "activity_wg_config_editor:dismiss_btn").apply {
         applyTextAppearance(context, this, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
         text = context.getString(R.string.lbl_dismiss)
-        alpha = 0.7f
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
     }
     val saveTunnel = WgControlState(context, textSource = "activity_wg_config_editor:save_tunnel").apply {
@@ -216,7 +214,6 @@ class WgDetailState(context: Context) : WgFormState() {
     val configIdText = WgControlState(context, textSource = "activity_wg_detail:config_id_text").apply {
         maxLines = 1
         ellipsize = true
-        alpha = 0.7f
     }
     val statusText = WgControlState(context, textSource = "activity_wg_detail:status_text").apply {
         textStyle = 2
@@ -509,13 +506,12 @@ class WgPeerState(context: Context) : WgFormState() {
     val customDialogDismissButton = WgControlState(context).apply {
         applyTextAppearance(context, this, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
         text = context.getString(R.string.lbl_dismiss)
-        alpha = 0.7f
-        textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
+        textColor = UIUtils.fetchColor(context, com.google.android.material.R.attr.colorOnPrimary)
     }
     val customDialogOkButton = WgControlState(context).apply {
         applyTextAppearance(context, this, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
         text = context.getString(R.string.lbl_save)
-        textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
+        textColor = UIUtils.fetchColor(context, com.google.android.material.R.attr.colorOnPrimary)
     }
     val customDialogOkProgress = WgControlState(context).apply {
         visibility = View.GONE
@@ -539,7 +535,6 @@ class WgSsidState(context: Context) : WgFormState() {
     val emptyStateView = WgControlState(context, textSource = "dialog_wg_ssid:emptyStateView").apply {
         text = context.getString(R.string.country_ssid_empty_state)
         visibility = View.VISIBLE
-        alpha = 0.6f
         textSizeSp = 14f
         textColor = UIUtils.fetchColor(context, R.attr.primaryLightColorText)
     }
@@ -672,7 +667,6 @@ class WgConfigRowState(context: Context) : WgFormState() {
     var line by mutableStateOf<String?>(null)
     val interfaceIdText = WgControlState(context, textSource = "list_item_wg_general_interface:interface_id_text").apply {
         maxLength = 5
-        alpha = 0.7f
     }
     val interfaceNameText = WgControlState(context, textSource = "list_item_wg_general_interface:interface_name_text").apply {
         maxLines = 1
@@ -686,7 +680,7 @@ class WgConfigRowState(context: Context) : WgFormState() {
         text = context.getString(R.string.settings_ip_text_ipv4)
         visibility = View.GONE
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -696,7 +690,7 @@ class WgConfigRowState(context: Context) : WgFormState() {
         text = context.getString(R.string.settings_ip_text_ipv6)
         visibility = View.GONE
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -706,7 +700,7 @@ class WgConfigRowState(context: Context) : WgFormState() {
         text = context.getString(R.string.lbl_split)
         visibility = View.GONE
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -716,7 +710,7 @@ class WgConfigRowState(context: Context) : WgFormState() {
         text = context.getString(R.string.lbl_amnezia)
         visibility = View.GONE
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -726,7 +720,7 @@ class WgConfigRowState(context: Context) : WgFormState() {
         text = context.getString(R.string.lbl_hopping)
         visibility = View.GONE
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -736,7 +730,7 @@ class WgConfigRowState(context: Context) : WgFormState() {
         text = context.getString(R.string.lbl_hop)
         visibility = View.GONE
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -745,7 +739,7 @@ class WgConfigRowState(context: Context) : WgFormState() {
     val chipProperties = WgControlState(context, textSource = "list_item_wg_general_interface:chip_properties").apply {
         visibility = View.GONE
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -803,7 +797,6 @@ class WgOneConfigRowState(context: Context) : WgFormState() {
     var line by mutableStateOf<String?>(null)
     val interfaceIdText = WgControlState(context, textSource = "list_item_wg_one_interface:interface_id_text").apply {
         maxLength = 5
-        alpha = 0.7f
     }
     val interfaceNameText = WgControlState(context, textSource = "list_item_wg_one_interface:interface_name_text").apply {
         maxLines = 1
@@ -816,7 +809,7 @@ class WgOneConfigRowState(context: Context) : WgFormState() {
     val protocolInfoChipIpv4 = WgControlState(context, textSource = "list_item_wg_one_interface:protocol_info_chip_ipv4").apply {
         text = context.getString(R.string.settings_ip_text_ipv4)
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -825,7 +818,7 @@ class WgOneConfigRowState(context: Context) : WgFormState() {
     val protocolInfoChipIpv6 = WgControlState(context, textSource = "list_item_wg_one_interface:protocol_info_chip_ipv6").apply {
         text = context.getString(R.string.settings_ip_text_ipv6)
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -834,7 +827,7 @@ class WgOneConfigRowState(context: Context) : WgFormState() {
     val chipSplitTunnel = WgControlState(context, textSource = "list_item_wg_one_interface:chip_split_tunnel").apply {
         text = context.getString(R.string.lbl_split)
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -969,7 +962,7 @@ class WgHopRowState(context: Context) : WgFormState() {
         text = context.getString(R.string.settings_ip_text_ipv4)
         visibility = View.GONE
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -979,7 +972,7 @@ class WgHopRowState(context: Context) : WgFormState() {
         text = context.getString(R.string.settings_ip_text_ipv6)
         visibility = View.GONE
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -989,7 +982,7 @@ class WgHopRowState(context: Context) : WgFormState() {
         text = context.getString(R.string.lbl_split)
         visibility = View.GONE
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -999,7 +992,7 @@ class WgHopRowState(context: Context) : WgFormState() {
         text = context.getString(R.string.lbl_amnezia)
         visibility = View.GONE
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -1009,7 +1002,7 @@ class WgHopRowState(context: Context) : WgFormState() {
         text = context.getString(R.string.lbl_hopping)
         visibility = View.GONE
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -1019,7 +1012,7 @@ class WgHopRowState(context: Context) : WgFormState() {
         text = context.getString(R.string.cd_dns_crypt_relay_heading)
         visibility = View.GONE
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)
@@ -1029,7 +1022,7 @@ class WgHopRowState(context: Context) : WgFormState() {
         text = context.getString(R.string.settings_ip_text_ipv4)
         visibility = View.GONE
         isChecked = true
-        alpha = 0.8f
+        alpha = 0.88f
         textSizeSp = wgTextDimensionSp(context, R.dimen.small_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         backgroundColor = UIUtils.fetchColor(context, R.attr.homeScreenBtnBackground)

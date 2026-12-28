@@ -78,11 +78,11 @@ fun AboutContent(b: AboutState) {
 internal fun AboutHeader(b: AboutState) {
     Column(Modifier.padding(15.dp)) {
         Text(if (b.fhsTitleRethink.isAllCaps) b.fhsTitleRethink.text.toString().uppercase() else b.fhsTitleRethink.text.toString(),
-            Modifier.fillMaxWidth().alpha(.5f).clickable { b.fhsTitleRethink.performClick() }
+            Modifier.fillMaxWidth().alpha(.88f).clickable { b.fhsTitleRethink.performClick() }
                 .padding(horizontal = 7.dp).testTag("about.title"),
             style = utilityTextStyle(appearance = R.style.TextAppearance_Heading_HomeScreen),
             color = themeColor(R.attr.colorOnSurface))
-        Text(stringResource(R.string.about_multi_tagline), Modifier.alpha(.5f).padding(horizontal = 10.dp),
+        Text(stringResource(R.string.about_multi_tagline), Modifier.alpha(.88f).padding(horizontal = 10.dp),
             style = utilityTextStyle(appearance = R.style.TextAppearance_SubHeading_HomeScreen),
             color = themeColor(R.attr.colorOnSurface))
     }
@@ -184,11 +184,11 @@ private fun AboutFooter(b: AboutState) {
     Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, themeColor(R.attr.colorSurfaceContainer).copy(alpha = .55f), Color.Transparent)))
         .padding(top = 36.dp, bottom = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         SelectionContainer {
-            Text(b.aboutAppVersion.text.toString(), Modifier.fillMaxWidth().padding(top = 28.dp, start = 16.dp, end = 16.dp).alpha(.75f),
+            Text(b.aboutAppVersion.text.toString(), Modifier.fillMaxWidth().padding(top = 28.dp, start = 16.dp, end = 16.dp).alpha(.88f),
                 color = themeColor(R.attr.primaryLightColorText),
                 style = utilityTextStyle(size = utilityDimensionSp(LocalContext.current, R.dimen.small_font_text_view), family = "monospace", lineExtraDp = 4f), textAlign = TextAlign.Center)
         }
-        Text(b.aboutLicense.text.toString(), Modifier.fillMaxWidth().padding(horizontal = 16.dp).alpha(.75f).clickable { b.aboutLicense.performClick() }.padding(top = 8.dp),
+        Text(b.aboutLicense.text.toString(), Modifier.fillMaxWidth().padding(horizontal = 16.dp).alpha(.88f).clickable { b.aboutLicense.performClick() }.padding(top = 8.dp),
             style = utilityTextStyle(size = utilityDimensionSp(LocalContext.current, R.dimen.small_font_text_view), family = "monospace"), color = themeColor(R.attr.primaryLightColorText), textAlign = TextAlign.Center)
     }
 }

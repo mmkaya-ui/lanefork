@@ -316,7 +316,7 @@ private fun AppsMetricGrid(b: HomePresentation, modifier: Modifier, verticalGap:
 
 @Composable
 private fun AppsArrow() {
-    Text("›", Modifier.padding(start = 10.dp).alpha(.8f), color = themeColor(R.attr.primaryLightColorText), style = utilityTextStyle(size = 20f))
+    Text("›", Modifier.padding(start = 10.dp).alpha(.88f), color = themeColor(R.attr.primaryLightColorText), style = utilityTextStyle(size = 20f))
 }
 
 @Composable
@@ -397,7 +397,7 @@ private fun ActivityPage(page: HomeLogsPage) {
         }
         if (page.fhsLogsHourAxis.isVisible) Row(Modifier.fillMaxWidth().padding(top = 16.dp)) {
             listOf(page.fhsLogsHourStart, page.fhsLogsHourStartPlus6, page.fhsLogsHourStartPlus12, page.fhsLogsHourStartPlus18).forEach { HomeText(it, Modifier.weight(1f)) }
-            Text("now", color = themeColor(R.attr.primaryLightColorText).copy(alpha = .55f), fontSize = 10.sp)
+            Text("now", color = themeColor(R.attr.primaryLightColorText).copy(alpha = .88f), fontSize = 10.sp)
         }
         if (page.fhsLogsGrid.isVisible) HomeHeatmapCanvas(page.fhsLogsGrid)
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

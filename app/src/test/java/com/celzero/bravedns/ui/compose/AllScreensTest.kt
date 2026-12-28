@@ -10,10 +10,11 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.view.View
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -21,9 +22,13 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
@@ -31,6 +36,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import androidx.core.graphics.ColorUtils
 import com.celzero.bravedns.service.BlocklistCatalog
 import com.celzero.bravedns.service.Blocklists
 import com.celzero.bravedns.service.GuestShare
@@ -40,6 +46,7 @@ import com.celzero.bravedns.service.SimpleMode
 import com.celzero.bravedns.ui.compose.about.*
 import com.celzero.bravedns.ui.compose.dns.*
 import com.celzero.bravedns.ui.compose.dnssettings.*
+import com.celzero.bravedns.ui.compose.home.OFF_ALPHA
 import com.celzero.bravedns.ui.compose.lines.RouteMapContent
 import com.celzero.bravedns.ui.compose.networksettings.*
 import com.celzero.bravedns.ui.compose.networksheets.*
@@ -59,7 +66,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Every screen that can be drawn on its own, on a small phone with large text: no broken words, no empty placeholders. */
+/** Every screen that can be drawn on its own, on a small phone with large text: no broken words, no empty placeholders, and text that can be read in every theme. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AllScreensTest {
@@ -117,12 +124,25 @@ class AllScreensTest {
             "network" to { NetworkSettingsScreen(TunnelSettingsState(c).layout) },
             "app-details" to { com.celzero.bravedns.ui.compose.appdetails.AppDetailsContent(com.celzero.bravedns.ui.compose.appdetails.AppDetailsState()) },
             "home" to { com.celzero.bravedns.ui.compose.home.HomeContent(com.celzero.bravedns.ui.compose.home.HomePresentation(c)) },
+            "home-off" to { com.celzero.bravedns.ui.compose.home.HomeContent(homeOff(c)) },
             "log-interval" to { com.celzero.bravedns.ui.compose.home.LogIntervalContent(com.celzero.bravedns.ui.compose.home.LogIntervalPresentation(c)) },
             "report-files" to { BugReportFilesContent(BugReportFilesState(c)) },
             "countries" to { ProxyCountriesSheetContent(ProxyCountriesSheetState(c)) },
             "vpn-wifi" to { WgSsidContent(WgSsidState(c), null) },
             "welcome" to { WelcomeScreen(WelcomeUiState(), {}, {}) },
         )
+    }
+
+    /** The home screen before the VPN is started, where most of it is faded. */
+    private fun homeOff(c: Context) = com.celzero.bravedns.ui.compose.home.HomePresentation(c).apply {
+        fhsFirewallBadgesRow.alpha = OFF_ALPHA
+        fhsCardAssist.text = "Firewall"
+        fhsCardAssist.alpha = OFF_ALPHA
+        fhsCardDnsConnectedDns.text = "DNS · off"
+        fhsCardDnsConnectedDns.alpha = OFF_ALPHA
+        fhsProxyInactiveTxt.visibility = View.VISIBLE
+        fhsCardAllowedApps.text = "Firewall · off"
+        fhsCardAllowedApps.alpha = OFF_ALPHA
     }
 
     @Test @Config(sdk = [35], application = Application::class, qualifiers = "en-rUS-w360dp-h2600dp-xhdpi")
@@ -134,13 +154,23 @@ class AllScreensTest {
     @Test @Config(sdk = [35], application = Application::class, qualifiers = "tr-rTR-w360dp-h2600dp-xhdpi")
     fun `turkish, small phone and large text`() = check("tr-large", 1.3f, Themes.TRUE_BLACK)
 
+    @Test @Config(sdk = [35], application = Application::class, qualifiers = "en-rUS-w360dp-h2600dp-xhdpi")
+    fun `english, light plus`() = check("en-light-plus", 1f, Themes.LIGHT_PLUS)
+
+    @Test @Config(sdk = [35], application = Application::class, qualifiers = "en-rUS-w360dp-h2600dp-xhdpi")
+    fun `english, dark plus`() = check("en-dark-plus", 1f, Themes.DARK_PLUS)
+
+    @Test @Config(sdk = [35], application = Application::class, qualifiers = "en-rUS-w360dp-h2600dp-xhdpi")
+    fun `english, dark frost`() = check("en-dark-frost", 1f, Themes.DARK_FROST)
+
     private fun check(name: String, scale: Float, theme: Themes) {
         compose.activity.setTheme(Themes.getTheme(theme.id))
         val all = screens(compose.activity)
         var shown by mutableStateOf(all.keys.first())
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
-                RethinkTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { key(shown) { all.getValue(shown)() } } }
+                // no Surface here: it would set a text colour that the real screens do not get
+                RethinkTheme { Box(Modifier.fillMaxSize().background(if (theme == Themes.DARK_FROST) Color(0xFF101214) else MaterialTheme.colorScheme.background)) { key(shown) { all.getValue(shown)() } } }
             }
         }
         val wrong = mutableListOf<String>()
@@ -148,15 +178,37 @@ class AllScreensTest {
             compose.runOnIdle { shown = screen }
             compose.waitForIdle()
             val texts = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true).fetchSemanticsNodes()
+            val picture = compose.onRoot().captureToImage().asAndroidBitmap()
             for (node in texts) {
                 val layouts = mutableListOf<TextLayoutResult>()
                 node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
                 for (l in layouts) problem(l)?.let { wrong += "$screen: $it" }
+                val text = layouts.firstOrNull()?.layoutInput?.text?.text.orEmpty()
+                if (text.any { it.isLetterOrDigit() } && !disabled(node) && node.boundsInRoot.height >= node.size.height * 0.9f) {
+                    val contrast = contrast(picture, node.boundsInRoot)
+                    if (contrast < READABLE) wrong += "$screen: \"${text.take(40)}\" is hard to read, contrast ${"%.1f".format(contrast)}"
+                }
             }
             val f = File("build/reports/screens/all/$name-$screen.png").apply { parentFile!!.mkdirs() }
-            f.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+            f.outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
         assertEquals(wrong.joinToString("\n"), 0, wrong.size)
+    }
+
+    private fun disabled(node: SemanticsNode): Boolean =
+        generateSequence(node) { it.parent }.any { it.config.contains(SemanticsProperties.Disabled) }
+
+    /** The strongest contrast in this part of the picture against its most common colour, as WCAG counts it. */
+    private fun contrast(picture: Bitmap, bounds: Rect): Double {
+        val left = bounds.left.toInt().coerceIn(0, picture.width)
+        val top = bounds.top.toInt().coerceIn(0, picture.height)
+        val width = bounds.right.toInt().coerceAtMost(picture.width) - left
+        val height = bounds.bottom.toInt().coerceAtMost(picture.height) - top
+        if (width <= 0 || height <= 0) return Double.MAX_VALUE // scrolled away
+        val pixels = IntArray(width * height).also { picture.getPixels(it, 0, width, left, top, width, height) }
+        val counts = pixels.toList().groupingBy { it }.eachCount()
+        val ground = ColorUtils.setAlphaComponent(counts.maxBy { it.value }.key, 255)
+        return counts.keys.maxOf { ColorUtils.calculateContrast(ColorUtils.setAlphaComponent(it, 255), ground) }
     }
 
     private fun problem(l: TextLayoutResult): String? {
@@ -167,5 +219,10 @@ class AllScreensTest {
             if (end in 1 until text.length && text[end - 1].isLetter() && text[end].isLetter()) return "word broken in \"${text.take(80)}\" at $end"
         }
         return null
+    }
+
+    private companion object {
+        /** What WCAG 2 asks of text at level AA. */
+        const val READABLE = 4.5
     }
 }

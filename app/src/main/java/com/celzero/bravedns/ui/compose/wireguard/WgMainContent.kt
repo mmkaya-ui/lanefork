@@ -53,7 +53,7 @@ import com.celzero.bravedns.R
                         // the button hides its label from screen readers
                         modifier = Modifier.semantics { contentDescription = node.text.toString() },
                         containerColor = if (node === b.deleteAllFab) colorResource(R.color.accentBadLight) else themeColor(R.attr.chipColorBgNormal),
-                        contentColor = themeColor(R.attr.primaryTextColor),
+                        contentColor = if (node === b.deleteAllFab) Color.White else themeColor(R.attr.primaryTextColor),
                         icon = {
                             // XML uses transparent ADD tint, which preserves the drawable's own colors.
                             utilityImage(when (node) { b.deleteAllFab -> android.R.drawable.ic_menu_delete; b.qrCodeFab -> R.drawable.ic_qr_code_scanner; b.importFab -> R.drawable.ic_import_conf; b.pasteFab -> R.drawable.ic_copy; b.shareFab -> R.drawable.ic_share; b.providerFab -> R.drawable.ic_vpn; else -> R.drawable.ic_add }, Modifier.size(24.dp))

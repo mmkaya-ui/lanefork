@@ -325,7 +325,7 @@ class HomeScreenFragment : Fragment() {
         // Inactive-state emphasis: card headlines shrink and dim when their
         // feature is off, so "off" hints never compete with live status values
         private const val INACTIVE_TEXT_SCALE = 0.6f
-        private const val INACTIVE_ELEMENT_ALPHA = 0.45f
+        private const val INACTIVE_ELEMENT_ALPHA = com.celzero.bravedns.ui.compose.home.OFF_ALPHA
 
         // Monochrome proxy-health scheme (plain proxies): one neutral hue
         // with stepped alpha per state — active stays fully opaque, idle and
@@ -340,7 +340,7 @@ class HomeScreenFragment : Fragment() {
         // Blocklist-count suffix on the DNS card: rendered smaller and lighter
         // than the resolver name so it never competes with it
         private const val BLOCKLIST_COUNT_SUFFIX_SCALE = 0.8f
-        private const val BLOCKLIST_COUNT_SUFFIX_ALPHA = 153  // 0.6
+        private const val BLOCKLIST_COUNT_SUFFIX_ALPHA = 204  // 0.8
 
         // activity grid intensity levels (empty + 4 logarithmic levels)
         private const val HEATMAP_INTENSITY_LEVELS = 5
@@ -353,7 +353,7 @@ class HomeScreenFragment : Fragment() {
 
         // alpha of the unselected allowed/blocked header block; the block
         // matching the active toggle mode renders at full opacity
-        private const val LOGS_HEADER_UNSELECTED_ALPHA = 0.7f
+        private const val LOGS_HEADER_UNSELECTED_ALPHA = 0.8f
 
         // top-apps histogram page of the logs card
         private const val TOP_APPS_COUNT = 20
@@ -1355,7 +1355,8 @@ class HomeScreenFragment : Fragment() {
         )
         b.fhsProxyBarStopped.setBackgroundColor(stopped)
         b.fhsProxyDotStopped.backgroundTintList = ColorStateList.valueOf(stopped)
-        b.fhsProxyStoppedCount.setTextColor(stopped)
+        // the dot and the bar are faded, the number has to stay readable
+        b.fhsProxyStoppedCount.setTextColor(UIUtils.fetchColor(ctx, R.attr.primaryLightColorText))
         if (colored) {
             val good = UIUtils.fetchColor(ctx, R.attr.accentGood)
             val warning = UIUtils.fetchColor(ctx, R.attr.accentWarning)
@@ -1384,8 +1385,8 @@ class HomeScreenFragment : Fragment() {
             b.fhsProxyDotIdle.backgroundTintList = ColorStateList.valueOf(idle)
             b.fhsProxyDotFailing.backgroundTintList = ColorStateList.valueOf(failing)
             b.fhsProxyLiveCount.setTextColor(active)
-            b.fhsProxyIdleCount.setTextColor(idle)
-            b.fhsProxyFailingCount.setTextColor(failing)
+            b.fhsProxyIdleCount.setTextColor(hue)
+            b.fhsProxyFailingCount.setTextColor(hue)
         }
     }
 
@@ -2103,7 +2104,7 @@ class HomeScreenFragment : Fragment() {
         b.assistOverflow = null
         b.fhsCardAssist.text = getString(R.string.firewall_mode_info_title)
         b.fhsCardAssist.textColor = null
-        b.fhsCardAssist.alpha = if (status == R.string.bubble_empty_state_title) 1f else 0.7f
+        b.fhsCardAssist.alpha = if (status == R.string.bubble_empty_state_title) 1f else INACTIVE_ELEMENT_ALPHA
         b.fhsCardAssist.contentDescription = getString(
             R.string.two_argument_comma, getString(R.string.firewall_bubble_title), getString(status)
         )
@@ -2325,7 +2326,7 @@ class HomeScreenFragment : Fragment() {
 
         // subtle, low-emphasis hint instead of the oversized legacy label
         b.fhsCardDnsConnectedDns.text = getString(R.string.hsf_dns_mode_off_indicator)
-        b.fhsCardDnsConnectedDns.alpha = 0.75f
+        b.fhsCardDnsConnectedDns.alpha = INACTIVE_ELEMENT_ALPHA
         b.fhsCardDnsLatency.visibility = View.GONE
     }
 
@@ -3575,8 +3576,7 @@ class HomeScreenFragment : Fragment() {
     private fun HomeNode.applyLowEmphasis(activeSizePx: Float) {
         if (activeSizePx <= 0f) return
         setTextSize(TypedValue.COMPLEX_UNIT_PX, activeSizePx * INACTIVE_TEXT_SCALE)
-        // higher alpha in light mode for readability
-        alpha = if (isLightTheme()) 0.7f else INACTIVE_ELEMENT_ALPHA
+        alpha = INACTIVE_ELEMENT_ALPHA
     }
 
     private fun isLightTheme(): Boolean {

@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.home
 
@@ -10,6 +11,9 @@ import com.celzero.bravedns.R
 import com.celzero.bravedns.service.LogActivityInterval
 import com.celzero.bravedns.ui.custom.AppHistogramView
 import com.celzero.bravedns.util.UIUtils
+
+/** How far text fades for a part that is off: quieter, but still easy to read in every theme. */
+const val OFF_ALPHA = 0.88f
 
 /** Observable presentation only. No Android Views, controller calls, or persistent policy. */
 open class HomeNode(val context: Context, val id: Int = 0) {
@@ -184,7 +188,7 @@ class HomePresentation(val context: Context) {
     val fhsProxyInactiveTxt = HomeNode(context).apply {
         text = context.getText(R.string.hsf_proxy_off_indicator)
         visibility = View.GONE
-        alpha = 0.5f
+        alpha = OFF_ALPHA
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryTextColor))
     }
     val fhsProxyHealthContainer = HomeNode(context, R.id.fhs_proxy_health_container).apply {
@@ -248,7 +252,7 @@ class HomePresentation(val context: Context) {
     val fhsLogsDisabledTxt = HomeNode(context, R.id.fhs_logs_disabled_txt).apply {
         textSize = context.resources.getDimension(R.dimen.small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.8f
+        alpha = 0.88f
     }
     val fhsLogsEnableChip = HomeNode(context, R.id.fhs_logs_enable_chip).apply {
         text = context.getString(R.string.lbl_enable)
@@ -274,14 +278,14 @@ class HomePresentation(val context: Context) {
     val fhsCardAppsAllApps = HomeNode(context, R.id.fhs_card_apps_all_apps).apply {
         textSize = context.resources.getDimension(R.dimen.large_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.8f
+        alpha = 0.88f
         monospace = true
     }
     val fhsAppsLabel = HomeNode(context, R.id.fhs_apps_label).apply {
         text = context.getString(R.string.apps_info_title)
         textSize = context.resources.getDimension(R.dimen.default_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.8f
+        alpha = 0.88f
         allCaps = true
     }
     val fhsAppsFlow = HomeNode(context, R.id.fhs_apps_flow).apply {
@@ -289,32 +293,32 @@ class HomePresentation(val context: Context) {
     val fhsCardAppsBlockedCount = HomeNode(context, R.id.fhs_card_apps_blocked_count).apply {
         textSize = context.resources.getDimension(R.dimen.small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.8f
+        alpha = 0.88f
         allCaps = true
     }
     val fhsCardAppsIsolatedCount = HomeNode(context, R.id.fhs_card_apps_isolated_count).apply {
         textSize = context.resources.getDimension(R.dimen.small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.8f
+        alpha = 0.88f
         allCaps = true
     }
     val fhsCardAppsBypassedCount = HomeNode(context, R.id.fhs_card_apps_bypassed_count).apply {
         textSize = context.resources.getDimension(R.dimen.small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.8f
+        alpha = 0.88f
         allCaps = true
     }
     val fhsCardAppsExcludedCount = HomeNode(context, R.id.fhs_card_apps_excluded_count).apply {
         textSize = context.resources.getDimension(R.dimen.small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.8f
+        alpha = 0.88f
         allCaps = true
     }
     val fhsAppsArrow = HomeNode(context, R.id.fhs_apps_arrow).apply {
         text = "›"
         textSize = 20f * context.resources.displayMetrics.scaledDensity
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.8f
+        alpha = 0.88f
     }
     val fhsControlCluster = HomeNode(context, R.id.fhs_control_cluster).apply {
     }
@@ -350,7 +354,7 @@ class HomeLogsPage(val context: Context) {
         text = context.getString(R.string.lbl_allowed)
         textSize = context.resources.getDimension(R.dimen.small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.8f
+        alpha = 0.88f
         allCaps = true
     }
     val fhsLogsBlockedHeader = HomeNode(context, R.id.fhs_logs_blocked_header).apply {
@@ -364,7 +368,7 @@ class HomeLogsPage(val context: Context) {
         text = context.getString(R.string.lbl_blocked)
         textSize = context.resources.getDimension(R.dimen.small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.8f
+        alpha = 0.88f
         allCaps = true
     }
     val fhsLogsToggleGroup = HomeToggleGroup(context, R.id.fhs_logs_toggle_group).apply {
@@ -384,28 +388,28 @@ class HomeLogsPage(val context: Context) {
         text = "24"
         textSize = context.resources.getDimension(R.dimen.extra_small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.55f
+        alpha = 0.88f
         monospace = true
     }
     val fhsLogsHourStartPlus6 = HomeNode(context, R.id.fhs_logs_hour_start_plus_6).apply {
         text = "18"
         textSize = context.resources.getDimension(R.dimen.extra_small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.55f
+        alpha = 0.88f
         monospace = true
     }
     val fhsLogsHourStartPlus12 = HomeNode(context, R.id.fhs_logs_hour_start_plus_12).apply {
         text = "12"
         textSize = context.resources.getDimension(R.dimen.extra_small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.55f
+        alpha = 0.88f
         monospace = true
     }
     val fhsLogsHourStartPlus18 = HomeNode(context, R.id.fhs_logs_hour_start_plus_18).apply {
         text = "6"
         textSize = context.resources.getDimension(R.dimen.extra_small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.55f
+        alpha = 0.88f
         monospace = true
     }
     val fhsLogsGrid = HomeHeatmap(context, R.id.fhs_logs_grid).apply {
@@ -414,7 +418,7 @@ class HomeLogsPage(val context: Context) {
         text = context.getString(R.string.logs_card_heatmap_window)
         textSize = context.resources.getDimension(R.dimen.small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.8f
+        alpha = 0.88f
         allCaps = true
     }
     val fhsLogsLegend = HomeNode(context, R.id.fhs_logs_legend).apply {
@@ -442,7 +446,7 @@ class HomeTopAppsPage(val context: Context) {
     val fhsTopAppsUploadLabel = HomeNode(context, R.id.fhs_top_apps_wifi_label).apply {
         textSize = context.resources.getDimension(R.dimen.small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.8f
+        alpha = 0.88f
         allCaps = true
     }
     val fhsTopAppsDownloadHeader = HomeNode(context, R.id.fhs_top_apps_mobile_header).apply {
@@ -455,7 +459,7 @@ class HomeTopAppsPage(val context: Context) {
     val fhsTopAppsDownloadLabel = HomeNode(context, R.id.fhs_top_apps_mobile_label).apply {
         textSize = context.resources.getDimension(R.dimen.small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.8f
+        alpha = 0.88f
         allCaps = true
     }
     val fhsTopAppsToggleGroup = HomeToggleGroup(context, R.id.fhs_top_apps_toggle_group).apply {
@@ -484,7 +488,7 @@ class HomeTopAppsPage(val context: Context) {
         text = context.getString(R.string.logs_card_heatmap_window)
         textSize = context.resources.getDimension(R.dimen.small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.8f
+        alpha = 0.88f
         allCaps = true
     }
     val fhsTopAppsLegend = HomeNode(context, R.id.fhs_top_apps_legend).apply {

@@ -1,13 +1,16 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose
 
 import com.celzero.bravedns.ui.compose.resources.obtainOrderedStyledAttributes
 
 import androidx.annotation.AttrRes
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -67,8 +70,10 @@ fun RethinkTheme(content: @Composable () -> Unit) {
             surfaceContainerLowest = themeColor(R.attr.colorSurfaceContainerLowest),
         ),
         typography = rethinkTypography(),
-        content = content,
-    )
+    ) {
+        // without this, text that is on no Surface is black in the dark themes too
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground, content = content)
+    }
 }
 
 /** Resolve the existing Android TextAppearance values, including font-relative spacing.

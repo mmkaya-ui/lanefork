@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.trafficlogs
@@ -53,7 +54,7 @@ internal fun consoleLevelColorAttribute(message: String) = when (message.firstOr
     val size = logTextSize(R.dimen.default_font_text_view)
     Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 5.dp, top = 5.5.dp, bottom = 5.5.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(if (DEBUG && log.message.isNotEmpty()) "${kotlin.math.abs(log.id)}\n$timestamp" else timestamp, fontFamily = logFont("serif-monospace"), fontSize = size, color = themeColor(R.attr.primaryLightColorText))
-        SelectionContainer(Modifier.weight(1f).padding(start = 10.dp).alpha(.8f)) { Text(log.message, maxLines = 10, overflow = TextOverflow.Ellipsis, fontSize = size, color = themeColor(consoleLevelColorAttribute(log.message))) }
+        SelectionContainer(Modifier.weight(1f).padding(start = 10.dp).alpha(.88f)) { Text(log.message, maxLines = 10, overflow = TextOverflow.Ellipsis, fontSize = size, color = themeColor(consoleLevelColorAttribute(log.message))) }
     }
 }
 @Composable fun ConsoleLogsScreen(b: ConsoleLogsState, presenter: LogPagingPresenter<ConsoleLog>, onLevel: (Int) -> Unit, onFileTrace: (Boolean) -> Unit) {

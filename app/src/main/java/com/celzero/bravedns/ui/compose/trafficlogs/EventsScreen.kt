@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.trafficlogs
@@ -87,7 +88,7 @@ internal val LogAccelerateDecelerate = Easing { fraction -> ((kotlin.math.cos((f
             LogAction(R.drawable.ic_delete, stringResource(R.string.lbl_delete), onDelete)
         })
         LogList(state.logs, presenter, Modifier.weight(1f), timestamp = { it.timestamp }, thumbColorAttribute = R.attr.homeScreenHeaderTextColor, empty = {
-            Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) { Icon(painterResource(R.drawable.ic_event_note), null, Modifier.size(120.dp).alpha(.5f), tint = themeColor(R.attr.homeScreenHeaderTextColor)); Text(stringResource(R.string.no_events_recorded), Modifier.padding(top = 16.dp), style = MaterialTheme.typography.headlineSmall); Text(stringResource(R.string.no_events_desc), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium) }
+            Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) { Icon(painterResource(R.drawable.ic_event_note), null, Modifier.size(120.dp).alpha(.88f), tint = themeColor(R.attr.homeScreenHeaderTextColor)); Text(stringResource(R.string.no_events_recorded), Modifier.padding(top = 16.dp), style = MaterialTheme.typography.headlineSmall); Text(stringResource(R.string.no_events_desc), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium) }
         })
     }
 }

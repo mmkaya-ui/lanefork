@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.statistics
 
@@ -38,7 +39,7 @@ internal fun PagedStatisticsScreen(title: String, subtitle: String?, empty: Bool
     Surface {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(Modifier.fillMaxWidth().padding(15.dp)) {
-                Text(stringResource(R.string.app_name_small_case).uppercase(LocalLocale.current.platformLocale), Modifier.alpha(.5f).padding(horizontal = 7.dp), color = themeColor(R.attr.colorOnSurface), style = utilityTextStyle(appearance = R.style.TextAppearance_Heading_HomeScreen))
+                Text(stringResource(R.string.app_name_small_case).uppercase(LocalLocale.current.platformLocale), Modifier.alpha(.88f).padding(horizontal = 7.dp), color = themeColor(R.attr.colorOnSurface), style = utilityTextStyle(appearance = R.style.TextAppearance_Heading_HomeScreen))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     if (selectableTitle) {
                         // Domain connection headings were selectable in the original TextView.

@@ -66,10 +66,10 @@ fun ConfigureMenuContent(b: ConfigureMenuState) {
                 val title = b.fhsTitleRethink.text.toString()
                 val locale = LocalLocale.current.platformLocale
                 Text(if (b.fhsTitleRethink.isAllCaps) title.uppercase(locale) else title,
-                    Modifier.fillMaxWidth().alpha(.55f).semantics { heading() }, fontSize = 24.sp, letterSpacing = 6.sp,
+                    Modifier.fillMaxWidth().alpha(.88f).semantics { heading() }, fontSize = 24.sp, letterSpacing = 6.sp,
                     fontFamily = FontFamily(Typeface.create("sans-serif-smallcaps", Typeface.NORMAL)), fontWeight = FontWeight.Medium,
                     color = themeColor(R.attr.colorOnSurface))
-                Text(stringResource(R.string.settings_title_desc), Modifier.fillMaxWidth().padding(top = 2.dp).alpha(.45f),
+                Text(stringResource(R.string.settings_title_desc), Modifier.fillMaxWidth().padding(top = 2.dp).alpha(.88f),
                     style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp), color = themeColor(R.attr.colorOnSurface))
             }
             ConfigureGroup(R.string.fs_configure_category_protection) {

@@ -95,7 +95,7 @@ fun UniversalFirewallContent(b: UniversalFirewallState) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(bottom = 5.dp)) {
             Text(stringResource(R.string.firewall_act_universal_tab), Modifier.padding(start = 45.dp, top = 15.dp, bottom = 10.dp).semantics { heading() },
                 style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            Text(stringResource(R.string.universal_firewall_explanation), Modifier.padding(horizontal = 2.dp).padding(10.dp).alpha(.7f),
+            Text(stringResource(R.string.universal_firewall_explanation), Modifier.padding(horizontal = 2.dp).padding(10.dp).alpha(.88f),
                 color = themeColor(R.attr.primaryLightColorText), fontSize = 12.sp)
             UniversalRuleRow("firewall_all_apps_check", stringResource(R.string.univ_firewall_rule_1), R.drawable.ic_device_lock, b.firewallAllAppsTxt, b.firewallAllAppsCheck, b.firewallDeviceLockedRl, b.firewallDeviceLockedStats, b.deviceLockedProgress, b.firewallDeviceLockedShimmerLayout)
             UniversalRuleRow("firewall_background_mode_check", stringResource(R.string.univ_firewall_rule_2), R.drawable.ic_foreground, b.firewallBackgroundModeTxt, b.firewallBackgroundModeCheck, b.firewallNotInUseRl, b.firewallNotInUseStats, b.notInUseProgress, b.firewallNotInUseShimmerLayout)
@@ -125,7 +125,7 @@ private fun UniversalRuleRow(sourceId: String, title: String, icon: Int, titleCo
         Row(Modifier.fillMaxWidth().padding(start = 45.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             LinearProgressIndicator(progress = { progress.progress / 100f }, modifier = Modifier.weight(1f).padding(8.dp).alpha(.5f),
                 color = themeColor(R.attr.accentGood), trackColor = themeColor(R.attr.background))
-            Row(Modifier.padding(5.dp).alpha(.5f), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(5.dp).alpha(.88f), verticalAlignment = Alignment.CenterVertically) {
                 Text(stats.text.toString(), color = themeColor(R.attr.primaryLightColorText))
                 Image(painterResource(R.drawable.ic_right_arrow_white), null, Modifier.size(24.dp))
             }
