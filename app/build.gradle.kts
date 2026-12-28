@@ -75,6 +75,8 @@ android {
         applicationId = "mmkaya.app.multivpn"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
+        // the engine is built for this one only; a library brings files for others, and Play would offer the app there
+        if (bundleBuild) ndk { abiFilters += "arm64-v8a" }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
