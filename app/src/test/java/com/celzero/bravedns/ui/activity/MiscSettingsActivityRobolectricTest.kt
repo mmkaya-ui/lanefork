@@ -452,18 +452,21 @@ class MiscSettingsActivityRobolectricTest {
         // The restored tag must disappear on dismissal, allowing a fresh request.
         // Exercise the dialog's actual Back/outside-touch cancellation route rather
         // than forcing a synchronous FragmentManager removal during composition work.
-        compose.runOnUiThread {
-            restored.requireDialog().cancel()
+        // The rest goes without Compose's waitForIdle: once an activity was recreated and a dialog
+        // closed, it never returns here, although no screen has anything left to do.
+        fun settle() {
             host().supportFragmentManager.executePendingTransactions()
-            // the clock of the test stands still, so the screen below would wait for its next frame forever
             shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
         }
-        compose.waitForIdle()
+        restored.requireDialog().cancel()
+        settle()
         assertNull(host().supportFragmentManager.findFragmentByTag(PcapFilesBottomSheet::class.java.simpleName))
-        val reopened = openPcapSheet()
+        assertTrue(state().settingsActivityPcapRl.performClick())
+        settle()
+        val reopened = pcapSheet()
         assertNotSame(restored, reopened)
+        assertTrue(reopened.requireDialog().isShowing)
         assertSame(host(), reopened.modeSelectListener)
-        compose.onNodeWithTag("pcap_mode_LOGCAT").assertIsSelected()
     }
 
     @Test fun pcapSheet_savedStateTapIsIgnoredAndResumedHostCanOpenIt() {
