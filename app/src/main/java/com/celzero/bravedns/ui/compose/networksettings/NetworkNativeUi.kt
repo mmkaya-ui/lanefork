@@ -15,6 +15,7 @@ import android.os.Build
 import android.view.View
 import android.view.MotionEvent
 import androidx.compose.animation.core.*
+import com.celzero.bravedns.ui.compose.controls.showState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -378,7 +379,7 @@ private fun NetworkEditField(state: WgControlState, modifier: Modifier, numeric:
         .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
         .drawBehind {
             decoration.first?.let { drawable ->
-                drawable.state = states
+                drawable.showState(states)
                 drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())
                 drawIntoCanvas { drawable.draw(it.nativeCanvas) }
             }

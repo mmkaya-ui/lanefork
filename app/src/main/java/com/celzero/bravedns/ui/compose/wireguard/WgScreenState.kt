@@ -35,7 +35,7 @@ class WgMainState(context: Context) : WgFormState() {
         textColor = UIUtils.fetchColor(context, R.attr.defaultToggleBtnTxt)
     }
     val wgWireguardDisclaimer = WgControlState(context, textSource = "activity_wireguard_main:wg_wireguard_disclaimer").apply {
-        text = context.getString(R.string.wireguard_disclaimer)
+        text = ""  // filled in once the DNS name is known
         alpha = 0.7f
         textSizeSp = wgTextDimensionSp(context, R.dimen.default_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryLightColorText)
@@ -74,6 +74,18 @@ class WgMainState(context: Context) : WgFormState() {
     var pasteOpen by androidx.compose.runtime.mutableStateOf(false)
     var pasteText by androidx.compose.runtime.mutableStateOf("")
     var onPaste: (String) -> Unit = {}
+    val providerFab = WgControlState(context).apply {
+        text = context.getString(R.string.prov_button)
+        isClickable = true
+        textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
+        isFocusable = true
+    }
+    var providersOpen by androidx.compose.runtime.mutableStateOf(false)
+    var provider by androidx.compose.runtime.mutableStateOf<VpnProvider?>(null)
+    var onOpenProvider: (VpnProvider) -> Unit = {}
+    var onProviderFile: () -> Unit = {}
+    /** One step back, from the steps of a service to the list, and from there to the VPNs. */
+    fun leaveProvider() { if (provider != null) provider = null else providersOpen = false }
     val shareFab = WgControlState(context).apply {
         text = context.getString(R.string.guest_title)
         isClickable = true
@@ -374,7 +386,7 @@ class WgDetailState(context: Context) : WgFormState() {
         textSizeSp = wgTextDimensionSp(context, R.dimen.large_font_text_view)
     }
     val ssidDescTv = WgControlState(context, textSource = "activity_wg_detail:ssid_desc_tv").apply {
-        text = context.getString(R.string.wg_setting_ssid_desc)
+        text = context.getString(R.string.wg_setting_ssid_desc, context.getString(R.string.lbl_ssids))
         textSizeSp = wgTextDimensionSp(context, R.dimen.default_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.primaryLightColorText)
     }
@@ -601,7 +613,7 @@ class WgIncludeAppsState(context: Context) : WgFormState() {
     val filters = androidx.compose.runtime.mutableStateListOf<WgControlState>()
     val wgIncludeAppDialogHeading = WgControlState(context, textSource = "dialog_wg_apps:wg_include_app_dialog_heading").apply {
         applyTextAppearance(context, this, androidx.appcompat.R.style.TextAppearance_AppCompat_Subhead)
-        text = context.getString(R.string.add_remove_apps)
+        text = context.getString(R.string.add_remove_apps, "0")
         textSizeSp = wgTextDimensionSp(context, R.dimen.large_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.accentGood)
     }

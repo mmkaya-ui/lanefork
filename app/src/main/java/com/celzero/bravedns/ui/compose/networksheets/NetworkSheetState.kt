@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.networksheets
 
@@ -23,7 +24,7 @@ class OrbotSheetState(context: Context) {
     val orbotInfoIcon = WgControlState(context)
     val orbotIcon = WgControlState(context).apply { imageResource = R.drawable.orbot_enabled }
     val orbotStatus = WgControlState(context).apply { text = context.getString(R.string.orbot_none_desc) }
-    val includeApplications = WgControlState(context).apply { text = context.getString(R.string.add_remove_apps) }
+    val includeApplications = WgControlState(context).apply { text = context.getString(R.string.add_remove_apps, "0") }
     var animating by mutableStateOf(false)
     private val radios get() = listOf(bsOrbotRadioHttp, bsOrbotRadioSocks5, bsOrbotRadioBoth, bsOrbotRadioNone)
     fun saveChecks(bundle: Bundle) { radios.forEachIndexed { index, radio -> bundle.putBoolean("compose.orbot.$index", radio.isChecked) } }

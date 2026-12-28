@@ -392,6 +392,24 @@ class BackupRestoreTest {
             assertSentinelPrefsIntact()
         }
 
+    /** The app got its own id after version 79, and backups made under the old one must still work. */
+    @Test
+    fun `restore accepts a backup made under the old app id`() = runBlocking {
+        val old = File(testWorkDir, "old_metadata").apply {
+            writeText("version:30000079|package:com.celzero.bravedns.multivpn|createdTs:1")
+        }
+        val base = createValidBackupArchive(includeLogs = false)
+        val archive = replaceZipEntry(base, "old_id.rbk", BackupHelper.METADATA_FILENAME, old)
+        setSentinelLocalState()
+        appDatabase.close()
+        logDatabase.close()
+        cleanupDatabases()
+
+        assertTrue(runRestore(archive) is ListenableWorker.Result.Success)
+        assertRestoredMarkerRowPresent()
+        assertTrue(PreferenceManager.getDefaultSharedPreferences(context).getBoolean("backup_marker_flag", false))
+    }
+
     @Test
     fun `restore succeeds when log database is missing from archive`() = runBlocking {
         val baseArchive = createValidBackupArchive(includeLogs = false)

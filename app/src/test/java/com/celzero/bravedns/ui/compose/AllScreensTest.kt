@@ -1,0 +1,154 @@
+/*
+ * Copyright 2026 mmkaya-ui
+ * Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
+ * see LICENSE-ADDITIONS.md.
+ */
+package com.celzero.bravedns.ui.compose
+
+import android.app.Application
+import android.content.Context
+import android.graphics.Bitmap
+import android.view.View
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import com.celzero.bravedns.service.BlocklistCatalog
+import com.celzero.bravedns.service.Blocklists
+import com.celzero.bravedns.service.GuestShare
+import com.celzero.bravedns.service.HomeDns
+import com.celzero.bravedns.ui.compose.about.*
+import com.celzero.bravedns.ui.compose.dns.*
+import com.celzero.bravedns.ui.compose.dnssettings.*
+import com.celzero.bravedns.ui.compose.networksettings.*
+import com.celzero.bravedns.ui.compose.networksheets.*
+import com.celzero.bravedns.ui.compose.rules.*
+import com.celzero.bravedns.ui.compose.settings.*
+import com.celzero.bravedns.ui.compose.utilities.*
+import com.celzero.bravedns.ui.compose.wireguard.*
+import com.celzero.bravedns.util.Themes
+import io.mockk.mockk
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Every screen that can be drawn on its own, on a small phone with large text: no broken words, no empty placeholders. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class AllScreensTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private fun screens(c: Context): Map<String, @Composable () -> Unit> {
+        val lists = Blocklists.State(
+            listOf(Blocklists.Choice(BlocklistCatalog.RECOMMENDED, optimized = true)),
+            mapOf(BlocklistCatalog.RECOMMENDED to Blocklists.ListState(240_229, 25_668, System.currentTimeMillis())))
+        val share = GuestShare.Session("wg1", "Provider, Sweden", "AndroidShare_4821", "k7wq2mzp", "192.168.49.1", 41234, 41235, "abc234", "k7wq2mzpxy34")
+        val vpns = listOf(RouteTunnel("wg1", "Home (Flint 2)", true), RouteTunnel("wg2", "Provider, Sweden", false))
+        val main = WgMainState(c).apply { listOf(wgGeneralInterfaceList, oneWgInterfaceList, wgEmptyView).forEach { it.visibility = View.GONE } }
+        return linkedMapOf(
+            "blocklists" to { BlocklistsContent(lists, 7, mockk<BlocklistActions>(relaxed = true)) },
+            "home-dns" to { HomeDnsContent(HomeDns.Settings(true, "192.168.8.1:53", emptyList(), 3, false), "192.168.8.1", listOf(3 to "Home (Flint 2)"), HomeDnsTest.Answered(12), true, {}, {}, {}) },
+            "address" to { Column { AddressRoutePicker("wg1", vpns, sharedIpHint = true) {} } },
+            "share" to { GuestShareContent(GuestShare.State.On(share), emptyList(), {}, {}) },
+            "services" to { VpnProviderContent(null, {}, {}, {}, {}, {}) },
+            "service" to { VpnProviderContent(VpnProvider.PURE, {}, {}, {}, {}, {}) },
+            "vpns" to { WgMainContent(main) },
+            "dns" to { DnsSettingsScreen(DnsSettingsState(), {}, {}) },
+            "orbot" to { OrbotSheetContent(OrbotSheetState(c)) },
+            "backup" to { BackupRestoreSheetContent(BackupRestoreSheetState(c)) },
+            "vpn-details" to { WgDetailContent(WgDetailState(c)) },
+            "vpn-editor" to { WgEditorContent(WgEditorState(c)) },
+            "vpn-peer" to { WgPeerContent(WgPeerState(c)) },
+            "vpn-stats" to { WgStatsContent(WgStatsState(c)) },
+            "vpn-hop" to { WgHopContent(WgHopState(c)) },
+            "advanced" to { AdvancedSettingsContent(AdvancedSettingsState(c)) },
+            "universal" to { UniversalFirewallContent(UniversalFirewallState()) },
+            "mode" to { HomeModeContent(HomeModeState(c)) },
+            "block-free" to { BlockFreeModeContent(BlockFreeModeState(c)) },
+            "configure" to { ConfigureMenuContent(ConfigureMenuState(c)) },
+            "firewall-menu" to { FirewallSettingsMenuContent(FirewallSettingsMenuState(c)) },
+            "anti-censorship" to { AntiCensorshipContent(AntiCensorshipState()) },
+            "about" to { AboutContent(AboutState(c)) },
+            "record-types" to { DnsRecordTypesContent(DnsRecordTypesState(c)) },
+            "pause" to { PauseScreen(PauseUiState(c)) },
+            "reachability" to { ReachabilityScreen(ReachabilityUiState(c)) },
+            "proxies" to { NetworkSettingsScreen(ProxySettingsState(c).layout) },
+            "settings" to { NetworkSettingsScreen(MiscSettingsState(c).layout) },
+            "network" to { NetworkSettingsScreen(TunnelSettingsState(c).layout) },
+            "app-details" to { com.celzero.bravedns.ui.compose.appdetails.AppDetailsContent(com.celzero.bravedns.ui.compose.appdetails.AppDetailsState()) },
+            "home" to { com.celzero.bravedns.ui.compose.home.HomeContent(com.celzero.bravedns.ui.compose.home.HomePresentation(c)) },
+            "log-interval" to { com.celzero.bravedns.ui.compose.home.LogIntervalContent(com.celzero.bravedns.ui.compose.home.LogIntervalPresentation(c)) },
+            "report-files" to { BugReportFilesContent(BugReportFilesState(c)) },
+            "countries" to { ProxyCountriesSheetContent(ProxyCountriesSheetState(c)) },
+            "vpn-wifi" to { WgSsidContent(WgSsidState(c), null) },
+            "welcome" to { WelcomeScreen(WelcomeUiState(), {}, {}) },
+        )
+    }
+
+    @Test @Config(sdk = [35], application = Application::class, qualifiers = "en-rUS-w360dp-h2600dp-xhdpi")
+    fun `english, usual size`() = check("en", 1f, Themes.DARK)
+
+    @Test @Config(sdk = [35], application = Application::class, qualifiers = "en-rUS-w360dp-h2600dp-xhdpi")
+    fun `english, small phone and large text`() = check("en-large", 1.3f, Themes.LIGHT)
+
+    @Test @Config(sdk = [35], application = Application::class, qualifiers = "tr-rTR-w360dp-h2600dp-xhdpi")
+    fun `turkish, small phone and large text`() = check("tr-large", 1.3f, Themes.TRUE_BLACK)
+
+    private fun check(name: String, scale: Float, theme: Themes) {
+        compose.activity.setTheme(Themes.getTheme(theme.id))
+        val all = screens(compose.activity)
+        var shown by mutableStateOf(all.keys.first())
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
+                RethinkTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { key(shown) { all.getValue(shown)() } } }
+            }
+        }
+        val wrong = mutableListOf<String>()
+        for (screen in all.keys) {
+            compose.runOnIdle { shown = screen }
+            compose.waitForIdle()
+            val texts = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true).fetchSemanticsNodes()
+            for (node in texts) {
+                val layouts = mutableListOf<TextLayoutResult>()
+                node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+                for (l in layouts) problem(l)?.let { wrong += "$screen: $it" }
+            }
+            val f = File("build/reports/screens/all/$name-$screen.png").apply { parentFile!!.mkdirs() }
+            f.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        assertEquals(wrong.joinToString("\n"), 0, wrong.size)
+    }
+
+    private fun problem(l: TextLayoutResult): String? {
+        val text = l.layoutInput.text.text
+        if (Regex("%\\d?\\$?[sd]").containsMatchIn(text)) return "placeholder in \"$text\""
+        for (i in 0 until l.lineCount - 1) {
+            val end = l.getLineEnd(i)
+            if (end in 1 until text.length && text[end - 1].isLetter() && text[end].isLetter()) return "word broken in \"${text.take(80)}\" at $end"
+        }
+        return null
+    }
+}

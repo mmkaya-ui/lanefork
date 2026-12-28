@@ -315,6 +315,7 @@ class HomeScreenActivity : BaseActivity() {
         if (isPostRestorePendingOrRestart(currentIntent)) {
             currentIntent.removeExtra(INTENT_RESTART_APP)
             Logger.i(LOG_TAG_UI, "Restart from restore, so refreshing app database...")
+            com.celzero.bravedns.service.Blocklists.afterRestore()
             io {
                 // post-restore DB work must run here (fresh Room connections, post
                 // process restart): the restore worker's close()/reopen() cycle

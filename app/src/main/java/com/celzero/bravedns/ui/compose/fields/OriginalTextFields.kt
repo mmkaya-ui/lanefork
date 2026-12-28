@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.celzero.bravedns.ui.compose.fields
@@ -10,6 +11,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import androidx.appcompat.content.res.AppCompatResources
+import com.celzero.bravedns.ui.compose.controls.showState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -352,7 +354,7 @@ private fun OriginalField(value: String, modifier: Modifier, style: OriginalFiel
             val padding = resources.padding
             Row(Modifier.fillMaxWidth().drawBehind {
                 resources.background?.let { drawable ->
-                    drawable.state = fieldStateSet(enabled, focused)
+                    drawable.showState(fieldStateSet(enabled, focused))
                     drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())
                     drawIntoCanvas { drawable.draw(it.nativeCanvas) }
                 }
@@ -404,7 +406,7 @@ private fun OriginalSearchDecoration(resources: FieldResources, value: String, f
             }
             Row(Modifier.weight(1f).fillMaxHeight().drawBehind {
                 resources.background?.let { drawable ->
-                    drawable.state = searchPlateStateSet(focused)
+                    drawable.showState(searchPlateStateSet(focused))
                     drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())
                     drawIntoCanvas { drawable.draw(it.nativeCanvas) }
                 }
@@ -462,7 +464,7 @@ fun OriginalSpinner(value: String, onClick: () -> Unit, modifier: Modifier = Mod
         .clickable(enabled = enabled, role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
         .drawBehind {
             background?.let { drawable ->
-                drawable.state = fieldStateSet(enabled, focused) + if (pressed) android.R.attr.state_pressed else -android.R.attr.state_pressed
+                drawable.showState(fieldStateSet(enabled, focused) + if (pressed) android.R.attr.state_pressed else -android.R.attr.state_pressed)
                 drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())
                 drawIntoCanvas { drawable.draw(it.nativeCanvas) }
             }

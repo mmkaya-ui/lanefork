@@ -1,7 +1,7 @@
 <!-- Changed for Rethink Multi in 2026, see NOTICE. -->
 <resources>
     <string name="app_name" translatable="false">Rethink</string>
-    <string name="app_name_small_case" translatable="false">rethink</string>
+    <string name="app_name_small_case" translatable="false">RETHINK</string>
     <string name="app_name_alpha" translatable="false">RETHINK α</string>
     <string name="title_about" translatable="true">About</string>
     <string name="title_settings" translatable="true">Settings</string>
@@ -1643,7 +1643,7 @@
     <string name="do_not_randomize_listen_port_title" translatable="true">Do not randomize WireGuard listen port</string>
     <string name="do_not_randomize_listen_port_desc" translatable="true">Keep WireGuard listen ports fixed (no randomization) in Advanced mode.</string>
 
-    <string name="endpoint_independent_mapping_title" translatable="true">Endpoint-Independent mapping</string>
+    <string name="endpoint_independent_mapping_title" translatable="true">Endpoint-\u200BIndependent mapping</string>
     <string name="endpoint_independent_mapping_desc" translatable="true">When enabled, UDP sockets maintain a fixed address and port for all destinations.</string>
 
     <string name="anti_censorship_title" translatable="true">Anti-censorship</string>

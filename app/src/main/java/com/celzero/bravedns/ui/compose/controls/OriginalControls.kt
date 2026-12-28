@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.controls
 
@@ -184,9 +185,14 @@ internal fun originalIconExtent(intrinsicPixels: Float, density: Density): Dp =
 private fun ColorStateList?.resolve(states: IntArray): Color =
     this?.let { Color(it.getColorForState(states, it.defaultColor)) } ?: Color.Transparent
 
+/** Drawables that are painted by hand have no View to run their transitions: show the final look at once. */
+internal fun Drawable.showState(states: IntArray) {
+    if (setState(states)) jumpToCurrentState()
+}
+
 /** Drawable resources are painted directly on the Compose canvas; no AndroidView/View inflation. */
 private fun Modifier.drawOriginalBackground(drawable: Drawable, states: IntArray) = drawBehind {
-    drawable.state = states
+    drawable.showState(states)
     drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())
     drawIntoCanvas { drawable.draw(it.nativeCanvas) }
 }

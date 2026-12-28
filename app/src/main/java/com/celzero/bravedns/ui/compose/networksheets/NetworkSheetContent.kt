@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.networksheets
 
@@ -136,7 +137,8 @@ fun BackupRestoreSheetContent(b: BackupRestoreSheetState) {
                     Text(b.brbsProgressText.text.toString())
                 }
                 Row(Modifier.fillMaxWidth().alpha(b.brbsIncludeLogsRow.alpha)
-                    .clickable(enabled = b.brbsIncludeLogsRow.isEnabled, role = Role.Switch) { b.brbsIncludeLogsRow.performClick() },
+                    .clickable(enabled = b.brbsIncludeLogsRow.isEnabled, role = Role.Switch) { b.brbsIncludeLogsRow.performClick() }
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.brbs_include_logs_title))

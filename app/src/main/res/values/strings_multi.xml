@@ -242,4 +242,28 @@
         <item quantity="one">%1$d list, %2$s entries</item>
         <item quantity="other">%1$d lists, %2$s entries</item>
     </plurals>
+    <string name="prov_button">Sign in to a VPN service</string>
+    <string name="prov_title">Which VPN service do you use?</string>
+    <string name="prov_intro">The service opens in your own browser. You sign in there, so this app never sees your password. Then you download a WireGuard file and import it here.</string>
+    <string name="prov_other">Another service</string>
+    <string name="prov_other_text">Any service works if its website offers a WireGuard file (.conf). Look for “manual setup” or “router”.</string>
+    <string name="prov_without">Not possible</string>
+    <string name="prov_without_text">%1$s: their websites have no WireGuard file to download, so they only work in their own apps.</string>
+    <string name="prov_step_get">1. Get the file</string>
+    <string name="prov_step_import">2. Bring it here</string>
+    <string name="prov_changed">Websites change. If a menu has another name, look for WireGuard or manual setup.</string>
+    <string name="prov_open">Open %1$s</string>
+    <string name="prov_address">Opens %1$s. Before you sign in, check that the browser shows this address.</string>
+    <string name="prov_import_file">Import the file</string>
+    <string name="prov_key_tip">The file holds your private key. Never share it, and delete it from your downloads after the import.</string>
+    <string name="prov_back">Back</string>
+    <string name="prov_nord">Sign in, pick a server and choose WireGuard, then download the file. If you land on the overview: NordVPN &gt; Advanced settings &gt; manual setup.</string>
+    <string name="prov_surfshark">Go to VPN &gt; Manual setup &gt; Desktop or mobile &gt; WireGuard. Generate a key pair first, then pick a location and download its file. Without the key pair the file does not work.</string>
+    <string name="prov_proton">Go to Downloads &gt; WireGuard configuration. Enter a name, choose Android and a server, then create and download the file.</string>
+    <string name="prov_mullvad">Sign in with your account number. Choose Android, generate a key, pick a location and download the file. Use a separate key for each device.</string>
+    <string name="prov_pure">Sign in to the member area and open Manual Configuration. Pick a country, tap Download, choose WireGuard and generate it. Import it at once and turn it on: an unused file expires within minutes.</string>
+    <string name="prov_ipvanish">Sign in to your account and tap WireGuard under Service Management. Pick a location and tap Generate.</string>
+    <string name="prov_windscribe">Sign in, pick a location and a port (443 is fine), then download the file. Needs a paid plan.</string>
+    <string name="prov_ivpn">Sign in and open the WireGuard config file generator. Generate a key, pick a server and download. If you get a .zip, import it as it is.</string>
+    <string name="prov_air">Sign in, choose Android and WireGuard, pick a server, tap Generate and download the file.</string>
 </resources>

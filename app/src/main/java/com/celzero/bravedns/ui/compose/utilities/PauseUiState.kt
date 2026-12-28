@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.utilities
 import android.content.Context
@@ -13,6 +14,6 @@ class PauseUiState(context: Context) {
     val pacMinusIv = UtilityControl(context, "activity_pause.pac_minus_iv").apply { imageRes = R.drawable.ic_minus }
     val pacStopIv = UtilityControl(context, "activity_pause.pac_stop_iv").apply { imageRes = R.drawable.ic_stop }
     val pacPlusIv = UtilityControl(context, "activity_pause.pac_plus_iv").apply { imageRes = R.drawable.ic_plus }
-    val pacTimerDesc = UtilityControl(context, "activity_pause.pac_timer_desc").apply { text = context.getText(R.string.pause_desc); fontSize = utilityDimensionSp(context, R.dimen.small_font_subheading_text); centered = true }
+    val pacTimerDesc = UtilityControl(context, "activity_pause.pac_timer_desc").apply { fontSize = utilityDimensionSp(context, R.dimen.small_font_subheading_text); centered = true }
     val savedControls get() = listOf<UtilityControl>()
 }

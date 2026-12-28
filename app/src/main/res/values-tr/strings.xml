@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Changed for Rethink Multi in 2026, see NOTICE. -->
 <resources>
-    <string name="app_name_small_case" translatable="false">rethink</string>
+    <string name="app_name_small_case" translatable="false">RETHINK</string>
     <string name="title_about">Hakkında</string>
     <string name="pause_title_desc">ara veriliyor…</string>
     <string name="settings_title_desc">Son derece özelleştirilebilir bir DNS ve güvenlik duvarı</string>
@@ -628,7 +628,7 @@
     <string name="lbl_generated" translatable="true">(oluşturuldu)</string>
     <string name="bad_config_explanation_positive_number" translatable="true">: Pozitif olmalıdır</string>
     <string name="bad_config_reason_missing_section" translatable="true">Eksik bölüm</string>
-    <string name="brbs_backup_restore_desc" translatable="true">Uygulama sürümleri arasında çalışmıyor</string>
+    <string name="brbs_backup_restore_desc" translatable="true">Eski sürümlerin yedekleri kendiliğinden dönüştürülür. Daha yeni yedekler için önce uygulamayı güncelleyin.</string>
     <string name="wireguard_no_config_msg">WireGuard VPNleri yok. Başlamak için bazılarını ekleyin.</string>
     <string name="settings_general_customize" translatable="true">Özelleştir</string>
     <string name="bad_config_context" translatable="true">%1$s\'s %2$s</string>
@@ -777,7 +777,7 @@
     <string name="lbl_experimental" translatable="true">(deneysel)</string>
     <string name="lbl_service_providers" translatable="true">Hizmet Sağlayıcıları</string>
     <string name="lbl_hop" translatable="true">Aktarıcılar</string>
-    <string name="lbl_manual" translatable="true">Talimatlar</string>
+    <string name="lbl_manual" translatable="true">Elle</string>
     <string name="firewall_title" translatable="true">Güvenlik Duvarı ile Android Cihazını Koru</string>
     <string name="firewall_desc" translatable="true">Uygulama internet kullanımını kontrol et; internet kullanımı veya uygulamaya göre bağlantıyı kısıtla.</string>
     <string name="dns_title" translatable="true">DNS ile Reklamları ve Kötücül Yazılımları Engelle</string>
@@ -971,4 +971,72 @@
     <string name="logs_card_grid_desc" translatable="true">Aktivite tablosu, detayları görmek için dokun</string>
     <string name="lbl_enable" translatable="true">Aktifleştir</string>
     <string name="restore_defaults_dialog_title" translatable="true">Varsayılan ayarlara dönülsün mü?</string>
+    <string name="fs_configure_category_protection">Koruma ve Yönlendirme</string>
+    <string name="fs_configure_category_apps_activity">Uygulamalar ve Etkinlik</string>
+    <string name="fs_configure_category_system">Sistem</string>
+    <string name="fs_configure_apps_desc">Uygulama başına güvenlik duvarı kuralları ve ağ ilkesi</string>
+    <string name="fs_configure_network_desc">VPN tüneli modu ve ağ tercihleri</string>
+    <string name="fs_configure_proxy_desc">WireGuard, SOCKS5 ve HTTP proxy yönlendirmesi</string>
+    <string name="fs_configure_others_desc">Görünüm, bildirimler ve daha fazlası</string>
+    <string name="fs_configure_advanced_desc">Geliştirici araçları ve tanılama</string>
+    <string name="fs_configure_logs_desc">DNS sorgularını ve bağlantı günlüklerini inceleyin</string>
+    <string name="brbs_include_logs_title">Ağ ve DNS günlüklerini ekle</string>
+    <string name="brbs_include_logs_desc">Daha küçük ve hızlı yedekler için varsayılan olarak kapalı</string>
+    <string name="brbs_backup_in_progress">Yedek oluşturuluyor…</string>
+    <string name="brbs_restore_in_progress">Yedek geri yükleniyor…</string>
+    <string name="settings_exclude_carrier_ips_heading">Operatör IP\'lerini yönlendirme</string>
+    <string name="settings_exclude_carrier_ips_desc">SIM operatörünüzün Wi-Fi araması IP aralıklarını Rethink\'in VPN tünelinden hariç tut.</string>
+    <string name="settings_notification_activity_summary_heading">Etkinlik özeti</string>
+    <string name="settings_notification_activity_summary_desc">VPN bildiriminde son veri kullanımını ve engelleme sayılarını göster</string>
+    <string name="hsf_dns_mode_off_indicator">DNS · kapalı</string>
+    <string name="hsf_firewall_mode_off_indicator">Güvenlik duvarı · kapalı</string>
+    <string name="hsf_proxy_off_indicator">Proxy etkin değil</string>
+    <string name="hsf_rules_univ_label">genel güvenlik duvarı kuralı</string>
+    <string name="hsf_rules_ip_label">genel IP kuralı</string>
+    <string name="hsf_rules_dom_label">genel alan adı kuralı</string>
+    <string name="logs_card_heatmap_window">Son 24 saat</string>
+    <string name="logs_card_apps_count_label_blocked">engellendi</string>
+    <string name="logs_card_apps_empty">Henüz gösterilecek bir şey yok</string>
+    <string name="logs_card_apps_legend_mobile">Mobil</string>
+    <string name="logs_card_apps_legend_wifi">Wi-Fi</string>
+    <string name="logs_card_disabled_logs_hint">Son etkinliği görmek için günlükleri açın</string>
+    <string name="dc_use_sys_dns_captive_heading">Oturum açma sayfalarında sistem DNS\'ini kullan</string>
+    <string name="dc_use_sys_dns_captive_desc">Halka açık Wi-Fi\'ın oturum açma sayfası tamamlanana kadar sistem DNS\'ini kullan.</string>
+    <string name="dns_btm_blocked">%1$s engellendi</string>
+    <string name="dns_btm_info_on_device">cihazda</string>
+    <string name="bsdl_meta_resolver">Çözümleyici</string>
+    <string name="bsdl_meta_query_type">Sorgu türü</string>
+    <string name="bsdl_meta_app">Uygulama</string>
+    <string name="bsdl_meta_response">Yanıt</string>
+    <string name="bsdl_meta_region">Bölge</string>
+    <string name="bsdl_rule_scope_app_title">Bu uygulama için</string>
+    <string name="bsdl_rule_scope_app_title_fmt">%1$s için</string>
+    <string name="bsdl_rule_scope_global_title">Tüm uygulamalar için</string>
+    <string name="bsdl_rule_status_none">Kural yok</string>
+    <string name="bsdl_rule_status_blocked">Engelli</string>
+    <string name="bsdl_rule_status_trusted">Güvenilir</string>
+    <string name="fapps_filter_sort_heading">Sıralama</string>
+    <string name="fapps_filter_sort_name">Ad</string>
+    <string name="fapps_filter_sort_package">Paket adı</string>
+    <string name="fapps_filter_sort_uid">UID</string>
+    <string name="ada_insights_uploaded">Yüklenen</string>
+    <string name="ada_insights_downloaded">İndirilen</string>
+    <string name="wireguard_duplicate_keys_warning_title">Aynı WireGuard anahtarları</string>
+    <string name="wireguard_duplicate_keys_warning">Bu WireGuard\'ın anahtarları etkin olan başka bir WireGuard\'da zaten kullanılıyor. Devam ederseniz ikisinde de bağlantı sorunları çıkabilir.</string>
+    <string name="wireguard_invalid_config_title">Geçersiz WireGuard yapılandırması</string>
+    <string name="wireguard_invalid_config_message">Seçilen WireGuard yapılandırması geçersiz veya eksik. Düzenleyin ya da yeniden içe aktarın.</string>
+    <string name="config_delete_all_dialog_title">Tümünü sil</string>
+    <string name="config_delete_all_dialog_desc">TÜM WireGuard VPN yapılandırmaları silinsin mi? Bu işlem GERİ ALINAMAZ.</string>
+    <string name="wg_compose_generate_key">Anahtar çifti oluştur</string>
+    <string name="wg_compose_refresh">Yenile</string>
+    <string name="wg_compose_choose_country">Ülke seç</string>
+    <string name="dns_settings_refresh_action">DNS\'i yenile</string>
+    <string name="dns_settings_system_info_action">Ağ DNS bilgileri</string>
+    <string name="restore_defaults_dialog_message">Bu ekrandaki tüm ayarlar varsayılan değerlerine döner. Bu işlem geri alınamaz.</string>
+    <string name="restore_defaults_success_toast">Ayarlar varsayılana döndürüldü</string>
+    <string name="copy_failed_toast">Panoya kopyalanamadı</string>
+    <string name="location_disclosure_positive">Devam</string>
+    <string name="location_disclosure_negative">Şimdi değil</string>
+    <string name="welcome_grant_and_start">İzin ver ve başla</string>
+    <string name="hsf_vpn_lockdown_prepare_failure">Başka bir uygulama \"VPN olmadan bağlantıları engelle\" ile Her zaman açık VPN olarak ayarlıyken Rethink başlayamaz. Devam etmek için VPN ayarlarını değiştirin.</string>
 </resources>

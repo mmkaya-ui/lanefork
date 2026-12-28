@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.controls
 
@@ -86,9 +87,8 @@ import com.google.android.material.R as MaterialR
                     if (look.material) Modifier.shadow(look.thumbElevation.dp, RoundedCornerShape(50), clip = false) else Modifier)) {
                     if (look.material) drawRoundRect(color(look.thumbTint), cornerRadius = CornerRadius(size.width / 2f))
                     else look.thumb?.let { drawable ->
-                        drawable.state = states
+                        drawable.showState(states)
                         look.thumbTint?.let(drawable::setTintList)
-                        drawable.jumpToCurrentState()
                         drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())
                         drawIntoCanvas { drawable.draw(it.nativeCanvas) }
                     }
@@ -132,7 +132,7 @@ import com.google.android.material.R as MaterialR
                         drawCircle(color(look.inactiveTickTint), look.stopIndicatorSize.dp.toPx() / 2f, Offset(end, center.y))
                 } else {
                     look.track?.let { drawable ->
-                        drawable.state = states
+                        drawable.showState(states)
                         (drawable as? LayerDrawable)?.findDrawableByLayerId(android.R.id.progress)?.level = (fraction * 10000).toInt()
                         if (drawable !is LayerDrawable) drawable.level = (fraction * 10000).toInt()
                         drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())
@@ -145,7 +145,7 @@ import com.google.android.material.R as MaterialR
                         }
                     }
                     if (steps > 0) look.tick?.let { tick ->
-                        tick.state = states; look.tickTint?.let(tick::setTintList)
+                        tick.showState(states); look.tickTint?.let(tick::setTintList)
                         val halfWidth = tick.intrinsicWidth.coerceAtLeast(2) / 2
                         val halfHeight = tick.intrinsicHeight.coerceAtLeast(2) / 2
                         (0..steps + 1).forEach { index ->

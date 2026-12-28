@@ -23,6 +23,11 @@ import com.celzero.bravedns.ui.compose.RethinkTheme
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import com.celzero.bravedns.ui.compose.wireguard.browserTab
+import com.celzero.bravedns.ui.compose.wireguard.VpnProvider
+import androidx.activity.result.ActivityResultLauncher
+import android.provider.DocumentsContract
+import android.net.Uri
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.os.Bundle
@@ -77,12 +82,24 @@ class WgMainActivity :
 
     companion object {
         private val IMPORT_LAUNCH_INPUT = arrayOf("*/*")
+        private const val KEY_PROVIDERS = "providers_open"
+        private const val KEY_PROVIDER = "provider"
     }
 
     private val tunnelFileImportResultLauncher =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { data ->
-            if (data == null) return@registerForActivityResult
-            val contentResolver = contentResolver ?: return@registerForActivityResult
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { importFile(it) }
+
+    // what a browser has just downloaded is in the Download folder
+    private val downloadImportLauncher =
+        registerForActivityResult(object : ActivityResultContracts.OpenDocument() {
+            override fun createIntent(context: Context, input: Array<String>): Intent =
+                super.createIntent(context, input).putExtra(DocumentsContract.EXTRA_INITIAL_URI,
+                    DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download"))
+        }) { importFile(it) }
+
+    private fun importFile(data: Uri?) {
+            if (data == null) return
+            val contentResolver = contentResolver ?: return
             try {
                 contentResolver.takePersistableUriPermission(
                     data,
@@ -172,6 +189,9 @@ class WgMainActivity :
         theme.applyStyle(Themes.getCurrentTheme(isDarkThemeOn(), persistentState.theme), true)
         super.onCreate(savedInstanceState)
         b = WgMainState(this)
+        // Android may close the app while the browser is in front
+        b.providersOpen = savedInstanceState?.getBoolean(KEY_PROVIDERS) == true
+        b.provider = VpnProvider.entries.find { it.name == savedInstanceState?.getString(KEY_PROVIDER) }
         setContent { RethinkTheme { WgMainContent(b) } }
 
         handleFrostEffectIfNeeded(persistentState.theme)
@@ -188,7 +208,9 @@ class WgMainActivity :
             this /* lifecycle owner */,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    if (b.createFab.isVisible) {
+                    if (b.providersOpen) {
+                        b.leaveProvider()
+                    } else if (b.createFab.isVisible) {
                         collapseFab()
                     } else {
                         finish()
@@ -272,7 +294,11 @@ class WgMainActivity :
     }
 
     private fun observeConfig() {
+        var known = -1
         wgConfigViewModel.configCount().observe(this) {
+            // the file of a VPN service has arrived, so show it in the list
+            if (known in 0 until it) b.providersOpen = false
+            known = it
             if (it == 0) {
                 showEmptyView()
                 hideWgViews()
@@ -333,17 +359,7 @@ class WgMainActivity :
                 expendFab()
             }
         }
-        b.importFab.setOnClickListener {
-            try {
-                tunnelFileImportResultLauncher.launch(IMPORT_LAUNCH_INPUT)
-            } catch (e: ActivityNotFoundException) {
-                Logger.e(LOG_TAG_PROXY, "err; anf; while launching file import: ${e.message}", e)
-                Utilities.showToastUiCentered(this, getString(R.string.blocklist_update_check_failure), Toast.LENGTH_SHORT)
-            } catch (e: Exception) {
-                Logger.e(LOG_TAG_PROXY, "err while launching file import: ${e.message}", e)
-                Utilities.showToastUiCentered(this, getString(R.string.blocklist_update_check_failure), Toast.LENGTH_SHORT)
-            }
-        }
+        b.importFab.setOnClickListener { pickFile(tunnelFileImportResultLauncher) }
         b.qrCodeFab.setOnClickListener {
             try {
                 qrImportResultLauncher.launch(
@@ -379,6 +395,20 @@ class WgMainActivity :
                 logEvent("Wireguard import", "imported from pasted text")
             }
         }
+        b.providerFab.setOnClickListener {
+            collapseFab()
+            b.provider = null
+            b.providersOpen = true
+        }
+        b.onOpenProvider = { p ->
+            try {
+                startActivity(browserTab(this, p.url))
+            } catch (e: Exception) {
+                Logger.w(LOG_TAG_PROXY, "no browser tab for ${p.host}: ${e.message}")
+                UIUtils.openUrl(this, p.url)
+            }
+        }
+        b.onProviderFile = { pickFile(downloadImportLauncher) }
         b.shareFab.setOnClickListener { startActivity(Intent(this, GuestShareActivity::class.java)) }
         b.createFab.setOnClickListener { openTunnelEditorActivity() }
         b.deleteAllFab.setOnClickListener { showDeleteAllInterfacesDialog() }
@@ -436,6 +466,21 @@ class WgMainActivity :
         }
         val dialog = builder.create()
         dialog.show()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_PROVIDERS, b.providersOpen)
+        outState.putString(KEY_PROVIDER, b.provider?.name)
+    }
+
+    private fun pickFile(launcher: ActivityResultLauncher<Array<String>>) {
+        try {
+            launcher.launch(IMPORT_LAUNCH_INPUT)
+        } catch (e: Exception) {
+            Logger.e(LOG_TAG_PROXY, "err while launching file import: ${e.message}", e)
+            Utilities.showToastUiCentered(this, getString(R.string.blocklist_update_check_failure), Toast.LENGTH_SHORT)
+        }
     }
 
     private fun openTunnelEditorActivity() {
@@ -499,6 +544,7 @@ class WgMainActivity :
         b.importFab.visibility = View.VISIBLE
         b.pasteFab.visibility = View.VISIBLE
         b.shareFab.visibility = View.VISIBLE
+        b.providerFab.visibility = View.VISIBLE
         b.qrCodeFab.visibility = View.VISIBLE
         b.deleteAllFab.visibility = View.VISIBLE
     }
@@ -508,6 +554,7 @@ class WgMainActivity :
         b.importFab.visibility = View.GONE
         b.pasteFab.visibility = View.GONE
         b.shareFab.visibility = View.GONE
+        b.providerFab.visibility = View.GONE
         b.qrCodeFab.visibility = View.GONE
         b.deleteAllFab.visibility = View.GONE
     }

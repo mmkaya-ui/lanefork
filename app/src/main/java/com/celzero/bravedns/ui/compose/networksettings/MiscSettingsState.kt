@@ -90,7 +90,7 @@ class MiscSettingsState(context: Context) {
     val settingsActivityNotificationIcon = WgControlState(context, checkable = false) .apply { imageResource = R.drawable.ic_notification }
     val node81 = WgControlState(context, checkable = false)
     val genSettingsNotificationTxt = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.settings_notification_heading) }
-    val genSettingsNotificationDesc = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.settings_notification_desc); textColor = UIUtils.fetchColor(context, R.attr.colorOnSurfaceVariant) }
+    val genSettingsNotificationDesc = WgControlState(context, checkable = false) .apply { textColor = UIUtils.fetchColor(context, R.attr.colorOnSurfaceVariant) }
     val settingsActivityNotificationImg = WgControlState(context, checkable = false) .apply { imageResource = R.drawable.ic_right_arrow_white }
     val dividerNotification = WgControlState(context, checkable = false)
     val settingsActivityAppNotificationRl = WgControlState(context, checkable = false)

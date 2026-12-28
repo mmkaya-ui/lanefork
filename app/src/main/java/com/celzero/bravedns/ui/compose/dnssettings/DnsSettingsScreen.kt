@@ -54,10 +54,15 @@ fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDn
                 }
             }
             SettingsCard(Modifier.padding(4.dp), contentPadding = 10.dp, cornerRadius = 8.dp) {
-                DnsChoice(b.quad9DnsRb, R.string.dc_quad9_radio, "quad9")
-                DnsChoice(b.customDnsRb, R.string.dc_custom_dns_radio, "custom")
-                DnsChoice(b.networkDnsRb, R.string.network_dns, "network", b.networkDnsInfo.onClick)
-                DnsChoice(b.smartDnsRb, R.string.smart_dns, "smart")
+                val choose = { c: DnsControl ->
+                    // the old choice is cleared at once, not only when the new one is saved
+                    listOf(b.quad9DnsRb, b.customDnsRb, b.networkDnsRb, b.smartDnsRb).forEach { it.isChecked = it === c }
+                    c.onClick()
+                }
+                DnsChoice(b.quad9DnsRb, R.string.dc_quad9_radio, "quad9", choose)
+                DnsChoice(b.customDnsRb, R.string.dc_custom_dns_radio, "custom", choose)
+                DnsChoice(b.networkDnsRb, R.string.network_dns, "network", choose, b.networkDnsInfo.onClick)
+                DnsChoice(b.smartDnsRb, R.string.smart_dns, "smart", choose)
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).alpha(.5f)) {
                     Text(b.connectedStatusTitle.text, Modifier.weight(1f).padding(5.dp), fontSize = 14.sp, color = themeColor(R.attr.primaryTextColor))
                     Text(b.connectedStatusTitleUrl.text, Modifier.weight(1f).padding(5.dp), textAlign = TextAlign.End, fontSize = 14.sp, color = themeColor(R.attr.primaryTextColor))
@@ -104,13 +109,14 @@ fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDn
     Text(stringResource(title), Modifier.padding(start = 60.dp, top = 15.dp, bottom = 10.dp).semantics { heading() }, color = themeColor(androidx.appcompat.R.attr.colorPrimary), style = MaterialTheme.typography.titleSmall)
 }
 
-@Composable private fun DnsChoice(control: DnsControl, label: Int, key: String, onInfo: (() -> Unit)? = null) {
+@Composable private fun DnsChoice(control: DnsControl, label: Int, key: String, onChoose: (DnsControl) -> Unit, onInfo: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f).heightIn(min = 48.dp).testTag("dns-choice-$key").clickable(role = Role.RadioButton) { control.isChecked = true; control.onClick() }, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).heightIn(min = 48.dp).testTag("dns-choice-$key").clickable(role = Role.RadioButton) { onChoose(control) }, verticalAlignment = Alignment.CenterVertically) {
             OriginalRadioButton("fragment_dns_configure:" + "${key}_dns_rb", control.isChecked, onClick = null, enabled = control.isEnabled, indicatorOnly = true)
             Text(stringResource(label), Modifier.weight(1f), color = themeColor(R.attr.primaryTextColor))
             HelpIcon(label)
-            if (onInfo == null) Icon(painterResource(R.drawable.ic_right_arrow_white), null, tint = Color.Unspecified)
+            // Quad9 needs no further choice, so nothing opens
+            if (onInfo == null && key != "quad9") Icon(painterResource(R.drawable.ic_right_arrow_white), null, tint = Color.Unspecified)
         }
         if (onInfo != null) IconButton(onClick = onInfo, modifier = Modifier.testTag("dns-system-info")) { Icon(painterResource(R.drawable.ic_info_white_16), stringResource(R.string.dns_settings_system_info_action), tint = Color.Unspecified) }
     }

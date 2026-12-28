@@ -223,6 +223,12 @@ object Blocklists : KoinComponent {
         scope.launch { update(olderThanMs = 0L) }
     }
 
+    /** Gets the lists that are missing. A backup only knows which lists were on, not what is on them. */
+    fun afterRestore() {
+        reschedule()
+        scope.launch { update(olderThanMs = Long.MAX_VALUE) }
+    }
+
     /** Gets the lists that are older than that, and those that are missing, as after a restore. */
     suspend fun update(olderThanMs: Long) {
         val now = System.currentTimeMillis()

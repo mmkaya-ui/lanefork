@@ -73,7 +73,7 @@ import com.celzero.bravedns.ui.compose.help.HelpIcon
                         if (b.shimmerClientInfo.isVisible) WgClientShimmer()
                         WgText(b.valueIpv4); WgText(b.valueIpv6)
                     }
-                    FlowRow(horizontalArrangement = Arrangement.End) { WgAction(b.editBtn, source = "activity_wg_detail:edit_btn"); WgAction(b.deleteBtn, source = "activity_wg_detail:delete_btn") }
+                    FlowRow(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) { WgAction(b.editBtn, source = "activity_wg_detail:edit_btn"); WgAction(b.deleteBtn, source = "activity_wg_detail:delete_btn") }
                 }
                 WgCard(b.actionsCard, contentPadding = PaddingValues(20.dp)) {
                     WgSourceText(stringResource(R.string.lbl_actions), "activity_wg_detail:anonymous_37")
@@ -85,15 +85,15 @@ import com.celzero.bravedns.ui.compose.help.HelpIcon
                         WgDetailAction(b.logsBtnX, R.drawable.ic_logs) { WgSourceText("Logs", "activity_wg_detail:anonymous_49") }
                     }
                 }
-                WgCard(b.otherSettingsCard, contentPadding = PaddingValues(bottom = 20.dp)) {
+                WgCard(b.otherSettingsCard, contentPadding = PaddingValues(start = 15.dp, top = 15.dp, end = 15.dp, bottom = 20.dp)) {
                     WgText(b.wgHeaderTv)
                     WgSetting("lockdown_check", b.lockdownRl, b.lockdownTitleTv, stringResource(R.string.lockdown_wg_dialog_desc), b.lockdownCheck)
                     WgSetting("catch_all_check", b.catchAllRl, b.catchAllTitleTv, stringResource(R.string.catch_all_wg_dialog_desc), b.catchAllCheck)
                     WgText(b.oneWgInfoTv)
                 }
-                WgCard(b.mobileSsidSettingsCard, contentPadding = PaddingValues(bottom = 20.dp)) {
+                WgCard(b.mobileSsidSettingsCard, contentPadding = PaddingValues(start = 15.dp, top = 15.dp, end = 15.dp, bottom = 20.dp)) {
                     WgText(b.msWgHeaderTv)
-                    if (b.msWgTaskerManagedTv.isVisible) WgText(b.msWgTaskerManagedTv, Modifier.padding(horizontal = 15.dp).padding(top = 4.dp))
+                    if (b.msWgTaskerManagedTv.isVisible) WgText(b.msWgTaskerManagedTv, Modifier.padding(top = 4.dp))
                     WgSetting("use_mobile_check", b.useMobileRl, b.useMobileTitleTv, stringResource(R.string.wg_setting_use_on_mobile_desc), b.useMobileCheck)
                     WgSetting("ssid_check", b.ssidFilterRl, b.ssidTitleTv, b.ssidDescTv.text.toString(), b.ssidCheck)
                     if (b.ssidEditGroup.isVisible) Row {

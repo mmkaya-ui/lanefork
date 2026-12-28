@@ -1,8 +1,10 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.utilities
 import com.celzero.bravedns.ui.compose.controls.*
 import com.celzero.bravedns.ui.compose.fields.originalFieldFamily
 import androidx.compose.ui.focus.onFocusChanged
+import com.celzero.bravedns.ui.compose.controls.showState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -79,7 +81,7 @@ import com.celzero.bravedns.ui.compose.themeColor
     val cursor = themeColor(R.attr.accentGood)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
         BasicTextField(field.text.toString(), { field.text = it }, Modifier.weight(1f).heightIn(min = 48.dp).testTag(field.tag).semantics { contentDescription = label; originalFieldFamily = "ReachabilityRectangle" }.onFocusChanged { focused = it.isFocused }
-            .drawBehind { field.background?.let { background -> drawIntoCanvas { canvas -> background.state = intArrayOf(if (field.isEnabled) android.R.attr.state_enabled else -android.R.attr.state_enabled, if (focused) android.R.attr.state_focused else -android.R.attr.state_focused); background.setBounds(0, 0, size.width.toInt(), size.height.toInt()); background.draw(canvas.nativeCanvas) } } }
+            .drawBehind { field.background?.let { background -> drawIntoCanvas { canvas -> background.showState(intArrayOf(if (field.isEnabled) android.R.attr.state_enabled else -android.R.attr.state_enabled, if (focused) android.R.attr.state_focused else -android.R.attr.state_focused)); background.setBounds(0, 0, size.width.toInt(), size.height.toInt()); background.draw(canvas.nativeCanvas) } } }
             .padding(with(density) { padding.left.toDp() }, with(density) { padding.top.toDp() }, with(density) { padding.right.toDp() }, with(density) { padding.bottom.toDp() }),
             enabled = field.isEnabled, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
             cursorBrush = SolidColor(cursor), textStyle = utilityTextStyle(defaultStyleAttribute = android.R.attr.editTextStyle).copy(color = color))

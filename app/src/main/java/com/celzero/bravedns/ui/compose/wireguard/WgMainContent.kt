@@ -6,6 +6,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -44,8 +46,8 @@ import com.celzero.bravedns.R
                 WgText(b.wgNoConfigText)
                 Image(painterResource(R.drawable.illustrations_no_record), null, Modifier.sizeIn(maxWidth = 280.dp, maxHeight = 280.dp))
             }
-            Column(Modifier.align(Alignment.BottomEnd).padding(16.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf(b.deleteAllFab, b.shareFab, b.pasteFab, b.qrCodeFab, b.importFab, b.createFab).forEach { node ->
+            Column(Modifier.align(Alignment.BottomEnd).verticalScroll(rememberScrollState(), reverseScrolling = true).padding(16.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf(b.deleteAllFab, b.shareFab, b.providerFab, b.pasteFab, b.qrCodeFab, b.importFab, b.createFab).forEach { node ->
                     if (node.isVisible) ExtendedFloatingActionButton(
                         onClick = { node.performClick() },
                         // the button hides its label from screen readers
@@ -54,7 +56,7 @@ import com.celzero.bravedns.R
                         contentColor = themeColor(R.attr.primaryTextColor),
                         icon = {
                             // XML uses transparent ADD tint, which preserves the drawable's own colors.
-                            utilityImage(when (node) { b.deleteAllFab -> android.R.drawable.ic_menu_delete; b.qrCodeFab -> R.drawable.ic_qr_code_scanner; b.importFab -> R.drawable.ic_import_conf; b.pasteFab -> R.drawable.ic_copy; b.shareFab -> R.drawable.ic_share; else -> R.drawable.ic_add }, Modifier.size(24.dp))
+                            utilityImage(when (node) { b.deleteAllFab -> android.R.drawable.ic_menu_delete; b.qrCodeFab -> R.drawable.ic_qr_code_scanner; b.importFab -> R.drawable.ic_import_conf; b.pasteFab -> R.drawable.ic_copy; b.shareFab -> R.drawable.ic_share; b.providerFab -> R.drawable.ic_vpn; else -> R.drawable.ic_add }, Modifier.size(24.dp))
                         },
                         text = { Text(node.text.toString()) })
                 }
@@ -64,6 +66,8 @@ import com.celzero.bravedns.R
             }
         }
     }
+    if (b.providersOpen) VpnProviderContent(b.provider, { b.provider = it }, { b.onOpenProvider(it) }, { b.onProviderFile() },
+        { b.pasteFab.performClick() }, { b.leaveProvider() })
     if (b.pasteOpen) AlertDialog(
         onDismissRequest = { b.pasteOpen = false; b.pasteText = "" },
         title = { Text(stringResource(R.string.wg_paste_title)) },

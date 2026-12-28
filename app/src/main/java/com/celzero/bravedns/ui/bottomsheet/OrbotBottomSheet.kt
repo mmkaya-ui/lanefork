@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -373,7 +374,6 @@ class OrbotBottomSheet : BaseBottomSheetDialogFragment() {
                 b.bsOrbotRadioHttp.isChecked = false
                 b.bsOrbotRadioNone.isChecked = false
                 b.orbotIcon.setImageResource(R.drawable.orbot_enabled)
-                b.orbotStatus.text = getString(R.string.orbot_bs_status_3)
                 if (isOrbotDns) {
                     b.orbotStatus.text =
                         getString(

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.controls
 
@@ -158,7 +159,7 @@ internal fun originalTabIndicatorEdges(left: Float, right: Float, targetLeft: Fl
 
 private fun Modifier.drawTabDrawable(drawable: Drawable?, state: IntArray = intArrayOf(android.R.attr.state_enabled)): Modifier =
     if (drawable == null) this else drawBehind {
-        drawable.state = state
+        drawable.showState(state)
         drawable.setBounds(0, 0, size.width.roundToInt(), size.height.roundToInt())
         drawIntoCanvas { drawable.draw(it.nativeCanvas) }
     }

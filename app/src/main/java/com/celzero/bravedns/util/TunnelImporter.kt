@@ -77,8 +77,10 @@ object TunnelImporter : KoinComponent {
                     name = name.substring(idx + 1)
                 }
                 val isZip = name.lowercase().endsWith(".zip")
-                if (name.lowercase().endsWith(".conf")) {
-                    name = name.dropLast(".conf".length)
+                // browsers may add .txt to a .conf that a website sends as plain text
+                val conf = Regex("\\.conf(\\.txt)?$", RegexOption.IGNORE_CASE).find(name)
+                if (conf != null) {
+                    name = name.substring(0, conf.range.first)
                 } else {
                     require(isZip) { context.getString(R.string.bad_extension_error) }
                 }

@@ -242,4 +242,28 @@
         <item quantity="one">%1$d liste, %2$s kayıt</item>
         <item quantity="other">%1$d liste, %2$s kayıt</item>
     </plurals>
+    <string name="prov_button">Bir VPN hizmetine giriş yap</string>
+    <string name="prov_title">Hangi VPN hizmetini kullanıyorsunuz?</string>
+    <string name="prov_intro">Hizmet kendi tarayıcınızda açılır. Girişi orada yaparsınız; bu uygulama parolanızı asla görmez. Sonra bir WireGuard dosyası indirip buraya aktarırsınız.</string>
+    <string name="prov_other">Başka bir hizmet</string>
+    <string name="prov_other_text">Web sitesinde WireGuard dosyası (.conf) sunan her hizmet çalışır. “Manuel kurulum” veya “yönlendirici” bölümüne bakın.</string>
+    <string name="prov_without">Mümkün değil</string>
+    <string name="prov_without_text">%1$s: web sitelerinde indirilecek WireGuard dosyası yok, bu yüzden yalnızca kendi uygulamalarında çalışırlar.</string>
+    <string name="prov_step_get">1. Dosyayı alın</string>
+    <string name="prov_step_import">2. Buraya getirin</string>
+    <string name="prov_changed">Web siteleri değişir. Bir menünün adı farklıysa WireGuard veya manuel kurulum bölümünü arayın.</string>
+    <string name="prov_open">%1$s sayfasını aç</string>
+    <string name="prov_address">%1$s açılır. Giriş yapmadan önce tarayıcının bu adresi gösterdiğini kontrol edin.</string>
+    <string name="prov_import_file">Dosyayı içe aktar</string>
+    <string name="prov_key_tip">Dosya özel anahtarınızı içerir. Kimseyle paylaşmayın ve içe aktardıktan sonra indirilenlerden silin.</string>
+    <string name="prov_back">Geri</string>
+    <string name="prov_nord">Giriş yapın, bir sunucu ve WireGuard seçin, sonra dosyayı indirin. Genel bakış sayfası açılırsa: NordVPN &gt; Gelişmiş ayarlar &gt; manuel kurulum.</string>
+    <string name="prov_surfshark">VPN &gt; Manuel kurulum &gt; Masaüstü veya mobil &gt; WireGuard yolunu izleyin. Önce bir anahtar çifti oluşturun, sonra konum seçip dosyasını indirin. Anahtar çifti olmadan dosya çalışmaz.</string>
+    <string name="prov_proton">İndirilenler &gt; WireGuard yapılandırması bölümüne gidin. Bir ad girin, Android\'i ve bir sunucu seçin, sonra dosyayı oluşturup indirin.</string>
+    <string name="prov_mullvad">Hesap numaranızla giriş yapın. Android\'i seçin, bir anahtar oluşturun, konum seçip dosyayı indirin. Her cihaz için ayrı anahtar kullanın.</string>
+    <string name="prov_pure">Üye alanına giriş yapın ve Manual Configuration bölümünü açın. Ülke seçin, Download\'a dokunun, WireGuard\'ı seçip oluşturun. Hemen içe aktarıp açın: kullanılmayan dosyanın süresi dakikalar içinde dolar.</string>
+    <string name="prov_ipvanish">Hesabınıza giriş yapın ve Service Management altında WireGuard\'a dokunun. Konum seçip Generate\'e dokunun.</string>
+    <string name="prov_windscribe">Giriş yapın, bir konum ve bağlantı noktası seçin (443 uygundur), sonra dosyayı indirin. Ücretli plan gerekir.</string>
+    <string name="prov_ivpn">Giriş yapın ve WireGuard yapılandırma dosyası oluşturucuyu açın. Anahtar oluşturun, sunucu seçip indirin. .zip gelirse olduğu gibi içe aktarın.</string>
+    <string name="prov_air">Giriş yapın, Android ve WireGuard\'ı seçin, bir sunucu seçin, Generate\'e dokunup dosyayı indirin.</string>
 </resources>

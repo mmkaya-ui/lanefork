@@ -142,7 +142,7 @@ internal fun AddressRoutePicker(
                         val next = if (add) picked + t.id else picked - t.id
                         onRoute(AddressRoute(mode, next, mode == AddressRoute.Mode.VIA && saved?.directIfDown == true))
                     }.padding(vertical = 6.dp).testTag("route_tunnel_${t.id}"), verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(on, null, enabled = !locked)
+                    Checkbox(on, null)
                     Text(if (t.active) t.name else stringResource(R.string.route_vpn_off, t.name), Modifier.padding(start = 12.dp), fontSize = 14.sp)
                 }
             }

@@ -75,7 +75,8 @@ android {
     namespace = "com.celzero.bravedns"
 
     defaultConfig {
-        applicationId = "com.celzero.bravedns"
+        // its own id, so that it installs next to the original app; the code keeps the package names of Rethink
+        applicationId = "mmkaya.app.multivpn"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -135,8 +136,6 @@ android {
             if (keystorePropertiesFile.exists() && !keystoreProperties.getProperty("storeFile").isNullOrEmpty()) {
                 signingConfig = signingConfigs.getByName("config")
             }
-            // this private build has its own id, so that it installs next to the original app
-            applicationIdSuffix = ".multivpn"
         }
         register("leakCanary") {
             matchingFallbacks += listOf("debug")

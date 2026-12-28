@@ -117,7 +117,7 @@ fun AdvancedSettingsContent(b: AdvancedSettingsState) {
                 Text(b.goMaxMemoryValueTxt.text.toString(), Modifier.align(Alignment.End).padding(end = 25.dp), fontSize = 12.sp)
             }
             if (b.settingsResetTourRl.isVisible) SettingsRow(stringResource(R.string.tour_debug_reset_title), b.settingsResetTourDesc.text.toString(),
-                R.drawable.ic_app_info_accent, onClick = { b.settingsResetTourRl.performClick() })
+                R.drawable.ic_refresh_white, onClick = { b.settingsResetTourRl.performClick() })
         }
     }
 }

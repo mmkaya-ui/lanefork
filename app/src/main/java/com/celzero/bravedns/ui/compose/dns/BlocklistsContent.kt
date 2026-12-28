@@ -109,7 +109,7 @@ private fun Status(state: Blocklists.State, updateDays: Int, act: BlocklistActio
             }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().testTag("bl_busy"))
             Text(stringResource(R.string.bl_update_every), style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 UPDATE_CHOICES.forEach { (days, label) ->
                     FilterChip(updateDays == days, { act.updateEvery(days) }, { Text(stringResource(label)) }, Modifier.testTag("bl_days_$days"))
                 }
@@ -152,7 +152,7 @@ private fun ListRow(l: BlocklistSource, choice: Blocklists.Choice?, s: Blocklist
             Switch(choice != null, null)
         }
         if (choice != null && l.ranked) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(choice.optimized, { act.turnOn(l.id, true) }, { Text(stringResource(R.string.bl_optimized)) }, Modifier.testTag("bl_opt_${l.id}"))
                 FilterChip(!choice.optimized, { act.turnOn(l.id, false) }, { Text(stringResource(R.string.bl_full)) }, Modifier.testTag("bl_full_${l.id}"))
             }
