@@ -15,6 +15,7 @@ class AboutState(context: Context) {
     val aboutCrashLog = WgControlState(context).apply { text = context.getText(R.string.about_bug_report); imageResource = R.drawable.ic_android_icon }
     val aboutAppContributors = WgControlState(context).apply { text = context.getText(R.string.about_app_contributors); imageResource = R.drawable.ic_authors }
     val aboutGithub = WgControlState(context).apply { text = context.getText(R.string.about_github); imageResource = R.drawable.ic_github }
+    val aboutPrivacy = WgControlState(context).apply { text = context.getText(R.string.about_privacy); imageResource = R.drawable.ic_firewall_shield }
     val aboutAppInfo = WgControlState(context).apply { text = context.getText(R.string.about_settings_app_info); imageResource = R.drawable.ic_app_info }
     val aboutVpnProfile = WgControlState(context).apply { text = context.getText(R.string.about_settings_vpn_profile); imageResource = R.drawable.ic_about_key }
     val aboutAppNotification = WgControlState(context).apply { text = context.getText(R.string.about_settings_notification); imageResource = R.drawable.ic_notification }

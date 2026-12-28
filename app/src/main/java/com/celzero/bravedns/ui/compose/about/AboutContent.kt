@@ -53,6 +53,7 @@ fun AboutContent(b: AboutState) {
             item { AboutSection(R.string.about_app, groupTop = 10.dp) }
             item { AboutRow(b.aboutAppContributors) }
             item { AboutRow(b.aboutGithub) }
+            item { AboutRow(b.aboutPrivacy) }
             item { Spacer(Modifier.height(16.dp)) }
             item { AboutSection(R.string.about_settings) }
             item { AboutRow(b.aboutAppInfo) }

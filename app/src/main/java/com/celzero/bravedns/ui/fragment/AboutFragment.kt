@@ -216,6 +216,7 @@ class AboutFragment : Fragment(), KoinComponent {
 
         b.fhsTitleRethink.setOnClickListener(::onClick)
         b.aboutGithub.setOnClickListener(::onClick)
+        b.aboutPrivacy.setOnClickListener(::onClick)
         b.aboutLicense.setOnClickListener(::onClick)
         b.aboutAppInfo.setOnClickListener(::onClick)
         b.aboutAppNotification.setOnClickListener(::onClick)
@@ -276,6 +277,9 @@ class AboutFragment : Fragment(), KoinComponent {
             }
             b.aboutGithub -> {
                 openUrl(requireContext(), getString(R.string.about_github_link))
+            }
+            b.aboutPrivacy -> {
+                openUrl(requireContext(), getString(R.string.about_privacy_link))
             }
             b.aboutCrashLog -> {
                 if (isAtleastO()) {
