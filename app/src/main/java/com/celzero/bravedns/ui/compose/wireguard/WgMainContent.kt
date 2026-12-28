@@ -1,6 +1,8 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.wireguard
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -45,6 +47,8 @@ import com.celzero.bravedns.R
                 listOf(b.deleteAllFab, b.shareFab, b.pasteFab, b.qrCodeFab, b.importFab, b.createFab).forEach { node ->
                     if (node.isVisible) ExtendedFloatingActionButton(
                         onClick = { node.performClick() },
+                        // the button hides its label from screen readers
+                        modifier = Modifier.semantics { contentDescription = node.text.toString() },
                         containerColor = if (node === b.deleteAllFab) colorResource(R.color.accentBadLight) else themeColor(R.attr.chipColorBgNormal),
                         contentColor = themeColor(R.attr.primaryTextColor),
                         icon = {
@@ -62,13 +66,15 @@ import com.celzero.bravedns.R
     if (b.pasteOpen) AlertDialog(
         onDismissRequest = { b.pasteOpen = false; b.pasteText = "" },
         title = { Text(stringResource(R.string.wg_paste_title)) },
-        text = {
-            OutlinedTextField(b.pasteText, { b.pasteText = it }, Modifier.fillMaxWidth().heightIn(max = 320.dp).testTag("wg_paste_text"),
-                placeholder = { Text(stringResource(R.string.wg_paste_hint)) }, minLines = 8,
-                textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
-                // passwords stay out of the keyboard's dictionary, and so must private keys
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(autoCorrectEnabled = false))
-        },
+        text = { WgPasteField(b) },
         confirmButton = { TextButton({ b.onPaste(b.pasteText) }, enabled = b.pasteText.isNotBlank()) { Text(stringResource(R.string.lbl_import)) } },
         dismissButton = { TextButton({ b.pasteOpen = false; b.pasteText = "" }) { Text(stringResource(R.string.lbl_cancel)) } })
+}
+
+@Composable internal fun WgPasteField(b: WgMainState) {
+    OutlinedTextField(b.pasteText, { b.pasteText = it }, Modifier.fillMaxWidth().heightIn(max = 320.dp).testTag("wg_paste_text"),
+        placeholder = { Text(stringResource(R.string.wg_paste_hint)) }, minLines = 8,
+        textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+        // passwords stay out of the keyboard's dictionary, and so must private keys
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(autoCorrectEnabled = false))
 }

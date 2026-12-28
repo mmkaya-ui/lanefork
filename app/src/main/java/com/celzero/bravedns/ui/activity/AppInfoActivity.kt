@@ -919,13 +919,16 @@ class AppInfoActivity : BaseActivity() {
         }
 
         b.excludeProxyRl.setOnClickListener {
-            b.excludeProxySwitch.isChecked = !b.excludeProxySwitch.isChecked
+            val on = !b.excludeProxySwitch.isChecked
+            b.excludeProxySwitch.isChecked = on
+            // an app kept out of every vpn could never connect with its kill switch on, so
+            // turning either of the two on turns the other one off
+            if (on && b.vpnOnlySwitch.isChecked) b.vpnOnlyRl.performClick()
         }
 
         b.vpnOnlyRl.setOnClickListener {
             val on = !b.vpnOnlySwitch.isChecked
             b.vpnOnlySwitch.isChecked = on
-            // an app kept out of every vpn would never connect, so the two exclude each other
             if (on && b.excludeProxySwitch.isChecked) b.excludeProxySwitch.isChecked = false
             io {
                 AppKillSwitch.set(uid, on)

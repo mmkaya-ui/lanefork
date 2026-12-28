@@ -20,6 +20,7 @@ import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.data.AppConnection
 import com.celzero.bravedns.database.*
 import com.celzero.bravedns.glide.FavIconDownloader
+import com.celzero.bravedns.service.AppKillSwitch
 import com.celzero.bravedns.service.*
 import com.celzero.bravedns.ui.compose.appdetails.AppDetailsState
 import com.celzero.bravedns.ui.stats.StatsViewMode
@@ -96,6 +97,7 @@ class AppInfoActivityTest {
     private val domainCount = MutableLiveData(5)
     private var statsMode = StatsViewMode.LIST.id
     private var missing = false
+    private var vpnOnly = false
     private var unknownPackage = false
     private var emptyLogs = false
 
@@ -154,6 +156,9 @@ class AppInfoActivityTest {
         every { Logger.w(any(), any(), any()) } just Runs
         every { Logger.e(any(), any(), any()) } just Runs
         initializeEmptyFirewallManager()
+        mockkObject(AppKillSwitch)
+        coEvery { AppKillSwitch.isOn(any()) } answers { vpnOnly }
+        coEvery { AppKillSwitch.set(any(), any()) } answers { vpnOnly = secondArg() }
         mockkObject(FirewallManager, ProxyManager, VpnController, DomainRulesManager, IpRulesManager, Utilities, UIUtils, FavIconDownloader.Companion)
         listOf(TEST_UID, 0, 1000, Int.MAX_VALUE).forEach { apps[it] = syntheticApp(it) }
         coEvery { FirewallManager.getAppInfoByUid(any()) } answers { if (missing) null else apps[firstArg()] }
@@ -216,6 +221,7 @@ class AppInfoActivityTest {
         coVerify(exactly = 0) { startupRepository.updateFirewallStatusByUid(any(), any(), any()) }
         verify(exactly = 0) { VpnController.start(any(), any()) }
         verify(exactly = 0) { VpnController.stop(any(), any(), any()) }
+        unmockkObject(AppKillSwitch)
         unmockkObject(FirewallManager, ProxyManager, VpnController, DomainRulesManager, IpRulesManager, Utilities, UIUtils, FavIconDownloader.Companion)
         unmockkObject(Logger)
         stopKoin(); ShadowDialog.reset(); ShadowProcess.reset()
@@ -287,6 +293,20 @@ class AppInfoActivityTest {
         launch(); ready(); compose.onNodeWithTag("app_details").assertIsDisplayed()
         verify(exactly = 1) { ipDao.getAppWiseIpRulesCount(TEST_UID) }
         verify(exactly = 1) { domainDao.getAppWiseDomainRulesCount(TEST_UID) }
+    }
+    @Test fun testOnlyThroughVpnIsStoredAndEndsProxyExclusion() {
+        launch(); ready()
+        val row = compose.onNode(hasText(host().getString(R.string.app_vpn_only)) and hasClickAction())
+        switchProxy().performScrollTo().performClick().assertIsOn()
+        row.performScrollTo().assertIsOff().performClick()
+        awaitMain { vpnOnly }
+        row.assertIsOn()
+        switchProxy().performScrollTo().assertIsOff()
+        verify { FirewallManager.updateIsProxyExcluded(TEST_UID, false) }
+        coVerify(exactly = 1) { AppKillSwitch.set(TEST_UID, true) }
+        switchProxy().performClick().assertIsOn()
+        awaitMain { !vpnOnly }
+        row.performScrollTo().assertIsOff()
     }
     @Test fun testLaunchWithInvalidUid() { noApp(INVALID_UID) }
     @Test fun testUiElementsAreDisplayedWithValidData() {
