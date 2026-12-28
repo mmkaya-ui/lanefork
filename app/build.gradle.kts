@@ -193,6 +193,8 @@ android {
             dimension = "releaseChannel"
             // its own id: Google Play must never "update" the whole app to this edition
             applicationId = "mmkaya.app.lanefork"
+            // Google Play's automatic protection takes nothing older than Android 7; the whole app still runs on 6
+            minSdk = 24
             buildConfigField("boolean", "AD_BLOCKING", "false")
             // rules by the name of a Wi-Fi need the location in the background, which Google Play hardly allows
             buildConfigField("boolean", "WIFI_NAMES", "false")

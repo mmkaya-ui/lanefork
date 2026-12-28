@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -200,7 +201,7 @@ class ConnectionMonitorTest {
     }
 
     @Test
-    @Config(sdk = [23])
+    @Config(sdk = [Config.OLDEST_SDK]) // Android 6 in the whole app, 7 in the edition for Google Play
     fun `transport callback onAvailable on Android 6 pushes network change`() = runTest(scheduler) {
         every { persistentState.vpnBuilderPolicy } returns VpnBuilderPolicy.AUTO.ordinal
         val callbackSlot = slot<ConnectivityManager.NetworkCallback>()
@@ -866,7 +867,7 @@ class ConnectionMonitorTest {
     }
 
     @Test
-    @Config(sdk = [23])
+    @Config(sdk = [Config.OLDEST_SDK]) // Android 6 in the whole app, 7 in the edition for Google Play
     fun `android 6 transport callback does not include location info flag`() {
         val monitor = newMonitor()
         val transportCallback = monitor.transportCallback()
