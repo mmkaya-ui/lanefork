@@ -3,7 +3,8 @@
 *Last changed: 28 December 2026. For the Android app Lanefork, in both editions: the whole app (`mmkaya.app.multivpn`) and the one for
 Google Play (`mmkaya.app.lanefork`). Developer: mmkaya-ui.*
 
-**In short: Lanefork has no servers, no accounts, no ads and no analytics. The developer receives no data from the app.**
+**In short: Lanefork has no servers, no accounts, no ads and no analytics. The developer receives no data from the app. The names that your
+apps look up, such as those of websites, go to the DNS server you chose, at first Quad9.**
 
 ## What stays on your phone
 
@@ -20,7 +21,7 @@ Android does not include the app's data in its cloud backup. A backup that you m
 | When | What happens |
 | --- | --- |
 | Always while the app is on | Your traffic goes where you send it: directly to the internet, or encrypted through the VPN or proxy that you added |
-| An app looks up a name | The name is asked at the DNS server you chose, at first [Quad9](https://quad9.net/privacy/policy/). For a few names, such as the sign-in page of a public Wi-Fi, the DNS server of the network you are in is asked |
+| An app looks up a name | The name is asked at the DNS server you chose, at first [Quad9](https://quad9.net/privacy/policy/). For a few names, such as the sign-in page of a public Wi-Fi, the DNS server of the network you are in is asked. Lookups at Quad9 are normally encrypted, those at the server of a network usually are not |
 | The DNS server does not answer | The app tries to reach one address each of Google and Cloudflare, to tell you whether the DNS server or the internet is down |
 | You turn on blocklists | The app downloads the lists from GitHub, where their makers publish them, and looks for updates there. If you added a list of your own, it is downloaded from the address you entered |
 | You tap *Change server* | The app asks that VPN's service for its public list of servers, without your account and without your key |
@@ -29,7 +30,11 @@ Android does not include the app's data in its cloud backup. A backup that you m
 | You turn on connection checks, or test them | The app checks whether a few public addresses can be reached, for example those of Cloudflare, Google, Mozilla or Let's Encrypt. You can change them |
 
 Whoever answers such a request sees the IP address that it comes from, as with any visit to a website, and handles it under their own privacy
-policy. Your VPN service sees what any VPN service sees. The app sells nothing and shares nothing with anyone else.
+policy. Your VPN service sees what any VPN service sees. The app sells nothing, and shares nothing beyond
+the connections in this table.
+
+Google Play counts it as data "collected" and "shared" when an app sends it to another company, even if the developer never sees it. That is
+why the app's page there lists "web browsing history": it means the lookups at the DNS server, and nothing else.
 
 ## Permissions
 
@@ -49,7 +54,7 @@ of yours, there is nothing else to delete.
 
 ## Children
 
-The app is not made for children and collects no data from anyone.
+The app is not made for children, and the developer receives no data from anyone.
 
 ## Changes and questions
 

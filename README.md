@@ -144,11 +144,11 @@ pack holds names of apps and websites, never keys or anything else of a VPN.
 | Rethink Plus, accounts and purchases | Removed |
 | Crash reports go to the developers in the Play Store version | They stay on the phone until you share them |
 
-So what does it connect to? The DNS server, VPNs and blocklists you pick. When you tap to see your public IP address, it asks Mullvad's
-public checker. When you start the leak test, it asks Quad9 for one address through each of your VPNs. When you change the server of a VPN,
-it asks that VPN's service for its list of servers. If the DNS server stops answering, or if you turn on connection checks, it tries a few
-well-known addresses, such as those of Google and Cloudflare, to see whether the internet is there. That is the whole list, and
-[PRIVACY.md](PRIVACY.md) has it in detail.
+So what does it connect to? The DNS server, VPNs and blocklists you pick. The DNS server, at first Quad9, sees the names your apps look up,
+such as those of websites. When you tap to see your public IP address, it asks Mullvad's public checker. When you start the leak test, it
+asks Quad9 for one address through each of your VPNs. When you change the server of a VPN, it asks that VPN's service for its list of
+servers. If the DNS server stops answering, or if you turn on connection checks, it tries a few well-known addresses, such as those of
+Google and Cloudflare, to see whether the internet is there. That is the whole list, and [PRIVACY.md](PRIVACY.md) has it in detail.
 
 ## Bugs of the original, fixed
 
