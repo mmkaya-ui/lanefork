@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -26,8 +27,9 @@ import com.celzero.bravedns.data.SsidItem
  * Implements Option A for `ssidBased`:
  * - Empty SSID list (`[]`) restricts to Wi-Fi only (active on any Wi-Fi; paused elsewhere).
  * - Pure exclusion list (ONLY `NOT_EQUAL` / "Pause" rules, no `EQUAL` / "Connect" rules) stays
- *   active whenever there is an active network, except on matching excluded Wi-Fi SSIDs (failing
- *   closed if Wi-Fi is active with an unknown/empty SSID).
+ *   active whenever there is an active network, except on matching excluded Wi-Fi SSIDs. A Wi-Fi
+ *   whose name cannot be read is not one of those: leaving the VPN there would send traffic
+ *   outside in a network that nobody said to trust.
  * - Lists containing any `EQUAL` ("Connect") rule restrict to matching Wi-Fi SSIDs only (mobile
  *   requires `mobileOnly = true`).
  */
@@ -63,7 +65,7 @@ object ProxyAutomationEvaluator {
                     items.isEmpty() -> isWifiActive
                     items.none { it.type.isEqual } -> {
                         if (isWifiActive) {
-                            ssid.isNotEmpty() && matchesSsidList(configuredSsids, ssid)
+                            matchesSsidList(configuredSsids, ssid)
                         } else {
                             hasActiveNetwork
                         }

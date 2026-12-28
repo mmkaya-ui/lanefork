@@ -173,4 +173,7 @@ class ConnectionTrackerRepository(private val connectionTrackerDAO: ConnectionTr
     }
 
     suspend fun getByConnId(cid: String): ConnectionTracker? = connectionTrackerDAO.getByConnId(cid)
+
+    suspend fun getBlockedConnectionsSince(since: Long): List<ConnectionTracker> =
+        connectionTrackerDAO.getBlockedConnectionsSince(since)
 }

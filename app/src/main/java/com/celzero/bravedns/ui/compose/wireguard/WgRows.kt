@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.wireguard
@@ -17,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.celzero.bravedns.R
+import com.celzero.bravedns.ui.compose.lines.LineDot
 
 @Composable private fun WgChips(group: WgControlState, source: String, vararg nodes: WgControlState) {
     if (!group.isVisible) return
@@ -37,7 +39,7 @@ import com.celzero.bravedns.R
     WgCard(b.interfaceDetailCard, contentPadding = PaddingValues(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) { WgText(b.interfaceFlagText); WgText(b.interfaceNameText, Modifier.weight(1f)); WgText(b.interfaceIdText) }
+                Row(verticalAlignment = Alignment.CenterVertically) { b.line?.let { LineDot(it, Modifier.padding(end = 8.dp)) }; WgText(b.interfaceFlagText); WgText(b.interfaceNameText, Modifier.weight(1f)); WgText(b.interfaceIdText) }
                 WgChips(b.protocolInfoChipGroup, "list_item_wg_general_interface", b.protocolInfoChipIpv4, b.protocolInfoChipIpv6, b.chipSplitTunnel, b.chipAmnezia, b.chipHopSrc, b.chipHopping, b.chipProperties)
                 WgText(b.interfaceStatus)
                 WgText(b.interfaceAppsCount)
@@ -55,7 +57,7 @@ import com.celzero.bravedns.R
     WgCard(b.interfaceDetailCard, contentPadding = PaddingValues(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) { WgText(b.interfaceFlagText); WgText(b.interfaceNameText, Modifier.weight(1f)); WgText(b.interfaceIdText) }
+                Row(verticalAlignment = Alignment.CenterVertically) { b.line?.let { LineDot(it, Modifier.padding(end = 8.dp)) }; WgText(b.interfaceFlagText); WgText(b.interfaceNameText, Modifier.weight(1f)); WgText(b.interfaceIdText) }
                 WgChips(b.protocolInfoChipGroup, "list_item_wg_one_interface", b.protocolInfoChipIpv4, b.protocolInfoChipIpv6, b.chipSplitTunnel)
                 WgText(b.interfaceStatus)
                 WgText(b.interfaceAppsCount)

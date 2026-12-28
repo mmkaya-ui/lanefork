@@ -2,6 +2,7 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.wireguard
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import android.content.Context
@@ -210,6 +211,8 @@ class WgDetailState(context: Context) : WgFormState() {
         applyTextAppearanceAttribute(context, this, com.google.android.material.R.attr.textAppearanceHeadline6)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
     }
+    /** the id of the VPN, which decides its line colour */
+    var line by mutableStateOf<String?>(null)
     val configIdText = WgControlState(context, textSource = "activity_wg_detail:config_id_text").apply {
         maxLines = 1
         ellipsize = true
@@ -665,6 +668,8 @@ class WgConfigRowState(context: Context) : WgFormState() {
         visibility = View.GONE
         textSizeSp = 25f
     }
+    /** the id of the VPN, which decides its line colour */
+    var line by mutableStateOf<String?>(null)
     val interfaceIdText = WgControlState(context, textSource = "list_item_wg_general_interface:interface_id_text").apply {
         maxLength = 5
         alpha = 0.7f
@@ -794,6 +799,8 @@ class WgOneConfigRowState(context: Context) : WgFormState() {
         visibility = View.GONE
         textSizeSp = 25f
     }
+    /** the id of the VPN, which decides its line colour */
+    var line by mutableStateOf<String?>(null)
     val interfaceIdText = WgControlState(context, textSource = "list_item_wg_one_interface:interface_id_text").apply {
         maxLength = 5
         alpha = 0.7f

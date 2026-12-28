@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 mmkaya-ui
+     Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
+     see LICENSE-ADDITIONS.md. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/widget_card" />
+    <corners android:radius="20dp" />
+</shape>

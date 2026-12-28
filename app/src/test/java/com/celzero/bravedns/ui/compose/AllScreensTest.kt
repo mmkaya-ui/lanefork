@@ -35,13 +35,17 @@ import com.celzero.bravedns.service.BlocklistCatalog
 import com.celzero.bravedns.service.Blocklists
 import com.celzero.bravedns.service.GuestShare
 import com.celzero.bravedns.service.HomeDns
+import com.celzero.bravedns.service.RulePacks
+import com.celzero.bravedns.service.SimpleMode
 import com.celzero.bravedns.ui.compose.about.*
 import com.celzero.bravedns.ui.compose.dns.*
 import com.celzero.bravedns.ui.compose.dnssettings.*
+import com.celzero.bravedns.ui.compose.lines.RouteMapContent
 import com.celzero.bravedns.ui.compose.networksettings.*
 import com.celzero.bravedns.ui.compose.networksheets.*
 import com.celzero.bravedns.ui.compose.rules.*
 import com.celzero.bravedns.ui.compose.settings.*
+import com.celzero.bravedns.ui.compose.simple.*
 import com.celzero.bravedns.ui.compose.utilities.*
 import com.celzero.bravedns.ui.compose.wireguard.*
 import com.celzero.bravedns.util.Themes
@@ -69,6 +73,19 @@ class AllScreensTest {
         val vpns = listOf(RouteTunnel("wg1", "Home (Flint 2)", true), RouteTunnel("wg2", "Provider, Sweden", false))
         val main = WgMainState(c).apply { listOf(wgGeneralInterfaceList, oneWgInterfaceList, wgEmptyView).forEach { it.visibility = View.GONE } }
         return linkedMapOf(
+            "simple" to { SimpleHomeContent(Samples.simple, true, Samples.apps, Samples.apps.take(2), "192.168.8.1", mockk(relaxed = true)) },
+            "simple-new" to { SimpleHomeContent(SimpleMode.State(), false, Samples.apps, emptyList(), null, mockk(relaxed = true)) },
+            "lines" to { RouteMapContent(Samples.map, Samples.apps, mockk(relaxed = true)) },
+            "why" to { WhyContent(Samples.why, Samples.NOW, mockk(relaxed = true)) },
+            "leak-test" to { LeakTestContent(Samples.leakTest, Samples.map.vpns, true, false, {}, {}) },
+            "share-site" to { ShareContent(Shared.Site("example.com"), Samples.map, "example.com now goes: Sweden", { _, _ -> }, {}, {}, {}, {}) },
+            "share-vpn" to { ShareContent(Shared.Config(""), Samples.map, null, { _, _ -> }, {}, {}, {}, {}) },
+            "more" to { MoreContent(Samples.words, false, Samples.map, true, {}, {}, {}, {}) },
+            "updates" to { UpdateWatchContent(Samples.updates, true) {} },
+            "places" to { PlacesContent(Samples.places, "Cafe", false, mockk(relaxed = true)) },
+            "packs" to { PacksContent(Samples.map, null, RulePacks.Group(null, listOf("com.example.bank"), emptyList()), Samples.apps.associate { it.packageName to it.name }, null, true, emptySet(), mockk(relaxed = true)) },
+            "pack" to { PacksContent(Samples.map, RulePacks.from(Samples.map, "Family"), null, Samples.apps.associate { it.packageName to it.name }, null, true, emptySet(), mockk(relaxed = true)) },
+            "advanced-top" to { AdvancedHomeTopContent(Samples.map, {}, {}, {}, {}) },
             "blocklists" to { BlocklistsContent(lists, 7, mockk<BlocklistActions>(relaxed = true)) },
             "home-dns" to { HomeDnsContent(HomeDns.Settings(true, "192.168.8.1:53", emptyList(), 3, false), "192.168.8.1", listOf(3 to "Home (Flint 2)"), HomeDnsTest.Answered(12), true, {}, {}, {}) },
             "address" to { Column { AddressRoutePicker("wg1", vpns, sharedIpHint = true) {} } },

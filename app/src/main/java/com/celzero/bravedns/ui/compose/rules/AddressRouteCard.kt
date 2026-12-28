@@ -14,7 +14,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -26,6 +28,9 @@ import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.ProxyManager.ID_WG_BASE
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.service.WireguardManager
+import com.celzero.bravedns.ui.compose.lines.LineDot
+import com.celzero.bravedns.ui.compose.lines.Points
+import com.celzero.bravedns.ui.compose.lines.lineColor
 import com.celzero.bravedns.ui.compose.settings.SettingsCard
 import com.celzero.bravedns.ui.compose.themeColor
 import kotlinx.coroutines.Dispatchers
@@ -70,6 +75,7 @@ internal fun AddressRouteCard(
 ) {
     val persistentState = remember { GlobalContext.get().get<PersistentState>() }
     val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
     var spec by remember { mutableStateOf<String?>(null) }
     var tunnels by remember { mutableStateOf<List<RouteTunnel>>(emptyList()) }
     LaunchedEffect(uid) {
@@ -84,6 +90,7 @@ internal fun AddressRouteCard(
         val next = route?.encode().orEmpty()
         if (next == spec) return@AddressRoutePicker
         spec = next
+        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
         scope.launch(Dispatchers.IO) {
             save(next)
             VpnController.closeConnectionsIfNeeded(uid, "address-route-changed")
@@ -116,7 +123,10 @@ internal fun AddressRoutePicker(
 
     SettingsCard(modifier, horizontalContentPadding = 12.dp) {
         Column(Modifier.selectableGroup()) {
-            Text(stringResource(R.string.route_heading), style = MaterialTheme.typography.titleSmall)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.route_heading), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                Points(mode != null, picked.firstOrNull()?.takeIf { mode == AddressRoute.Mode.VIA }?.let { lineColor(it) } ?: themeColor(R.attr.primaryTextColor))
+            }
             RouteOption("auto", mode == null, R.string.route_auto, R.string.route_auto_desc) { pending = null; onRoute(null) }
             RouteOption("direct", mode == AddressRoute.Mode.DIRECT, R.string.route_direct, R.string.route_direct_desc) {
                 pending = null
@@ -143,6 +153,7 @@ internal fun AddressRoutePicker(
                         onRoute(AddressRoute(mode, next, mode == AddressRoute.Mode.VIA && saved?.directIfDown == true))
                     }.padding(vertical = 6.dp).testTag("route_tunnel_${t.id}"), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(on, null)
+                    LineDot(t.id, Modifier.padding(start = 12.dp))
                     Text(if (t.active) t.name else stringResource(R.string.route_vpn_off, t.name), Modifier.padding(start = 12.dp), fontSize = 14.sp)
                 }
             }
@@ -181,5 +192,9 @@ internal fun RouteSummaryLine(spec: String) {
     if (spec.isEmpty()) return
     val context = LocalContext.current
     val text = remember(spec, context) { routeSummary(context, spec, routeTunnels()) } ?: return
-    Text(text, fontSize = 11.sp, color = themeColor(R.attr.chipTextPositive))
+    val line = remember(spec) { AddressRoute.parse(spec)?.takeIf { it.mode == AddressRoute.Mode.VIA }?.tunnels?.firstOrNull() }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (line != null) LineDot(line, Modifier.padding(end = 6.dp), 8.dp)
+        Text(text, fontSize = 11.sp, color = themeColor(R.attr.chipTextPositive))
+    }
 }

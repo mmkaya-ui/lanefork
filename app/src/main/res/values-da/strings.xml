@@ -84,9 +84,9 @@
     <string name="lbl_action" translatable="true">Handling</string>
     <string name="lbl_connect" translatable="true">Tilslut</string>
     <string name="lbl_criteria" translatable="true">Kriterier</string>
-    <string name="memory_notification_text">Rethink oplever lav hukommelse. Systemhandlinger kan være begrænsede.</string>
+    <string name="memory_notification_text">Makas oplever lav hukommelse. Systemhandlinger kan være begrænsede.</string>
     <string name="slide_2_title" translatable="true">Velkommen</string>
-    <string name="slide_2_desc" translatable="true">Rethink er den nemmeste måde at overvåge netværksaktivitet, omgå internetcensur og beskyt apps med en firewall på din Android-enhed.</string>
+    <string name="slide_2_desc" translatable="true">Makas er den nemmeste måde at overvåge netværksaktivitet, omgå internetcensur og beskyt apps med en firewall på din Android-enhed.</string>
     <string name="firewall_title" translatable="true">Beskyt din Android-enhed med firewall</string>
     <string name="firewall_desc" translatable="true">Kontrollér apps\' internetbrug; begræns forbindelser baseret på app- eller netværksaktivitet.</string>
     <string name="dns_title" translatable="true">Blokér reklamer &amp; malware med DNS</string>
@@ -97,7 +97,7 @@
     <string name="exclude" translatable="true">ekskludér</string>
     <string name="isolate" translatable="true">isolér</string>
     <string name="bypass_dns_firewall" translatable="true">omgå dns &amp; firewall</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">Advarsel: Rethink er blevet deaktiveret</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">Advarsel: Makas er blevet deaktiveret</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification." translatable="true">Tryk for at ændre beskyttelsesindstilling</string>
     <string name="dns_mode_notification_title" translatable="true">Beskyttet! Tilsluttet hurtig og sikker DNS.</string>
     <string name="firewall_mode_notification_title" translatable="true">Beskyttet! Tilsluttet firewall.</string>
@@ -150,6 +150,6 @@
     <string name="bsct_conn_desc_allowed" translatable="true">tilladt på %1$s%2$s</string>
     <string name="bsct_conn_desc_blocked" translatable="true">blokeret på %1$s%2$s</string>
     <string name="always_on_dialog_heading" translatable="true">Deaktivér \"Altid på-VPN\"</string>
-    <string name="always_on_dialog" translatable="true">\"Altid på-VPN\" er aktiveret på denne enhed. For at starte Rethink skal du gå til indstillinger og deaktivere \"Altid på-VPN\".</string>
+    <string name="always_on_dialog" translatable="true">\"Altid på-VPN\" er aktiveret på denne enhed. For at starte Makas skal du gå til indstillinger og deaktivere \"Altid på-VPN\".</string>
     <string name="always_on_dialog_positive_btn" translatable="true">Gå til indstillinger</string>
 </resources>

@@ -164,6 +164,7 @@ class WgConfigAdapter(private val context: Context, private val listener: DnsSta
             boundConfig = config
             b.interfaceNameText.text = config.name
             b.interfaceNameText.isSelected = true
+            b.line = config.id.toString()
             b.interfaceIdText.text = context.getString(R.string.single_argument_parenthesis, config.id.toString())
             b.interfaceSwitch.isChecked = config.isActive && VpnController.hasTunnel()
             setupClickListeners(config)

@@ -69,7 +69,7 @@
     <string name="lbl_secure" translatable="true">securizat</string>
     <string name="lbl_anonymous" translatable="true">anonim</string>
     <string name="bypass_dns_firewall" translatable="true">Ocolire DNS &amp; Firewall</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">Atentie: Rethink a fost dezactivat</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">Atentie: Makas a fost dezactivat</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification." translatable="true">Apasă aici pentru a schimba setările protecției</string>
     <string name="dns_mode_notification_title" translatable="true">Protejat! Conectat la un DNS rapid și securizat.</string>
     <string name="firewall_mode_notification_title" translatable="true">Protejat! Conectat la Firewall.</string>
@@ -103,9 +103,9 @@
     <string name="lbl_on_device" translatable="true">în dispozitiv</string>
     <string name="lbl_unselected" translatable="true">Neselectat</string>
     <string name="lbl_notification" translatable="true">Notificare</string>
-    <string name="memory_notification_text">Rethink nu dispune de suficientă memorie. Operațiunile sistemului ar putea fi limitate.</string>
+    <string name="memory_notification_text">Makas nu dispune de suficientă memorie. Operațiunile sistemului ar putea fi limitate.</string>
     <string name="slide_2_title" translatable="true">Bun venit</string>
-    <string name="slide_2_desc" translatable="true">Rethink e cea mai ușoară cale pentru monitorizarea activității din rețea, ocolirea cenzurii pe internet și protejarea aplicațiilor pe dispozitivul tău Android.</string>
+    <string name="slide_2_desc" translatable="true">Makas e cea mai ușoară cale pentru monitorizarea activității din rețea, ocolirea cenzurii pe internet și protejarea aplicațiilor pe dispozitivul tău Android.</string>
     <string name="allow" translatable="true">Autorizează</string>
     <string name="block" translatable="true">Blochează</string>
     <string name="bypass_universal" translatable="true">Ocolire Universală</string>
@@ -202,7 +202,7 @@
     <string name="bsct_conn_desc_allowed" translatable="true">permise în %1$s %2$s</string>
     <string name="bsct_conn_desc_blocked" translatable="true">blocate în %1$s %2$s</string>
     <string name="always_on_dialog_heading" translatable="true">Dezactivează VPN Permanent</string>
-    <string name="always_on_dialog" translatable="true">\"VPN Permanent\" este activat pe acest dispozitiv. Pentru a porni Rethink, mergi la setările aplicației și dezactivează \"VPN Permanent\".</string>
+    <string name="always_on_dialog" translatable="true">\"VPN Permanent\" este activat pe acest dispozitiv. Pentru a porni Makas, mergi la setările aplicației și dezactivează \"VPN Permanent\".</string>
     <string name="always_on_dialog_stop_heading" translatable="true">VPN Permanent</string>
     <string name="firewall_act_universal_tab" translatable="true">Universal</string>
     <string name="search_firewall_network_log" translatable="true"><font size="12">Caută aplicații, IP-uri, domenii</font></string>
@@ -219,10 +219,10 @@
     <string name="settings_enable_logs_desc" translatable="true">Păstrează jurnalele DNS și Firewall local, pe dispozitiv.</string>
     <string name="settings_enable_logs" translatable="true">Activează jurnalele pe dispozitiv</string>
     <string name="app_mode_choose" translatable="true">Alege modul</string>
-    <string name="private_dns_dialog_desc" translatable="true">Setările DNS-ului Rethink sunt suprascrise de DNS-ul privat din Android.\n\nPentru a utiliza DNS-ul Rethink, mergi la Setări și oprește DNS privat.</string>
+    <string name="private_dns_dialog_desc" translatable="true">Setările DNS-ului Makas sunt suprascrise de DNS-ul privat din Android.\n\nPentru a utiliza DNS-ul Makas, mergi la Setări și oprește DNS privat.</string>
     <string name="univ_firewall_dialog_message" translatable="true">Eliminarea acestei reguli va permite oricărei aplicații să se conecteze la acest IP. Vrei să continui?</string>
     <string name="doh_custom_url_remove_dialog_title" translatable="true">Elimini endpoint-ul DoH?</string>
-    <string name="always_on_dialog_stop_message" translatable="true">VPN Permanent este activ. Sigur vrei să oprești Rethink?</string>
+    <string name="always_on_dialog_stop_message" translatable="true">VPN Permanent este activ. Sigur vrei să oprești Makas?</string>
     <string name="private_dns_dialog_heading" translatable="true">Oprește DNS privat</string>
     <string name="univ_firewall_dialog_title" translatable="true">Elimini regula IP?</string>
     <string name="doh_custom_url_remove_dialog_message" translatable="true">Elimină endpoint-ul DNS over HTTPS din configurația salvată.</string>
@@ -246,10 +246,10 @@
     <string name="settings_connectivity_checks" translatable="true">Execută verificări de conectivitate</string>
     <string name="settings_connectivity_checks_desc" translatable="true">Sunt trimise verificări de conectivitate pentru a determina disponibilitatea.</string>
     <string name="settings_allow_lan_heading" translatable="true">Nu direcționa IP-urile private</string>
-    <string name="settings_allow_lan_desc" translatable="true">Exclude direcționările LAN, loopback, broadcast și link-local din tunelul VPN al Rethink.</string>
-    <string name="settings_exclude_proxy_apps_desc" translatable="true">Când este dezactivat, exclude aplicațiile proxy (SOCKS5, HTTP, DNS) din tunelul VPN al Rethink.</string>
+    <string name="settings_allow_lan_desc" translatable="true">Exclude direcționările LAN, loopback, broadcast și link-local din tunelul VPN al Makas.</string>
+    <string name="settings_exclude_proxy_apps_desc" translatable="true">Când este dezactivat, exclude aplicațiile proxy (SOCKS5, HTTP, DNS) din tunelul VPN al Makas.</string>
     <string name="settings_allow_bypass_heading" translatable="true">Activează vizibilitatea rețelei</string>
-    <string name="settings_allow_bypass_desc" translatable="true">Permite aplicațiilor să acceseze toate rețelele disponibile. La nevoie, aceste aplicații pot ocoli tunelul VPN Rethink. Unele aplicații de audio/video conferință precum Zoom și Meet au nevoie de asta pentru a funcționa corespunzător.</string>
+    <string name="settings_allow_bypass_desc" translatable="true">Permite aplicațiilor să acceseze toate rețelele disponibile. La nevoie, aceste aplicații pot ocoli tunelul VPN Makas. Unele aplicații de audio/video conferință precum Zoom și Meet au nevoie de asta pentru a funcționa corespunzător.</string>
     <string name="settings_lock_down_mode_desc" translatable="true">Anumite opțiuni sunt dezactivate când VPN e în modul lockdown. <u>Vezi setările VPN</u>.</string>
     <string name="settings_lock_down_proxy_desc" translatable="true">Nu pot fi setate proxy-uri când VPN rulează în modul DNS-only.</string>
     <string name="settings_socks5_heading" translatable="true">Setări Proxy SOCKS5</string>
@@ -270,20 +270,20 @@
     <string name="orbot_app_issue" translatable="true">Orbot nu poate fi deschis. Este instalat?</string>
     <string name="orbot_bs_status_trying_connect" translatable="true">Orbot se instalează…</string>
     <string name="orbot_stop_dialog_title" translatable="true">E nevoie de intervenție manuală</string>
-    <string name="orbot_stop_dialog_dns_message" translatable="true">Rethink este setat să transmită cererile DNS la Orbot. Modifică dacă e necesar.</string>
+    <string name="orbot_stop_dialog_dns_message" translatable="true">Makas este setat să transmită cererile DNS la Orbot. Modifică dacă e necesar.</string>
     <string name="dns_proxy_remove_dialog_title" translatable="true">Elimini DNS Proxy?</string>
-    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Rethink rulează VPN în modul <i>Lockdown</i>. Oprirea acestuia va duce la pierderea conexiunii internet pe acest profil de utilizator. Vrei să continui?</string>
+    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Makas rulează VPN în modul <i>Lockdown</i>. Oprirea acestuia va duce la pierderea conexiunii internet pe acest profil de utilizator. Vrei să continui?</string>
     <string name="refresh_complete" translatable="true"><!-- use dc_refresh_toast --> Lista aplicațiilor reactualizată.</string>
     <string name="show_logs_disabled_network_message" translatable="true">Înregistrarea conexiunilor a fost dezactivată. Pentru reactivare, mergi la <i>Setări</i> și selectează <i>Activează jurnalele pe dispozitiv.</i></string>
     <string name="configure_dns_connected_dns_crypt_status" translatable="true">DNSCrypt</string>
     <string name="orbot_bs_status_4" translatable="true">Setare Tor-ca-Proxy (Orbot) dintr-un singur click.</string>
-    <string name="orbot_stop_dialog_message" translatable="true">Rethink a oprit transmiterea conexiunilor prin Orbot, dar e posibil ca Orbot să ruleze încă în fundal.</string>
+    <string name="orbot_stop_dialog_message" translatable="true">Makas a oprit transmiterea conexiunilor prin Orbot, dar e posibil ca Orbot să ruleze încă în fundal.</string>
     <string name="orbot_no_app_toast" translatable="true">Pentru activarea Orbot adăugă cel puțin o aplicație</string>
     <string name="settings_orbot_heading" translatable="true">Instalare Orbot</string>
     <string name="settings_orbot_header" translatable="true">Orbot\t❯</string>
     <string name="settings_orbot_desc" translatable="true">Orbot în modul non-VPN cu HTTPS/SOCKS5.</string>
     <string name="settings_orbot_install_desc" translatable="true">Tap aici pentru a instala Orbot</string>
-    <string name="settings_socks5_vpn_disabled_error" translatable="true">Pornește Rethink pentru a continua.</string>
+    <string name="settings_socks5_vpn_disabled_error" translatable="true">Pornește Makas pentru a continua.</string>
     <string name="status_failing" description="This text appears if the connection is currently not working correctly. [CHAR_LIMIT=NONE]" translatable="true">nu reușește</string>
     <string name="settings_exclude_proxy_apps_heading" translatable="true">Aplicații proxy cu loopback</string>
     <string name="orbot_stop_dialog_negative" translatable="true">Oprește Orbot</string>
@@ -293,10 +293,10 @@
     <string name="settings_orbot_notification_content" translatable="true">Pornirea Tor-ca-Proxy nu a reușit. Deschide aplicația Orbot pentru a-l porni manual.</string>
     <string name="settings_orbot_notification_action" translatable="true">Deschide Orbot</string>
     <string name="settings_autostart_bootup_heading" translatable="true">Auto-start la pornirea dispozitivului (experimental)</string>
-    <string name="settings_autostart_bootup_desc" translatable="true">La pornirea dispozitivului, pornește și Rethink dacă rula înainte de închidere.</string>
-    <string name="orbot_explanation" translatable="true">Orbot este o aplicație proxy gratuită care permite altor aplicații să folosească internetul mult mai &lt;u&gt;sigur&lt;/u&gt;.\nOrbot folosește &lt;u&gt;Tor&lt;/u&gt; pentru a cripta traficul tău de internet și astfel te ajută să &lt;u&gt;ocolești cenzura&lt;/u&gt; și să eviți diferitele forme de &lt;u&gt;supraveghere în rețea&lt;/u&gt; care pun în pericol libertatea și intimitatea personală\n&lt;u&gt;TCP Proxy&lt;/u&gt;: Rethink direcționează numai conexiunile TCP ale aplicațiilor &lt;i&gt;adăugate&lt;/i&gt; la Orbot.\n&lt;u&gt;HTTP Proxy&lt;/u&gt;: Rethink &lt;i&gt;instalează&lt;/i&gt; tunelul HTTP CONNECT la Orbot și direcționează numai conexiunile TCP ale aplicațiilor &lt;i&gt;adăugate&lt;/i&gt;.</string>
+    <string name="settings_autostart_bootup_desc" translatable="true">La pornirea dispozitivului, pornește și Makas dacă rula înainte de închidere.</string>
+    <string name="orbot_explanation" translatable="true">Orbot este o aplicație proxy gratuită care permite altor aplicații să folosească internetul mult mai &lt;u&gt;sigur&lt;/u&gt;.\nOrbot folosește &lt;u&gt;Tor&lt;/u&gt; pentru a cripta traficul tău de internet și astfel te ajută să &lt;u&gt;ocolești cenzura&lt;/u&gt; și să eviți diferitele forme de &lt;u&gt;supraveghere în rețea&lt;/u&gt; care pun în pericol libertatea și intimitatea personală\n&lt;u&gt;TCP Proxy&lt;/u&gt;: Makas direcționează numai conexiunile TCP ale aplicațiilor &lt;i&gt;adăugate&lt;/i&gt; la Orbot.\n&lt;u&gt;HTTP Proxy&lt;/u&gt;: Makas &lt;i&gt;instalează&lt;/i&gt; tunelul HTTP CONNECT la Orbot și direcționează numai conexiunile TCP ale aplicațiilor &lt;i&gt;adăugate&lt;/i&gt;.</string>
     <string name="settings_network_all_networks" translatable="true">Folosește toate rețelele disponibile</string>
-    <string name="settings_network_all_networks_desc" translatable="true">Când este activat, Rethink folosește toate rețelele disponibile pentru conectarea la internet. Dacă nu, folosește orice rețea indicată ca <i>activă</i> de Android.</string>
+    <string name="settings_network_all_networks_desc" translatable="true">Când este activat, Makas folosește toate rețelele disponibile pentru conectarea la internet. Dacă nu, folosește orice rețea indicată ca <i>activă</i> de Android.</string>
     <string name="settings_import_export_desc" translatable="true">Efectuează manual copie de rezervă sau restaurare a setărilor și datelor din aplicații.</string>
     <string name="settings_app_notification_a13_heading" translatable="true">Notificare aplicație</string>
     <string name="settings_app_notification_a13_desc" translatable="true">Activează notificările pentru aplicație</string>
@@ -312,8 +312,8 @@
     <string name="settings_notification_desc1" translatable="true">Pauză / Stop (prestabilit)</string>
     <string name="settings_notification_desc2" translatable="true">DNS / DNS + Firewall</string>
     <string name="settings_notification_dialog_title" translatable="true">Alege acțiunea la notificare</string>
-    <string name="settings_notification_dialog_option_1" translatable="true">\nPauză / Stop (prestabilit):\nArată 2 butoane, pentru a porni/opri Rethink rapid.</string>
-    <string name="settings_notification_desc" translatable="true">Butoane pentru acțiuni de ales la notificarea Rethink: %1$s</string>
+    <string name="settings_notification_dialog_option_1" translatable="true">\nPauză / Stop (prestabilit):\nArată 2 butoane, pentru a porni/opri Makas rapid.</string>
+    <string name="settings_notification_desc" translatable="true">Butoane pentru acțiuni de ales la notificarea Makas: %1$s</string>
     <string name="settings_notification_dialog_option_3" translatable="true">\nNimic:\nNici un buton.\n</string>
     <string name="settings_notification_dialog_option_2" translatable="true">\nDNS / DNS + Firewall:\nArată 2 butoane pentru a schimba rapid între modul DNS cu economie de baterie și modul DNS + Firewall obișnuit.</string>
     <string name="settings_locale_desc" translatable="true">Alege limba preferată</string>
@@ -338,14 +338,14 @@
     <string name="settings_pcap_dialog_option_2" translatable="true">Ieșire la Logcat</string>
     <string name="firewall_status_block_metered" translatable="true">blocate în rețelele contorizate (mobile)</string>
     <string name="ct_bs_app_info_error" translatable="true">Nu găsesc informații despre aplicație</string>
-    <string name="hs_biometeric_title" translatable="true">Deblochează Rethink</string>
-    <string name="hs_biometeric_desc" translatable="true">Folosește autentificarea biometrică pentru a debloca Rethink</string>
+    <string name="hs_biometeric_title" translatable="true">Deblochează Makas</string>
+    <string name="hs_biometeric_desc" translatable="true">Folosește autentificarea biometrică pentru a debloca Makas</string>
     <string name="settings_theme_desc" translatable="true">Temă întunecată/luminoasă</string>
     <string name="settings_go_log_desc" translatable="true">În scop de depanare</string>
     <string name="settings_rinr_heading" translatable="true">Loopback (experimental)</string>
-    <string name="settings_rinr_desc_enabled" translatable="true">Direcționează traficul propriu al Rethink prin tunel. Dacă nu te pricepi, lasă-l \"Închis\".</string>
+    <string name="settings_rinr_desc_enabled" translatable="true">Direcționează traficul propriu al Makas prin tunel. Dacă nu te pricepi, lasă-l \"Închis\".</string>
     <string name="settings_app_notification_persistent_desc" translatable="true">Faceți notificarea permanentă</string>
-    <string name="settings_rinr_desc_disabled" translatable="true">Direcționează traficul propriu al Rethink (descărcarea listelor de blocat, verificările de conectivitate, conexiunile DNS) înapoi în tunel.</string>
+    <string name="settings_rinr_desc_disabled" translatable="true">Direcționează traficul propriu al Makas (descărcarea listelor de blocat, verificările de conectivitate, conexiunile DNS) înapoi în tunel.</string>
     <string name="settings_http_proxy_error_text3" translatable="true">Numele gazdei nu e completat</string>
     <string name="settings_http_proxy_error_text4" translatable="true">Conexiunea la gazdă nu a reușit. Încearcă din nou.</string>
     <string name="settings_dns_proxy_dialog_header" translatable="true">Setează Proxy SOCKS5</string>
@@ -371,7 +371,7 @@
     <string name="battery_optimization_dialog_heading" translatable="true">Dezactivare %1$s</string>
     <string name="dc_block_heading" translatable="true">Reguli</string>
     <string name="dc_custom_dns_radio" translatable="true">Alte DNS</string>
-    <string name="hsf_pause_vpn_failure" translatable="true">Rethink nu poate fi pus în pauză deoarece e inactiv</string>
+    <string name="hsf_pause_vpn_failure" translatable="true">Makas nu poate fi pus în pauză deoarece e inactiv</string>
     <string name="dc_custom_block_heading" translatable="true">Reguli domeniu</string>
     <string name="dc_proxy_dns_heading" translatable="true">Niciodată Proxy DNS</string>
     <string name="dc_proxy_dns_desc" translatable="true">Nu utiliza DNS peste proxy-uri permanente WireGuard, SOCKS5, HTTP.</string>
@@ -396,10 +396,10 @@
     <string name="cd_custom_doh_url_name_default" translatable="true">DoH</string>
     <string name="cd_custom_doh_url_name" translatable="true">DoH %1$s</string>
     <string name="hsf_vpn_dialog_header" translatable="true">Atenție!</string>
-    <string name="hsf_vpn_dialog_message" translatable="true">Rethink cere permisiunea de a stabili o rețea VPN locală pentru a cripta cererile DNS de pe dispozitiv, implementarea monitorizării rețelei și aplicarea regulilor de firewall.\n\nProxy automat bazat pe Wi-Fi cere acces la locație pentru identificarea rețelei Wi-Fi conectate (SSID). Această permisiune este cerută numai când activați funcționalitatea.\n\nRethink nu colectează informații și nu vă spionează în nici un fel.</string>
+    <string name="hsf_vpn_dialog_message" translatable="true">Makas cere permisiunea de a stabili o rețea VPN locală pentru a cripta cererile DNS de pe dispozitiv, implementarea monitorizării rețelei și aplicarea regulilor de firewall.\n\nProxy automat bazat pe Wi-Fi cere acces la locație pentru identificarea rețelei Wi-Fi conectate (SSID). Această permisiune este cerută numai când activați funcționalitatea.\n\nMakas nu colectează informații și nu vă spionează în nici un fel.</string>
     <string name="hsf_proxy_chip_removed_toast" translatable="true">Proxy eliminat</string>
-    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> poate duce la pierderea conexiunii. Modifică setarea pentru a permite Rethink să folosească datele și alte resurse când rulează în background.</string>
-    <string name="dc_dns_leaks_desc" translatable="true">Când este activat, Rethink capturează toate pachetele la portul 53 și le înaintează la un endpoint setat de utilizator.</string>
+    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> poate duce la pierderea conexiunii. Modifică setarea pentru a permite Makas să folosească datele și alte resurse când rulează în background.</string>
+    <string name="dc_dns_leaks_desc" translatable="true">Când este activat, Makas capturează toate pachetele la portul 53 și le înaintează la un endpoint setat de utilizator.</string>
     <string name="about_bug_report" translatable="true">Raportare bug</string>
     <string name="about_settings" translatable="true">Sistem</string>
     <string name="about_app_contributors" translatable="true">Autori</string>
@@ -583,16 +583,16 @@
     <string name="firewall_rule_dns_blocked_desc" translatable="true"><![CDATA[Această conexiune a fost blocată pentru că <i>domeniul</i> este blocat de DNS-ul preferat de utilizator.<br><br> Pentru modificare, mergi la tab-ul <i>Configurare DNS</i>.]]></string>
     <string name="firewall_rule_domain_blocked_univ_desc" translatable="true"><![CDATA[Această conexiune a fost blocată pentru că <i>domeniul</i> este blocat de regulile Universale de domeniu.<br><br> Pentru modificare, mergi la tab-ul <i>Configurare DNS</i>.]]></string>
     <string name="firewall_rule_proxied_desc" translatable="true"><![CDATA[Această conexiune a fost înaintată la Proxy-ul preferat de utilizator.<br><br> Pentru modificare, mergi la <i>Proxy</i> în ecranul <i>Configurare</i>.]]></string>
-    <string name="new_app_bulk_notification_content" translatable="true">Rethink a blocat %1$s aplicații noi. Tap pentru a vizualiza și modifica.</string>
-    <string name="new_app_notification_content" translatable="true">Rethink a blocat aplicația instalată recent, %1$s.</string>
+    <string name="new_app_bulk_notification_content" translatable="true">Makas a blocat %1$s aplicații noi. Tap pentru a vizualiza și modifica.</string>
+    <string name="new_app_notification_content" translatable="true">Makas a blocat aplicația instalată recent, %1$s.</string>
     <string name="new_app_notification_action_deny" translatable="true">Continuă blocarea</string>
     <string name="new_app_notification_action_toast_allow" translatable="true">Conexiune de rețea permisă pentru aplicație</string>
     <string name="notif_dialog_pause_dialog_title" translatable="true">Aplicație în pauză!</string>
     <string name="notif_dialog_pause_dialog_message" translatable="true">Aplicație în pauză, continuă pentru repornire</string>
     <string name="notif_dialog_pause_dialog_positive" translatable="true">Continuă</string>
     <string name="notif_channel_vpn_notification" translatable="true">VPN activă</string>
-    <string name="notif_channel_desc_vpn_notification" translatable="true">Notificare când Rethink este activ și rulează în fundal</string>
-    <string name="notif_channel_desc_vpn_failure" translatable="true">Notificare când Rethink este oprit de Android sau de alte aplicații VPN</string>
+    <string name="notif_channel_desc_vpn_notification" translatable="true">Notificare când Makas este activ și rulează în fundal</string>
+    <string name="notif_channel_desc_vpn_failure" translatable="true">Notificare când Makas este oprit de Android sau de alte aplicații VPN</string>
     <string name="notif_channel_desc_proxy_failure" translatable="true">Notificare la erori și anomalii ale Proxy-ului</string>
     <string name="notif_channel_proxy_failure" translatable="true">Notificări Proxy</string>
     <string name="notif_channel_firewall_alerts" translatable="true">Notificări Firewall</string>
@@ -708,7 +708,7 @@
     <string name="ssv_most_blocked_domain_heading" description="This label will appear on the stats screen as a header for most blocked domains" translatable="true">Cele mai blocate domenii</string>
     <string name="ssv_most_contacted_ips_heading" description="This label will appear on the stats screen as a header for most visited ips" translatable="true">Cele mai contactate IP-uri</string>
     <string name="ssv_most_blocked_ips_heading" description="This label will appear on the stats screen as a header for most blocked ips" translatable="true">Cele mai blocate IP-uri</string>
-    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">Pornește Rethink</string>
+    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">Pornește Makas</string>
     <string name="bad_config_reason_invalid_value" translatable="true">Valoarea nu e validă</string>
     <string name="bad_config_reason_invalid_number" translatable="true">Numărul nu e valid</string>
     <string name="bad_config_reason_invalid_key" translatable="true">Cheia nu e validă</string>
@@ -829,19 +829,19 @@
     <string name="wg_setting_use_on_mobile" translatable="true">Numai pe date mobile</string>
     <string name="wg_setting_use_on_mobile_desc" translatable="true">Utilizează acest VPN WireGuard cu date mobile.</string>
     <string name="hop_add_remove_title" translatable="true">Adaugă / Elimină releu</string>
-    <string name="bypasses_network_restrictions" translatable="true">Verificările de accesibilitate ocolesc toate restricțiile de rețea. În modul <i>Auto</i>, Rethink utilizează la întâmplare IP-uri și nume-gazdă conectate anterior.</string>
+    <string name="bypasses_network_restrictions" translatable="true">Verificările de accesibilitate ocolesc toate restricțiile de rețea. În modul <i>Auto</i>, Makas utilizează la întâmplare IP-uri și nume-gazdă conectate anterior.</string>
     <string name="most_contacted_asn" translatable="true">Cei mai contactați furnizori</string>
     <string name="most_blocked_asn" translatable="true">Cei mai blocați furnizori</string>
-    <string name="adv_tasker_dialog_msg" translatable="true">Introdu numele pachetelor (separate prin virgulă) admise să pornească sau să oprească Rethink.</string>
+    <string name="adv_tasker_dialog_msg" translatable="true">Introdu numele pachetelor (separate prin virgulă) admise să pornească sau să oprească Makas.</string>
     <string name="adv_tasker_dialog_instructions" translatable="true">Instructiuni:\n Extras cerute la transmitere:\n • Key: expeditor\n • Value: Numele de pachet al aplicației solicitante\n\n Exemplu: key:expeditor value:com.termux\n\n Acțiuni suportate:\n • Start VPN – com.celzero.bravedns.intent.action.VPN_START\n • Stop VPN – com.celzero.bravedns.intent.action.VPN_STOP\n\n WireGuard actions (require the WireGuard automation toggle above;\n extra key: wg_ids – comma separated WireGuard config ids, e.g. 1,3):\n • Start WireGuard – com.celzero.bravedns.intent.action.WG_START\n • Stop WireGuard – com.celzero.bravedns.intent.action.WG_STOP\n • Pauză WireGuard – com.celzero.bravedns.intent.action.WG_PAUSE\n • Continuă WireGuard – com.celzero.bravedns.intent.action.WG_RESUME</string>
     <string name="adv_tasker_dialog_edit_hint" translatable="true">Introdu numele de pachet (example: net.dinglisch.android.taskerm)</string>
     <string name="adv_taster_title" translatable="true">Automatizare</string>
-    <string name="adv_taster_desc" translatable="true">Configurează aplicațiile care pot porni sau opri Rethink.</string>
+    <string name="adv_taster_desc" translatable="true">Configurează aplicațiile care pot porni sau opri Makas.</string>
     <string name="top_active_conns" translatable="true">Top conexiuni active</string>
     <string name="close_conns_dialog_title" translatable="true">Închide conexiunile</string>
     <string name="close_conns_dialog_desc" translatable="true">Închizi toate conexiunile pentru %1$s?</string>
     <string name="fail_open_network_title" translatable="true">Blocare la pierderea rețelei</string>
-    <string name="fail_open_network_desc" translatable="true">Când este activat, Rethink blochează toate datele când conectivitatea este întreruptă, ca în <i>Modul Avion</i>.</string>
+    <string name="fail_open_network_desc" translatable="true">Când este activat, Makas blochează toate datele când conectivitatea este întreruptă, ca în <i>Modul Avion</i>.</string>
     <string name="about_license" translatable="true">Licențiat sub Apache-2.0</string>
     <string name="close_all" translatable="true">Închide tot</string>
     <string name="smart_dns" translatable="true">Smart DNS</string>
@@ -866,7 +866,7 @@
     <string name="vpn_policy_fixed_desc" translatable="true">Reacționează minim la schimbările rețelei.</string>
     <string name="wg_setting_ssid_title" translatable="true">Numai Wi-Fi</string>
     <string name="wg_setting_ssid_desc" translatable="true">Activează acest VPN Wireguard numai la conexiunile Wi-Fi sau la unul dintre identificatori Wi-Fi specificați(%1$s).</string>
-    <string name="ssid_permission_explanation" translatable="true">Rethink are nevoie de permisiune pentru locație pentru a accesa identificatori Wi-Fi (%1$s).</string>
+    <string name="ssid_permission_explanation" translatable="true">Makas are nevoie de permisiune pentru locație pentru a accesa identificatori Wi-Fi (%1$s).</string>
     <string name="location_enable_explanation" translatable="true">Pentru accesarea identificatorilor Wi-Fi (%1$s), pornește serviciul Locație.</string>
     <string name="ssid_location_error" translatable="true">Activare serviciul Locație</string>
     <string name="ssid_permission_error_action" translatable="true">Acordă permisiune</string>
@@ -883,9 +883,9 @@
     <string name="settings_allow_incoming_wg_packets" translatable="true">WireGuard P2P</string>
     <string name="settings_allow_incoming_wg_packets_desc" translatable="true">Odată activate, permite intrarea conexiunile inițiate de perechile Wireguard.</string>
     <string name="settings_jumbo_packets" translatable="true">Extindere lățime de bandă</string>
-    <string name="settings_jumbo_packets_desc" translatable="true">Folosește <i>pachete jumbo</i> în tunelul VPN al Rethink.</string>
+    <string name="settings_jumbo_packets_desc" translatable="true">Folosește <i>pachete jumbo</i> în tunelul VPN al Makas.</string>
     <string name="settings_tunnel_metered" translatable="true">Contorizat întotdeauna</string>
-    <string name="settings_tunnel_metered_desc" translatable="true">Marchează tunelul VPN al Rethink ca și contorizat pentru a face ca aplicațiile să folosească mai puține date mobile. Atenție: asta poate determina aplicațiile să oprească descărcările și încărcările masive, cum ar fi copiile de rezervă.</string>
+    <string name="settings_tunnel_metered_desc" translatable="true">Marchează tunelul VPN al Makas ca și contorizat pentru a face ca aplicațiile să folosească mai puține date mobile. Atenție: asta poate determina aplicațiile să oprească descărcările și încărcările masive, cum ar fi copiile de rezervă.</string>
     <string name="dns_record_types_auto_mode_status" translatable="true">Auto (toate tipurile)</string>
     <string name="tour_step_counter">%1$d din %2$d</string>
     <string name="tour_btn_finish">Am înțeles</string>
@@ -917,14 +917,14 @@
     <string name="wireguard_invalid_config_message" translatable="true">Configurația WireGuard selectată este incorectă sau nu există. Modifică sau reimportă configurația și încearcă din nou.</string>
     <string name="wireguard_replaced_active_config" translatable="true">Înlocuiește precedenta configurație WireGuard</string>
     <string name="location_disclosure_title" translatable="true">Acordă permisiunea de acces la locație pentru caracteristicile Wi-Fi</string>
-    <string name="location_disclosure_message" translatable="true">Rethink tratează informațiile despre rețeaua Wi-Fi (SSID/BSSID) ca date despre locație. Stabilirea locației în fundal permite aplicației sa aplice automatizarea Proxy automat la orice schimbări ale Wi-Fi, chiar dacă aplicația nu e deschisă. Rethink NU colectează, păstrează sau distribuie locația ta GPS.</string>
+    <string name="location_disclosure_message" translatable="true">Makas tratează informațiile despre rețeaua Wi-Fi (SSID/BSSID) ca date despre locație. Stabilirea locației în fundal permite aplicației sa aplice automatizarea Proxy automat la orice schimbări ale Wi-Fi, chiar dacă aplicația nu e deschisă. Makas NU colectează, păstrează sau distribuie locația ta GPS.</string>
     <string name="location_disclosure_positive" translatable="true">Continuă</string>
     <string name="location_disclosure_negative" translatable="true">Nu acum</string>
     <string name="settings_flood_wg_desc" translatable="true">Când este activat, trimite pachete WireGuard adiționale pentru a îngreuna identificarea traficului prin tunel și blocarea în rețelele restrictive.</string>
-    <string name="settings_rinr_btmsht_desc" translatable="true">În modul Loopback, Rethink poate redirecționa propriul trafic. Asta înseamnă că Rethink poate aplica regulile de IP și domenii, regulile universale de firewall și setările de proxy pentru traficul propriu ca pentru orice altă aplicație. Totuși, chiar dacă Loopback oferă mai mult control, pot exista urmări nedorite în funcționarea aplicației.\n\n\nSe recomandă exceptarea Rethink de la regulile de firewall, DNS și proxy. În acest mod, nu vor fi afectate monitorizarea și jurnalizarea rețelei, ci doar regulile.\n\n\nIÎn modul Loopback, Proxy Lockdown nu va fi obligatoriu, deocamdată.</string>
-    <string name="settings_rinr_exempt_btn" translatable="true">Exceptează Rethink</string>
+    <string name="settings_rinr_btmsht_desc" translatable="true">În modul Loopback, Makas poate redirecționa propriul trafic. Asta înseamnă că Makas poate aplica regulile de IP și domenii, regulile universale de firewall și setările de proxy pentru traficul propriu ca pentru orice altă aplicație. Totuși, chiar dacă Loopback oferă mai mult control, pot exista urmări nedorite în funcționarea aplicației.\n\n\nSe recomandă exceptarea Makas de la regulile de firewall, DNS și proxy. În acest mod, nu vor fi afectate monitorizarea și jurnalizarea rețelei, ci doar regulile.\n\n\nIÎn modul Loopback, Proxy Lockdown nu va fi obligatoriu, deocamdată.</string>
+    <string name="settings_rinr_exempt_btn" translatable="true">Exceptează Makas</string>
     <string name="app_info_rethink_warning_title" translatable="true">Atenționare</string>
-    <string name="app_info_rethink_warning_desc" translatable="true">Ești pe cale să schimbi regulile de firewall pentru Rethink. Deoarece Rethink gestionează tunelul VPN, permiterea, blocarea sau izolarea propriului trafic poate întrerupe accesul la rețea.</string>
+    <string name="app_info_rethink_warning_desc" translatable="true">Ești pe cale să schimbi regulile de firewall pentru Makas. Deoarece Makas gestionează tunelul VPN, permiterea, blocarea sau izolarea propriului trafic poate întrerupe accesul la rețea.</string>
     <string name="app_info_rethink_warning_proceed" translatable="true">Am înțeles</string>
     <string name="rethink_home_screen_warning" translatable="true">poate afecta conectivitatea ⚠️</string>
     <string name="hsf_local_network_permission_dialog_heading" translatable="true">Permisiune pentru rețeaua locală</string>
@@ -962,7 +962,7 @@
     <string name="lbl_unselect_all" translatable="true">deselectează tot</string>
     <string name="hsf_proxy_off_indicator" translatable="true">Proxy inactiv</string>
     <string name="logs_card_heatmap_window" translatable="true">Ultimele 24 ore</string>
-    <string name="hsf_vpn_lockdown_prepare_failure" translatable="true">Rethink nu poate porni dacă o altă aplicație a setat o VPN Permanentă cu \"Blocarea tuturor conexiunilor fără VPN\" . Modifică setările VPN pentru a continua.</string>
+    <string name="hsf_vpn_lockdown_prepare_failure" translatable="true">Makas nu poate porni dacă o altă aplicație a setat o VPN Permanentă cu \"Blocarea tuturor conexiunilor fără VPN\" . Modifică setările VPN pentru a continua.</string>
     <string name="cd_doh_dialog_resolver_ip" translatable="true">Rezolvator adresă IP (opțional)</string>
     <string name="ci_dialog_error_invalid_cidr" translatable="true">CIDR nevalid. Intervalele IP (de ex. 1.1.1.1-55) și wildcard-urile nealiniate nu sunt permise. Folosește notația CIDR precum 1.1.1.0/24.</string>
     <string name="dns_list_item_select_cd" translatable="true">Selectează %1$s</string>
@@ -1080,5 +1080,5 @@
     <string name="socks5_discard_title" translatable="true">Renunți la schimbările nesalvate?</string>
     <string name="socks5_all_apps_label" translatable="true">Toate aplicațiile</string>
     <string name="socks5_uptime" translatable="true">%1$s · up %2$s</string>
-    <string name="socks5_lockdown_loopback" translatable="true">Întotdeauna activ când blocarea conexiunilor fără VPN este activă: Android blochează aplicațiile din afara VPN, așa că traficul aplicației de redirecționare trece prin Rethink. <u>Vezi setările VPN</u>.</string>
+    <string name="socks5_lockdown_loopback" translatable="true">Întotdeauna activ când blocarea conexiunilor fără VPN este activă: Android blochează aplicațiile din afara VPN, așa că traficul aplicației de redirecționare trece prin Makas. <u>Vezi setările VPN</u>.</string>
 </resources>

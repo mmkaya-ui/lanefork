@@ -678,9 +678,10 @@ object WireguardManager : KoinComponent {
             return true
         }
 
-        // Fail closed when a non-empty SSID rule list is evaluated with an unknown/empty SSID.
+        // An unknown name is none of those listed: no reason to use a VPN that is meant for certain
+        // networks, and no reason to leave one that is meant for all but certain networks.
         if (ssid.isEmpty()) {
-            return false
+            return ssidItems.none { it.type.isEqual }
         }
 
         // Separate EQUAL items from NOT_EQUAL items
@@ -875,6 +876,32 @@ object WireguardManager : KoinComponent {
         }
     }
 
+
+    /**
+     * Sets how a VPN is used in one step, and returns once the tunnel knows. It leaves the mode
+     * in which a single VPN takes everything whatever else is set; [catchAll] does the same for
+     * apps without a road of their own.
+     */
+    suspend fun setUse(id: Int, active: Boolean, catchAll: Boolean, lockdown: Boolean) {
+        val old = mappings.find { it.id == id } ?: return
+        if (configs.none { it.getId() == id }) return
+        val new = old.copy(isActive = active, isCatchAll = catchAll, isLockdown = lockdown, oneWireGuard = false)
+        if (new == old) return
+        mappings.remove(old)
+        mappings.add(new)
+        db.update(WgConfigFiles.fromImmutable(new))
+        Logger.i(LOG_TAG_PROXY, "use of wg $id: active? $active, catch-all? $catchAll, lockdown? $lockdown")
+        if (active) {
+            appConfig.addProxy(AppConfig.ProxyType.WIREGUARD, AppConfig.ProxyProvider.WIREGUARD)
+            VpnController.addWireGuardProxy(ID_WG_BASE + id)
+        } else {
+            if (mappings.none { it.isActive }) {
+                appConfig.removeProxy(AppConfig.ProxyType.WIREGUARD, AppConfig.ProxyProvider.WIREGUARD)
+            }
+            VpnController.removeWireGuardProxy(id)
+        }
+        VpnController.notifyConnectionMonitor()
+    }
 
     suspend fun updateCatchAllConfig(id: Int, isEnabled: Boolean) {
         val config = configs.find { it.getId() == id }

@@ -371,7 +371,7 @@
     <string name="orbot_bs_status_3" translatable="true">%1$s को ऑर्बोट पे फोरवर्ड कर रहे है, एचटीटीपी प्रॉक्सी भी सेट है।</string>
     <string name="orbot_stop_dialog_message" translatable="true">रीथिंक ने ऑर्बोट को कनेक्शन फॉरवर्ड करना बंद कर दिया है, लेकिन ऑर्बोट शायद बैकग्राउंड में चल रहा है।</string>
     <string name="orbot_stop_dialog_negative" translatable="true">ऑर्बोट बंद करे</string>
-    <string name="orbot_explanation" translatable="true">Orbot एक निःशुल्क प्रॉक्सी ऐप है जो अन्य ऐप्स को इंटरनेट का अधिक &lt;u&gt;सुरक्षित&lt;/u&gt; उपयोग करने में सक्षम बनाता है।\nOrbot आपके इंटरनेट ट्रैफ़िक को एन्क्रिप्ट करने के लिए &lt;u&gt;Tor&lt;/u&gt; का उपयोग करता है जो आपको &lt;u&gt;सेंसरशिप को बायपास&lt;/u&gt; करने और &lt;u&gt;नेटवर्क निगरानी&lt;/u&gt; के उन रूपों से बचाव करने में मदद करता है जो व्यक्तिगत स्वतंत्रता और गोपनीयता को ख़तरे में डालते हैं।\n&lt;u&gt;TCP प्रॉक्सी&lt;/u&gt;: Rethink Orbot को केवल &lt;i&gt;शामिल&lt;/i&gt; ऐप्स के TCP कनेक्शन को अग्रेषित करता है।\n&lt;u&gt;HTTP प्रॉक्सी&lt;/u&gt;: Rethink Orbot को HTTP CONNECT सुरंग &lt;i&gt;स्थापित&lt;/i&gt; करता है और &lt;i&gt;शामिल&lt;/i&gt; ऐप्स के केवल TCP कनेक्शन को अग्रेषित करता है।</string>
+    <string name="orbot_explanation" translatable="true">Orbot एक निःशुल्क प्रॉक्सी ऐप है जो अन्य ऐप्स को इंटरनेट का अधिक &lt;u&gt;सुरक्षित&lt;/u&gt; उपयोग करने में सक्षम बनाता है।\nOrbot आपके इंटरनेट ट्रैफ़िक को एन्क्रिप्ट करने के लिए &lt;u&gt;Tor&lt;/u&gt; का उपयोग करता है जो आपको &lt;u&gt;सेंसरशिप को बायपास&lt;/u&gt; करने और &lt;u&gt;नेटवर्क निगरानी&lt;/u&gt; के उन रूपों से बचाव करने में मदद करता है जो व्यक्तिगत स्वतंत्रता और गोपनीयता को ख़तरे में डालते हैं।\n&lt;u&gt;TCP प्रॉक्सी&lt;/u&gt;: Makas Orbot को केवल &lt;i&gt;शामिल&lt;/i&gt; ऐप्स के TCP कनेक्शन को अग्रेषित करता है।\n&lt;u&gt;HTTP प्रॉक्सी&lt;/u&gt;: Makas Orbot को HTTP CONNECT सुरंग &lt;i&gt;स्थापित&lt;/i&gt; करता है और &lt;i&gt;शामिल&lt;/i&gt; ऐप्स के केवल TCP कनेक्शन को अग्रेषित करता है।</string>
     <string name="settings_orbot_heading" translatable="true">ऑर्बोट सेटअप करे</string>
     <string name="orbot_install_dialog_positive" translatable="true">स्थापित करें</string>
     <string name="settings_app_notification_a13_desc" translatable="true">ऐप के लिए अधिसूचना अनुमति सक्षम करें</string>
@@ -668,13 +668,13 @@
     <string name="hybrid_mode_with_proxy_notification_title" translatable="true">सुरक्षित! DNS + फ़ायरवॉल + प्रॉक्सी से कनेक्टेड।</string>
     <string name="logs_card_duration" translatable="true">%1$s से</string>
     <string name="lbl_battery_optimization" translatable="true">बैटरी अनुकूलन</string>
-    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> के कारण कनेक्टिविटी में कमी आ सकती है। सेटिंग बदलें ताकि बैकग्राउंड में होने पर Rethink डेटा और अन्य संसाधनों का उपयोग कर सके।</string>
+    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> के कारण कनेक्टिविटी में कमी आ सकती है। सेटिंग बदलें ताकि बैकग्राउंड में होने पर Makas डेटा और अन्य संसाधनों का उपयोग कर सके।</string>
     <string name="bad_config_reason_invalid_value" translatable="true">अमान्य मान</string>
     <string name="crypt_quad9_security_desc" translatable="true">क्वाड9 (एनीकास्ट) dnssec/no–log/filter 9.9.9.9 – 149.112.112.9 – 149.112.112.112</string>
     <string name="lbl_notification" translatable="true">अधिसूचना</string>
-    <string name="memory_notification_text">Rethink में मेमोरी कम हो रही है। सिस्टम क्रियाएँ सीमित हो सकती हैं।</string>
+    <string name="memory_notification_text">Makas में मेमोरी कम हो रही है। सिस्टम क्रियाएँ सीमित हो सकती हैं।</string>
     <string name="settings_exclude_proxy_apps_heading" translatable="true">लूपबैक प्रॉक्सी फ़ॉरवर्डर ऐप्स</string>
-    <string name="settings_exclude_proxy_apps_desc" translatable="true">अक्षम होने पर, यह प्रॉक्सी (SOCKS5, HTTP, DNS) फॉरवर्डर ऐप्स को Rethink के VPN टनल से बाहर कर देता है।</string>
+    <string name="settings_exclude_proxy_apps_desc" translatable="true">अक्षम होने पर, यह प्रॉक्सी (SOCKS5, HTTP, DNS) फॉरवर्डर ऐप्स को Makas के VPN टनल से बाहर कर देता है।</string>
     <string name="orbot_no_app_toast" translatable="true">Orbot को सक्षम करने के लिए कम से कम एक ऐप जोड़ें</string>
     <string name="settings_rinr_heading" translatable="true">लूपबैक (प्रायोगिक)</string>
     <string name="settings_rinr_desc_disabled" translatable="true">रीथिंक के अपने ट्रैफ़िक को, जैसे ब्लॉकलिस्ट डाउनलोड, कनेक्टिविटी जांच, डीएनएस कनेक्शन, वापस सुरंग में रूट करें।</string>

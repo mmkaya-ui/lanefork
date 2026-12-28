@@ -53,6 +53,7 @@ class WelcomeActivityTest {
         ShadowVpnService.setPrepareResult(Intent("vpn.consent"))
         persistent = mockk()
         every { persistent.shouldRequestNotificationPermission } returns false
+        every { persistent.homeStyle } returns "advanced"
         every { persistent.theme } answers { themeId }
         every { persistent.firstTimeLaunch } answers { firstLaunch }
         every { persistent.firstTimeLaunch = any() } answers {

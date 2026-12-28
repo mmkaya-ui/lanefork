@@ -63,14 +63,14 @@
     <string name="lbl_persistent_keepalive" translatable="true">Beständig keepalive</string>
     <string name="lbl_allowed_ips" translatable="true">Tillåtna IP-adresser</string>
     <string name="lbl_save" translatable="true">Spara</string>
-    <string name="slide_2_desc" translatable="true">Rethink är det enklaste sättet att övervaka nätverksaktivitet, kringgå internetcensur och tillämpa brandväggsregler på appar på din Android-enhet.</string>
+    <string name="slide_2_desc" translatable="true">Makas är det enklaste sättet att övervaka nätverksaktivitet, kringgå internetcensur och tillämpa brandväggsregler på appar på din Android-enhet.</string>
     <string name="allow" translatable="true">Tillåt</string>
     <string name="block" translatable="true">Blockera</string>
     <string name="bypass_universal" translatable="true">Kringgå universella regler</string>
     <string name="exclude" translatable="true">Undanta</string>
     <string name="isolate" translatable="true">Isolera</string>
     <string name="bypass_dns_firewall" translatable="true">Kringgå DNS och brandvägg</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">Varning: Rethink har avaktiverats</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">Varning: Makas har avaktiverats</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification." translatable="true">Tryck för att ändra skyddsinställning</string>
     <string name="dns_mode_notification_title" translatable="true">Skyddad! Ansluten till snabb och säker DNS.</string>
     <string name="firewall_mode_notification_title" translatable="true">Skyddad! Ansluten till brandväggen.</string>
@@ -116,15 +116,15 @@
     <string name="bsct_conn_desc_allowed" translatable="true">tillåten på %1$s %2$s</string>
     <string name="bsct_conn_desc_blocked" translatable="true">blockerad på %1$s %2$s</string>
     <string name="always_on_dialog_heading" translatable="true">Inaktivera alltid-på-VPN</string>
-    <string name="always_on_dialog" translatable="true">”Alltid-på-VPN” är aktiverat på den här enheten. För att starta Rethink, öppna Inställningar och inaktivera ”Alltid-på-VPN”.</string>
+    <string name="always_on_dialog" translatable="true">”Alltid-på-VPN” är aktiverat på den här enheten. För att starta Makas, öppna Inställningar och inaktivera ”Alltid-på-VPN”.</string>
     <string name="always_on_dialog_positive_btn" translatable="true">Gå till Inställningar</string>
     <string name="always_on_dialog_stop_heading" translatable="true">Alltid-på-VPN</string>
-    <string name="always_on_dialog_stop_message" translatable="true">Alltid-på-VPN är aktiverat för Rethink. Är du säker på att du vill stoppa Rethink ändå?</string>
-    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Rethink kör VPN i <i>låst</i> läge. Om du stoppar det förlorar användarprofilen internetanslutning. Vill du fortsätta ändå?</string>
+    <string name="always_on_dialog_stop_message" translatable="true">Alltid-på-VPN är aktiverat för Makas. Är du säker på att du vill stoppa Makas ändå?</string>
+    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Makas kör VPN i <i>låst</i> läge. Om du stoppar det förlorar användarprofilen internetanslutning. Vill du fortsätta ändå?</string>
     <string name="always_on_dialog_positive" translatable="true">Stoppa</string>
     <string name="always_on_dialog_neutral" translatable="true">Inställningar</string>
     <string name="private_dns_dialog_heading" translatable="true">Stäng av privat DNS</string>
-    <string name="private_dns_dialog_desc" translatable="true">Rethinks DNS-inställningar åsidosätts av Androids privata DNS.\n\nFör att använda Rethinks DNS, öppna Android-inställningarna och stäng av privat DNS.</string>
+    <string name="private_dns_dialog_desc" translatable="true">Makass DNS-inställningar åsidosätts av Androids privata DNS.\n\nFör att använda Makass DNS, öppna Android-inställningarna och stäng av privat DNS.</string>
     <string name="private_dns_dialog_positive" translatable="true">Gå till Inställningar</string>
     <string name="firewall_act_universal_tab" translatable="true">Universell</string>
     <string name="firewall_act_network_monitor_tab" translatable="true">Nätverk</string>
@@ -172,9 +172,9 @@
     <string name="settings_ip_network_heading" translatable="true">Välj IP-version</string>
     <string name="settings_ip_network_desc" translatable="true">Välj mellan versioner av Internet Protocol.</string>
     <string name="settings_allow_lan_heading" translatable="true">Routa inte privata IP-adresser</string>
-    <string name="settings_allow_lan_desc" translatable="true">Undanta LAN, loopback, multicast och länk-lokala rutter från Rethinks VPN-tunnel.</string>
+    <string name="settings_allow_lan_desc" translatable="true">Undanta LAN, loopback, multicast och länk-lokala rutter från Makass VPN-tunnel.</string>
     <string name="settings_allow_bypass_heading" translatable="true">Aktivera nätverkssynlighet</string>
-    <string name="settings_allow_bypass_desc" translatable="true">Tillåt appar som begär det att komma åt alla tillgängliga nätverk. Dessa appar kan vid behov kringgå Rethinks VPN-tunnel. Vissa ljud- och videokonferensappar, som Zoom och Meet, kan behöva detta för att fungera korrekt.</string>
+    <string name="settings_allow_bypass_desc" translatable="true">Tillåt appar som begär det att komma åt alla tillgängliga nätverk. Dessa appar kan vid behov kringgå Makass VPN-tunnel. Vissa ljud- och videokonferensappar, som Zoom och Meet, kan behöva detta för att fungera korrekt.</string>
     <string name="settings_lock_down_mode_desc" translatable="true">Vissa alternativ är inaktiverade när VPN körs i låst läge. <u>Se VPN-inställningar</u>.</string>
     <string name="settings_lock_down_proxy_desc" translatable="true">Det går inte att konfigurera proxyservrar när VPN körs i läget enbart DNS.</string>
     <string name="settings_proxy_header" translatable="true">Proxy</string>
@@ -200,12 +200,12 @@
     <string name="orbot_app_issue" translatable="true">Det gick inte att starta Orbot. Är appen installerad?</string>
     <string name="orbot_bs_status_trying_connect" translatable="true">Konfigurerar Orbot …</string>
     <string name="orbot_stop_dialog_title" translatable="true">Manuell åtgärd krävs</string>
-    <string name="orbot_stop_dialog_message" translatable="true">Rethink har slutat vidarebefordra anslutningar till Orbot, men Orbot kan fortfarande köras i bakgrunden.</string>
-    <string name="orbot_stop_dialog_dns_message" translatable="true">Rethink är inställt på att vidarebefordra DNS-förfrågningar till Orbot. Ändra vid behov.</string>
+    <string name="orbot_stop_dialog_message" translatable="true">Makas har slutat vidarebefordra anslutningar till Orbot, men Orbot kan fortfarande köras i bakgrunden.</string>
+    <string name="orbot_stop_dialog_dns_message" translatable="true">Makas är inställt på att vidarebefordra DNS-förfrågningar till Orbot. Ändra vid behov.</string>
     <string name="orbot_stop_dialog_negative" translatable="true">Stoppa Orbot</string>
     <string name="orbot_stop_dialog_neutral" translatable="true">Ändra DNS</string>
     <string name="orbot_title" translatable="true">Orbot och proxyservrar</string>
-    <string name="orbot_explanation" translatable="true">Orbot är en fri proxyapp som låter andra appar använda internet på ett mer &lt;u&gt;säkert&lt;/u&gt; sätt. \\nOrbot använder &lt;u&gt;Tor&lt;/u&gt; för att kryptera din internettrafik, vilket hjälper dig att &lt;u&gt;kringgå censur&lt;/u&gt; och skydda dig mot former av &lt;u&gt;nätverksövervakning&lt;/u&gt; som hotar personlig frihet och integritet. \\n&lt;u&gt;TCP-proxy&lt;/u&gt;: Rethink vidarebefordrar endast TCP-anslutningar från &lt;i&gt;inkluderade&lt;/i&gt; appar till Orbot. \\n&lt;u&gt;HTTP-proxy&lt;/u&gt;: Rethink &lt;i&gt;upprättar&lt;/i&gt; en HTTP CONNECT-tunnel till Orbot och vidarebefordrar endast TCP-anslutningar från &lt;i&gt;inkluderade&lt;/i&gt; appar.</string>
+    <string name="orbot_explanation" translatable="true">Orbot är en fri proxyapp som låter andra appar använda internet på ett mer &lt;u&gt;säkert&lt;/u&gt; sätt. \\nOrbot använder &lt;u&gt;Tor&lt;/u&gt; för att kryptera din internettrafik, vilket hjälper dig att &lt;u&gt;kringgå censur&lt;/u&gt; och skydda dig mot former av &lt;u&gt;nätverksövervakning&lt;/u&gt; som hotar personlig frihet och integritet. \\n&lt;u&gt;TCP-proxy&lt;/u&gt;: Makas vidarebefordrar endast TCP-anslutningar från &lt;i&gt;inkluderade&lt;/i&gt; appar till Orbot. \\n&lt;u&gt;HTTP-proxy&lt;/u&gt;: Makas &lt;i&gt;upprättar&lt;/i&gt; en HTTP CONNECT-tunnel till Orbot och vidarebefordrar endast TCP-anslutningar från &lt;i&gt;inkluderade&lt;/i&gt; appar.</string>
     <string name="orbot_install_dialog_title" translatable="true">Installera Orbot?</string>
     <string name="orbot_install_dialog_message" translatable="true">Orbot ger Android funktionerna i Tor.</string>
     <string name="orbot_install_dialog_positive" translatable="true">Installera</string>
@@ -214,15 +214,15 @@
     <string name="settings_orbot_header" translatable="true">Orbot\t❯</string>
     <string name="settings_orbot_desc" translatable="true">Orbot i icke-VPN-läge med HTTPS/SOCKS5.</string>
     <string name="settings_orbot_install_desc" translatable="true">Tryck här för att installera Orbot</string>
-    <string name="settings_socks5_vpn_disabled_error" translatable="true">Starta Rethink för att fortsätta.</string>
+    <string name="settings_socks5_vpn_disabled_error" translatable="true">Starta Makas för att fortsätta.</string>
     <string name="settings_orbot_notification_content" translatable="true">Det gick inte att starta Tor som proxy. Öppna Orbot-appen för att starta den manuellt.</string>
     <string name="settings_orbot_notification_action" translatable="true">Öppna Orbot</string>
     <string name="settings_general_header" translatable="true">Allmänt</string>
     <string name="settings_general_customize" translatable="true">Anpassa</string>
     <string name="settings_autostart_bootup_heading" translatable="true">Starta automatiskt vid uppstart (experimentellt)</string>
-    <string name="settings_autostart_bootup_desc" translatable="true">Starta Rethink vid enhetsstart om det kördes före avstängningen.</string>
+    <string name="settings_autostart_bootup_desc" translatable="true">Starta Makas vid enhetsstart om det kördes före avstängningen.</string>
     <string name="settings_network_all_networks" translatable="true">Använd alla tillgängliga nätverk</string>
-    <string name="settings_network_all_networks_desc" translatable="true">När det är aktiverat använder Rethink alla tillgängliga nätverk för att ansluta till internet. Annars används nätverket som Android bedömer som <i>aktivt</i>.</string>
+    <string name="settings_network_all_networks_desc" translatable="true">När det är aktiverat använder Makas alla tillgängliga nätverk för att ansluta till internet. Annars används nätverket som Android bedömer som <i>aktivt</i>.</string>
     <string name="settings_import_export_heading" translatable="true">Säkerhetskopiering och återställning</string>
     <string name="settings_import_export_desc" translatable="true">Säkerhetskopiera eller återställ appdata och inställningar manuellt.</string>
     <string name="settings_app_notification_a13_heading" translatable="true">Appavisering</string>
@@ -262,12 +262,12 @@
     <string name="settings_ip_text_ipv6" translatable="true">IPv6</string>
     <string name="settings_ip_text_ipv46" translatable="true">Automatiskt</string>
     <string name="settings_notification_heading" translatable="true">Välj aviseringsåtgärd</string>
-    <string name="settings_notification_desc" translatable="true">Åtgärdsknappar som ska visas med Rethink-aviseringen: %1$s</string>
+    <string name="settings_notification_desc" translatable="true">Åtgärdsknappar som ska visas med Makas-aviseringen: %1$s</string>
     <string name="settings_notification_desc1" translatable="true">Pausa/stoppa (standard)</string>
     <string name="settings_notification_desc2" translatable="true">DNS/DNS och brandvägg</string>
     <string name="settings_notification_desc3" translatable="true">Ingen</string>
     <string name="settings_notification_dialog_title" translatable="true">Välj aviseringsåtgärd</string>
-    <string name="settings_notification_dialog_option_1" translatable="true">\nPausa/stoppa (standard):\nVisar två knappar för att snabbt pausa och stoppa Rethink.</string>
+    <string name="settings_notification_dialog_option_1" translatable="true">\nPausa/stoppa (standard):\nVisar två knappar för att snabbt pausa och stoppa Makas.</string>
     <string name="settings_notification_dialog_option_2" translatable="true">\nDNS/DNS och brandvägg:\nVisar två knappar för att snabbt växla mellan batterisparande DNS-läge och normalt läge för DNS och brandvägg.</string>
     <string name="settings_notification_dialog_option_3" translatable="true">\nIngen:\nVisar inga knappar.\n</string>
     <string name="settings_locale_heading" translatable="true">Byt språk</string>
@@ -296,8 +296,8 @@
     <string name="firewall_status_blocked" translatable="true">blockerad</string>
     <string name="firewall_status_unknown" translatable="true">okänd</string>
     <string name="ct_bs_app_info_error" translatable="true">Appinformation hittades inte</string>
-    <string name="hs_biometeric_title" translatable="true">Lås upp Rethink</string>
-    <string name="hs_biometeric_desc" translatable="true">Använd biometrisk autentisering för att låsa upp Rethink</string>
+    <string name="hs_biometeric_title" translatable="true">Lås upp Makas</string>
+    <string name="hs_biometeric_desc" translatable="true">Använd biometrisk autentisering för att låsa upp Makas</string>
     <string name="firewall_card_status_active" translatable="true">%1$s app(ar)</string>
     <string name="firewall_card_text_inactive" translatable="true">Aktivera brandväggsläget.</string>
     <string name="dns_card_latency_inactive" translatable="true">Aktivera DNS-läget.</string>
@@ -312,12 +312,12 @@
     <string name="hsf_start_dialog_positive" translatable="true">Starta</string>
     <string name="hsf_exclude_error" translatable="true">Det går inte att undanta appar i VPN-låsningsläge</string>
     <string name="hsf_proxy_chip_removed_toast" translatable="true">Proxyn har tagits bort</string>
-    <string name="hsf_pause_vpn_failure" translatable="true">Det går inte att pausa: Rethink är inte aktivt</string>
+    <string name="hsf_pause_vpn_failure" translatable="true">Det går inte att pausa: Makas är inte aktivt</string>
     <string name="dc_block_heading" translatable="true">Regler</string>
     <string name="dc_custom_dns_radio" translatable="true">Annan DNS</string>
     <string name="dc_custom_block_heading" translatable="true">Domänregler</string>
     <string name="dc_dns_leaks_heading" translatable="true">Förhindra DNS-läckor</string>
-    <string name="dc_dns_leaks_desc" translatable="true">När det är aktiverat fångar Rethink alla paket på port 53 och vidarebefordrar dem till en DNS-slutpunkt som användaren har angett.</string>
+    <string name="dc_dns_leaks_desc" translatable="true">När det är aktiverat fångar Makas alla paket på port 53 och vidarebefordrar dem till en DNS-slutpunkt som användaren har angett.</string>
     <string name="about_bug_report" translatable="true">Felrapport</string>
     <string name="about_bug_no_log_dialog_title" translatable="true">Felrapport</string>
     <string name="about_bug_no_log_dialog_positive_btn" translatable="true">Skicka e-post</string>
@@ -512,8 +512,8 @@
     <string name="firewall_rule_domain_trusted_univ_desc" translatable="true"><![CDATA[Anslutningen tilläts eftersom <i>domänen</i> är inställd som betrodd i universella domänregler.<br><br> Ändra detta på fliken <i>Konfigurera DNS</i>.]]></string>
     <string name="firewall_rule_proxied_desc" translatable="true"><![CDATA[Anslutningen vidarebefordrades till användarens valda proxy.<br><br> Ändra detta under <i>Proxy</i> på skärmen <i>Konfigurera</i>.]]></string>
     <string name="new_app_bulk_notification_title" translatable="true">Observera</string>
-    <string name="new_app_bulk_notification_content" translatable="true">Rethink blockerade %1$s nya appar. Tryck för att visa eller ändra.</string>
-    <string name="new_app_notification_content" translatable="true">Rethink blockerade den nyligen installerade appen %1$s.</string>
+    <string name="new_app_bulk_notification_content" translatable="true">Makas blockerade %1$s nya appar. Tryck för att visa eller ändra.</string>
+    <string name="new_app_notification_content" translatable="true">Makas blockerade den nyligen installerade appen %1$s.</string>
     <string name="new_app_notification_action_deny" translatable="true">Fortsätt blockera</string>
     <string name="new_app_notification_action_toast_allow" translatable="true">Nätverksanslutning tillåten för appen</string>
     <string name="new_app_notification_action_toast_deny" translatable="true">Nätverksanslutning nekad för appen</string>
@@ -526,8 +526,8 @@
     <string name="notif_channel_vpn_failure" translatable="true">Inaktivt VPN</string>
     <string name="notif_channel_firewall_alerts" translatable="true">Brandväggsvarningar</string>
     <string name="notif_channel_proxy_failure" translatable="true">Proxyvarningar</string>
-    <string name="notif_channel_desc_vpn_notification" translatable="true">Informera när Rethink är aktivt och körs i bakgrunden</string>
-    <string name="notif_channel_desc_vpn_failure" translatable="true">Informera när Rethink stoppas av Android eller av en annan VPN-app</string>
+    <string name="notif_channel_desc_vpn_notification" translatable="true">Informera när Makas är aktivt och körs i bakgrunden</string>
+    <string name="notif_channel_desc_vpn_failure" translatable="true">Informera när Makas stoppas av Android eller av en annan VPN-app</string>
     <string name="notif_channel_desc_firewall_alerts" translatable="true">Varna vid brandväggsfel och avvikelser</string>
     <string name="notif_channel_desc_proxy_failure" translatable="true">Varna vid proxyfel och avvikelser</string>
     <string name="category_name_sys_components" translatable="true">Systemkomponenter</string>
@@ -626,7 +626,7 @@
     <string name="ssv_most_blocked_domain_heading" description="This label will appear on the stats screen as a header for most blocked domains" translatable="true">Mest blockerade domäner</string>
     <string name="ssv_most_contacted_ips_heading" description="This label will appear on the stats screen as a header for most visited ips" translatable="true">Mest kontaktade IP-adresser</string>
     <string name="ssv_most_blocked_ips_heading" description="This label will appear on the stats screen as a header for most blocked ips" translatable="true">Mest blockerade IP-adresser</string>
-    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">Starta Rethink för att fortsätta</string>
+    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">Starta Makas för att fortsätta</string>
     <string name="ssv_see_more" translatable="true">Visa alla</string>
     <string name="bad_config_reason_invalid_key" translatable="true">Ogiltig nyckel</string>
     <string name="bad_config_reason_invalid_number" translatable="true">Ogiltigt tal</string>
@@ -701,8 +701,8 @@
     <string name="dot_custom_url_remove_dialog_message" translatable="true">Ta bort DNS över TLS-slutpunkten från den sparade konfigurationen.</string>
     <string name="orbot_no_app_toast" translatable="true">Lägg till minst en app för att aktivera Orbot</string>
     <string name="settings_rinr_heading" translatable="true">Loopback (experimentellt)</string>
-    <string name="settings_rinr_desc_enabled" translatable="true">Routar Rethinks egen trafik genom tunneln. Stäng av detta om du inte vet vad du gör.</string>
-    <string name="settings_rinr_desc_disabled" translatable="true">Routa Rethinks egen trafik, såsom hämtning av blocklistor, anslutningskontroller och DNS-anslutningar, tillbaka in i tunneln.</string>
+    <string name="settings_rinr_desc_enabled" translatable="true">Routar Makass egen trafik genom tunneln. Stäng av detta om du inte vet vad du gör.</string>
+    <string name="settings_rinr_desc_disabled" translatable="true">Routa Makass egen trafik, såsom hämtning av blocklistor, anslutningskontroller och DNS-anslutningar, tillbaka in i tunneln.</string>
     <string name="cd_toast_edit" translatable="true">Redigerad</string>
     <string name="one_wg_apps_added" translatable="true">Routar alla appar</string>
     <string name="one_wg_dialog_desc" translatable="true">Alla anslutningar från alla appar, inklusive DNS, routas genom ett enda aktivt WireGuard-VPN. Andra aktiva WireGuard-VPN:er stoppas.</string>
@@ -725,13 +725,13 @@
     <string name="lbl_unselected" translatable="true">Inte vald</string>
     <string name="lbl_battery_optimization" translatable="true">Batterioptimering</string>
     <string name="battery_optimization_dialog_heading" translatable="true">Inaktivera %1$s</string>
-    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> kan orsaka förlorad anslutning. Ändra inställningen så att Rethink kan använda data och andra resurser i bakgrunden.</string>
+    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> kan orsaka förlorad anslutning. Ändra inställningen så att Makas kan använda data och andra resurser i bakgrunden.</string>
     <string name="settings_exclude_proxy_apps_heading" translatable="true">Appar för loopback-proxyvidarebefordran</string>
-    <string name="settings_exclude_proxy_apps_desc" translatable="true">När den är inaktiverad undantas appar som vidarebefordrar proxy (SOCKS5, HTTP, DNS) från Rethinks VPN-tunnel.</string>
+    <string name="settings_exclude_proxy_apps_desc" translatable="true">När den är inaktiverad undantas appar som vidarebefordrar proxy (SOCKS5, HTTP, DNS) från Makass VPN-tunnel.</string>
     <string name="exclude_apps_from_proxy">Kringgå app från alla proxyservrar</string>
     <string name="exclude_apps_from_proxy_failure_toast">Den här appen kringgår proxyservrar</string>
     <string name="lbl_notification" translatable="true">Avisering</string>
-    <string name="memory_notification_text">Rethink har lite minne. Systemåtgärder kan vara begränsade.</string>
+    <string name="memory_notification_text">Makas har lite minne. Systemåtgärder kan vara begränsade.</string>
     <string name="lbl_test" translatable="true">Test</string>
     <string name="lbl_experimental" translatable="true">(experimentellt)</string>
     <string name="lbl_service_providers" translatable="true">Tjänsteleverantörer</string>
@@ -803,18 +803,18 @@
     <string name="wg_setting_use_on_mobile" translatable="true">Endast mobilt</string>
     <string name="wg_setting_use_on_mobile_desc" translatable="true">Använd detta WireGuard-VPN via mobildata.</string>
     <string name="hop_add_remove_title" translatable="true">Lägg till/ta bort relä</string>
-    <string name="bypasses_network_restrictions" translatable="true">Nåbarhetskontroller kringgår alla nätverksbegränsningar. I läget <i>Automatiskt</i> använder Rethink slumpmässigt tidigare anslutna IP-adresser och värdnamn.</string>
+    <string name="bypasses_network_restrictions" translatable="true">Nåbarhetskontroller kringgår alla nätverksbegränsningar. I läget <i>Automatiskt</i> använder Makas slumpmässigt tidigare anslutna IP-adresser och värdnamn.</string>
     <string name="most_contacted_asn" translatable="true">Mest kontaktade leverantörer</string>
     <string name="most_blocked_asn" translatable="true">Mest blockerade leverantörer</string>
-    <string name="adv_tasker_dialog_msg" translatable="true">Ange paketnamn (kommaseparerade) som får starta eller stoppa Rethink.</string>
+    <string name="adv_tasker_dialog_msg" translatable="true">Ange paketnamn (kommaseparerade) som får starta eller stoppa Makas.</string>
     <string name="adv_tasker_dialog_edit_hint" translatable="true">Ange paketnamn (exempel: net.dinglisch.android.taskerm)</string>
     <string name="adv_taster_title" translatable="true">Automatisering</string>
-    <string name="adv_taster_desc" translatable="true">Konfigurera appar som kan starta eller stoppa Rethink.</string>
+    <string name="adv_taster_desc" translatable="true">Konfigurera appar som kan starta eller stoppa Makas.</string>
     <string name="top_active_conns" translatable="true">Mest aktiva anslutningar</string>
     <string name="close_conns_dialog_title" translatable="true">Stäng anslutningar</string>
     <string name="close_conns_dialog_desc" translatable="true">Stäng alla anslutningar för %1$s?</string>
     <string name="fail_open_network_title" translatable="true">Stoppa vid nätverksbortfall</string>
-    <string name="fail_open_network_desc" translatable="true">När detta är aktiverat stoppar Rethink all data när ingen anslutning finns, till exempel i <i>flygplansläge</i>.</string>
+    <string name="fail_open_network_desc" translatable="true">När detta är aktiverat stoppar Makas all data när ingen anslutning finns, till exempel i <i>flygplansläge</i>.</string>
     <string name="about_license" translatable="true">Licensierad under Apache-2.0</string>
     <string name="close_all" translatable="true">Stäng alla</string>
     <string name="smart_dns" translatable="true">Smart DNS</string>
@@ -844,7 +844,7 @@
     <string name="vpn_policy_fixed_desc" translatable="true">Reagerar minimalt på nätverksändringar.</string>
     <string name="wg_setting_ssid_title" translatable="true">Endast Wi-Fi</string>
     <string name="wg_setting_ssid_desc" translatable="true">Aktivera detta WireGuard-VPN endast när det är anslutet till Wi-Fi eller till en av de angivna Wi-Fi-identifierarna (%1$s).</string>
-    <string name="ssid_permission_explanation" translatable="true">Rethink behöver platsbehörighet för att komma åt Wi-Fi-identifierare (%1$s).</string>
+    <string name="ssid_permission_explanation" translatable="true">Makas behöver platsbehörighet för att komma åt Wi-Fi-identifierare (%1$s).</string>
     <string name="location_enable_explanation" translatable="true">Slå på platstjänster för att komma åt Wi-Fi-identifierare (%1$s).</string>
     <string name="ssid_location_error" translatable="true">Aktivera platstjänster</string>
     <string name="ssid_permission_error_action" translatable="true">Bevilja behörighet</string>
@@ -861,9 +861,9 @@
     <string name="settings_allow_incoming_wg_packets" translatable="true">WireGuard P2P</string>
     <string name="settings_allow_incoming_wg_packets_desc" translatable="true">När detta är aktiverat tillåts inkommande anslutningar som initieras av WireGuard-peers.</string>
     <string name="settings_jumbo_packets" translatable="true">Bandbreddsaccelerator</string>
-    <string name="settings_jumbo_packets_desc" translatable="true">Använder <i>jumbopaket</i> i Rethinks VPN-tunnel.</string>
+    <string name="settings_jumbo_packets_desc" translatable="true">Använder <i>jumbopaket</i> i Makass VPN-tunnel.</string>
     <string name="settings_tunnel_metered" translatable="true">Alltid med datatak</string>
-    <string name="settings_tunnel_metered_desc" translatable="true">Markera Rethinks VPN-tunnel som ett nätverk med datatak för att uppmuntra appar att använda mindre data. Observera: Detta kan få appar att pausa stora uppladdningar och hämtningar, till exempel säkerhetskopior.</string>
+    <string name="settings_tunnel_metered_desc" translatable="true">Markera Makass VPN-tunnel som ett nätverk med datatak för att uppmuntra appar att använda mindre data. Observera: Detta kan få appar att pausa stora uppladdningar och hämtningar, till exempel säkerhetskopior.</string>
     <string name="dns_record_types_auto_mode_status" translatable="true">Automatiskt (alla typer)</string>
-    <string name="hsf_vpn_dialog_message" translatable="true">Rethink behöver behörighet för att konfigurera ett lokalt VPN och därmed kryptera enhetens DNS-förfrågningar, övervaka nätverk och tillämpa brandväggsregler.\n\nWi-Fi-baserad proxyautomatisering kräver platsbehörighet för att identifiera det anslutna Wi-Fi-nätverket (SSID). Behörigheten begärs bara när du aktiverar funktionen.\n\nRethink samlar inte in information och övervakar dig inte på något sätt.</string>
+    <string name="hsf_vpn_dialog_message" translatable="true">Makas behöver behörighet för att konfigurera ett lokalt VPN och därmed kryptera enhetens DNS-förfrågningar, övervaka nätverk och tillämpa brandväggsregler.\n\nWi-Fi-baserad proxyautomatisering kräver platsbehörighet för att identifiera det anslutna Wi-Fi-nätverket (SSID). Behörigheten begärs bara när du aktiverar funktionen.\n\nMakas samlar inte in information och övervakar dig inte på något sätt.</string>
 </resources>

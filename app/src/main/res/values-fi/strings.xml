@@ -64,7 +64,7 @@
     <string name="lbl_starting" translatable="true">Käynnistetään</string>
     <string name="lbl_overall" translatable="true">Kaiken kaikkiaan</string>
     <string name="lbl_random" translatable="true">(satunnainen)</string>
-    <string name="slide_2_desc" translatable="true">Rethink on helpoin tapa seurata verkkotoimintaa, ohittaa Internet-sensuuri ja asettaa palomuuri Android-laitteesi sovelluksille.</string>
+    <string name="slide_2_desc" translatable="true">Makas on helpoin tapa seurata verkkotoimintaa, ohittaa Internet-sensuuri ja asettaa palomuuri Android-laitteesi sovelluksille.</string>
     <string name="lbl_action_required" translatable="true">Vaatii toimenpide</string>
     <string name="lbl_domain_rules" translatable="true">Toimialueen säännöt</string>
     <string name="lbl_generated" translatable="true">(luotu)</string>
@@ -93,7 +93,7 @@
     <string name="status_failing" description="This text appears if the connection is currently not working correctly. [CHAR_LIMIT=NONE]" translatable="true">epäonnistuminen</string>
     <string name="hybrid_mode_notification_title" translatable="true">Suojattu! Yhteys DNS + palomuuriin.</string>
     <string name="status_waiting" description="This text appears during the connection process if Rethink needs user permission or the phone is offline." translatable="true">odottamassa</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">Varoitus: Rethink on poistettu käytöstä</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">Varoitus: Makas on poistettu käytöstä</string>
     <string name="firewall_mode_notification_title" translatable="true">Suojattu! Yhteys palomuuriin.</string>
     <string name="status_protected" description="This is a large message in a reassuring color. It indicates that DNS queries can't be surveilled or modified in transit." translatable="true">suojattu</string>
     <string name="universal_firewall_explanation" translatable="true">Käytä palomuurisääntöjä kaikissa sovelluksissa laitteen tapahtumien perusteella, esimerkiksi kun laite on lukittu tai kun tietty sovellus ei ole käytössä.</string>
@@ -128,7 +128,7 @@
     <string name="ada_noapp_dialog_positive" translatable="true">Hyvä on</string>
     <string name="fapps_info_dialog_positive_btn" translatable="true">Hyvä on</string>
     <string name="lbl_notification" translatable="true">ilmoitus</string>
-    <string name="memory_notification_text">Rethink kokee alhaista muistin määrää. Järjestelmä toimet saattaa rajoittua.</string>
+    <string name="memory_notification_text">Makas kokee alhaista muistin määrää. Järjestelmä toimet saattaa rajoittua.</string>
     <string name="custom_url_error_invalid_url" translatable="true">Epäkelpo osoite</string>
     <string name="conn_track_clear_logs_title" translatable="true">Poista kaikki verkkotoiminnan lokit?</string>
     <string name="conn_track_clear_logs_message" translatable="true">Tämä poistaa vain verkkotoiminnan lokit, ei palomuurisääntöjä. Tätä ei voi kumota. Haluatko jatkaa?</string>

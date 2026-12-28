@@ -488,6 +488,18 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
     // set vpn builder to metered/unmetered
     var setVpnBuilderToMetered by booleanPref("set_vpn_builder_to_metered").withDefault<Boolean>(false)
 
+    /** "simple" or "advanced"; empty when it was never chosen, as after an update. */
+    var homeStyle by stringPref("home_style").withDefault<String>("")
+
+    /** What simple mode does when a VPN drops; each VPN then keeps its own setting. */
+    var stopWhenVpnDrops by booleanPref("stop_when_vpn_drops").withDefault<Boolean>(true)
+
+    /** Once a week, a silent notification says what was blocked. */
+    var weeklyNote by booleanPref("weekly_note").withDefault<Boolean>(true)
+
+    /** Websites that are allowed for a while only, see TimedRules. */
+    var timedRules by stringPref("timed_rules").withDefault<String>("")
+
     // global lockdown for wireguard proxy
     var wgGlobalLockdown by booleanPref("wg_global_lockdown").withDefault<Boolean>(false)
 

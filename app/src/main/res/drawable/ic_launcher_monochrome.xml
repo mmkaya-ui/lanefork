@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 mmkaya-ui
+     Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
+     see LICENSE-ADDITIONS.md. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <!-- 160 units of the logo fill the 72dp of the icon that can be seen -->
+    <group android:translateX="-16" android:translateY="-20">
+        <path
+            android:pathData="M136,172C136,136 168,148 168,118"
+            android:strokeWidth="14"
+            android:strokeAlpha="0.55"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M136,196V172C136,128 104,136 104,90"
+            android:strokeWidth="14"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M158,90a10,10 0,1 1,20 0a10,10 0,1 1,-20 0z" />
+    </group>
+</vector>

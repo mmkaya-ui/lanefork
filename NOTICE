@@ -1,4 +1,4 @@
-Rethink Multi
+Makas (earlier called Rethink Multi)
 Copyright 2026 mmkaya-ui
 
 Based on Rethink DNS + Firewall + VPN, https://github.com/celzero/rethink-app
@@ -9,4 +9,4 @@ The changes and the new files are under LICENSE-ADDITIONS.md: ask before you use
 Contains Firestack, https://github.com/celzero/firestack, Mozilla Public License 2.0.
 Source code of the version used here: engine/build.sh and engine/firestack.patch.
 
-Rethink Multi is not affiliated with Celzero or the Rethink Open Source Project.
+Makas is not affiliated with Celzero or the Rethink Open Source Project.

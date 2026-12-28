@@ -11,18 +11,18 @@
     <string name="block">блокувати</string>
     <string name="exclude">виключити</string>
     <string name="isolate">ізолювати</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification.">Попередження: Rethink було деактивовано</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification.">Попередження: Makas було деактивовано</string>
     <string name="dns_mode_notification_title">Захищено! Підключено до Швидкого та Безпечного DNS.</string>
     <string name="firewall_mode_notification_title">Захищено! Підключено до Брандмауера.</string>
     <string name="always_on_dialog_positive">Зупинити</string>
     <string name="always_on_dialog_neutral">Налаштуваннях</string>
-    <string name="app_name" translatable="false">RethinkDNS</string>
+    <string name="app_name" translatable="false">Makas</string>
     <string name="app_name_small_case" translatable="false">rethink</string>
     <string name="settings_title_desc">DNS та брандмауер, що легко налаштовуються</string>
-    <string name="always_on_dialog_lockdown_stop_message">Rethink запускає VPN у режимі <i>Блокування</i>. Його зупинка призведе до втрати підключення до Інтернету для цього профілю користувача. Ви все одно хочете продовжити?</string>
+    <string name="always_on_dialog_lockdown_stop_message">Makas запускає VPN у режимі <i>Блокування</i>. Його зупинка призведе до втрати підключення до Інтернету для цього профілю користувача. Ви все одно хочете продовжити?</string>
     <string name="private_dns_dialog_heading">Вимкнути Приватний DNS</string>
     <string name="about_title_desc">Виявлення та блокування загроз мережевої безпеки</string>
-    <string name="slide_2_desc">Rethink - це найпростіший спосіб моніторингу мережевої активності, обходу інтернет-цензури та брандмауерів на вашому Android пристрої.</string>
+    <string name="slide_2_desc">Makas - це найпростіший спосіб моніторингу мережевої активності, обходу інтернет-цензури та брандмауерів на вашому Android пристрої.</string>
     <string name="allow">дозволити</string>
     <string name="bypass_universal">універсальний обхід</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification.">Натисніть, щоб змінити налаштування захисту</string>
@@ -104,12 +104,12 @@
     <string name="firewall_rule_block_app_univ_mobile_desc" translatable="true"><![CDATA[A user-set universal firewall rule blocked this <i>додаток</i> під час спроби підключення до <i>лімітної</i> (мобільної) мережі.<br/><br/> Щоб змінити, перейдіть на вкладку <i>Універсальний</i>.]]></string>
     <string name="firewall_rule_block_ip_desc" translatable="true"><![CDATA[A user-set firewall rule blocked the <i>IP-адреса призначення</i>.<br/><br/> Щоб змінити, перейдіть на екран <i>Брандмауер для конкретного додатка</i>.]]></string>
     <string name="firewall_rule_unknown_desc" translatable="true"><![CDATA[This connection was firewalled because the <i>Не вдалося визначити вихідний додаток.<br/><br/> Щоб змінити цю поведінку, перейдіть на вкладку <i>Універсальний</i>.]]></string>
-    <string name="new_app_notification_content" translatable="true">Rethink заблокував нещодавно встановлений застосунок, %1$s.</string>
+    <string name="new_app_notification_content" translatable="true">Makas заблокував нещодавно встановлений застосунок, %1$s.</string>
     <string name="new_app_notification_action_deny" translatable="true">Продовжувати блокувати</string>
     <string name="new_app_notification_action_toast_deny" translatable="true">Відмовлено в підключенні до мережі для застосунку</string>
     <string name="notif_dialog_pause_dialog_title" translatable="true">Застосунок призупинено!</string>
     <string name="notif_dialog_pause_dialog_message" translatable="true">Застосунок у стані паузи, відновити, щоб продовжити</string>
-    <string name="notif_channel_desc_vpn_failure" translatable="true">Повідомляти, коли Android або інший VPN-застосунок зупиняє RethinkDNS</string>
+    <string name="notif_channel_desc_vpn_failure" translatable="true">Повідомляти, коли Android або інший VPN-застосунок зупиняє Makas</string>
     <string name="category_name_sys_apps" translatable="true">Системні застосунки</string>
     <string name="ada_noapp_dialog_title" translatable="true">Немає такого застосунку</string>
     <string name="ada_noapp_dialog_message" translatable="true">Інформація про застосунок відсутня. Можливо, цей застосунок було видалено?</string>
@@ -178,10 +178,10 @@
     <string name="firewall_rule_trusted_domain" translatable="true">Довіряти домену застосунка</string>
     <string name="firewall_rule_block_domain" translatable="true">Домен (Застосунок)</string>
     <string name="app_mode_firewall" translatable="true">Брандмауер</string>
-    <string name="always_on_dialog" translatable="true">«Завжди увімкнений VPN» увімкнено на цьому пристрої. Щоб запустити Rethink, перейдіть до Налаштувань та вимкніть «Завжди увімкнений VPN».</string>
-    <string name="settings_allow_bypass_desc" translatable="true">Дозволити застосункам, що запитують, доступ до всіх доступних мереж. Ці застосунки можуть обходити VPN тунель Rethink за вимогою. Деякі застосунки для аудіо чи відео конференцій, такі як Zoom та Meet, можуть потребувати цього для належної роботи.</string>
+    <string name="always_on_dialog" translatable="true">«Завжди увімкнений VPN» увімкнено на цьому пристрої. Щоб запустити Makas, перейдіть до Налаштувань та вимкніть «Завжди увімкнений VPN».</string>
+    <string name="settings_allow_bypass_desc" translatable="true">Дозволити застосункам, що запитують, доступ до всіх доступних мереж. Ці застосунки можуть обходити VPN тунель Makas за вимогою. Деякі застосунки для аудіо чи відео конференцій, такі як Zoom та Meet, можуть потребувати цього для належної роботи.</string>
     <string name="settings_https_desc" translatable="true">Пересилати з\'єднання за протоколом HTTP(s).</string>
-    <string name="orbot_explanation" translatable="true">Orbot – це безплатний застосунок-проксі, який дає змогу іншим застосункам &lt;u&gt;безпечніше&lt;/u&gt; використовувати Інтернет. \nOrbot використовує &lt;u&gt;Tor&lt;/u&gt; для шифрування вашого Інтернет-трафіку, що допомагає вам &lt;u&gt;обійти цензуру&lt;/u&gt; та захиститися від форм &lt;u&gt;мережевого спостереження&lt;/u&gt;, які загрожують особистій свободі та конфіденційності. \n&lt;u&gt;TCP Proxy&lt;/u&gt;: Rethink пересилає до Orbot лише TCP-сегменти посилань &lt;i&gt;доданих&lt;/i&gt; застосунків. \n&lt;u&gt;Http Proxy&lt;/u&gt;; Rethink &lt;i&gt;встановлює&lt;/i&gt; тунель HTTP ПІДКЛЮЧЕННЯ до Orbot і пересилає лише TCP-сегменти посилань &lt;i&gt;доданих&lt;/i&gt; застосунків.</string>
+    <string name="orbot_explanation" translatable="true">Orbot – це безплатний застосунок-проксі, який дає змогу іншим застосункам &lt;u&gt;безпечніше&lt;/u&gt; використовувати Інтернет. \nOrbot використовує &lt;u&gt;Tor&lt;/u&gt; для шифрування вашого Інтернет-трафіку, що допомагає вам &lt;u&gt;обійти цензуру&lt;/u&gt; та захиститися від форм &lt;u&gt;мережевого спостереження&lt;/u&gt;, які загрожують особистій свободі та конфіденційності. \n&lt;u&gt;TCP Proxy&lt;/u&gt;: Makas пересилає до Orbot лише TCP-сегменти посилань &lt;i&gt;доданих&lt;/i&gt; застосунків. \n&lt;u&gt;Http Proxy&lt;/u&gt;; Makas &lt;i&gt;встановлює&lt;/i&gt; тунель HTTP ПІДКЛЮЧЕННЯ до Orbot і пересилає лише TCP-сегменти посилань &lt;i&gt;доданих&lt;/i&gt; застосунків.</string>
     <string name="settings_import_export_desc" translatable="true">Вручну створіть резервну копію або відновіть дані та налаштування застосунку.</string>
     <string name="settings_socks_forwarding_desc_no_app" translatable="true">Переадресація на %1$s:%2$s</string>
     <string name="univ_firewall_rule_6" translatable="true">Блокувати нові встановлені застосунки за замовчуванням</string>
@@ -204,13 +204,13 @@
     <string name="new_app_notification_action_toast_allow" translatable="true">Для застосунку дозволено підключення до мережі</string>
     <string name="bsac_title_desc" translatable="true">Правила застосовуються лише до цього застосунку.</string>
     <string name="firewall_rule_trusted_domain_desc" translatable="true"><![CDATA[This connection was allowed because the <i>домен</i> встановлено як довірений домен.<br/><br/> Щоб змінити, перейдіть на екран <i>Брандмауер для конкретного додатка</i>.]]></string>
-    <string name="new_app_bulk_notification_content" translatable="true">RethinkDNS заблокував новий застосунок %1$s . Натисніть, щоб переглянути або змінити.</string>
+    <string name="new_app_bulk_notification_content" translatable="true">Makas заблокував новий застосунок %1$s . Натисніть, щоб переглянути або змінити.</string>
     <string name="ssv_app_network_activity_heading" description="This label will appear on the stats screen as a header for allowed apps." translatable="true">найбільш дозволені застосунки</string>
     <string name="ssv_app_blocked_heading" description="This label will appear on the stats screen as a header for blocked applications." translatable="true">найбільш заблоковані застосунки</string>
     <string name="always_on_dialog_heading" translatable="true">Вимкнути Постійно ввімкнений VPN</string>
     <string name="always_on_dialog_positive_btn" translatable="true">Перейти до налаштуваннях</string>
     <string name="always_on_dialog_stop_heading" translatable="true">Постійно ввімкнений VPN</string>
-    <string name="private_dns_dialog_desc" translatable="true">Налаштування DNS Rethink перевизначаються приватними DNS Android. \n \nЩоб використовувати DNS Rethink, перейдіть до налаштувань Android і вимкніть \"Приватний DNS\".</string>
+    <string name="private_dns_dialog_desc" translatable="true">Налаштування DNS Makas перевизначаються приватними DNS Android. \n \nЩоб використовувати DNS Makas, перейдіть до налаштувань Android і вимкніть \"Приватний DNS\".</string>
     <string name="univ_firewall_dialog_title" translatable="true">Видалити правило IP?</string>
     <string name="doh_custom_url_remove_success" translatable="true">Кінцева точка видалена.</string>
     <string name="lbl_rules" translatable="true">правила</string>
@@ -221,7 +221,7 @@
     <string name="bsct_conn_desc_blocked" translatable="true">заблоковано на %1$s %2$s</string>
     <string name="lbl_network" translatable="true">мережа</string>
     <string name="dns_query_clear_logs_title" translatable="true">Видалити всі журнали DNS?</string>
-    <string name="always_on_dialog_stop_message" translatable="true">У Rethink ввімкнено постійний доступ до VPN. Ви дійсно хочете зупинити Rethink?</string>
+    <string name="always_on_dialog_stop_message" translatable="true">У Makas ввімкнено постійний доступ до VPN. Ви дійсно хочете зупинити Makas?</string>
     <string name="private_dns_dialog_positive" translatable="true">Перейти до Налаштувань</string>
     <string name="dns_crypt_relay_remove_success" translatable="true">DNSCrypt Relay видалено.</string>
     <string name="dns_crypt_relay_remove_dialog_message" translatable="true">Видалити ретранслятор DNSCrypt зі збереженої конфігурації.</string>
@@ -342,7 +342,7 @@
     <string name="orbot_stop_dialog_neutral" translatable="true">Змінити DNS</string>
     <string name="relative_time_yesterday" translatable="true">Вчора</string>
     <string name="orbot_bs_status_4" translatable="true">Налаштування Tor-as-a-Proxy (Orbot) одним кліком.</string>
-    <string name="orbot_stop_dialog_message" translatable="true">Rethink припинив переадресацію з\'єднань до Orbot, але Orbot, можливо, працює у фоновому режимі.</string>
+    <string name="orbot_stop_dialog_message" translatable="true">Makas припинив переадресацію з\'єднань до Orbot, але Orbot, можливо, працює у фоновому режимі.</string>
     <string name="orbot_title" translatable="true">Orbot і проксі</string>
     <string name="settings_allow_lan_heading" translatable="true">Не перенаправляти приватні IP-адреси (експериментально)</string>
     <string name="orbot_status_arg_3" translatable="true">DNS і TCP</string>
@@ -353,7 +353,7 @@
     <string name="orbot_bs_status_trying_connect" translatable="true">Налаштування Orbot…</string>
     <string name="orbot_none" translatable="true">Ні (за замовчуванням)</string>
     <string name="orbot_none_desc" translatable="true">Нічого з перерахованого вище.</string>
-    <string name="settings_allow_lan_desc" translatable="true">Виключіть маршрути LAN, loopback, multicast, link-local з VPN-тунелю Rethink.</string>
+    <string name="settings_allow_lan_desc" translatable="true">Виключіть маршрути LAN, loopback, multicast, link-local з VPN-тунелю Makas.</string>
     <string name="settings_ip_network_desc" translatable="true">Виберіть одну з версій мережевого протоколу.</string>
     <string name="orbot_http" translatable="true">HTTP-проксі</string>
     <string name="orbot_stop_dialog_title" translatable="true">Потрібне ручне втручання</string>
@@ -372,7 +372,7 @@
     <string name="orbot_both_desc" translatable="true">Все вищеперелічене.</string>
     <string name="orbot" translatable="true">Orbot</string>
     <string name="orbot_socks5_desc" translatable="true">Перенаправляє всі TCP-з\'єднання на Orbot.</string>
-    <string name="orbot_stop_dialog_dns_message" translatable="true">Rethink налаштовано для пересилання запитів DNS на Orbot. Змінюйте в міру необхідності.</string>
+    <string name="orbot_stop_dialog_dns_message" translatable="true">Makas налаштовано для пересилання запитів DNS на Orbot. Змінюйте в міру необхідності.</string>
     <string name="orbot_bs_status_1" translatable="true">Переадресація з\'єднаннь %1$s на Orbot.</string>
     <string name="lbl_on_device" translatable="true">на пристрої</string>
     <string name="settings_connectivity_checks" translatable="true">Перевіряти підключення до мережі</string>
@@ -387,7 +387,7 @@
     <string name="dns_btm_latency_ms" translatable="true">%1$s с</string>
     <string name="category_name_others" translatable="true">Інші</string>
     <string name="lbl_notification" translatable="true">повідомлення</string>
-    <string name="memory_notification_text">Rethink бракує пам\'яті. Дії системи можуть бути обмежені.</string>
+    <string name="memory_notification_text">Makas бракує пам\'яті. Дії системи можуть бути обмежені.</string>
     <string name="settings_enable_logs_desc" translatable="true">Зберігати журнали DNS й брандмауера локально на пристрої.</string>
     <string name="fapps_info_bypass_dns_firewall_msg" translatable="true">Обхід правил DNS та брандмауера.</string>
     <string name="category_name_sys_components" translatable="true">Системні компоненти</string>
@@ -407,18 +407,18 @@
     <string name="settings_go_log_desc" translatable="true">Для налагодження</string>
     <string name="settings_connectivity_checks_desc" translatable="true">Перевірка зв\'язку надсилається, щоб переконатися в доступності.</string>
     <string name="settings_orbot_notification_action" translatable="true">Відкрити Orbot</string>
-    <string name="settings_autostart_bootup_desc" translatable="true">Після ввімкнення пристрою запуститься Rethink, якщо він був запущений перед вимкненням.</string>
+    <string name="settings_autostart_bootup_desc" translatable="true">Після ввімкнення пристрою запуститься Makas, якщо він був запущений перед вимкненням.</string>
     <string name="settings_network_all_networks" translatable="true">Використовувати всі доступні мережі (експериментально)</string>
     <string name="settings_general_header" translatable="true">загальні</string>
     <string name="settings_general_customize" translatable="true">персоналізація</string>
     <string name="settings_autostart_bootup_heading" translatable="true">Автозапуск при увімкненні пристрою (експериментально)</string>
-    <string name="settings_network_all_networks_desc" translatable="true">Коли ввімкнено, Rethink використовуватиме всі доступні мережі для підключення до Інтернету. Якщо вимкнено, він використовуватиме ту мережу, яка вважається <i>активною</i> операційною системою Android.</string>
+    <string name="settings_network_all_networks_desc" translatable="true">Коли ввімкнено, Makas використовуватиме всі доступні мережі для підключення до Інтернету. Якщо вимкнено, він використовуватиме ту мережу, яка вважається <i>активною</i> операційною системою Android.</string>
     <string name="settings_app_notification_persistent_heading" translatable="true">Постійне повідомлення</string>
     <string name="settings_app_notification_persistent_desc" translatable="true">Зробити повідомлення постійним</string>
     <string name="settings_rinr_heading" translatable="true">Зворотний цикл (експериментально)</string>
-    <string name="settings_rinr_desc_disabled" translatable="true">Направляти власний трафік Rethink, наприклад, завантаження блок листів, перевірку з\'єднання, DNS з\'єднання, назад у тунель.</string>
-    <string name="settings_rinr_desc_enabled" translatable="true">Перенаправлення власного трафіку Rethink через тунель. Якщо ви не знаєте, що робите, вимкніть це.</string>
-    <string name="settings_socks5_vpn_disabled_error" translatable="true">Запустіть Rethink, щоб продовжити.</string>
+    <string name="settings_rinr_desc_disabled" translatable="true">Направляти власний трафік Makas, наприклад, завантаження блок листів, перевірку з\'єднання, DNS з\'єднання, назад у тунель.</string>
+    <string name="settings_rinr_desc_enabled" translatable="true">Перенаправлення власного трафіку Makas через тунель. Якщо ви не знаєте, що робите, вимкніть це.</string>
+    <string name="settings_socks5_vpn_disabled_error" translatable="true">Запустіть Makas, щоб продовжити.</string>
     <string name="settings_import_export_heading" translatable="true">Резервне копіювання та відновлення</string>
     <string name="orbot_no_app_toast" translatable="true">Додайте принаймні один застосунок, щоб увімкнути Orbot</string>
     <string name="settings_theme_desc" translatable="true">Темна/світла тема</string>
@@ -470,7 +470,7 @@
     <string name="settings_protocol_translation_dns_inactive" translatable="true">Перемикач режимів DNS/Фаєрвол+DNS, оберіть налаштування</string>
     <string name="dns_btm_sheet_chip_no_answer" translatable="true">Немає відповіді</string>
     <string name="settings_exclude_proxy_apps_heading" translatable="true">Застосунки переадресації проксі-серверів зі зворотним зв\'язком</string>
-    <string name="settings_exclude_proxy_apps_desc" translatable="true">Коли цей параметр вимкнено, супроводження застосунків до проксі-серверів (SОСКS5, НТТР, DNS) виключається з VPN-тунелів Rethink\'s.</string>
+    <string name="settings_exclude_proxy_apps_desc" translatable="true">Коли цей параметр вимкнено, супроводження застосунків до проксі-серверів (SОСКS5, НТТР, DNS) виключається з VPN-тунелів Makas\'s.</string>
     <string name="settings_ip_dialog_ipv4" translatable="true">IPv4 (стандарт)</string>
     <string name="settings_socks5_dialog_hint_port" translatable="true">Порт</string>
     <string name="settings_selected_theme" translatable="true">Поточна тема: %1$s</string>
@@ -528,7 +528,7 @@
     <string name="settings_ip_text_ipv4" translatable="true">IPv4</string>
     <string name="settings_ip_text_ipv6" translatable="true">IPv6</string>
     <string name="settings_ip_text_ipv46" translatable="true">Авто</string>
-    <string name="settings_notification_desc" translatable="true">Поруч зі сповіщеннями Rethink відображати варіанти дій:%1$s</string>
+    <string name="settings_notification_desc" translatable="true">Поруч зі сповіщеннями Makas відображати варіанти дій:%1$s</string>
     <string name="settings_notification_desc1" translatable="true">Пауза/Зупинити (стандарт)</string>
     <string name="settings_notification_desc2" translatable="true">DNS / Фаєрвол + DNS</string>
     <string name="settings_notification_desc3" translatable="true">Нічого</string>
@@ -562,7 +562,7 @@
     <string name="firewall_rule_bypass_universal_ip_desc" translatable="true"><![CDATA[This connection was allowed because the <i>IP-адреса призначення</i> налаштована на обхід усіх правил універсального брандмауера.<br/><br/> Щоб змінити, перейдіть до <i>Правила IP<i> на вкладці <i>Універсальний</i>.]]></string>
     <string name="exclude_apps_from_proxy_failure_toast">Цей застосунок обходить проксі</string>
     <string name="exclude_apps_from_proxy">Застосунок обходить усі проксі-сервери</string>
-    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">Щоб продовжити, вімкніть Rethink</string>
+    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">Щоб продовжити, вімкніть Makas</string>
     <string name="bad_extension_error" translatable="true">Файл повинен бути .conf або .zip</string>
     <string name="no_configs_error" translatable="true">Конфігурацій не знайдені</string>
     <string name="illegal_filename_error" translatable="true">Неправильна назва файлу “%s”</string>
@@ -603,9 +603,9 @@
     <string name="brbs_restore_no_uri_toast" translatable="true">Не вдалося відновити; спробуйте ще раз</string>
     <string name="firewall_rule_block_unmetered" translatable="true">Необмежений (для WiFi)</string>
     <string name="firewall_rule_exempt_dns_proxied" translatable="true">Правило по DNS-проксуванню</string>
-    <string name="hsf_pause_vpn_failure" translatable="true">Не вдається призупинити: Rethink неактивнен</string>
-    <string name="hsf_vpn_dialog_message" translatable="true">Rethink потрібен дозвіл для налаштування локального VPN-сервісу та шифрування запитів DNS з вашого пристроя, розгортання мережевого монітора та забезпечення функціонування фаєрволу. \n\nRethink не збирає жодних даних і жодним чином не шпигує за вами.</string>
-    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> може призвести до втрати підключення. Змініть налаштування, щоб дозволити Rethink використовувати дані та інші ресурси у фоновому режимі.</string>
+    <string name="hsf_pause_vpn_failure" translatable="true">Не вдається призупинити: Makas неактивнен</string>
+    <string name="hsf_vpn_dialog_message" translatable="true">Makas потрібен дозвіл для налаштування локального VPN-сервісу та шифрування запитів DNS з вашого пристроя, розгортання мережевого монітора та забезпечення функціонування фаєрволу. \n\nMakas не збирає жодних даних і жодним чином не шпигує за вами.</string>
+    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> може призвести до втрати підключення. Змініть налаштування, щоб дозволити Makas використовувати дані та інші ресурси у фоновому режимі.</string>
     <string name="dc_block_heading" translatable="true">правила</string>
     <string name="dc_custom_block_heading" translatable="true">Доменні правила</string>
     <string name="cd_dns_crypt_title" translatable="true">розв\'язувач імен</string>
@@ -637,8 +637,8 @@
     <string name="rt_filter_parent_selected" translatable="true">Обрати батьківські фільтри</string>
     <string name="rsv_blocklist_count_text" description="This label will appear in rethink configure simple view screen which shows number of blocklists for each category" translatable="true">%1$s блоклисти</string>
     <string name="firewall_status_excluded" translatable="true">виключено з DNS та фаєрвола</string>
-    <string name="hs_biometeric_desc" translatable="true">Використовувати біометричну автентифікацію, щоб розблоковувати Rethink</string>
-    <string name="dc_dns_leaks_desc" translatable="true">Якщо ввімкнено, Rethink захоплює всі пакети на порту 53 і пересилає їх до визначеної користувачем кінцевої точки DNS</string>
+    <string name="hs_biometeric_desc" translatable="true">Використовувати біометричну автентифікацію, щоб розблоковувати Makas</string>
+    <string name="dc_dns_leaks_desc" translatable="true">Якщо ввімкнено, Makas захоплює всі пакети на порту 53 і пересилає їх до визначеної користувачем кінцевої точки DNS</string>
     <string name="dns_connected" translatable="true">Під’єднано dns</string>
     <string name="dns_info_neutral" translatable="true">Копіювати</string>
     <string name="dns_crypt_connection_failure" translatable="true">Помилка підключення до сервера шифрування DNSCrypt.</string>
@@ -653,7 +653,7 @@
     <string name="dc_local_block_enabled" translatable="true">Увімкнено</string>
     <string name="brbs_backup_restore_desc" translatable="true">Не працює в різних версіях додатка</string>
     <string name="pcap_failure_toast" translatable="true">Помилка створення pcap-файлу, спробуйте ще раз!</string>
-    <string name="hs_biometeric_title" translatable="true">Розблокувати Rethink</string>
+    <string name="hs_biometeric_title" translatable="true">Розблокувати Makas</string>
     <string name="hsf_start_btn_state" translatable="true">почати</string>
     <string name="hsf_stop_btn_state" translatable="true">зупинити</string>
     <string name="ci_no_rule_txt" translatable="true">Немає правил</string>
@@ -666,7 +666,7 @@
     <string name="wireguard_no_config_msg" translatable="true">Немає WireGuard VPN. Додайте кілька, щоб розпочати.</string>
     <string name="cd_no_rule_initial" translatable="true">YN</string>
     <string name="dns_crypt_relay_error_toast" translatable="true">Не обрано розв\'язувач імен</string>
-    <string name="notif_channel_desc_vpn_notification" translatable="true">Повідомляти, коли Rethink активний і працює у фоновому режимі</string>
+    <string name="notif_channel_desc_vpn_notification" translatable="true">Повідомляти, коли Makas активний і працює у фоновому режимі</string>
     <string name="brbs_backup_dialog_positive" translatable="true">Резервне копіювання</string>
     <string name="settings_pcap_dialog_option_2" translatable="true">Зберігати до LOGcat</string>
     <string name="settings_pcap_dialog_option_3" translatable="true">Зберігти до папки Downloads</string>
@@ -828,19 +828,19 @@
     <string name="wg_setting_use_on_mobile" translatable="true">Тільки для мобільних пристроїв</string>
     <string name="wg_setting_use_on_mobile_desc" translatable="true">Використовуйте цей VPN WireGuard через мобільні дані.</string>
     <string name="hop_add_remove_title" translatable="true">Додати /Вилучити реле</string>
-    <string name="bypasses_network_restrictions" translatable="true">Перевірки досяжності обходять усі мережеві обмеження. В режимі <i>Auto</i> Rethink випадковим чином використовує раніше підключені IP-адреси та імена хостів.</string>
+    <string name="bypasses_network_restrictions" translatable="true">Перевірки досяжності обходять усі мережеві обмеження. В режимі <i>Auto</i> Makas випадковим чином використовує раніше підключені IP-адреси та імена хостів.</string>
     <string name="most_contacted_asn" translatable="true">найчастіше контактовані постачальники</string>
     <string name="most_blocked_asn" translatable="true">більшість заблокованих провайдерів</string>
-    <string name="adv_tasker_dialog_msg" translatable="true">Введіть назви пакетів (розділені комами), яким дозволено запускати або зупиняти Rethink.</string>
+    <string name="adv_tasker_dialog_msg" translatable="true">Введіть назви пакетів (розділені комами), яким дозволено запускати або зупиняти Makas.</string>
     <string name="adv_tasker_dialog_instructions" translatable="true">Інструкції:\nНеобхідні додаткові елементи в трансляції:\n• Ключ: відправник\n• Значення: Назва пакета програми, що викликає\n\nПриклад: ключ: відправник значення: com.termux\n\nПідтримувані дії:\n• Запустити VPN – com.celzero.bravedns.intent.action.VPN_START\n• Зупинити VPN – com.celzero.bravedns.intent.action.VPN_STOP</string>
     <string name="adv_tasker_dialog_edit_hint" translatable="true">Введіть назву пакета (приклад: net.dinglisch.android.taskerm)</string>
     <string name="adv_taster_title" translatable="true">Автоматизація</string>
-    <string name="adv_taster_desc" translatable="true">Налаштуйте програми, які можуть запускати або зупиняти Rethink.</string>
+    <string name="adv_taster_desc" translatable="true">Налаштуйте програми, які можуть запускати або зупиняти Makas.</string>
     <string name="top_active_conns" translatable="true">найактивніші з\'єднання</string>
     <string name="close_conns_dialog_title" translatable="true">Тісні зв\'язки</string>
     <string name="close_conns_dialog_desc" translatable="true">Закрити всі з’єднання для %1$s?</string>
     <string name="fail_open_network_title" translatable="true">Зупинка через втрату мережі</string>
-    <string name="fail_open_network_desc" translatable="true">Коли функцію ввімкнено, Rethink зупиняє всі дані, коли немає з’єднання, наприклад, у режимі <i>У літаку</i>.</string>
+    <string name="fail_open_network_desc" translatable="true">Коли функцію ввімкнено, Makas зупиняє всі дані, коли немає з’єднання, наприклад, у режимі <i>У літаку</i>.</string>
     <string name="about_license" translatable="true">Ліцензовано під Apache-2.0</string>
     <string name="close_all" translatable="true">Закрити все</string>
     <string name="smart_dns" translatable="true">Розумний DNS</string>
@@ -870,7 +870,7 @@
     <string name="vpn_policy_fixed_desc" translatable="true">Мінімально реагує на зміни в мережі.</string>
     <string name="wg_setting_ssid_title" translatable="true">Тільки Wi-Fi</string>
     <string name="wg_setting_ssid_desc" translatable="true">Увімкніть цю VPN WireGuard лише під час підключення до Wi-Fi або вказаних ідентифікаторів Wi-Fi (%1$s).</string>
-    <string name="ssid_permission_explanation" translatable="true">Rethink потребує дозволу на геодані для доступу до ідентифікаторів Wi-Fi (%1$s).</string>
+    <string name="ssid_permission_explanation" translatable="true">Makas потребує дозволу на геодані для доступу до ідентифікаторів Wi-Fi (%1$s).</string>
     <string name="location_enable_explanation" translatable="true">Щоб отримати доступ до ідентифікаторів Wi-Fi (%1$s), увімкніть службу визначення місцезнаходження.</string>
     <string name="ssid_location_error" translatable="true">Увімкнути службу визначення місцезнаходження</string>
     <string name="ssid_permission_error_action" translatable="true">Надати дозвіл</string>
@@ -887,9 +887,9 @@
     <string name="settings_allow_incoming_wg_packets" translatable="true">WireGuard P2P</string>
     <string name="settings_allow_incoming_wg_packets_desc" translatable="true">Якщо ввімкнено, дозволяється вхідні з’єднання, ініційовані вузлами WireGuard.</string>
     <string name="settings_jumbo_packets" translatable="true">Підсилювач пропускної здатності</string>
-    <string name="settings_jumbo_packets_desc" translatable="true">Використовує <i>jumbo-пакети</i> в VPN-тунелі Rethink.</string>
+    <string name="settings_jumbo_packets_desc" translatable="true">Використовує <i>jumbo-пакети</i> в VPN-тунелі Makas.</string>
     <string name="settings_tunnel_metered" translatable="true">Завжди з обліком</string>
-    <string name="settings_tunnel_metered_desc" translatable="true">Позначте VPN-тунель Rethink як лімітований, щоб програми споживали менше даних. Увага: це може призвести до того, що програми призупинять великі завантаження та вивантаження, такі як резервні копії.</string>
+    <string name="settings_tunnel_metered_desc" translatable="true">Позначте VPN-тунель Makas як лімітований, щоб програми споживали менше даних. Увага: це може призвести до того, що програми призупинять великі завантаження та вивантаження, такі як резервні копії.</string>
     <string name="search_event_logs" translatable="false"><font size="12">Пошук подій, повідомлень</font></string>
     <string name="bug_report_files_desc" translatable="false">Виберіть файли, які потрібно включити до електронного листа зі звітом про помилку</string>
     <string name="bug_report_deselect_all" translatable="false">Зняти вибір усіх</string>

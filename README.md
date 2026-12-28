@@ -1,18 +1,55 @@
-# Rethink Multi
+# Makas
 
-**Send each app, and each website, through the VPN you choose. If that VPN drops, the traffic stops instead of leaking.**
+<img src="docs/brand/icon-512.png" width="96" align="right" alt="The Makas logo: one line that forks in two">
+
+**Every app and every website gets its own line. If a line breaks, its traffic waits instead of leaking.**
 
 Most VPN apps give you one switch: everything through the tunnel, or nothing. But you may want your bank outside the VPN, one
 streaming site through Sweden and your home network through your router, all at the same time, on a phone that is not rooted.
 
-[Rethink](https://github.com/celzero/rethink-app) by celzero already did a good part of that: it is a firewall, a DNS filter and a
-WireGuard client in one, and it can run several VPNs side by side and assign apps to them. This app starts from Rethink v059 and
-goes further. It is free and has no ads, no account and no server behind it.
+*Makas* is the Turkish word for the points on a railway: the piece of track that decides where the train goes. That is what this app does
+with your traffic. It is free and has no ads, no account and no server behind it.
+
+It starts from [Rethink](https://github.com/celzero/rethink-app) v059 by celzero, which is a firewall, a DNS filter and a WireGuard client in
+one, and which can already run several VPNs side by side and assign apps to them. This page is about what Makas adds. (It used to be
+called Rethink Multi.)
 
 **Status: young.** It has more than 1,700 automated tests, but few hours on real phones so far. If something looks wrong, a
 screenshot in an [issue](https://github.com/mmkaya-ui/rethink-multi-vpn-extended/issues) is the most useful thing you can send.
 
-## What it does that Rethink does not
+| Five choices | Your lines | What was stopped, and why | Leak test |
+| :-: | :-: | :-: | :-: |
+| ![The simple view](docs/simple.png) | ![The map of all lines](docs/lines.png) | ![What was blocked and why](docs/why.png) | ![Result of the leak test](docs/leaks.png) |
+
+## For everyone
+
+### Five choices, and you are done
+
+The simple view asks which ads to block, which apps use the VPN, what always stays outside, whether your router's filter is used, and what
+happens when the VPN drops. Behind each answer are the same settings the advanced view shows. You can switch between the two at any time and
+nothing is lost.
+
+### See where everything goes
+
+Every VPN has a colour, on the map, in the lists, in the widget. The map shows which app and which website runs on which line, and
+which line is down. Tap one to move it. Changed your mind? *Undo* is right there.
+
+### "Why is this not working?"
+
+Filters break things sometimes. One button shows what was stopped in the last 15 minutes, in which app, and the reason in one sentence: it is on
+this list, you blocked it yourself, or its VPN is down. Allow it for an hour, or for good. After the hour the exception removes itself.
+
+### A kill switch you can test
+
+Any VPN app can say that nothing leaks. Here you press a button: Makas shuts each VPN for a moment, checks that nothing gets
+through it, checks that every app and website on that line would wait, and shows you the result.
+
+### Say what you want
+
+Type `Netflix through Sweden, my bank outside`. You see the rule before anything changes. It is done on the phone by plain matching, without AI and
+without sending your words anywhere. The same field finds settings by what they do: "battery" leads to the right switch.
+
+## For those who want more
 
 | One website, one VPN | Sign in to your VPN | Blocklists, cut down | Your router's DNS, anywhere |
 | :-: | :-: | :-: | :-: |
@@ -67,8 +104,28 @@ full list where that matters, such as on a child's phone. The same idea for rout
 "Share a VPN" opens a separate Wi-Fi network whose guests can reach the internet only through the VPN you picked. No root. Guests
 have to type in a proxy, and apps that ignore proxies stay offline.
 
+### Trusted places
+
+Name your own Wi-Fi networks. In those, traffic goes out directly; on mobile data and in every other Wi-Fi it goes through the VPN. A
+Wi-Fi whose name Android does not reveal counts as a strange one.
+
+### Update watch
+
+An app was updated on Tuesday and talks to two companies it never talked to before. Makas works that out from the log on your phone and tells you
+who they are.
+
+### Rule packs
+
+Send the ready sets for Netflix, YouTube, Spotify and others down one line, or give your own rules to someone as a QR code. A
+pack holds names of apps and websites, never keys or anything else of a VPN.
+
 ### And the small things
 
+- Share a page from your browser to Makas and pick a line for that website. A WireGuard file can be shared the same way.
+- Quick settings tiles for three VPNs, and a widget with your status and lines.
+- The notification says which website is allowed for a while, and until when.
+- `nflxvideo.net` is shown as Netflix. Known owners of cryptic addresses get their real names.
+- A silent weekly note: how much was blocked, and who tried most often. One tap turns it off.
 - A **?** next to the settings says what they do in plain words. In English and Turkish.
 - VPN configs are encrypted on the phone. They hold your private keys.
 - "Block apps that are not in use" works without an accessibility service, which could read your whole screen.
@@ -84,7 +141,7 @@ have to type in a proxy, and apps that ignore proxies stay offline.
 | Crash reports go to the developers in the Play Store version | They stay on the phone until you share them |
 
 So what does it connect to? The DNS server, VPNs and blocklists you pick. When you tap to see your public IP address, it asks Mullvad's
-public checker. That is the whole list.
+public checker. When you start the leak test, it asks Quad9 for one address through each of your VPNs. That is the whole list.
 
 ## Bugs of the original, fixed
 
@@ -116,6 +173,8 @@ wildcard beats a wide one.
 ## What it cannot do
 
 - **Android's normal hotspot and USB tethering** bypass every VPN app unless the phone is rooted. That is why "Share a VPN" exists.
+- **Some pages load parts from other addresses.** If you send a website down another line and something is missing there, "Why is this not
+  working?" helps you find the address.
 - **Two websites on one IP address** can be mixed up. "Advanced DNS filtering" in the DNS settings tells them apart.
 - **Notifications** of apps behind a VPN can be late, because idle VPNs stay silent. You can turn that saving off.
 - **A backup file** holds your VPN keys in plain text, so that another phone can restore it. Keep it somewhere safe.
@@ -133,6 +192,12 @@ keyPassword=...
 
 ```bash
 ./gradlew :app:assembleFdroidFullRelease
+```
+
+**Check the published app:** the same source gives the same app. Check out the commit that the release names, build it, and compare:
+
+```bash
+python3 scripts/same_app.py the-published.apk app/build/outputs/apk/fdroidFull/release/app-fdroid-full-arm64-v8a-release.apk
 ```
 
 Raise `VERSION_CODE` in `gradle.properties` for each update. Android only accepts an update signed with the same key. The network

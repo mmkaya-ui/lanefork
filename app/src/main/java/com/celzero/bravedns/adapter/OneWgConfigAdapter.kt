@@ -161,6 +161,7 @@ class OneWgConfigAdapter(private val context: Context, private val listener: Dns
             boundConfig = config
             b.interfaceNameText.text = config.name
             b.interfaceNameText.isSelected = true
+            b.line = config.id.toString()
             b.interfaceIdText.text = context.getString(R.string.single_argument_parenthesis, config.id.toString())
             val isWgActive = config.isActive && VpnController.hasTunnel()
             b.oneWgCheck.isChecked = isWgActive

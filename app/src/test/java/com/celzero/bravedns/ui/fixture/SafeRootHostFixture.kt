@@ -88,6 +88,7 @@ abstract class SafeRootHostTest {
         every { preferences.theme } answers { themeId }
         every { preferences.theme = any() } answers { themeId = firstArg(); calls += "theme:$themeId" }
         every { preferences.firstTimeLaunch } returns false
+        every { preferences.homeStyle } returns "advanced"
         every { preferences.appVersion } returns BuildConfig.BASE_VERSION_CODE
         every { preferences.appUpdateTimeTs } answers { System.currentTimeMillis() }
         every { preferences.statsViewMode } returns StatsViewMode.LIST.id

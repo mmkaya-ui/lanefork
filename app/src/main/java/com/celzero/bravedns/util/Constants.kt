@@ -166,7 +166,7 @@ class Constants {
             )
 
         // pcap folder name
-        const val PCAP_FOLDER_NAME = "Rethink"
+        const val PCAP_FOLDER_NAME = "Makas"
 
         // pcap file name
         const val PCAP_FILE_NAME_PART = "rethink_pcap_"

@@ -27,12 +27,8 @@ val abiVersionCodes = mapOf(
     "x86_64" to 9
 )
 
-// https://github.com/celzero/rethink-app/issues/1032
-// https://docs.gradle.org/8.2/userguide/configuration_cache.html#config_cache:requirements:external_processes
-// get the git version from the command line
-val gitVersion = providers.exec {
-    commandLine("git", "describe", "--tags", "--always")
-}.standardOutput.asText.get().trim().let { "v059-multi-$it" }
+// not from git, so that everyone who builds the same source gets the same app
+val ownVersionName = providers.gradleProperty("VERSION_NAME").get()
 
 fun getVersionCode(): Int {
     val envVersionCode = System.getenv("VERSION_CODE")
@@ -191,7 +187,7 @@ android {
             // value is set in AndroidManifest.xml so setting it here
             // for build type alpha, versionCode is set in env overriding gradle.properties
             versionCode = appVersionCode
-            versionName = gitVersion
+            versionName = ownVersionName
             buildConfigField("int", "BASE_VERSION_CODE", appVersionCode.toString())
             vectorDrawables.useSupportLibrary = true
         }

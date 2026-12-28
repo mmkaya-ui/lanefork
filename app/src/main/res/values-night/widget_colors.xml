@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 mmkaya-ui
+     Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
+     see LICENSE-ADDITIONS.md. -->
+<resources>
+    <color name="widget_card">#1D2126</color>
+    <color name="widget_text">#F2F4F7</color>
+    <color name="widget_quiet">#A9B2BD</color>
+</resources>

@@ -2,7 +2,7 @@
 <!-- Changed for Rethink Multi in 2026, see NOTICE. -->
 <resources>
     <string name="next">Selanjutnya</string>
-    <string name="always_on_dialog">\"VPN Selalu-Menyala\" telah dinyalakan di perangkat ini. Untuk menjalankan Rethink, silakan masuk ke Pengaturan dan matikan \"VPN Selalu-Menyala\".</string>
+    <string name="always_on_dialog">\"VPN Selalu-Menyala\" telah dinyalakan di perangkat ini. Untuk menjalankan Makas, silakan masuk ke Pengaturan dan matikan \"VPN Selalu-Menyala\".</string>
     <string name="always_on_dialog_neutral">Pengaturan</string>
     <string name="blocklist_update_check_failure">Terjadi kesalahan. Coba beberapa saat lagi!</string>
     <string name="configure_dns_connected_dns_crypt_status">DNSCrypt</string>
@@ -21,7 +21,7 @@
     <string name="orbot_stop_dialog_neutral">Ubah DNS</string>
     <string name="skip">Lewati</string>
     <string name="app_mode_dns">DNS</string>
-    <string name="orbot_stop_dialog_message">Rethink telah berhenti meneruskan koneksi ke Orbot, tapi mungkin Orbot masih berjalan di latar belakang.</string>
+    <string name="orbot_stop_dialog_message">Makas telah berhenti meneruskan koneksi ke Orbot, tapi mungkin Orbot masih berjalan di latar belakang.</string>
     <string name="settings_orbot_install_desc">Ketuk di sini untuk memasang Orbot</string>
     <string name="settings_ip_network_heading">Pilih versi IP</string>
     <string name="orbot_install_dialog_title">Pasang Orbot?</string>
@@ -48,11 +48,11 @@
     <string name="orbot_stop_dialog_message_combo" translatable="false">%1$s \n \n%2$s</string>
     <string name="orbot_install_dialog_positive">Pasang</string>
     <string name="download_update_dialog_failure_title">Terjadi kesalahan!</string>
-    <string name="always_on_dialog_stop_message">Rethink diatur sebagai VPN Selalu-Menyala. Apakah Anda yakin untuk menghentikan Rethink?</string>
+    <string name="always_on_dialog_stop_message">Makas diatur sebagai VPN Selalu-Menyala. Apakah Anda yakin untuk menghentikan Makas?</string>
     <string name="univ_firewall_dialog_message">Menghapus aturan ini akan memungkinkan aplikasi apa pun terhubung ke alamat IP ini. Apakah Anda ingin melanjutkan?</string>
     <string name="search_universal_ips"><font size="12">Cari IP</font></string>
     <string name="settings_ip_network_desc">Pilih versi Protokol Jaringan.</string>
-    <string name="orbot_stop_dialog_dns_message">Rethink disiapkan untuk meneruskan permintaan DNS ke Orbot. Silahkan ubah sesuai kebutuhan.</string>
+    <string name="orbot_stop_dialog_dns_message">Makas disiapkan untuk meneruskan permintaan DNS ke Orbot. Silahkan ubah sesuai kebutuhan.</string>
     <string name="orbot_bs_status_1">Meneruskan koneksi %1$s ke Orbot.</string>
     <string name="orbot_website_link" translatable="false">https://guardianproject.info/apps/org.torproject.android/</string>
     <string name="orbot_install_dialog_neutral">laman</string>
@@ -76,7 +76,7 @@
     <string name="allow">Izinkan</string>
     <string name="dns_mode_notification_title">Terlindungi! Terhubung dengan DNS Cepat dan Aman.</string>
     <string name="firewall_mode_notification_title">Terlindungi! Terhubung dengan Firewall.</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification.">Peringatan: Rethink telah dihentikan</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification.">Peringatan: Makas telah dihentikan</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification.">Sentuh untuk merubah pengaturan keamanan</string>
     <string name="status_no_internet">tidak ada jaringan</string>
     <string name="dns_mode_info_explanation_new">Mengawasi, memblokir, dan mengenkripsi permintaan DNS.</string>
@@ -134,7 +134,7 @@
     <string name="firewall_rule_device_lock">Perangkat Terkunci</string>
     <string name="firewall_rule_no_rule_desc">Tidak ada aturan firewall sesuai koneksi ini.</string>
     <string name="new_app_notification_action_deny">Tetap memblok</string>
-    <string name="app_name" translatable="false">RethinkDNS</string>
+    <string name="app_name" translatable="false">Makas</string>
     <string name="unicode_question_sign" translatable="false">❔</string>
     <string name="fav_icon" translatable="false">ikon_fav</string>
     <string name="firewall_rule_unknown">Sumber Tidak Diketahui</string>
@@ -156,10 +156,10 @@
     <string name="about_github_link" translatable="false">https://github.com/celzero/rethink-app</string>
     <string name="settings_protocol_translation_dns_inactive">Beralih ke mode DNS/DNS+Firewall untuk mengaktifkan pengaturan ini</string>
     <string name="dns_explanation_firewall_connected">Terhubung dengan Firewall</string>
-    <string name="new_app_bulk_notification_content">Rethink memblokir %1$s aplikasi baru. Ketuk untuk melihat atau mengubah.</string>
+    <string name="new_app_bulk_notification_content">Makas memblokir %1$s aplikasi baru. Ketuk untuk melihat atau mengubah.</string>
     <string name="ci_dialog_desc">Izinkan (pintas/bypass) atau blokir alamat IP, subnet IP (dalam rentang tertentu), Port. Contoh: 10.10.10.10, 10.1.1.*, 10.2.2/24, ffff::/104, [::]:80, [10.1.0.0/16]:80, *.*:80</string>
     <string name="firewall_rule_block_app_desc"><![CDATA[Aturan firewall yang ditetapkan pengguna telah memblokir <i>aplikasi</i> ini. <br><br> Untuk mengubahnya, buka tab <i>Semua Aplikasi</i>.]]></string>
-    <string name="dc_dns_leaks_desc">Saat diaktifkan, Rethink menangkap semua paket pada port 53 dan meneruskannya ke endpoint DNS yang ditetapkan pengguna.</string>
+    <string name="dc_dns_leaks_desc">Saat diaktifkan, Makas menangkap semua paket pada port 53 dan meneruskannya ke endpoint DNS yang ditetapkan pengguna.</string>
     <string name="firewall_rule_block_ip_univ_desc"><![CDATA[Aturan firewall yang ditetapkan pengguna telah memblokir <i>IP / Port tujuan</i>.<br/><br/> Untuk mengubahnya, buka tab <i>Universal</i>.]]></string>
     <string name="dns_btm_sheet_dialog_message"><Data><![CDATA[ <h3><u><font size="8">%1$s</font></u>: %2$s daftar blokir</h3>%3$s.<br/><br/>]]></Data></string>
     <string name="dns_info_neutral">Salin</string>
@@ -213,7 +213,7 @@
     <string name="dns_btm_sheet_dialog_ips"><Data><![CDATA[ %1$s %2$s <br/>]]></Data></string>
     <string name="app_info_error">Tidak dapat membuka informasi Aplikasi.</string>
     <string name="ctbs_block_other_apps">Aturan yang diterapkan ke %1$s juga akan diterapkan ke %2$s aplikasi lainnya</string>
-    <string name="settings_notification_desc">Tombol tindakan untuk ditampilkan dengan pemberitahuan Rethink: %1$s</string>
+    <string name="settings_notification_desc">Tombol tindakan untuk ditampilkan dengan pemberitahuan Makas: %1$s</string>
     <string name="cd_toast_added">Domain berhasil ditambahkan</string>
     <string name="settings_network_all_networks">Gunakan semua jaringan yang tersedia</string>
     <string name="settings_socks_forwarding_default_desc">Meneruskan koneksi ke titik akhir SOCKS5.</string>
@@ -229,7 +229,7 @@
     <string name="univ_delete_firewall_dialog_title">Hapus semua aturan IP?</string>
     <string name="cd_no_rule_txt">Tanpa Aturan</string>
     <string name="system_dns_connection_failure">Tidak dapat menentukan server DNS saat ini</string>
-    <string name="slide_2_desc">Rethink adalah cara termudah untuk memantau aktivitas jaringan, melewati penyensoran jaringan, dan mem-firewall aplikasi di perangkat Anda.</string>
+    <string name="slide_2_desc">Makas adalah cara termudah untuk memantau aktivitas jaringan, melewati penyensoran jaringan, dan mem-firewall aplikasi di perangkat Anda.</string>
     <string name="settings_dns_proxy_dialog_username">Nama pengguna</string>
     <string name="settings_ip_text_ipv46">Otomatis</string>
     <string name="dns_btm_sheet_chip_no_answer">Tidak Ada Jawaban</string>
@@ -282,13 +282,13 @@
     <string name="dns_proxy_dialog_message_no_app">Alamat IP: %1$s \n \nNomor port: %2$s</string>
     <string name="dc_block_heading">Aturan</string>
     <string name="settings_http_proxy_error_text4">Koneksi ke host gagal. Coba lagi.</string>
-    <string name="new_app_notification_content">Rethink memblokir aplikasi yang baru dipasang, %1$s.</string>
+    <string name="new_app_notification_content">Makas memblokir aplikasi yang baru dipasang, %1$s.</string>
     <string name="firewall_status_whitelisted">Aturan firewall universal dilewati (di-bypass)</string>
     <string name="vpn_profile_error">Tidak dapat membuka konfigurasi profil VPN.</string>
     <string name="settings_socks_forwarding_desc">Meneruskan ke %1$s:%2$s, %3$s</string>
     <string name="refresh_complete"><!-- use dc_refresh_toast --> Sinkronisasi ulang daftar aplikasi selesai.</string>
     <string name="app_mode_dns_firewall">DNS dan Firewall (bawaan)</string>
-    <string name="settings_socks5_vpn_disabled_error">Mulai Rethink untuk melanjutkan.</string>
+    <string name="settings_socks5_vpn_disabled_error">Mulai Makas untuk melanjutkan.</string>
     <string name="cd_dns_proxy_mode_internal">Dalam</string>
     <string name="settings_https_heading">Atur KONEKSI Proksi HTTP(S)</string>
     <string name="dc_dns_proxy" translatable="false">Proksi DNS</string>
@@ -350,7 +350,7 @@
     <string name="dns_query_latency">%1$s mili-detik</string>
     <string name="dns_btm_latency_ms">%1$sdetik</string>
     <string name="orbot_install_dialog_message">Orbot membawa fitur-fitur dan fungsionalitas Tor ke Android.</string>
-    <string name="notif_channel_desc_vpn_notification">Informasikan ketika Rethink sedang aktif dan bekerja di latar belakang</string>
+    <string name="notif_channel_desc_vpn_notification">Informasikan ketika Makas sedang aktif dan bekerja di latar belakang</string>
     <string name="settings_orbot_notification_content">Gagal menjalankan Tor-sebagai-Proksi. Buka aplikasi Orbot untuk menjalankannya secara manual.</string>
     <string name="ada_noapp_dialog_message">Informasi aplikasi tidak ada. Mungkin, aplikasi sudah di hapus \'uninstall\' ?</string>
     <string name="ci_no_rules_text">Tidak ada aturan IP atau Port.</string>
@@ -386,7 +386,7 @@
     <string name="firewall_rule_univ_block_metered">Terukur (Universal)</string>
     <string name="fapps_unmetered_block_dialog_title">Blokir jaringan yang tidak terukur</string>
     <string name="firewall_rule_block_metered">Terukur (Data Selular)</string>
-    <string name="settings_notification_dialog_option_1">\nJeda / Hentikan (bawaan):\nMenampilkan dua tombol, untuk menjeda dan menghentikan Rethink dengan cepat.</string>
+    <string name="settings_notification_dialog_option_1">\nJeda / Hentikan (bawaan):\nMenampilkan dua tombol, untuk menjeda dan menghentikan Makas dengan cepat.</string>
     <string name="hsf_proxy_chip_removed_toast">Proksi dihapus</string>
     <string name="firewall_rule_global_lockdown">Penguncian penuh</string>
     <string name="ada_firewall_status"><![CDATA[Aplikasi ini <b><i>%1$s</i></b>.]]></string>
@@ -427,12 +427,12 @@
     <string name="brbs_restore_dialog_positive">Pulihkan</string>
     <string name="brbs_restore_dialog_title">Pulihkan cadangan</string>
     <string name="brbs_restore_dialog_failure_title">Pemulihan gagal</string>
-    <string name="private_dns_dialog_desc">Pengaturan DNS Rethink diganti oleh DNS Pribadi Android.\n\nUntuk menggunakan DNS Rethink, buka Pengaturan Android dan nonaktifkan DNS Pribadi.</string>
+    <string name="private_dns_dialog_desc">Pengaturan DNS Makas diganti oleh DNS Pribadi Android.\n\nUntuk menggunakan DNS Makas, buka Pengaturan Android dan nonaktifkan DNS Pribadi.</string>
     <string name="private_dns_dialog_heading">Matikan DNS Pribadi</string>
     <string name="private_dns_dialog_positive">Masuk ke Pengaturan</string>
     <string name="universal_firewall_explanation">Terapkan aturan firewall berdasarkan aktivitas perangkat, seperti pemblokiran saat perangkat terkunci atau aplikasi tertentu yang tidak digunakan.</string>
     <string name="notification_action_resume_vpn">LANJUTKAN</string>
-    <string name="always_on_dialog_lockdown_stop_message">Rethink menjalankan VPN pada mode <i>Penguncian penuh</i>. Menghentikannya akan mengakibatkan hilangnya konektivitas Internet pada profil pengguna ini. Apakah anda masih ingin melanjutkan?</string>
+    <string name="always_on_dialog_lockdown_stop_message">Makas menjalankan VPN pada mode <i>Penguncian penuh</i>. Menghentikannya akan mengakibatkan hilangnya konektivitas Internet pada profil pengguna ini. Apakah anda masih ingin melanjutkan?</string>
     <string name="dns_query_clear_logs_message">Ini menghapus log DNS di perangkat. Operasi ini tidak dapat dibatalkan. Apakah anda ingin melanjutkan?</string>
     <string name="cd_dns_crypt_error_text_1">Cap tidak boleh kosong</string>
     <string name="cd_dns_crypt_dialog_stamp">Cap</string>
@@ -451,7 +451,7 @@
     <string name="cd_dns_crypt_resolver_heading">Server penyelesai</string>
     <string name="dns_proxy_connection_failure">Gagal terhubung ke server Proksi DNS.</string>
     <string name="notif_channel_desc_proxy_failure">Peringatan error dan anomali pada Proksi</string>
-    <string name="notif_channel_desc_vpn_failure">Beritahu saat Rethink dihentikan oleh Android atau aplikasi VPN lain</string>
+    <string name="notif_channel_desc_vpn_failure">Beritahu saat Makas dihentikan oleh Android atau aplikasi VPN lain</string>
     <string name="notif_channel_desc_firewall_alerts">Peringatan error dan anomali pada Firewall</string>
     <string name="rt_filter_parent_selected">Dipilih</string>
     <string name="ada_delete_logs_dialog_title" description="Appears as dialog title to clear the logs in app specific screen">Hapus log</string>
@@ -462,17 +462,17 @@
     <string name="about_app_contributors">Para pengembang</string>
     <string name="settings_lock_down_mode_desc">Opsi tertentu dinonaktifkan saat VPN dalam mode kuncian. <u>Lihat setelan VPN</u>.</string>
     <string name="orbot_bs_status_4">Menyetel Tor-sebagai-Proksi (Orbot) sekali klik.</string>
-    <string name="settings_network_all_networks_desc">Jika diaktifkan, Rethink akan menggunakan semua jaringan yang tersedia untuk terhubung ke internet. Jika tidak, aplikasi ini akan menggunakan jaringan mana pun yang dianggap <i>aktif</i> oleh Android.</string>
-    <string name="hsf_vpn_dialog_message">Rethink memerlukan izin untuk menyiapkan VPN lokal guna mengenkripsi permintaan DNS perangkat, menerapkan pemantau jaringan, dan memberlakukan aturan firewall.\n\nOtomatisasi proksi berbasis Wi-Fi memerlukan izin Lokasi untuk mengidentifikasi jaringan Wi-Fi yang terhubung (SSID). Izin ini hanya diminta saat Anda mengaktifkan fitur tersebut.\n\nRethink tidak mengumpulkan informasi apa pun atau memata-matai Anda dengan cara apa pun.</string>
+    <string name="settings_network_all_networks_desc">Jika diaktifkan, Makas akan menggunakan semua jaringan yang tersedia untuk terhubung ke internet. Jika tidak, aplikasi ini akan menggunakan jaringan mana pun yang dianggap <i>aktif</i> oleh Android.</string>
+    <string name="hsf_vpn_dialog_message">Makas memerlukan izin untuk menyiapkan VPN lokal guna mengenkripsi permintaan DNS perangkat, menerapkan pemantau jaringan, dan memberlakukan aturan firewall.\n\nOtomatisasi proksi berbasis Wi-Fi memerlukan izin Lokasi untuk mengidentifikasi jaringan Wi-Fi yang terhubung (SSID). Izin ini hanya diminta saat Anda mengaktifkan fitur tersebut.\n\nMakas tidak mengumpulkan informasi apa pun atau memata-matai Anda dengan cara apa pun.</string>
     <string name="fapps_info_dialog_positive_btn">Oke</string>
-    <string name="orbot_explanation">Orbot adalah aplikasi proksi gratis yang memungkinkan sambungan internet pada aplikasi menjadi tempat yang&lt;u&gt;lebih aman&lt;/u&gt;. \nOrbot menggunakan&lt;u&gt;Tor&lt;/u&gt; untuk mengenkripsi lalu lintas internet anda, juga membantu &lt;u&gt;melewati penyensoran&lt;/u&gt;dan sebagai bentuk pertahanan diri dari berbagai macam&lt;u&gt;pengawasan jaringan&lt;/u&gt; yang bisa membahayakan kebebasan pribadi dan privasi. \n&lt;u&gt;Proksi TCP&lt;/u&gt;: Rethink hanya meneruskan koneksi TCP untuk aplikasi &lt;i&gt;yang ada&lt;/i&gt; menuju Orbot. \n&lt;u&gt;Proksi HTTP&lt;/u&gt;: Rethink&lt;i&gt;membangun&lt;/i&gt; terowongan HTTP CONNECT ke Orbot dan hanya meneruskan sambungan TCP untuk aplikasi &lt;i&gt;yang ada&lt;/i&gt;.</string>
+    <string name="orbot_explanation">Orbot adalah aplikasi proksi gratis yang memungkinkan sambungan internet pada aplikasi menjadi tempat yang&lt;u&gt;lebih aman&lt;/u&gt;. \nOrbot menggunakan&lt;u&gt;Tor&lt;/u&gt; untuk mengenkripsi lalu lintas internet anda, juga membantu &lt;u&gt;melewati penyensoran&lt;/u&gt;dan sebagai bentuk pertahanan diri dari berbagai macam&lt;u&gt;pengawasan jaringan&lt;/u&gt; yang bisa membahayakan kebebasan pribadi dan privasi. \n&lt;u&gt;Proksi TCP&lt;/u&gt;: Makas hanya meneruskan koneksi TCP untuk aplikasi &lt;i&gt;yang ada&lt;/i&gt; menuju Orbot. \n&lt;u&gt;Proksi HTTP&lt;/u&gt;: Makas&lt;i&gt;membangun&lt;/i&gt; terowongan HTTP CONNECT ke Orbot dan hanya meneruskan sambungan TCP untuk aplikasi &lt;i&gt;yang ada&lt;/i&gt;.</string>
     <string name="settings_autostart_bootup_heading">Mulai otomatis saat device dinyalakan (eksperimental)</string>
     <string name="settings_app_list_default_app">Tidak ada</string>
-    <string name="settings_autostart_bootup_desc">Pada saat perangkat dihidupkan, Rethink akan memulai sendiri jika aplikasi ini sebelumnya tidak dimatikan.</string>
+    <string name="settings_autostart_bootup_desc">Pada saat perangkat dihidupkan, Makas akan memulai sendiri jika aplikasi ini sebelumnya tidak dimatikan.</string>
     <string name="hsf_vpn_prepare_failure">Antara perizinan VPN menghilang, atau aplikasi lain berjalan pada mode VPN yang Selalu-Menyala.</string>
     <string name="settings_notification_dialog_option_2">\nDNS / DNS + Firewall:\nMenampilkan dua tombol untuk beralih secara cepat antara mode DNS hemat baterai dan mode DNS + Firewall biasa.</string>
     <string name="ada_noapp_dialog_positive">Oke</string>
-    <string name="settings_allow_bypass_desc">Izinkan aplikasi yang meminta untuk mengakses semua jaringan yang tersedia. Aplikasi ini dapat mem-bypass terowongan VPN Rethink sesuai permintaan. Beberapa aplikasi konferensi audio/video seperti Zoom dan Meet mungkin memerlukan ini agar berfungsi dengan baik.</string>
+    <string name="settings_allow_bypass_desc">Izinkan aplikasi yang meminta untuk mengakses semua jaringan yang tersedia. Aplikasi ini dapat mem-bypass terowongan VPN Makas sesuai permintaan. Beberapa aplikasi konferensi audio/video seperti Zoom dan Meet mungkin memerlukan ini agar berfungsi dengan baik.</string>
     <string name="settings_https_desc">Meneruskan koneksi ke titik akhir KONEKSI HTTP(S) .</string>
     <string name="orbot_none_desc">Tidak satu pun dari yang di atas.</string>
     <string name="show_logs_disabled_dns_message">Pencatatan permintaan DNS telah dinonaktifkan. Untuk mengaktifkan kembali, pergi ke <i>Pengaturan</i> dan nyalakan <i>Aktifkan logging di perangkat.</i></string>
@@ -528,7 +528,7 @@
     <string name="contributors_list"><![CDATA[<i>Proyek Open Source Rethink</i> dapat terwujud berkat para relawan berikut yang mencurahkan waktu yang tak terhitung untuk pengembangannya.<br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<br/>🛡️ Aplikasi Android <br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/anthonyryan1">Anthony Ryan</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/arifpedia">Arif Budiman</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/BayLee4">BayLee4</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/Coding-Young">Coding-Young</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/Ch4t4r">Ch4t4r</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/samthesamman">CodingAttack</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/dsremo">dsremo</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/fernandovelarde559-maker">fernandovelarde559-maker</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/fluffylenny">fluffylenny</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/HrBDev">HrBDev</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/hussainmohd-a">hussainmohd-a</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/ignoramous">ignoramous</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/ironveil">ironveil</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/LeoPrissberg">LeoPrissberg</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/markwmuller">markwmuller</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/mohammaduvez">Mohammaduvez</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/mvanhorn">Matt Van Horn</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/Mygod">Mygod</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/Poussinou">Poussinou</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/pjosingh">pjosingh</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/RohitSurwase">RohitSurwase</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/rootshel">rootshel</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/ayeeeruben">Ruben</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/ShantanuVichare">Shantanu</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/Uldiniad">Uldiniad</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/VASHvic">VASHvic</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/yurtpage">yurtpage</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/WhoIsDevelop">WhoIsDevelop</a><br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<br/>🚂 Mesin jaringan <br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/alalamav">alalamav</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/bemasc">bemasc</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/dmcardle">dmcardle</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/fortuna">fortuna</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/ignoramous">ignoramous</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/PeterDaveHello">PeterDaveHello</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/santhosh-ponnusamy">santhosh-ponnusamy</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/SeanBurford">SeanBurford</a><br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<br/>📚 Resolver <br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/ahmed-tasaly">ahmed-tasaly</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/amithm7">amithm7</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/arfshl">arfshl</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/badmojr">badmojr</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/bongochong">bongochong</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/elliotwutingfeng">elliotwutingfeng</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/georgyo">georgyo</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/GiddyGoatGaming">GiddyGoatGaming</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/Harish-Narayan">Harish-Narayan</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/ignoramous">ignoramous</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/JakeChampion">JakeChampion</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/MasterKia">MasterKia</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/mtxadmin">mtxadmin</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/neneeen">neneeen</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/PeterDaveHello">PeterDaveHello</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/santhosh-ponnusamy">santhosh-ponnusamy</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/shruuub">shruuub</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/shuvashish76">shuvashish76</a><br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<br/>⚜ Moderator komunitas <br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://t.me/amithm7">amithm7</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://t.me/TronSlayer">Andersen</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://t.me/ppatra">ppatra</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 <a href="https://t.me/InFamous23">InFamous23</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://t.me/TheTr1ckst3r">TheTr1ckst3r</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://t.me/Ch4t4r">Ch4t4r</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://t.me/Billi_ance">Billi_ance</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://t.me/kaliangel">kaliangel</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/PoneyClairDeLune">PoneyClairDeLune</a><br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<br/>📌 Geo-IP <br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://db-ip.com">db-ip.com</a> / <a href="https://ipinfo.io/lite">IPinfo Lite</a><br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<br/>❇ Penerjemahan <br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://weblate.org/en/">Weblate</a><br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<br/>🦆 Ikon <br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/celzero/rethink-app/issues/346">Icons</a><br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<br/>📦 Server Build <br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://jitpack.io/">JitPack</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/">GitHub</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://central.sonatype.com/">Sonatype</a><br/>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020]]></string>
     <string name="title_statistics">Statistik</string>
     <string name="settings_biometeric_heading">Aktifkan penguncian aplikasi</string>
-    <string name="hs_biometeric_title">Buka Rethink</string>
+    <string name="hs_biometeric_title">Buka Makas</string>
     <string name="fapps_info_unmetered_msg">Izinkan / Blokir pada jaringan yang tidak terukur (WiFi).</string>
     <string name="fapps_isolate_block_dialog_title">Mengisolasi aplikasi</string>
     <string name="ci_trust_initial">T</string>
@@ -541,7 +541,7 @@
     <string name="fapps_firewall_filter_isolate">Diisolasi</string>
     <string name="ada_app_status_isolate">terisolasi; hanya IP dan domain tepercaya yang diizinkan</string>
     <string name="settings_locale_dialog_title">Pilih bahasa pilihan Anda</string>
-    <string name="hs_biometeric_desc">Gunakan otentikasi biometrik untuk membuka kunci Rethink</string>
+    <string name="hs_biometeric_desc">Gunakan otentikasi biometrik untuk membuka kunci Makas</string>
     <string name="fapps_info_metered_msg">Izinkan / Blokir pada jaringan terukur (Data Seluler).</string>
     <string name="fapps_bypass_block_dialog_message">Lewati (Bypass) aturan firewall universal untuk aplikasi yang <i>terdaftar</i> ?</string>
     <string name="fapps_info_exclude_msg">Kecualikan dari keduanya, DNS + Firewall.</string>
@@ -554,7 +554,7 @@
     <string name="fapps_unblock_dialog_message">Izinkan koneksi untuk aplikasi yang <i>terdaftar</i>\?</string>
     <string name="fapps_exclude_block_dialog_message">Kecualikan <i>aplikasi</i> yang terdaftar dari DNS dan Firewall?</string>
     <string name="fapps_isolate_block_dialog_message">Mengisolasi <i>aplikasi</i> yang terdaftar?</string>
-    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app">Mulai Rethink</string>
+    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app">Mulai Makas</string>
     <string name="ssv_see_more">Tampilkan Semua</string>
     <string name="fapps_exclude_block_dialog_title">Aplikasi yang dikecualikan</string>
     <string name="fapps_bypass_block_dialog_title">Lewati aplikasi</string>
@@ -610,7 +610,7 @@
     <string name="lbl_maybe_blocked" translatable="true">Mungkin Diblokir</string>
     <string name="lbl_network" translatable="true">Jaringan</string>
     <string name="settings_allow_lan_heading" translatable="true">Jangan rutekan IP Privat</string>
-    <string name="settings_allow_lan_desc" translatable="true">Kecualikan rute LAN, loopback, broadcast, dan link-local dari terowongan VPN Rethink.</string>
+    <string name="settings_allow_lan_desc" translatable="true">Kecualikan rute LAN, loopback, broadcast, dan link-local dari terowongan VPN Makas.</string>
     <string name="fapps_bypass_dns_firewall_dialog_message" translatable="true">Abaikan DNS &amp; aturan firewall untuk aplikasi <i>tercantum</i>\?</string>
     <string name="firewall_rule_bypass_dns_firewall_desc" translatable="true"><![CDATA[Koneksi ini diizinkan karena <i>source app</i> telah diatur untuk <i>melewati DNS dan firewall</i>.<br/><br/> Untuk mengubah pengaturan, buka layar <i>App-specific Firewall</i>.]]></string>
     <string name="firewall_rule_domain_trusted_univ_desc" translatable="true"><![CDATA[Koneksi ini diizinkan karena <i>domain</i> ditetapkan sebagai tepercaya dalam aturan domain Universal.<br/><br/> Untuk mengubah perilaku ini, buka tab <i>Konfigurasi DNS</i>.]]></string>
@@ -737,7 +737,7 @@
     <string name="lbl_peer" translatable="true">Peer</string>
     <string name="orbot_no_app_toast" translatable="true">Tambahkan setidaknya satu aplikasi untuk mengaktifkan Orbot</string>
     <string name="settings_rinr_heading" translatable="true">Putar Balik (eksperimental)</string>
-    <string name="settings_rinr_desc_disabled" translatable="true">Rutekan Lalu lintas Rethink sendiri, seperti unduhan daftar blokir, pemeriksaan konektivitas, koneksi DNS, kembali ke tunnel.</string>
+    <string name="settings_rinr_desc_disabled" translatable="true">Rutekan Lalu lintas Makas sendiri, seperti unduhan daftar blokir, pemeriksaan konektivitas, koneksi DNS, kembali ke tunnel.</string>
     <string name="cd_toast_edit" translatable="true">Disunting</string>
     <string name="settings_rinr_desc_enabled" translatable="true">Rutekan lalu lintas mandiri dari rethink melalui terowongan. Kecuali Anda tahu apa yang Anda lakukan, matikan.</string>
     <string name="dot_custom_url_remove_dialog_title" translatable="true">Hapus titik akhir DoT?</string>
@@ -766,13 +766,13 @@
     <string name="battery_optimization_dialog_heading" translatable="true">Matikan %1$s</string>
     <string name="lbl_unselected" translatable="true">Tidak dipilih</string>
     <string name="lbl_battery_optimization" translatable="true">Optimalisasi baterai</string>
-    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> dapat mengakibatkan hilangnya sambungan. Ubah pengaturan untuk membiarkan Rethink menggunakan data dan sumber daya lain saat berada di latar belakang.</string>
+    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> dapat mengakibatkan hilangnya sambungan. Ubah pengaturan untuk membiarkan Makas menggunakan data dan sumber daya lain saat berada di latar belakang.</string>
     <string name="settings_exclude_proxy_apps_heading" translatable="true">Aplikasi penerus putar-balik proksi</string>
-    <string name="settings_exclude_proxy_apps_desc" translatable="true">Ketika dimatikan, kecualikan aplikasi penerus proksi (SOCKS5, HTTP, DNS) dari terowongan VPN Rethink.</string>
+    <string name="settings_exclude_proxy_apps_desc" translatable="true">Ketika dimatikan, kecualikan aplikasi penerus proksi (SOCKS5, HTTP, DNS) dari terowongan VPN Makas.</string>
     <string name="exclude_apps_from_proxy">Lewati aplikasi dari semua proksi</string>
     <string name="exclude_apps_from_proxy_failure_toast">Aplikasi ini melewati proksi</string>
     <string name="lbl_notification" translatable="true">Notifikasi</string>
-    <string name="memory_notification_text">Rethink mengalami memori rendah. Tindakan sistem mungkin terbatas.</string>
+    <string name="memory_notification_text">Makas mengalami memori rendah. Tindakan sistem mungkin terbatas.</string>
     <string name="lbl_test" translatable="true">Uji</string>
     <string name="lbl_experimental" translatable="true">(pengujian)</string>
     <string name="lbl_service_providers" translatable="true">Penyedia Layanan</string>
@@ -830,15 +830,15 @@
     <string name="exclude_no_package_err_toast" translatable="true">Mengecualikan aplikasi memerlukan nama paket.</string>
     <string name="mode_change_error_proxy_enabled" translatable="true">Tidak dapat mengubah mode saat proxy sedang digunakan. Ketuk untuk &lt;u&gt;mengedit pengaturan proxy&lt;/u&gt;.</string>
     <string name="adv_set_dial_timeout_desc" translatable="true">Tutup soket TCP dan UDP yang tidak aktif setelah durasi ini.</string>
-    <string name="bypasses_network_restrictions" translatable="true">Pemeriksaan jangkauan melewati semua batasan jaringan. Dalam mode <i>Otomatis</i>, Rethink secara acak menggunakan IP dan nama host yang terhubung sebelumnya.</string>
+    <string name="bypasses_network_restrictions" translatable="true">Pemeriksaan jangkauan melewati semua batasan jaringan. Dalam mode <i>Otomatis</i>, Makas secara acak menggunakan IP dan nama host yang terhubung sebelumnya.</string>
     <string name="most_contacted_asn" translatable="true">Penyedia Paling Sering Dihubungi</string>
-    <string name="adv_tasker_dialog_msg" translatable="true">Masukkan nama paket (dipisahkan koma) yang diizinkan untuk memulai atau menghentikan Rethink.</string>
+    <string name="adv_tasker_dialog_msg" translatable="true">Masukkan nama paket (dipisahkan koma) yang diizinkan untuk memulai atau menghentikan Makas.</string>
     <string name="adv_tasker_dialog_instructions" translatable="true">"Petunjuk:\n Extra wajib dalam broadcast:\n -  Kunci: sender\n -  Nilai: Nama paket aplikasi pemanggil\n\n Contoh: key:sender value:com.termux\n\n Tindakan yang didukung:\n -  Mulai VPN – com.celzero.bravedns.intent.action.VPN_START\n -  Hentikan VPN – com.celzero.bravedns.intent.action.VPN_STOP\n\n Tindakan WireGuard (memerlukan sakelar otomatisasi WireGuard di atas;\n extra key: wg_ids – ID konfigurasi WireGuard yang dipisahkan koma, misalnya 1,3):\n -  Mulai WireGuard – com.celzero.bravedns.intent.action.WG_START\n -  Hentikan WireGuard – com.celzero.bravedns.intent.action.WG_STOP\n -  Jeda WireGuard – com.celzero.bravedns.intent.action.WG_PAUSE\n -  Lanjutkan WireGuard – com.celzero.bravedns.intent.action.WG_RESUME"</string>
     <string name="adv_tasker_dialog_edit_hint" translatable="true">Masukkan nama paket (contoh: net.dinglisch.android.taskerm)</string>
     <string name="adv_taster_title" translatable="true">Otomatisasi</string>
-    <string name="adv_taster_desc" translatable="true">Konfigurasikan aplikasi yang dapat memulai atau menghentikan Rethink.</string>
+    <string name="adv_taster_desc" translatable="true">Konfigurasikan aplikasi yang dapat memulai atau menghentikan Makas.</string>
     <string name="close_conns_dialog_desc" translatable="true">Tutup semua koneksi untuk %1$s?</string>
-    <string name="fail_open_network_desc" translatable="true">Ketika diaktifkan, Rethink akan menghentikan semua data saat tidak ada konektivitas yang tersedia, seperti pada <i>Mode Pesawat</i>.</string>
+    <string name="fail_open_network_desc" translatable="true">Ketika diaktifkan, Makas akan menghentikan semua data saat tidak ada konektivitas yang tersedia, seperti pada <i>Mode Pesawat</i>.</string>
     <string name="close_all" translatable="true">Tutup semua</string>
     <string name="smart_dns" translatable="true">DNS Pintar</string>
     <string name="processing_dialog_desc" translatable="true">Harap tunggu sementara kami memproses permintaan Anda.</string>
@@ -886,7 +886,7 @@
     <string name="vpn_policy_fixed_desc" translatable="true">Menanggapi perubahan jaringan dengan minimal.</string>
     <string name="wg_setting_ssid_title" translatable="true">Hanya Wi-Fi</string>
     <string name="wg_setting_ssid_desc" translatable="true">Aktifkan VPN WireGuard ini hanya saat terhubung ke Wi-Fi atau ke salah satu identifikasi Wi-Fi yang ditentukan (%1$s).</string>
-    <string name="ssid_permission_explanation" translatable="true">Rethink memerlukan izin lokasi untuk mengakses identifikasi Wi-Fi (%1$s).</string>
+    <string name="ssid_permission_explanation" translatable="true">Makas memerlukan izin lokasi untuk mengakses identifikasi Wi-Fi (%1$s).</string>
     <string name="location_enable_explanation" translatable="true">Untuk mengakses identifikasi Wi-Fi (%1$s), aktifkan Layanan Lokasi.</string>
     <string name="ssid_location_error" translatable="true">Aktifkan Layanan Lokasi</string>
     <string name="ssid_permission_error_action" translatable="true">Berikan izin</string>
@@ -903,9 +903,9 @@
     <string name="settings_allow_incoming_wg_packets" translatable="true">WireGuard P2P</string>
     <string name="settings_allow_incoming_wg_packets_desc" translatable="true">Saat diaktifkan, mengiizinkan sambungan masuk yang diinisialisasi oleh mitra WireGuard.</string>
     <string name="settings_jumbo_packets" translatable="true">Peningkat bandwidth</string>
-    <string name="settings_jumbo_packets_desc" translatable="true">Menggunakan <i>paket jumbo</i> dalam terowongan VPN Rethink.</string>
+    <string name="settings_jumbo_packets_desc" translatable="true">Menggunakan <i>paket jumbo</i> dalam terowongan VPN Makas.</string>
     <string name="settings_tunnel_metered" translatable="true">Selalu diukur</string>
-    <string name="settings_tunnel_metered_desc" translatable="true">Tandai terowongan VPN Rethink sebagai berbatas kuota untuk mendorong aplikasi agar menggunakan lebih sedikit data. Perhatian: Hal ini dapat menyebabkan aplikasi menghentikan sementara proses unggah dan unduh berukuran besar, seperti pencadangan.</string>
+    <string name="settings_tunnel_metered_desc" translatable="true">Tandai terowongan VPN Makas sebagai berbatas kuota untuk mendorong aplikasi agar menggunakan lebih sedikit data. Perhatian: Hal ini dapat menyebabkan aplikasi menghentikan sementara proses unggah dan unduh berukuran besar, seperti pencadangan.</string>
     <string name="search_event_logs" translatable="false"><font size="12">Cari acara, pesan</font></string>
     <string name="bug_report_files_desc" translatable="false">Pilih file yang ingin Anda sertakan dalam email laporan bug</string>
     <string name="bug_report_deselect_all" translatable="false">Batalkan semua pilihan</string>
@@ -947,17 +947,17 @@
     <string name="dns_crypt_empty_state_title" translatable="true">Tidak ada endpoint DNSCrypt</string>
     <string name="dns_crypt_empty_state_desc" translatable="true">Tambahkan endpoint DNSCrypt untuk memulai.</string>
     <string name="settings_rinr_btmsht_title" translatable="true">Loopback (eksperimental)</string>
-    <string name="settings_rinr_btmsht_desc" translatable="true">Dalam mode Loopback, Rethink dapat mengarahkan ulang lalu lintas jaringannya sendiri. Artinya, Rethink dapat menerapkan aturan IP dan domain, aturan firewall universal, serta aturan proksi pada lalu lintas Rethink seolah-olah Rethink adalah aplikasi biasa lainnya. Meskipun Loopback menawarkan kontrol lebih besar, perilaku yang dihasilkan mungkin tidak selalu diinginkan.\n\n\nDisarankan untuk mengecualikan Rethink dari aturan firewall, DNS, dan proksi. Hal ini tidak memengaruhi pemantauan atau pencatatan jaringan, melainkan hanya aturan tersebut.\n\n\nDalam mode Loopback, Proxy Lockdown tidak akan diterapkan untuk saat ini.</string>
-    <string name="settings_rinr_exempt_btn" translatable="true">Kecualikan Rethink</string>
+    <string name="settings_rinr_btmsht_desc" translatable="true">Dalam mode Loopback, Makas dapat mengarahkan ulang lalu lintas jaringannya sendiri. Artinya, Makas dapat menerapkan aturan IP dan domain, aturan firewall universal, serta aturan proksi pada lalu lintas Makas seolah-olah Makas adalah aplikasi biasa lainnya. Meskipun Loopback menawarkan kontrol lebih besar, perilaku yang dihasilkan mungkin tidak selalu diinginkan.\n\n\nDisarankan untuk mengecualikan Makas dari aturan firewall, DNS, dan proksi. Hal ini tidak memengaruhi pemantauan atau pencatatan jaringan, melainkan hanya aturan tersebut.\n\n\nDalam mode Loopback, Proxy Lockdown tidak akan diterapkan untuk saat ini.</string>
+    <string name="settings_rinr_exempt_btn" translatable="true">Kecualikan Makas</string>
     <string name="app_info_rethink_warning_title" translatable="true">Perhatian</string>
-    <string name="app_info_rethink_warning_desc" translatable="true">Anda akan mengubah aturan firewall untuk Rethink. Karena Rethink mengelola terowongan VPN, mengizinkan, memblokir, atau mengisolasi lalu lintasnya sendiri dapat memutus akses jaringan secara keseluruhan.</string>
+    <string name="app_info_rethink_warning_desc" translatable="true">Anda akan mengubah aturan firewall untuk Makas. Karena Makas mengelola terowongan VPN, mengizinkan, memblokir, atau mengisolasi lalu lintasnya sendiri dapat memutus akses jaringan secara keseluruhan.</string>
     <string name="app_info_rethink_warning_proceed" translatable="true">Saya mengerti</string>
     <string name="rethink_home_screen_warning" translatable="true">dapat memengaruhi konektivitas ⚠️</string>
     <string name="dc_global_heading" translatable="true">Global</string>
     <string name="dc_block_unknown_heading" translatable="true">Blokir DNS dari sumber tidak dikenal</string>
     <string name="dc_block_unknown_desc" translatable="true">Blokir semua permintaan DNS yang berasal dari aplikasi tidak dikenal.</string>
     <string name="location_disclosure_title" translatable="true">Izin Lokasi untuk Fitur Wi-Fi</string>
-    <string name="location_disclosure_message" translatable="true">Rethink memperlakukan informasi jaringan Wi-Fi (SSID/BSSID) sebagai data lokasi. Lokasi latar belakang memungkinkan aplikasi menerapkan otomatisasi Proksi secara otomatis saat Wi-Fi Anda berubah, bahkan ketika aplikasi tidak terbuka. Rethink TIDAK mengumpulkan, menyimpan, atau membagikan lokasi GPS fisik Anda.</string>
+    <string name="location_disclosure_message" translatable="true">Makas memperlakukan informasi jaringan Wi-Fi (SSID/BSSID) sebagai data lokasi. Lokasi latar belakang memungkinkan aplikasi menerapkan otomatisasi Proksi secara otomatis saat Wi-Fi Anda berubah, bahkan ketika aplikasi tidak terbuka. Makas TIDAK mengumpulkan, menyimpan, atau membagikan lokasi GPS fisik Anda.</string>
     <string name="location_disclosure_positive" translatable="true">Lanjutkan</string>
     <string name="location_disclosure_negative" translatable="true">Jangan Sekarang</string>
     <string name="lbl_notes" translatable="true">Catatan</string>
@@ -1000,7 +1000,7 @@
     <string name="hsf_firewall_mode_off_indicator" translatable="true">Firewall · nonaktif</string>
     <string name="hsf_proxy_off_indicator" translatable="true">Proxy tidak aktif</string>
     <string name="logs_card_heatmap_window" translatable="true">24 jam terakhir</string>
-    <string name="hsf_vpn_lockdown_prepare_failure" translatable="true">Rethink tidak dapat dimulai saat aplikasi lain ditetapkan sebagai VPN selalu aktif dengan opsi \"Blokir koneksi tanpa VPN\" (lockdown). Ubah pengaturan VPN untuk melanjutkan.</string>
+    <string name="hsf_vpn_lockdown_prepare_failure" translatable="true">Makas tidak dapat dimulai saat aplikasi lain ditetapkan sebagai VPN selalu aktif dengan opsi \"Blokir koneksi tanpa VPN\" (lockdown). Ubah pengaturan VPN untuk melanjutkan.</string>
     <string name="cd_doh_dialog_resolver_ip" translatable="true">Alamat IP resolver (opsional)</string>
     <string name="ci_dialog_error_invalid_cidr" translatable="true">CIDR tidak valid. Rentang IP (misalnya 1.1.1.1-55) dan wildcard yang tidak selaras tidak didukung. Gunakan notasi CIDR seperti 1.1.1.0/24.</string>
     <string name="dns_list_item_select_cd" translatable="true">Pilih %1$s</string>

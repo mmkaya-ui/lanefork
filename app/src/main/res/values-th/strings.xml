@@ -18,7 +18,7 @@
     <string name="private_dns_dialog_positive" translatable="true">ไปที่การตั้งค่า</string>
     <string name="firewall_act_network_monitor_tab" translatable="true">เครือข่าย</string>
     <string name="dns_crypt_url_remove_success" translatable="true">ลบตัวแก้ไข DNSCrypt แล้ว</string>
-    <string name="orbot_stop_dialog_dns_message" translatable="true">Rethink ได้รับการตั้งค่าให้ส่งต่อคำขอ DNS ไปยัง Orbot เปลี่ยนแปลงตามต้องการ</string>
+    <string name="orbot_stop_dialog_dns_message" translatable="true">Makas ได้รับการตั้งค่าให้ส่งต่อคำขอ DNS ไปยัง Orbot เปลี่ยนแปลงตามต้องการ</string>
     <string name="settings_app_notification_a13_heading" translatable="true">การแจ้งเตือนแอป</string>
     <string name="settings_notification_dialog_option_3" translatable="true">\n\nไม่มี:\n\nไม่แสดงปุ่มใดๆ\n\n</string>
     <string name="hsf_start_btn_state" translatable="true">เริ่ม</string>
@@ -51,7 +51,7 @@
     <string name="public_key_copy_toast_msg" translatable="true">คัดลอกคีย์สาธารณะแล้ว</string>
     <string name="app_mode_choose" translatable="true">เลือกโหมด</string>
     <string name="relative_time_today" translatable="true">วันนี้</string>
-    <string name="settings_allow_lan_desc" translatable="true">ไม่รวม LAN, loopback, multicast, เส้นทางลิงก์ท้องถิ่นจากอุโมงค์ VPN ของ Rethink</string>
+    <string name="settings_allow_lan_desc" translatable="true">ไม่รวม LAN, loopback, multicast, เส้นทางลิงก์ท้องถิ่นจากอุโมงค์ VPN ของ Makas</string>
     <string name="orbot" translatable="true">ผูกพัน</string>
     <string name="orbot_socks5_desc" translatable="true">ส่งต่อการเชื่อมต่อ TCP ทั้งหมดไปยัง Orbot</string>
     <string name="orbot_http_desc" translatable="true">สร้างอุโมงค์ HTTP CONNECT ให้กับ Orbot</string>
@@ -61,7 +61,7 @@
     <string name="orbot_install_dialog_title" translatable="true">ติดตั้ง Orbot?</string>
     <string name="orbot_stop_dialog_negative" translatable="true">หยุดออร์บอท</string>
     <string name="settings_orbot_notification_action" translatable="true">เปิดออร์บอท</string>
-    <string name="dc_dns_leaks_desc" translatable="true">เมื่อเปิดใช้งาน Rethink จะจับแพ็กเก็ตทั้งหมดบนพอร์ต 53 และส่งต่อไปยังจุดสิ้นสุด DNS ที่ผู้ใช้ตั้งค่า</string>
+    <string name="dc_dns_leaks_desc" translatable="true">เมื่อเปิดใช้งาน Makas จะจับแพ็กเก็ตทั้งหมดบนพอร์ต 53 และส่งต่อไปยังจุดสิ้นสุด DNS ที่ผู้ใช้ตั้งค่า</string>
     <string name="cd_custom_doh_url_name_default" translatable="true">DoH</string>
     <string name="dns_btm_sheet_dialog_message" translatable="true"><Data><![CDATA[ <h3><u><font size="8">%1$s</font></u>: %2$s blocklist(s)</h3>%3$s.<br/><br/>]]></Data> \u0020</string>
     <string name="dns_proxy_name" translatable="true">ชื่อพร็อกซี</string>
@@ -110,7 +110,7 @@
     <string name="settings_theme_desc" translatable="true">ธีมมืด/สว่าง</string>
     <string name="settings_go_log_desc" translatable="true">เพื่อวัตถุประสงค์ในการแก้ไขข้อบกพร่อง</string>
     <string name="settings_rinr_heading" translatable="true">ลูปแบ็ก (ทดลอง)</string>
-    <string name="settings_rinr_desc_disabled" translatable="true">กำหนดเส้นทางการรับส่งข้อมูลของ Rethink เอง เช่น การดาวน์โหลดรายการบล็อก การตรวจสอบการเชื่อมต่อ การเชื่อมต่อ DNS กลับเข้าสู่อุโมงค์</string>
+    <string name="settings_rinr_desc_disabled" translatable="true">กำหนดเส้นทางการรับส่งข้อมูลของ Makas เอง เช่น การดาวน์โหลดรายการบล็อก การตรวจสอบการเชื่อมต่อ การเชื่อมต่อ DNS กลับเข้าสู่อุโมงค์</string>
     <string name="settings_socks5_dialog_hint_port" translatable="true">Port</string>
     <string name="settings_notification_desc1" translatable="true">หยุดชั่วคราว / หยุด (ค่าเริ่มต้น)</string>
     <string name="settings_locale_heading" translatable="true">เปลี่ยนภาษา</string>
@@ -122,7 +122,7 @@
     <string name="settings_pcap_dialog_option_3" translatable="true">ส่งออกไปยังโฟลเดอร์ดาวน์โหลด</string>
     <string name="firewall_status_allow" translatable="true">อนุญาต</string>
     <string name="dc_proxy_dns_desc" translatable="true">อย่าใช้พร็อกซี DNS ผ่าน Always-on WireGuard, SOCKS5, พร็อกซี HTTP</string>
-    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> อาจส่งผลให้สูญเสียการเชื่อมต่อ เปลี่ยนการตั้งค่าเพื่อให้ Rethink ใช้ข้อมูลและทรัพยากรอื่นๆ เมื่ออยู่ในพื้นหลัง</string>
+    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> อาจส่งผลให้สูญเสียการเชื่อมต่อ เปลี่ยนการตั้งค่าเพื่อให้ Makas ใช้ข้อมูลและทรัพยากรอื่นๆ เมื่ออยู่ในพื้นหลัง</string>
     <string name="dc_block_heading" translatable="true">กฎ</string>
     <string name="dc_custom_dns_radio" translatable="true">DNS อื่น ๆ</string>
     <string name="about_settings_vpn_profile" translatable="true">โปรไฟล์ VPN</string>
@@ -194,8 +194,8 @@
     <string name="firewall_rule_proxied_desc" translatable="true"><![CDATA[This connection was forwarded to user-preferred Proxy.<br/><br/> To change go to <i>Proxy</i> from <i>Configure</i> screen.]]></string>
     <string name="new_app_bulk_notification_title" translatable="true">ความสนใจ</string>
     <string name="new_app_notification_action_toast_allow" translatable="true">การเชื่อมต่อเครือข่ายได้รับอนุญาตสำหรับแอป</string>
-    <string name="new_app_bulk_notification_content" translatable="true">Rethink บล็อกแอปใหม่ %1$s แตะเพื่อดูหรือแก้ไข</string>
-    <string name="new_app_notification_content" translatable="true">Rethink บล็อคแอปที่ติดตั้งล่าสุด %1$s</string>
+    <string name="new_app_bulk_notification_content" translatable="true">Makas บล็อกแอปใหม่ %1$s แตะเพื่อดูหรือแก้ไข</string>
+    <string name="new_app_notification_content" translatable="true">Makas บล็อคแอปที่ติดตั้งล่าสุด %1$s</string>
     <string name="new_app_notification_action_toast_deny" translatable="true">ปฏิเสธการเชื่อมต่อเครือข่ายสำหรับแอป</string>
     <string name="notif_dialog_pause_dialog_title" translatable="true">แอปหยุดชั่วคราว!</string>
     <string name="notif_dialog_pause_dialog_negative" translatable="true">ทิ้ง</string>
@@ -204,8 +204,8 @@
     <string name="notif_channel_vpn_failure" translatable="true">VPN ที่ไม่ได้ใช้งาน</string>
     <string name="notif_channel_proxy_failure" translatable="true">การแจ้งเตือนพร็อกซี</string>
     <string name="notif_channel_desc_proxy_failure" translatable="true">การแจ้งเตือนเกี่ยวกับข้อผิดพลาดและความผิดปกติเกี่ยวกับพร็อกซี</string>
-    <string name="notif_channel_desc_vpn_notification" translatable="true">แจ้งให้ทราบเมื่อ Rethink กำลังใช้งานและทำงานอยู่เบื้องหลัง</string>
-    <string name="notif_channel_desc_vpn_failure" translatable="true">แจ้งให้ทราบเมื่อ Rethink ถูกหยุดโดย Android หรือโดยแอป VPN อื่น</string>
+    <string name="notif_channel_desc_vpn_notification" translatable="true">แจ้งให้ทราบเมื่อ Makas กำลังใช้งานและทำงานอยู่เบื้องหลัง</string>
+    <string name="notif_channel_desc_vpn_failure" translatable="true">แจ้งให้ทราบเมื่อ Makas ถูกหยุดโดย Android หรือโดยแอป VPN อื่น</string>
     <string name="category_name_sys_apps" translatable="true">แอประบบ</string>
     <string name="category_name_sys_components" translatable="true">ส่วนประกอบของระบบ</string>
     <string name="cd_toast_edit" translatable="true">แก้ไขแล้ว</string>
@@ -260,7 +260,7 @@
     <string name="settings_default_dns_desc" translatable="true">ในกรณีที่หายากที่ไม่สามารถระบุ DNS ที่ผู้ใช้ต้องการได้ จะมีการใช้ DNS สำรองแทน</string>
     <string name="settings_pcap_heading" translatable="true">Packet capture</string>
     <string name="firewall_status_block_metered" translatable="true">บล็อคบนเครือข่ายแบบมิเตอร์ (มือถือ)</string>
-    <string name="hs_biometeric_desc" translatable="true">ใช้การตรวจสอบข้อมูลชีวภาพเพื่อปลดล็อก Rethink</string>
+    <string name="hs_biometeric_desc" translatable="true">ใช้การตรวจสอบข้อมูลชีวภาพเพื่อปลดล็อก Makas</string>
     <string name="about_github" translatable="true">มีส่วนร่วมบน GitHub</string>
     <string name="dns_info_neutral" translatable="true">สำเนา</string>
     <string name="dns_proxy_dialog_message" translatable="true">ชื่อแอป: %1$s \n \nที่อยู่ IP: %2$s \n \nหมายเลขพอร์ต: %3$s</string>
@@ -279,7 +279,7 @@
     <string name="bypass_universal" translatable="true">บายพาสสากล</string>
     <string name="isolate" translatable="true">แยกตัว</string>
     <string name="bypass_dns_firewall" translatable="true">ข้าม DNS และไฟร์วอลล์</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">คำเตือน: Rethink ถูกปิดใช้งานแล้ว</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">คำเตือน: Makas ถูกปิดใช้งานแล้ว</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification." translatable="true">แตะเพื่อเปลี่ยนการตั้งค่าการป้องกัน</string>
     <string name="firewall_mode_notification_title" translatable="true">ได้รับการป้องกัน! เชื่อมต่อกับไฟร์วอลล์แล้ว</string>
     <string name="pause_mode_notification_title" translatable="true">หยุดชั่วคราว! แอปที่ถูกบล็อคจะยังคงถูกไฟร์วอลล์ต่อไป</string>
@@ -339,7 +339,7 @@
     <string name="status_exposed" description="This is a large message in a scary color.  It indicates that DNS queries can be surveilled or modified in transit." translatable="true">ไม่ได้รับการคุ้มครอง</string>
     <string name="settings_ip_network_heading" translatable="true">เลือกเวอร์ชัน IP</string>
     <string name="settings_proxy_header" translatable="true">พร็อกซี</string>
-    <string name="settings_autostart_bootup_desc" translatable="true">เมื่อเปิดเครื่องอุปกรณ์ ให้เริ่ม Rethink หากกำลังทำงานอยู่ก่อนที่จะปิดเครื่อง</string>
+    <string name="settings_autostart_bootup_desc" translatable="true">เมื่อเปิดเครื่องอุปกรณ์ ให้เริ่ม Makas หากกำลังทำงานอยู่ก่อนที่จะปิดเครื่อง</string>
     <string name="settings_ip_dialog_ipv46" translatable="true">อัตโนมัติ (ทดลอง)</string>
     <string name="settings_ip_text_ipv4" translatable="true">IPv4</string>
     <string name="log_file_not_available" translatable="true">ไม่พบรายงานความผิดพลาด</string>
@@ -452,7 +452,7 @@
     <string name="config_add_success_toast" translatable="true">เสร็จแล้ว</string>
     <string name="include_all_app_wg_dialog_title" translatable="true">รวมแอปทั้งหมด</string>
     <string name="lbl_notification" translatable="true">การแจ้งเตือน</string>
-    <string name="memory_notification_text">Rethink กำลังประสบปัญหาหน่วยความจำต่ำ การดำเนินการของระบบอาจมีจำกัด</string>
+    <string name="memory_notification_text">Makas กำลังประสบปัญหาหน่วยความจำต่ำ การดำเนินการของระบบอาจมีจำกัด</string>
     <string name="allow" translatable="true">อนุญาต</string>
     <string name="dns_mode_notification_title" translatable="true">ได้รับการป้องกัน! เชื่อมต่อกับ DNS ที่รวดเร็วและปลอดภัย</string>
     <string name="hybrid_mode_with_proxy_notification_title" translatable="true">ได้รับการป้องกัน! เชื่อมต่อกับ DNS + ไฟร์วอลล์ + พร็อกซีแล้ว</string>
@@ -461,9 +461,9 @@
     <string name="custom_url_error_invalid_url" translatable="true">URL ไม่ถูกต้อง</string>
     <string name="conn_track_clear_logs_message" translatable="true">การดำเนินการนี้จะลบเฉพาะบันทึกเครือข่ายเท่านั้น แต่จะไม่ลบกฎไฟร์วอลล์ การดำเนินการนี้ไม่สามารถย้อนกลับได้ คุณต้องการดำเนินการต่อหรือไม่</string>
     <string name="always_on_dialog_stop_heading" translatable="true">VPN ที่เปิดตลอดเวลา</string>
-    <string name="always_on_dialog" translatable="true">อุปกรณ์นี้เปิดใช้งาน \"Always-On VPN\" แล้ว หากต้องการเริ่ม Rethink โปรดไปที่แอปการตั้งค่าและปิดใช้งาน \"Always-on VPN\"</string>
-    <string name="always_on_dialog_stop_message" translatable="true">VPN แบบเปิดตลอดเวลาเปิดใช้งานสำหรับ Rethink แล้ว คุณแน่ใจหรือไม่? ว่าต้องการหยุด Rethink</string>
-    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Rethink กำลังรัน VPN ในโหมด <i>Lockdown</i> หากหยุดการทำงาน จะส่งผลให้สูญเสียการเชื่อมต่ออินเทอร์เน็ตบนโปรไฟล์ผู้ใช้รายนี้ คุณต้องการดำเนินการต่อหรือไม่ ?</string>
+    <string name="always_on_dialog" translatable="true">อุปกรณ์นี้เปิดใช้งาน \"Always-On VPN\" แล้ว หากต้องการเริ่ม Makas โปรดไปที่แอปการตั้งค่าและปิดใช้งาน \"Always-on VPN\"</string>
+    <string name="always_on_dialog_stop_message" translatable="true">VPN แบบเปิดตลอดเวลาเปิดใช้งานสำหรับ Makas แล้ว คุณแน่ใจหรือไม่? ว่าต้องการหยุด Makas</string>
+    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Makas กำลังรัน VPN ในโหมด <i>Lockdown</i> หากหยุดการทำงาน จะส่งผลให้สูญเสียการเชื่อมต่ออินเทอร์เน็ตบนโปรไฟล์ผู้ใช้รายนี้ คุณต้องการดำเนินการต่อหรือไม่ ?</string>
     <string name="always_on_dialog_positive" translatable="true">หยุด</string>
     <string name="always_on_dialog_neutral" translatable="true">การตั้งค่า</string>
     <string name="private_dns_dialog_heading" translatable="true">ปิดการใช้งาน DNS ส่วนตัว</string>
@@ -503,12 +503,12 @@
     <string name="settings_orbot_notification_content" translatable="true">ความล้มเหลวในการเริ่ม Tor-as-a-Proxy เปิดแอป Orbot เพื่อเริ่มใช้งานด้วยตนเอง</string>
     <string name="settings_general_header" translatable="true">ทั่วไป</string>
     <string name="settings_general_customize" translatable="true">ปรับแต่ง</string>
-    <string name="settings_network_all_networks_desc" translatable="true">เมื่อเปิดใช้งาน Rethink จะใช้เครือข่ายทั้งหมดที่มีเพื่อเชื่อมต่ออินเทอร์เน็ต หากไม่เป็นเช่นนั้น จะใช้เครือข่ายใดก็ตามที่ Android ถือว่า <i>ใช้งานอยู่</i></string>
+    <string name="settings_network_all_networks_desc" translatable="true">เมื่อเปิดใช้งาน Makas จะใช้เครือข่ายทั้งหมดที่มีเพื่อเชื่อมต่ออินเทอร์เน็ต หากไม่เป็นเช่นนั้น จะใช้เครือข่ายใดก็ตามที่ Android ถือว่า <i>ใช้งานอยู่</i></string>
     <string name="settings_import_export_desc" translatable="true">สำรองหรือกู้คืนข้อมูลแอปและการตั้งค่าด้วยตนเอง</string>
     <string name="settings_app_notification_a13_desc" translatable="true">เปิดใช้งานการอนุญาตการแจ้งเตือนสำหรับแอป</string>
     <string name="settings_autostart_bootup_heading" translatable="true">เริ่มการทำงานอัตโนมัติเมื่อเปิดเครื่อง (ทดลอง)</string>
     <string name="settings_network_all_networks" translatable="true">ใช้เครือข่ายที่มีอยู่ทั้งหมด (ทดลอง)</string>
-    <string name="settings_rinr_desc_enabled" translatable="true">การกำหนดเส้นทางการรับส่งข้อมูลของ Rethink ผ่านอุโมงค์ เว้นแต่คุณจะรู้ว่ากำลังทำอะไรอยู่ ให้ปิดมัน</string>
+    <string name="settings_rinr_desc_enabled" translatable="true">การกำหนดเส้นทางการรับส่งข้อมูลของ Makas ผ่านอุโมงค์ เว้นแต่คุณจะรู้ว่ากำลังทำอะไรอยู่ ให้ปิดมัน</string>
     <string name="settings_theme_heading" translatable="true">รูปร่าง</string>
     <string name="settings_http_proxy_error_text2" translatable="true">พอร์ตไม่ถูกต้อง</string>
     <string name="settings_http_proxy_error_text3" translatable="true">ชื่อโฮสต์ว่างเปล่า</string>
@@ -529,7 +529,7 @@
     <string name="settings_theme_dialog_themes_4" translatable="true">สีดำที่แท้จริง</string>
     <string name="settings_ip_dialog_ipv6" translatable="true">IPv6 (ทดลอง)</string>
     <string name="settings_notification_heading" translatable="true">เลือกการดำเนินการแจ้งเตือน</string>
-    <string name="settings_notification_desc" translatable="true">ปุ่มการดำเนินการที่จะแสดงพร้อมกับการแจ้งเตือน Rethink: %1$s</string>
+    <string name="settings_notification_desc" translatable="true">ปุ่มการดำเนินการที่จะแสดงพร้อมกับการแจ้งเตือน Makas: %1$s</string>
     <string name="settings_notification_desc2" translatable="true">DNS / DNS + ไฟร์วอลล์</string>
     <string name="settings_notification_dialog_option_2" translatable="true">\n\nDNS / DNS + ไฟร์วอลล์:\n\nแสดงปุ่มสองปุ่มเพื่อสลับระหว่างโหมด DNS ประหยัดแบตเตอรี่และโหมด DNS + ไฟร์วอลล์ปกติอย่างรวดเร็ว</string>
     <string name="settings_locale_desc" translatable="true">เลือกภาษาที่คุณต้องการ</string>
@@ -700,7 +700,7 @@
     <string name="lbl_persistent_keepalive" translatable="true">การรักษาข้อมูลอย่างต่อเนื่อง</string>
     <string name="lbl_allowed_ips" translatable="true">IP ที่ได้รับอนุญาต</string>
     <string name="lbl_optional" translatable="true">(ไม่จำเป็น)</string>
-    <string name="slide_2_desc" translatable="true">Rethink เป็นวิธีที่ง่ายที่สุดในการตรวจสอบกิจกรรมเครือข่าย หลีกเลี่ยงการเซ็นเซอร์อินเทอร์เน็ตและแอปไฟร์วอลล์บนอุปกรณ์ Android ของคุณ</string>
+    <string name="slide_2_desc" translatable="true">Makas เป็นวิธีที่ง่ายที่สุดในการตรวจสอบกิจกรรมเครือข่าย หลีกเลี่ยงการเซ็นเซอร์อินเทอร์เน็ตและแอปไฟร์วอลล์บนอุปกรณ์ Android ของคุณ</string>
     <string name="exclude_apps_from_proxy">ข้ามแอปจากพร็อกซีทั้งหมด</string>
     <string name="exclude_apps_from_proxy_failure_toast">แอปนี้ข้ามพร็อกซี</string>
     <string name="rt_filter_parent_selected" translatable="true">เลือกแล้ว</string>
@@ -708,22 +708,22 @@
     <string name="dc_setting_dns_cache_desc" translatable="true">การรวมคำขอ การตอบสนองแคช การจัดการข้อผิดพลาดที่ยืดหยุ่น</string>
     <string name="status_protected_with_socks5" translatable="true">ป้องกันด้วยพร็อกซีถุงเท้า</string>
     <string name="status_strict" description="This is similar to dns_on, but the protection is being provided by the operating system, not by Rethink.  It is not color-highlighted." translatable="true">เปิดใช้งาน DNS ส่วนตัวแล้ว</string>
-    <string name="private_dns_dialog_desc" translatable="true">การตั้งค่า DNS ของ Rethink จะถูกแทนที่ด้วย DNS ส่วนตัวของ Android \n \nหากต้องการใช้ DNS ของ Rethink ให้ไปที่การตั้งค่า Android แล้วปิด \"DNS ส่วนตัว\"</string>
+    <string name="private_dns_dialog_desc" translatable="true">การตั้งค่า DNS ของ Makas จะถูกแทนที่ด้วย DNS ส่วนตัวของ Android \n \nหากต้องการใช้ DNS ของ Makas ให้ไปที่การตั้งค่า Android แล้วปิด \"DNS ส่วนตัว\"</string>
     <string name="firewall_act_universal_tab" translatable="true">สากล</string>
     <string name="dns_crypt_url_remove_dialog_message" translatable="true">ลบตัวแก้ไข DNSCrypt จากการกำหนดค่าที่บันทึกไว้</string>
-    <string name="settings_exclude_proxy_apps_desc" translatable="true">เมื่อปิดใช้งาน จะไม่รวมแอปส่งต่อพร็อกซี (SOCKS5, HTTP, DNS) จากอุโมงค์ VPN ของ Rethink</string>
+    <string name="settings_exclude_proxy_apps_desc" translatable="true">เมื่อปิดใช้งาน จะไม่รวมแอปส่งต่อพร็อกซี (SOCKS5, HTTP, DNS) จากอุโมงค์ VPN ของ Makas</string>
     <string name="settings_ip_network_desc" translatable="true">เลือกระหว่างเวอร์ชันโปรโตคอลอินเทอร์เน็ต</string>
     <string name="show_logs_disabled_dns_message" translatable="true">การบันทึกคำขอ DNS ถูกปิดใช้งาน หากต้องการเปิดใช้งานอีกครั้ง ให้ไปที่ <i>การตั้งค่า</i> และเปิด <i>เปิดใช้งานการบันทึกบนอุปกรณ์</i></string>
-    <string name="settings_allow_bypass_desc" translatable="true">อนุญาตให้แอปร้องขอการเข้าถึงเครือข่ายที่มีอยู่ทั้งหมด แอปเหล่านี้อาจข้ามอุโมงค์ VPN ของ Rethink ได้ตามต้องการ แอปการประชุมทางเสียง/วิดีโอบางแอป เช่น Zoom และ Meet อาจต้องใช้สิ่งนี้เพื่อให้ทำงานได้อย่างถูกต้อง</string>
-    <string name="orbot_stop_dialog_message" translatable="true">Rethink หยุดการส่งต่อการเชื่อมต่อไปยัง Orbot แล้ว แต่ Orbot อาจยังคงทำงานอยู่เบื้องหลัง</string>
+    <string name="settings_allow_bypass_desc" translatable="true">อนุญาตให้แอปร้องขอการเข้าถึงเครือข่ายที่มีอยู่ทั้งหมด แอปเหล่านี้อาจข้ามอุโมงค์ VPN ของ Makas ได้ตามต้องการ แอปการประชุมทางเสียง/วิดีโอบางแอป เช่น Zoom และ Meet อาจต้องใช้สิ่งนี้เพื่อให้ทำงานได้อย่างถูกต้อง</string>
+    <string name="orbot_stop_dialog_message" translatable="true">Makas หยุดการส่งต่อการเชื่อมต่อไปยัง Orbot แล้ว แต่ Orbot อาจยังคงทำงานอยู่เบื้องหลัง</string>
     <string name="settings_socks5_vpn_disabled_error" translatable="true">เริ่มคิดใหม่เพื่อดำเนินการต่อ</string>
-    <string name="orbot_explanation" translatable="true">Orbot เป็นแอปพร็อกซีฟรีที่ช่วยให้แอปอื่นใช้อินเทอร์เน็ตได้ &lt;u&gt;ปลอดภัยยิ่งขึ้น&lt;/u&gt; \nOrbot ใช้ &lt;u&gt;Tor&lt;/u&gt; เพื่อเข้ารหัสการรับส่งข้อมูลทางอินเทอร์เน็ตของคุณ ซึ่งช่วยให้คุณ &lt;u&gt;หลีกเลี่ยงการเซ็นเซอร์&lt;/u&gt; และป้องกันการเฝ้าติดตามเครือข่าย&lt;/u&gt; ในรูปแบบต่างๆ ที่คุกคามเสรีภาพและความเป็นส่วนตัวของบุคคล \n&lt;u&gt;TCP Proxy&lt;/u&gt;: Rethink ส่งต่อเฉพาะการเชื่อมต่อ TCP ของแอป &lt;i&gt;ที่รวมอยู่&lt;/i&gt; ไปยัง Orbot \n&lt;u&gt;HTTP Proxy&lt;/u&gt;: Rethink &lt;i&gt;สร้าง&lt;/i&gt;อุโมงค์ HTTP CONNECT ไปยัง Orbot และส่งต่อเฉพาะการเชื่อมต่อ TCP ของแอป &lt;i&gt;ที่รวมอยู่&lt;/i&gt;</string>
+    <string name="orbot_explanation" translatable="true">Orbot เป็นแอปพร็อกซีฟรีที่ช่วยให้แอปอื่นใช้อินเทอร์เน็ตได้ &lt;u&gt;ปลอดภัยยิ่งขึ้น&lt;/u&gt; \nOrbot ใช้ &lt;u&gt;Tor&lt;/u&gt; เพื่อเข้ารหัสการรับส่งข้อมูลทางอินเทอร์เน็ตของคุณ ซึ่งช่วยให้คุณ &lt;u&gt;หลีกเลี่ยงการเซ็นเซอร์&lt;/u&gt; และป้องกันการเฝ้าติดตามเครือข่าย&lt;/u&gt; ในรูปแบบต่างๆ ที่คุกคามเสรีภาพและความเป็นส่วนตัวของบุคคล \n&lt;u&gt;TCP Proxy&lt;/u&gt;: Makas ส่งต่อเฉพาะการเชื่อมต่อ TCP ของแอป &lt;i&gt;ที่รวมอยู่&lt;/i&gt; ไปยัง Orbot \n&lt;u&gt;HTTP Proxy&lt;/u&gt;: Makas &lt;i&gt;สร้าง&lt;/i&gt;อุโมงค์ HTTP CONNECT ไปยัง Orbot และส่งต่อเฉพาะการเชื่อมต่อ TCP ของแอป &lt;i&gt;ที่รวมอยู่&lt;/i&gt;</string>
     <string name="settings_import_export_heading" translatable="true">การสำรองข้อมูลและกู้คืน</string>
     <string name="settings_dns_proxy_dialog_header" translatable="true">ตั้งค่าพร็อกซี SOCKS5</string>
     <string name="settings_pcap_dialog_option_1" translatable="true">Off (default)</string>
     <string name="firewall_status_block_unmetered" translatable="true">ถูกบล็อคบนเครือข่ายแบบไม่มีการวัดปริมาณ (wifi)</string>
     <string name="firewall_status_blocked" translatable="true">ถูกบล็อค</string>
-    <string name="hsf_vpn_dialog_message" translatable="true">Rethink ต้องได้รับอนุญาตในการตั้งค่า VPN ในพื้นที่เพื่อเข้ารหัสคำขอ DNS ของอุปกรณ์ ดำเนินการตรวจสอบเครือข่าย และบังคับใช้กฎไฟร์วอลล์ \n \nRethink จะไม่รวบรวมข้อมูลหรือสอดส่องคุณในทางใดทางหนึ่ง</string>
+    <string name="hsf_vpn_dialog_message" translatable="true">Makas ต้องได้รับอนุญาตในการตั้งค่า VPN ในพื้นที่เพื่อเข้ารหัสคำขอ DNS ของอุปกรณ์ ดำเนินการตรวจสอบเครือข่าย และบังคับใช้กฎไฟร์วอลล์ \n \nMakas จะไม่รวบรวมข้อมูลหรือสอดส่องคุณในทางใดทางหนึ่ง</string>
     <string name="dc_custom_block_heading" translatable="true">กฎของโดเมน</string>
     <string name="cd_dns_crypt_resolver_heading" translatable="true">แก้ปัญหา</string>
     <string name="cd_dns_crypt_relay_name" translatable="true">รีเลย์ DNS %1$s</string>

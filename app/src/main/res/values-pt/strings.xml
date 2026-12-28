@@ -9,8 +9,8 @@
     <string name="status_protected_with_tor">protegido com Tor</string>
     <string name="status_protected_with_private_dns">protegido com dns privado</string>
     <string name="status_protected_with_tor_private_dns">protegido com tor e dns privado</string>
-    <string name="slide_2_desc">Rethink é a forma mais fácil de monitorizar a atividade da rede, contornar a censura da Internet e bloquear, com a firewall, as aplicações no seu dispositivo Android.</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification.">Aviso: Rethink foi desativado</string>
+    <string name="slide_2_desc">Makas é a forma mais fácil de monitorizar a atividade da rede, contornar a censura da Internet e bloquear, com a firewall, as aplicações no seu dispositivo Android.</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification.">Aviso: Makas foi desativado</string>
     <string name="exclude">excluir</string>
     <string name="pause_mode_notification_title">Pausado! As aplicações bloqueadas continuarão a ser controladas.</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification.">Toque para alterar a definição de proteção</string>
@@ -30,10 +30,10 @@
     <string name="always_on_dialog_positive_btn">Ir para definições</string>
     <string name="relative_time_yesterday">Ontem</string>
     <string name="always_on_dialog_heading">Desativar VPN sempre ativa</string>
-    <string name="always_on_dialog">A opção \"VPN sempre ativa\" está ativada neste dispositivo. Para iniciar Rethink, aceda às definições da VPN Android e desative a opção \"VPN sempre ativa\".</string>
+    <string name="always_on_dialog">A opção \"VPN sempre ativa\" está ativada neste dispositivo. Para iniciar Makas, aceda às definições da VPN Android e desative a opção \"VPN sempre ativa\".</string>
     <string name="always_on_dialog_stop_heading">VPN sempre ativa</string>
-    <string name="always_on_dialog_stop_message">A opção \"VPN sempre ativa\" está ativada para Rethink. Tem a certeza se que pretende parar a aplicação?</string>
-    <string name="always_on_dialog_lockdown_stop_message">Rethink está a executar a VPN no modo <i>Bloqueado</i>. Se parar a aplicação, este perfil deixará de ter acesso à Internet. Tem a certeza de que deseja continuar?</string>
+    <string name="always_on_dialog_stop_message">A opção \"VPN sempre ativa\" está ativada para Makas. Tem a certeza se que pretende parar a aplicação?</string>
+    <string name="always_on_dialog_lockdown_stop_message">Makas está a executar a VPN no modo <i>Bloqueado</i>. Se parar a aplicação, este perfil deixará de ter acesso à Internet. Tem a certeza de que deseja continuar?</string>
     <string name="show_logs_disabled_network_message">O registo de ligações foi desativado. Para acesas às <i>Definições</i> e ative a opção <i>Ativar registo no dispositivo</i>.</string>
     <string name="show_logs_disabled_dns_message">O registo de pedidos DNS foi desativado. Para ativar, aceda às <i>Definições</i> e ative a opção <i>Ativar registo no dispositivo</i>.</string>
     <string name="configure_dns_connected_doh_status">DNS over HTTPS</string>
@@ -69,10 +69,10 @@
     <string name="settings_theme_dialog_title">Aparência</string>
     <string name="settings_theme_dialog_themes_1">Definido pelo sistema</string>
     <string name="settings_theme_dialog_themes_4">Preto profundo</string>
-    <string name="settings_notification_dialog_option_1">\nPausar/Parar (predefinição):\n\nMostra dois botões, para pausar ou parar Rethink rapidamente.</string>
+    <string name="settings_notification_dialog_option_1">\nPausar/Parar (predefinição):\n\nMostra dois botões, para pausar ou parar Makas rapidamente.</string>
     <string name="settings_ip_text_ipv4">IPv4</string>
     <string name="settings_notification_dialog_option_2">\nDNS / DNS + Firewall:\nMostra dois botões para mudar rapidamente entre o modo DNS para poupar bateria e o modo normal DNS + Firewall.</string>
-    <string name="hsf_vpn_dialog_message">Rethink necessita da sua permissão para criar uma VPN local para cifrar os pedidos DNS, implementar um monitor de rede e impor as regras da firewall. \n \nRethink não recolhe informações nem monitoriza as suas atividades.</string>
+    <string name="hsf_vpn_dialog_message">Makas necessita da sua permissão para criar uma VPN local para cifrar os pedidos DNS, implementar um monitor de rede e impor as regras da firewall. \n \nMakas não recolhe informações nem monitoriza as suas atividades.</string>
     <string name="dc_block_heading">Regras</string>
     <string name="settings_ip_text_ipv6">IPv6</string>
     <string name="firewall_status_excluded">excluída de dns e da firewall</string>
@@ -143,7 +143,7 @@
     <string name="settings_ip_text_ipv46">Automático</string>
     <string name="settings_selected_ip_desc" translatable="false">%1$s</string>
     <string name="settings_notification_heading">Escolher ação na notificação</string>
-    <string name="settings_notification_desc">Botões a mostrar na notificação Rethink: %1$s</string>
+    <string name="settings_notification_desc">Botões a mostrar na notificação Makas: %1$s</string>
     <string name="settings_notification_desc1">Pausa/Parar (padrão)</string>
     <string name="settings_notification_desc2">DNS / DNS + Firewall</string>
     <string name="settings_notification_desc3">Nenhum</string>
@@ -170,21 +170,21 @@
     <string name="hsf_start_dialog_positive">Iniciar</string>
     <string name="hsf_exclude_error">Não é possível excluir no modo de VPN bloqueado</string>
     <string name="hsf_proxy_chip_removed_toast">Proxy removido</string>
-    <string name="hsf_pause_vpn_failure">Não é possível pausa: Rethink não está ativo</string>
+    <string name="hsf_pause_vpn_failure">Não é possível pausa: Makas não está ativo</string>
     <string name="conn_track_clear_logs_message">Isto elimina os registos da rede mas não as regras de firewall. Esta operação não é reversível. Continuar?</string>
     <string name="info_dialog_url_copy_toast_msg">URL copiado</string>
     <string name="bypass_universal">Ignorar todos</string>
-    <string name="app_name" translatable="false">RethinkDNS</string>
+    <string name="app_name" translatable="false">Makas</string>
     <string name="title_about">Acerca</string>
     <string name="orbot_bs_status_trying_connect">A configurar Orbot…</string>
     <string name="orbot_install_dialog_title">Instalar Orbot?</string>
-    <string name="settings_network_all_networks_desc">Quando ativada, Rethink utiliza todas as redes disponíveis para se ligar à Internet. Caso contrário, utiliza a rede que estiver <i>ativada</i> pelo Android.</string>
+    <string name="settings_network_all_networks_desc">Quando ativada, Makas utiliza todas as redes disponíveis para se ligar à Internet. Caso contrário, utiliza a rede que estiver <i>ativada</i> pelo Android.</string>
     <string name="settings_import_export_desc">Crie um backup ou restaure os dados e definições da aplicação.</string>
     <string name="settings_title_desc">DNS e firewall altamente personalizável</string>
     <string name="txt_home">Início</string>
     <string name="firewall_act_universal_tab">Universal</string>
     <string name="orbot_app_issue">Não foi possível iniciar Orbot. Está instalado?</string>
-    <string name="settings_socks5_vpn_disabled_error">Inicie Rethink para continuar.</string>
+    <string name="settings_socks5_vpn_disabled_error">Inicie Makas para continuar.</string>
     <string name="status_protected_with_proxy_private_dns">protegido com proxy e dns privado</string>
     <string name="always_on_dialog_positive">Parar</string>
     <string name="orbot_bs_status_1">A encaminhar ligações %1$s para Orbot.</string>
@@ -195,7 +195,7 @@
     <string name="about_title_desc">Deteta e bloqueia ameaças à segurança da rede</string>
     <string name="orbot_status_arg_3">DNS e TCP</string>
     <string name="orbot_website_link" translatable="false">https://guardianproject.info/apps/org.torproject.android/</string>
-    <string name="settings_autostart_bootup_desc">Ao ligar o dispositivo, inicia Rethink caso estivesse em execução ao desligar.</string>
+    <string name="settings_autostart_bootup_desc">Ao ligar o dispositivo, inicia Makas caso estivesse em execução ao desligar.</string>
     <string name="orbot">Orbot</string>
     <string name="settings_ip_network_desc">Escolha entre as versões do protocolo de Internet.</string>
     <string name="settings_proxy_header">Proxy</string>
@@ -207,13 +207,13 @@
     <string name="settings_lock_down_mode_desc">Determinadas opções são desativadas quando a VPN está no modo de bloqueio. <u>Consulte as definições VPN</u>.</string>
     <string name="settings_https_desc">Encaminhar ligações para o \'endpoint\' HTTP(S) CONNECT.</string>
     <string name="orbot_http">Proxy HTTP</string>
-    <string name="orbot_stop_dialog_message">Rethink parou de encaminhar ligações para Orbot, mas Orbot pode estar a ser executado em segundo plano.</string>
-    <string name="orbot_explanation">Orbot é uma app de proxy gratuito que permite que outras apps usem a internet com mais &lt;u&gt;segurança&lt;/u&gt;. \nOrbot usa o &lt;u&gt;Tor&lt;/u&gt; para criptografar o seu tráfego de internet, o que o ajuda a &lt;u&gt;ignorar a censura&lt;/u&gt; e a defender-se contra formas de &lt;u&gt;vigilância de rede&lt;/u&gt; que ameaçam a liberdade e a privacidade pessoais. \n&lt;u&gt;Proxy TCP&lt;/u&gt;: Rethink encaminha apenas conexões TCP de apps &lt;i&gt;incluídas&lt;/i&gt; para Orbot. \n&lt;u&gt;Proxy HTTP&lt;/u&gt;: Rethink &lt;i&gt;estabelece&lt;/i&gt; o túnel HTTP CONNECT para Orbot e encaminha apenas conexões TCP de apps &lt;i&gt;incluídas&lt;/i&gt;.</string>
+    <string name="orbot_stop_dialog_message">Makas parou de encaminhar ligações para Orbot, mas Orbot pode estar a ser executado em segundo plano.</string>
+    <string name="orbot_explanation">Orbot é uma app de proxy gratuito que permite que outras apps usem a internet com mais &lt;u&gt;segurança&lt;/u&gt;. \nOrbot usa o &lt;u&gt;Tor&lt;/u&gt; para criptografar o seu tráfego de internet, o que o ajuda a &lt;u&gt;ignorar a censura&lt;/u&gt; e a defender-se contra formas de &lt;u&gt;vigilância de rede&lt;/u&gt; que ameaçam a liberdade e a privacidade pessoais. \n&lt;u&gt;Proxy TCP&lt;/u&gt;: Makas encaminha apenas conexões TCP de apps &lt;i&gt;incluídas&lt;/i&gt; para Orbot. \n&lt;u&gt;Proxy HTTP&lt;/u&gt;: Makas &lt;i&gt;estabelece&lt;/i&gt; o túnel HTTP CONNECT para Orbot e encaminha apenas conexões TCP de apps &lt;i&gt;incluídas&lt;/i&gt;.</string>
     <string name="orbot_both_desc">Todas as anteriores.</string>
     <string name="orbot_none">Nenhuma (padrão)</string>
     <string name="orbot_none_desc">Nenhuma das anteriores.</string>
     <string name="orbot_status_arg_2">TCP</string>
-    <string name="orbot_stop_dialog_dns_message">Rethink está configurado para encaminhar os pedidos DNS para Orbot. Altere conforme necessário.</string>
+    <string name="orbot_stop_dialog_dns_message">Makas está configurado para encaminhar os pedidos DNS para Orbot. Altere conforme necessário.</string>
     <string name="orbot_stop_dialog_neutral">Alterar DNS</string>
     <string name="settings_orbot_install_desc">Toque aqui para instalar Orbot</string>
     <string name="settings_https_heading">Configurar proxy HTTP(S) CONNECT</string>
@@ -239,7 +239,7 @@
     <string name="orbot_socks5">Proxy TCP-only</string>
     <string name="orbot_stop_dialog_message_combo" translatable="false">%1$s \n \n%2$s</string>
     <string name="orbot_install_dialog_positive">Instalar</string>
-    <string name="settings_allow_bypass_desc">Permitir que as aplicações acedam a todas as redes disponíveis. Estas aplicações podem ignorar o túnel VPN Rethink a pedido. Algumas aplicações de conferência de áudio/vídeo, como o Zoom e o Meet, podem exigir isto para funcionarem corretamente.</string>
+    <string name="settings_allow_bypass_desc">Permitir que as aplicações acedam a todas as redes disponíveis. Estas aplicações podem ignorar o túnel VPN Makas a pedido. Algumas aplicações de conferência de áudio/vídeo, como o Zoom e o Meet, podem exigir isto para funcionarem corretamente.</string>
     <string name="orbot_http_desc">Estabelece um túnel HTTP CONNECT para Orbot.</string>
     <string name="settings_orbot_desc">Orbot em modo não VPN com HTTPS/SOCKS5.</string>
     <string name="settings_autostart_bootup_heading">Arranque automático ao ligar (experimental)</string>
@@ -251,7 +251,7 @@
     <string name="about_mail_bugreport_share_title">Selecione a aplicação de e-mail</string>
     <string name="dc_custom_dns_radio">Outro DNS</string>
     <string name="dc_dns_leaks_heading">Prevenir fugas de DNS</string>
-    <string name="dc_dns_leaks_desc">Se ativa, Rethink captura todos os pacotes na porta 53 e encaminha-os para um \'endpoint\' DNS definido pelo utilizador</string>
+    <string name="dc_dns_leaks_desc">Se ativa, Makas captura todos os pacotes na porta 53 e encaminha-os para um \'endpoint\' DNS definido pelo utilizador</string>
     <string name="about_bug_report">Reportar erros</string>
     <string name="about_bug_no_log_dialog_title">Relatório de erros</string>
     <string name="about_bug_no_log_dialog_positive_btn">Enviar e-mail</string>
@@ -286,7 +286,7 @@
     <string name="firewall_rule_block_app_desc"><![CDATA[Uma regra de firewall definida pelo utilizador bloqueou esta <i>aplicação</i>.<br/><br/> Para alterar, aceda ao separador <i>Todas as Aplicações.]]></string>
     <string name="notif_dialog_pause_dialog_message">Aplicação no modo de pausa, retome para continuar</string>
     <string name="notif_channel_vpn_failure">VPN inativa</string>
-    <string name="notif_channel_desc_vpn_notification">Informar quando Rethink estiver ativo e a ser executado em segundo plano</string>
+    <string name="notif_channel_desc_vpn_notification">Informar quando Makas estiver ativo e a ser executado em segundo plano</string>
     <string name="category_name_sys_components">Componentes do sistema</string>
     <string name="category_name_sys_apps">Aplicações do sistema</string>
     <string name="category_name_installed">Aplicações instaladas</string>
@@ -440,8 +440,8 @@
     <string name="firewall_rule_unknown_desc"><![CDATA[Esta ligação foi protegida por firewall porque não foi possível determinar a <i>aplicação de origem</i>.<br/><br/>Para alterar este comportamento, aceda ao separador <i>Universal</i>.]]></string>
     <string name="firewall_rule_exempt_orbot_setup_desc"><![CDATA[Esta ligação foi permitida porque a configuração <i>Tor-as-a-proxy com um toque</i> via Orbot estava a decorrer.]]></string>
     <string name="new_app_bulk_notification_title">Atenção</string>
-    <string name="new_app_bulk_notification_content">Rethink bloqueou %1$s novas aplicações. Toque para ver ou alterar.</string>
-    <string name="new_app_notification_content">Rethink bloqueou a aplicação instalada recentemente: %1$s.</string>
+    <string name="new_app_bulk_notification_content">Makas bloqueou %1$s novas aplicações. Toque para ver ou alterar.</string>
+    <string name="new_app_notification_content">Makas bloqueou a aplicação instalada recentemente: %1$s.</string>
     <string name="new_app_notification_action_deny">Continuar a bloquear</string>
     <string name="new_app_notification_action_toast_deny">Ligação de rede recusada para a aplicação</string>
     <string name="notif_dialog_pause_dialog_title">Aplicação em pausa!</string>
@@ -449,7 +449,7 @@
     <string name="notif_dialog_pause_dialog_neutral">Mostrar</string>
     <string name="notif_channel_vpn_notification">VPN ativa</string>
     <string name="notif_channel_firewall_alerts">Alertas de firewall</string>
-    <string name="notif_channel_desc_vpn_failure">Informar quando Rethink for parado pelo Android ou por outra aplicação VPN</string>
+    <string name="notif_channel_desc_vpn_failure">Informar quando Makas for parado pelo Android ou por outra aplicação VPN</string>
     <string name="notif_channel_desc_firewall_alerts">Alertar sobre erros e anomalias da firewall</string>
     <string name="notif_channel_desc_proxy_failure">Alertar sobre erros e anomalias do proxy</string>
     <string name="category_name_others">Outras</string>
@@ -523,7 +523,7 @@
     <string name="ada_app_unmetered">Rede ilimitada</string>
     <string name="private_dns_dialog_positive">Ir para as definições</string>
     <string name="private_dns_dialog_heading">Desativar DNS privado</string>
-    <string name="private_dns_dialog_desc">As definições de DNS do Rethink são substituídas pelas do DNS privado Android. \n \nPara usar o DNS Rethink, aceda às definições do sistema e desative a opção \"DNS privado\".</string>
+    <string name="private_dns_dialog_desc">As definições de DNS do Makas são substituídas pelas do DNS privado Android. \n \nPara usar o DNS Makas, aceda às definições do sistema e desative a opção \"DNS privado\".</string>
     <string name="ci_trust_initial">CO</string>
     <string name="ci_trust_txt">Confiável</string>
     <string name="rsv_blocklist_count_text" description="This label will appear in rethink configure simple view screen which shows number of blocklists for each category">%1$s listas de bloqueio</string>
@@ -535,8 +535,8 @@
     <string name="settings_locale_desc">Escolha o seu idioma preferido</string>
     <string name="settings_locale_dialog_title">Escolha o seu idioma preferido</string>
     <string name="settings_biometeric_heading">Ativar bloqueio da aplicação</string>
-    <string name="hs_biometeric_title">Desbloquear Rethink</string>
-    <string name="hs_biometeric_desc">Utilizar autenticação biométrica para desbloquear Rethink</string>
+    <string name="hs_biometeric_title">Desbloquear Makas</string>
+    <string name="hs_biometeric_desc">Utilizar autenticação biométrica para desbloquear Makas</string>
     <string name="fapps_info_unmetered_msg">Permitir/bloquear em redes ilimitadas (WiFi).</string>
     <string name="fapps_info_metered_msg">Permitir/bloquear em redes limitadas (móveis).</string>
     <string name="fapps_info_bypass_msg">Ignorar regras universais da firewall.</string>
@@ -557,7 +557,7 @@
     <string name="ssv_most_blocked_domain_heading" description="This label will appear on the stats screen as a header for most blocked domains" translatable="true">domínios mais bloqueados</string>
     <string name="ssv_most_contacted_ips_heading" description="This label will appear on the stats screen as a header for most visited ips" translatable="true">IPs mais contactados</string>
     <string name="ssv_most_blocked_ips_heading" description="This label will appear on the stats screen as a header for most blocked ips" translatable="true">IPs mais bloqueados</string>
-    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app">Inicie Rethink para continuar</string>
+    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app">Inicie Makas para continuar</string>
     <string name="settings_biometric_desc">Proteger aplicação com o bloqueio de ecrã</string>
     <string name="ssv_see_more">Mostrar tudo</string>
     <string name="lbl_allowed" translatable="true">Permitida</string>
@@ -646,7 +646,7 @@
     <string name="status_protected_with_wg" translatable="true">protegido com wireguard</string>
     <string name="dot_custom_url_remove_dialog_message" translatable="true">Eliminar, da configuração guardada, o \'endpoint\' DNS Over TLS.</string>
     <string name="settings_allow_lan_heading" translatable="true">Não encaminhar IPs privados (experimental)</string>
-    <string name="settings_allow_lan_desc" translatable="true">Excluir rotas LAN, loopback, multicast e link-local do túnel VPN do Rethink.</string>
+    <string name="settings_allow_lan_desc" translatable="true">Excluir rotas LAN, loopback, multicast e link-local do túnel VPN do Makas.</string>
     <string name="lbl_listen_port" translatable="true">Porta de receção</string>
     <string name="lbl_mtu" translatable="true">MTU</string>
     <string name="lbl_auto" translatable="true">(auto)</string>
@@ -718,8 +718,8 @@
     <string name="settings_app_notification_persistent_desc" translatable="true">Tornar notificação persistente</string>
     <string name="firewall_rule_proxied" translatable="true">Via proxy</string>
     <string name="orbot_no_app_toast" translatable="true">Adicione pelo menos uma aplicação para ativar Orbot</string>
-    <string name="settings_rinr_desc_enabled" translatable="true">A encaminhar tráfego Rethink através do túnel. A menos que saiba o que está a fazer, desative está opção.</string>
-    <string name="settings_rinr_desc_disabled" translatable="true">Encaminhar pelo túnel Rethink todo o tráfego tais como: listas de bloqueio, verificação de ligação, ligações DNS e mais.</string>
+    <string name="settings_rinr_desc_enabled" translatable="true">A encaminhar tráfego Makas através do túnel. A menos que saiba o que está a fazer, desative está opção.</string>
+    <string name="settings_rinr_desc_disabled" translatable="true">Encaminhar pelo túnel Makas todo o tráfego tais como: listas de bloqueio, verificação de ligação, ligações DNS e mais.</string>
     <string name="catch_all_wg_dialog_desc" translatable="true">Todas as ligações e aplicações não encaminhadas por outras VPNs WireGuard serão encaminhadas por esta.</string>
     <string name="config_delete_dialog_desc" translatable="true">Tem a ver de que deseja eliminar esta configuração WireGuard?</string>
     <string name="config_delete_dialog_title" translatable="true">Eliminar</string>
@@ -767,12 +767,12 @@
     <string name="battery_optimization_dialog_heading" translatable="true">Desativar %1$s</string>
     <string name="lbl_battery_optimization" translatable="true">Otimização de bateria</string>
     <string name="settings_exclude_proxy_apps_heading" translatable="true">Aplicações do reencaminhador proxy de retorno</string>
-    <string name="settings_exclude_proxy_apps_desc" translatable="true">Quando desativado, exclui aplicações de encaminhamento de proxy (SOCKS5, HTTP, DNS) do túnel VPN do Rethink.</string>
-    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> pode resultar em perda de conetividade. Altere a definição para permitir que o Rethink utilize dados e outros recursos quando estiver em segundo plano.</string>
+    <string name="settings_exclude_proxy_apps_desc" translatable="true">Quando desativado, exclui aplicações de encaminhamento de proxy (SOCKS5, HTTP, DNS) do túnel VPN do Makas.</string>
+    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> pode resultar em perda de conetividade. Altere a definição para permitir que o Makas utilize dados e outros recursos quando estiver em segundo plano.</string>
     <string name="exclude_apps_from_proxy">Ignorar a aplicação de todos os proxies</string>
     <string name="exclude_apps_from_proxy_failure_toast">Esta aplicação contorna os proxies</string>
     <string name="lbl_notification" translatable="true">Notificação</string>
-    <string name="memory_notification_text">O Rethink está com pouca memória. As ações do sistema podem ser limitadas.</string>
+    <string name="memory_notification_text">O Makas está com pouca memória. As ações do sistema podem ser limitadas.</string>
     <string name="tour_step_counter">%1$d de %2$d</string>
     <string name="settings_mobile_metered_heading" translatable="true">Redes móveis de medidores</string>
     <string name="settings_biometric_dialog_option_1" translatable="true">Imediatamente</string>
@@ -817,7 +817,7 @@
     <string name="lbl_manual" translatable="true">Manual</string>
     <string name="firewall_rule_paused_app" translatable="true">App pausada</string>
     <string name="conn_track_clear_rule_logs_title" translatable="true">Apagar logs para esta regra?</string>
-    <string name="adv_taster_desc" translatable="true">Configurar apps que podem iniciar ou encerrar o Rethink.</string>
+    <string name="adv_taster_desc" translatable="true">Configurar apps que podem iniciar ou encerrar o Makas.</string>
     <string name="settings_biometric_dialog_option_0" translatable="true">Nenhum</string>
     <string name="ac_toast_retry_disabled" translatable="true">Escolher qualquer opção anticensura para definir a estratégia.</string>
     <string name="processing_dialog_desc" translatable="true">Aguarde enquanto processamos a sua solicitação.</string>
@@ -830,7 +830,7 @@
     <string name="firewall_rule_private_dns" translatable="true">DNS privado</string>
     <string name="adv_set_dial_timeout_desc" translatable="true">Fechar conexões TCP e UDP inativas após este período.</string>
     <string name="close_conns_dialog_title" translatable="true">Fechar conexões</string>
-    <string name="fail_open_network_desc" translatable="true">Quando ativado, Rethink interrompe todos os dados quando não há conectividade disponível, como no <i>Modo Avião</i>.</string>
+    <string name="fail_open_network_desc" translatable="true">Quando ativado, Makas interrompe todos os dados quando não há conectividade disponível, como no <i>Modo Avião</i>.</string>
     <string name="ac_never_split_desc" translatable="true">Não altere os pacotes.</string>
     <string name="settings_biometric_dialog_option_2" translatable="true">Após 5 minutos</string>
     <string name="vpn_policy_relaxed" translatable="true">Relaxado</string>

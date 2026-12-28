@@ -223,7 +223,7 @@ object HomeDns {
     private const val TEST_TIMEOUT_MS = 3000
 
     // the address of example.com
-    private val TEST_QUERY =
+    internal val TEST_QUERY =
         byteArrayOf(0x52, 0x4d, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 7) + "example".toByteArray() +
             byteArrayOf(3) + "com".toByteArray() + byteArrayOf(0, 0, 1, 0, 1)
 }

@@ -117,8 +117,16 @@ object VpnController : KoinComponent {
         vpnState = state
         connectionStatus.postValue(state)
         if (prevState != state) {
-            serviceAppContext()?.let { QuickSettingsTileHelper.requestTileUpdate(it) }
+            serviceAppContext()?.let {
+                QuickSettingsTileHelper.requestTileUpdate(it)
+                StatusWidget.refresh(it)
+            }
         }
+    }
+
+    /** Draws the notification anew, as when an exception begins or ends. */
+    fun refreshNotification() {
+        rvpn?.refreshNotification()
     }
 
     fun start(context: Context, autoAttempt: Boolean = false) {
@@ -243,6 +251,11 @@ object VpnController : KoinComponent {
 
     fun decreasePauseDuration(durationMs: Long) {
         rvpn?.decreasePauseDuration(durationMs)
+    }
+
+    /** The proxies a connection of this app would be given now, as the flow of a real one is decided. */
+    suspend fun roadsFor(uid: Int, domain: String, ip: String, port: Int): List<String>? {
+        return rvpn?.roadsFor(uid, domain, ip, port)
     }
 
     suspend fun getProxyStatusById(id: String): Pair<Int?, String> {

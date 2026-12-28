@@ -1,11 +1,11 @@
-# Licence for the additions of Rethink Multi
+# Licence for the additions of Makas (earlier called Rethink Multi)
 
 Copyright 2026 mmkaya-ui. All rights reserved.
 
 ## What this covers
 
 1. Every file whose header names this licence.
-2. The changes that Rethink Multi made in files that come from Rethink. Those files say at the top that they were changed.
+2. The changes that this project made in files that come from Rethink. Those files say at the top that they were changed.
 3. This project's own texts, pictures, tests and scripts, unless they name another licence.
 
 Together these are "the additions".
@@ -26,7 +26,7 @@ under which licence it would end up.
 Whoever uses any part of the additions, whether by permission or because the law allows it, must name the source where
 the users of the result can see it, such as in the app's "About" page and in the README:
 
-> Contains code from Rethink Multi by mmkaya-ui, https://github.com/mmkaya-ui/rethink-multi-vpn-extended
+> Contains code from Makas by mmkaya-ui, https://github.com/mmkaya-ui/rethink-multi-vpn-extended
 
 ## What this does not cover
 

@@ -1,0 +1,168 @@
+/*
+ * Copyright 2026 mmkaya-ui
+ * Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
+ * see LICENSE-ADDITIONS.md.
+ */
+package com.celzero.bravedns.ui.compose.simple
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.celzero.bravedns.R
+import com.celzero.bravedns.service.HomeDns
+import com.celzero.bravedns.service.RoadApp
+import com.celzero.bravedns.service.RoadMap
+import com.celzero.bravedns.service.Roads
+import com.celzero.bravedns.service.SimpleMode
+import com.celzero.bravedns.service.VpnController
+import com.celzero.bravedns.ui.activity.MoreActivity
+import com.celzero.bravedns.ui.activity.RouteMapActivity
+import com.celzero.bravedns.ui.activity.WgMainActivity
+import com.celzero.bravedns.ui.activity.WhyActivity
+import com.celzero.bravedns.ui.compose.lines.RouteMapCard
+import com.celzero.bravedns.util.Utilities
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private const val LOOK_EVERY_MS = 10_000L
+
+/** Runs [read] when the screen is shown and now and then after that, but never in the background. */
+@Composable
+internal fun WhileVisible(read: suspend () -> Unit) {
+    val owner = LocalLifecycleOwner.current
+    val latest by rememberUpdatedState(read)
+    LaunchedEffect(owner) {
+        owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                latest()
+                delay(LOOK_EVERY_MS)
+            }
+        }
+    }
+}
+
+/** Whether the simple view is the one to show; follows a change at once. */
+@Composable
+internal fun isSimpleView(): Boolean {
+    val changes by SimpleMode.changes.collectAsStateWithLifecycle()
+    return remember(changes) { SimpleMode.isOn() }
+}
+
+private class SimpleHomeState(private val context: Context, private val scope: CoroutineScope) {
+    var state by mutableStateOf<SimpleMode.State?>(null)
+    var apps by mutableStateOf<List<RoadApp>>(emptyList())
+    var router by mutableStateOf<String?>(null)
+    private var asked = false
+
+    suspend fun read() {
+        state = SimpleMode.read()
+        if (apps.isEmpty()) apps = Roads.apps()
+        if (asked) return
+        asked = true
+        router = withContext(Dispatchers.IO) { findRouter() }
+    }
+
+    fun change(what: suspend () -> Boolean) {
+        scope.launch {
+            if (!what()) Utilities.showToastUiCentered(context, context.getString(R.string.mk_vpn_failed), Toast.LENGTH_LONG)
+            state = SimpleMode.read()
+        }
+    }
+
+    // without the permission the router cannot be asked, so it is offered on trust
+    private fun findRouter(): String? {
+        val address = HomeDns.findRouter(context)?.let(HomeDns::parseServer) ?: return null
+        return address.takeIf { !mayAskRouter(context) || HomeDns.test(context, it) != null }
+    }
+}
+
+private fun mayAskRouter(context: Context): Boolean =
+    !Utilities.isAtleast37() ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
+
+/** The home screen in simple mode. [onStartOrStop] also asks Android for what it needs. */
+@Composable
+fun SimpleHome(running: Boolean, onStartOrStop: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val home = remember { SimpleHomeState(context, scope) }
+    WhileVisible(home::read)
+    LaunchedEffect(running) { if (home.state != null) home.read() }
+    fun useRouter() {
+        val server = home.router ?: return
+        home.change { SimpleMode.setRouterFilter(server); true }
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) useRouter() }
+    val act = remember(home, onStartOrStop) {
+        object : SimpleActions {
+            override fun startOrStop() = onStartOrStop()
+            override fun setBlocking(level: SimpleMode.Blocking) = home.change { SimpleMode.setBlocking(level); true }
+            override fun setVpnFor(what: SimpleMode.VpnFor, vpn: String?) = home.change { SimpleMode.setVpnFor(what, vpn) }
+            override fun setStopOnDrop(stop: Boolean) = home.change { SimpleMode.setStopOnDrop(stop); true }
+            override fun setRouterFilter(on: Boolean) {
+                if (!on) home.change { SimpleMode.setRouterFilter(null); true }
+                else if (mayAskRouter(context)) useRouter()
+                else permission.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+            }
+            override fun moveApps(uids: Set<Int>, road: String?) = home.change { uids.all { Roads.moveApp(it, road) } }
+            override fun moveSite(site: String, road: String?): Boolean {
+                val name = Roads.siteOf(site) ?: return false
+                home.change { Roads.moveSite(name, road) }
+                return true
+            }
+            override fun addVpn() = context.startActivity(Intent(context, WgMainActivity::class.java))
+            override fun openMap() = context.startActivity(Intent(context, RouteMapActivity::class.java))
+            override fun openWhy() = context.startActivity(Intent(context, WhyActivity::class.java))
+            override fun openMore() = context.startActivity(Intent(context, MoreActivity::class.java))
+            override fun openAdvanced() = SimpleMode.turn(false)
+        }
+    }
+    val state = home.state ?: return
+    val suggestions = remember(home.apps) { home.apps.filter { SimpleMode.dislikesVpns(it.packageName) } }
+    SimpleHomeContent(state, running, home.apps, suggestions, home.router?.substringBeforeLast(':'), act)
+}
+
+/** What the advanced home screen shows above its own cards. */
+@Composable
+fun AdvancedHomeTop() {
+    val context = LocalContext.current
+    var map by remember { mutableStateOf(RoadMap()) }
+    WhileVisible { map = Roads.read() }
+    AdvancedHomeTopContent(map, { SimpleMode.turn(true) }, { context.startActivity(Intent(context, WhyActivity::class.java)) }, { context.startActivity(Intent(context, MoreActivity::class.java)) }) {
+        context.startActivity(Intent(context, RouteMapActivity::class.java))
+    }
+}
+
+@Composable
+internal fun AdvancedHomeTopContent(map: RoadMap, onSimple: () -> Unit, onWhy: () -> Unit, onMore: () -> Unit, onMap: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onWhy, Modifier.testTag("adv_why")) { Text(stringResource(R.string.mk_why_button)) }
+            TextButton(onMore, Modifier.testTag("adv_more")) { Text(stringResource(R.string.mk_more)) }
+            TextButton(onSimple, Modifier.testTag("to_simple")) { Text(stringResource(R.string.mk_simple)) }
+        }
+        if (map.vpns.isNotEmpty()) RouteMapCard(map, onOpen = onMap)
+    }
+}

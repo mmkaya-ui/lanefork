@@ -166,6 +166,15 @@ interface DnsLogDAO {
     @Query("select count(id) from DNSLogs where isBlocked = 1 and time > :since")
     suspend fun countBlockedDnsSince(since: Long): Int
 
+    @Query("select min(time) from DNSLogs where time > 0")
+    suspend fun oldestTime(): Long?
+
+    @Query("select distinct queryStr from DNSLogs where uid = :uid and time >= :start and time < :end and queryStr != '' limit :limit")
+    suspend fun namesOf(uid: Int, start: Long, end: Long, limit: Int): List<String>
+
+    @Query("select * from DNSLogs where isBlocked = 1 and time >= :since and queryStr != '' order by time desc limit $MAX_LOGS")
+    suspend fun getBlockedDnsLogsSince(since: Long): List<DnsLog>
+
     @Query(
         "select * from DNSLogs where time >= :start and time < :end order by id desc limit :limit"
     )

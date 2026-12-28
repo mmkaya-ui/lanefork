@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.home
 
@@ -84,12 +85,13 @@ import kotlin.math.max
 
 /** Native content can be tested with presentation-only callbacks and a plain Application. */
 @Composable
-fun HomeContent(b: HomePresentation) {
+fun HomeContent(b: HomePresentation, top: @Composable () -> Unit = {}) {
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     // The Activity shell reserves the measured bottom-navigation viewport.
     Column(Modifier.fillMaxSize().background(themeColor(R.attr.background)), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
             ProtectionRow(b)
+            top()
             if (wide) {
                 WideHomeCards(b)
             } else {

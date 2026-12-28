@@ -60,7 +60,7 @@ import com.celzero.bravedns.ui.compose.help.HelpIcon
         Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).padding(bottom = 88.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 WgCard(b.interfaceDetailCard, contentPadding = PaddingValues(start = 15.dp, top = 10.dp, end = 15.dp, bottom = 20.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) { WgText(b.interfaceFlagText); WgText(b.configNameText, Modifier.weight(1f)); WgText(b.configIdText) }
+                    Row(verticalAlignment = Alignment.CenterVertically) { b.line?.let { com.celzero.bravedns.ui.compose.lines.LineDot(it, Modifier.padding(end = 8.dp)) }; WgText(b.interfaceFlagText); WgText(b.configNameText, Modifier.weight(1f)); WgText(b.configIdText) }
                     WgText(b.statusText)
                     WgText(b.publicKeyLabel); WgText(b.publicKeyText)
                     WgText(b.addressesLabel); WgText(b.addressesText)

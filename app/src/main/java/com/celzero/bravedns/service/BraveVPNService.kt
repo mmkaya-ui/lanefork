@@ -64,6 +64,7 @@ import androidx.lifecycle.Observer
 import com.celzero.bravedns.R
 import com.celzero.bravedns.RethinkDnsApplication.Companion.DEBUG
 import com.celzero.bravedns.data.AppConfig
+import com.celzero.bravedns.data.ConnTrackerMetaData
 import com.celzero.bravedns.database.AppInfo
 import com.celzero.bravedns.database.ConnectionTrackerRepository
 import com.celzero.bravedns.database.ConsoleLog
@@ -1498,6 +1499,12 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
             }
         } else {
             lastRenderedTrafficNotifKey = null
+        }
+
+        StatusWidget.refreshNowAndThen(this)
+        // the time it ends rather than what is left, so that nothing has to be drawn every minute
+        TimedRules.current().firstOrNull()?.let {
+            builder.setSubText(getString(R.string.mk_notif_timed, it.domain, android.text.format.DateFormat.getTimeFormat(this).format(it.until)))
         }
 
         // New action button options in the notification
@@ -5691,6 +5698,21 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
 
     suspend fun getDnsStatus(id: String): Int? {
         return vpnAdapter?.getDnsStatus(id)
+    }
+
+    fun refreshNotification() {
+        if (isForegroundPromoted.get()) notificationManager.notifySafely(SERVICE_ID, updateNotificationBuilder())
+    }
+
+    /** The proxies a connection of this app would be given now; nothing is logged or kept. */
+    suspend fun roadsFor(uid: Int, domain: String, ip: String, port: Int): List<String> {
+        val asked = ConnTrackerMetaData(
+            uid, 0, "", 0, ip, port, System.currentTimeMillis(), isBlocked = false,
+            blockedByRule = FirewallRuleset.RULE0.id, proxyDetails = "", blocklists = "", protocol = 6,
+            query = domain, connId = "", connType = ""
+        )
+        val mark = TunFlowManager.determineProxyDetails(buildFlowContext(), asked, persistentState.routeRethinkInRethink, forUpstreamAnswer = true)
+        return mark.pidcsv.split(",").filter { it.isNotEmpty() }
     }
 
     suspend fun getProxyStatusById(id: String): Pair<Int?, String> {

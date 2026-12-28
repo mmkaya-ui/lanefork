@@ -1,0 +1,304 @@
+/*
+ * Copyright 2026 mmkaya-ui
+ * Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
+ * see LICENSE-ADDITIONS.md.
+ */
+package com.celzero.bravedns.ui.compose.simple
+
+import android.content.res.Resources
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.celzero.bravedns.R
+import com.celzero.bravedns.service.Road
+import com.celzero.bravedns.service.RoadApp
+import com.celzero.bravedns.service.Roads
+import com.celzero.bravedns.service.SimpleMode
+import com.celzero.bravedns.service.SimpleMode.Blocking
+import com.celzero.bravedns.service.SimpleMode.VpnFor
+import com.celzero.bravedns.ui.compose.lines.LineDot
+import com.celzero.bravedns.ui.compose.lines.Points
+import com.celzero.bravedns.ui.compose.lines.RouteMapCard
+import com.celzero.bravedns.ui.compose.lines.lineColor
+import com.celzero.bravedns.ui.compose.themeColor
+
+interface SimpleActions {
+    fun startOrStop()
+    fun setBlocking(level: Blocking)
+    fun setVpnFor(what: VpnFor, vpn: String?)
+    fun setStopOnDrop(stop: Boolean)
+    fun setRouterFilter(on: Boolean)
+    /** [road] is null for "with everything else". */
+    fun moveApps(uids: Set<Int>, road: String?)
+    fun moveSite(site: String, road: String?): Boolean
+    fun addVpn()
+    fun openMap()
+    fun openWhy()
+    fun openAdvanced()
+    fun openMore()
+}
+
+/**
+ * [router]: address of the router's DNS server, if one was found that answers.
+ * [suggestions]: installed apps that often refuse to work over a VPN.
+ */
+@Composable
+fun SimpleHomeContent(
+    state: SimpleMode.State,
+    running: Boolean,
+    apps: List<RoadApp>,
+    suggestions: List<RoadApp>,
+    router: String?,
+    act: SimpleActions
+) {
+    var open by rememberSaveable { mutableStateOf("") }
+    fun toggle(card: String) { open = if (open == card) "" else card }
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = themeColor(R.attr.primaryTextColor)) {
+        Column(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(top = 12.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.app_name), Modifier.weight(1f).padding(start = 4.dp).semantics { heading() },
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    TextButton(act::openMore, Modifier.testTag("to_more")) { Text(stringResource(R.string.mk_more)) }
+                    TextButton(act::openAdvanced, Modifier.testTag("to_advanced")) { Text(stringResource(R.string.mk_advanced)) }
+                }
+                Status(state, running, act)
+                if (state.extras > 0) Extras(state.extras, act)
+                if (state.map.vpns.isNotEmpty()) RouteMapCard(state.map, onOpen = act::openMap)
+
+                Choice("blocking", R.string.mk_q_block, blockingName(state.blocking), open, ::toggle) {
+                    Blocking.entries.forEach { level ->
+                        Answer("block_$level", state.blocking == level, blockingName(level), stringResource(blockingAbout(level))) { act.setBlocking(level) }
+                    }
+                    Quiet(stringResource(R.string.mk_block_source), Modifier.padding(top = 8.dp))
+                }
+                Choice("vpn", R.string.mk_q_vpn, vpnSummary(state), open, ::toggle) { VpnChoice(state, apps, act) }
+                Choice("outside", R.string.mk_q_outside, outsideSummary(state), open, ::toggle) { OutsideChoice(state, apps, suggestions, act) }
+                if (router != null || state.routerFilter) {
+                    Choice("router", R.string.mk_q_router, stringResource(if (state.routerFilter) R.string.mk_yes else R.string.mk_no), open, ::toggle) {
+                        Answer("router_yes", state.routerFilter, stringResource(R.string.mk_yes), if (router != null) stringResource(R.string.mk_router_yes, router) else stringResource(R.string.mk_router_yes_plain)) { act.setRouterFilter(true) }
+                        Answer("router_no", !state.routerFilter, stringResource(R.string.mk_no), stringResource(R.string.mk_router_no)) { act.setRouterFilter(false) }
+                    }
+                }
+                if (state.map.vpns.isNotEmpty()) {
+                    Choice("drop", R.string.mk_q_drop, stringResource(if (state.stopOnDrop) R.string.mk_drop_stop else R.string.mk_drop_go), open, ::toggle) {
+                        Answer("drop_stop", state.stopOnDrop, stringResource(R.string.mk_drop_stop), stringResource(R.string.mk_drop_stop_about)) { act.setStopOnDrop(true) }
+                        Answer("drop_go", !state.stopOnDrop, stringResource(R.string.mk_drop_go), stringResource(R.string.mk_drop_go_about)) { act.setStopOnDrop(false) }
+                    }
+                }
+            }
+            OutlinedButton(act::openWhy, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 48.dp).testTag("why")) {
+                Text(stringResource(R.string.mk_why_button))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Status(state: SimpleMode.State, running: Boolean, act: SimpleActions) {
+    val resources = LocalResources.current
+    val status = statusOf(resources, state, running)
+    PlainCard {
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }.testTag("status")) {
+                Text(status.head, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
+                    color = if (status.alarm) themeColor(R.attr.accentBad) else themeColor(R.attr.primaryTextColor))
+                if (status.body.isNotEmpty()) Quiet(status.body, Modifier.padding(top = 4.dp))
+            }
+            val road = state.road?.takeIf { state.vpnFor != VpnFor.NOTHING }
+            Points(running && road != null, if (running) road?.let { lineColor(it.id) } ?: lineColor(Roads.OUTSIDE) else themeColor(R.attr.primaryLightColorText))
+        }
+        Spacer(Modifier.height(12.dp))
+        if (running) {
+            OutlinedButton(act::startOrStop, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("start_stop")) { Text(stringResource(R.string.mk_stop)) }
+        } else {
+            Button(act::startOrStop, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("start_stop")) { Text(stringResource(R.string.mk_start)) }
+        }
+    }
+}
+
+internal data class Status(val head: String, val body: String, val alarm: Boolean = false)
+
+/** What is going on, in one or two short sentences that hold only what is known. */
+internal fun statusOf(r: Resources, s: SimpleMode.State, running: Boolean): Status {
+    if (!running) return Status(r.getString(R.string.mk_status_off), r.getString(R.string.mk_status_off_about))
+    val road = s.road?.takeIf { s.vpnFor != VpnFor.NOTHING }
+    if (road != null && road.state == Road.State.DOWN) {
+        return Status(r.getString(R.string.mk_status_down, road.name),
+            r.getString(if (road.waits) R.string.mk_road_down_waits_long else R.string.mk_road_down_out_long), alarm = true)
+    }
+    val said = mutableListOf<String>()
+    val blocked = s.blockedToday
+    if (blocked != null && s.blocking != Blocking.OFF) said += r.getQuantityString(R.plurals.mk_status_blocked, blocked, blocked)
+    if (s.blocking == Blocking.OFF) said += r.getString(R.string.mk_status_not_blocking)
+    if (road != null) {
+        if (s.vpnFor == VpnFor.EVERYTHING) {
+            val out = (s.map.outside?.apps?.size ?: 0) + (s.map.outside?.sites?.size ?: 0)
+            said += if (out == 0) r.getString(R.string.mk_status_all, road.name) else r.getQuantityString(R.plurals.mk_status_all_except, out, road.name, out)
+        } else {
+            val n = road.apps.size
+            said += if (n == 0) r.getString(R.string.mk_status_chosen_none, road.name) else r.getQuantityString(R.plurals.mk_status_chosen, n, n, road.name)
+        }
+        if (road.state == Road.State.STARTING) said += r.getString(R.string.mk_status_connecting, road.name)
+    }
+    // with nothing blocked and no vpn there is nothing that protects
+    val head = if (s.blocking == Blocking.OFF && road == null) R.string.mk_status_plain else R.string.mk_status_on
+    return Status(r.getString(head), said.joinToString(" "))
+}
+
+@Composable
+private fun Extras(n: Int, act: SimpleActions) {
+    PlainCard(Modifier.testTag("extras"), act::openAdvanced) {
+        Text(androidx.compose.ui.res.pluralStringResource(R.plurals.mk_extras, n, n), style = MaterialTheme.typography.bodyLarge)
+        Quiet(stringResource(R.string.mk_extras_about))
+    }
+}
+
+@Composable
+private fun Choice(id: String, title: Int, now: String, open: String, onToggle: (String) -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val isOpen = open == id
+    val said = stringResource(if (isOpen) R.string.mk_is_open else R.string.mk_is_closed)
+    PlainCard {
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onToggle(id) }.semantics { stateDescription = said }.testTag("choice_$id"), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+                if (now.isNotEmpty()) Quiet(now)
+            }
+            Text(if (isOpen) "–" else "+", Modifier.padding(start = 12.dp), style = MaterialTheme.typography.titleLarge, color = themeColor(R.attr.primaryLightColorText))
+        }
+        AnimatedVisibility(isOpen) { Column(Modifier.padding(top = 8.dp), content = content) }
+    }
+}
+
+@Composable
+private fun blockingName(level: Blocking?): String = stringResource(
+    when (level) {
+        null -> R.string.mk_block_own
+        Blocking.OFF -> R.string.mk_block_off
+        Blocking.LIGHT -> R.string.mk_block_light
+        Blocking.BALANCED -> R.string.mk_block_balanced
+        Blocking.STRICT -> R.string.mk_block_strict
+    }
+)
+
+private fun blockingAbout(level: Blocking): Int = when (level) {
+    Blocking.OFF -> R.string.mk_block_off_about
+    Blocking.LIGHT -> R.string.mk_block_light_about
+    Blocking.BALANCED -> R.string.mk_block_balanced_about
+    Blocking.STRICT -> R.string.mk_block_strict_about
+}
+
+@Composable
+private fun vpnSummary(state: SimpleMode.State): String {
+    val name = state.road?.name.orEmpty()
+    return when {
+        state.map.vpns.isEmpty() -> stringResource(R.string.mk_vpn_none_yet)
+        state.vpnFor == VpnFor.NOTHING -> stringResource(R.string.mk_vpn_nothing)
+        state.vpnFor == VpnFor.EVERYTHING -> stringResource(R.string.mk_vpn_now_all, name)
+        else -> androidx.compose.ui.res.pluralStringResource(R.plurals.mk_vpn_now_chosen, state.road?.apps?.size ?: 0, state.road?.apps?.size ?: 0, name)
+    }
+}
+
+@Composable
+private fun ColumnScope.VpnChoice(state: SimpleMode.State, apps: List<RoadApp>, act: SimpleActions) {
+    var picking by rememberSaveable { mutableStateOf(false) }
+    if (state.map.vpns.isEmpty()) {
+        Quiet(stringResource(R.string.mk_vpn_about))
+        Button(act::addVpn, Modifier.padding(top = 8.dp).testTag("add_vpn")) { Text(stringResource(R.string.mk_add_vpn)) }
+        return
+    }
+    Answer("vpn_nothing", state.vpnFor == VpnFor.NOTHING, stringResource(R.string.mk_vpn_nothing)) { act.setVpnFor(VpnFor.NOTHING, null) }
+    Answer("vpn_all", state.vpnFor == VpnFor.EVERYTHING, stringResource(R.string.mk_vpn_all)) { act.setVpnFor(VpnFor.EVERYTHING, state.vpn) }
+    Answer("vpn_chosen", state.vpnFor == VpnFor.CHOSEN, stringResource(R.string.mk_vpn_chosen)) {
+        act.setVpnFor(VpnFor.CHOSEN, state.vpn)
+        if (state.road?.apps.isNullOrEmpty()) picking = true
+    }
+    if (state.vpnFor == VpnFor.CHOSEN) {
+        TextButton({ picking = true }, Modifier.testTag("pick_apps")) { Text(stringResource(R.string.mk_choose_apps)) }
+    }
+    if (state.map.vpns.size > 1 && state.vpnFor != VpnFor.NOTHING) {
+        Text(stringResource(R.string.mk_which_vpn), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall)
+        state.map.vpns.forEach { v ->
+            Answer("vpn_${v.id}", v.id == state.vpn, v.name, lead = { LineDot(v.id) }) { act.setVpnFor(state.vpnFor, v.id) }
+        }
+    }
+    TextButton(act::addVpn, Modifier.testTag("add_vpn")) { Text(stringResource(R.string.mk_manage_vpns)) }
+
+    val road = state.road
+    if (picking && road != null) {
+        AppPicker(stringResource(R.string.mk_add_apps_to, road.name), apps, road.apps.map { it.uid }.toSet(), { picking = false }) { ticked ->
+            val had = road.apps.map { it.uid }.toSet()
+            picking = false
+            sendChanges(had, ticked, road.id, act::moveApps)
+        }
+    }
+}
+
+@Composable
+private fun outsideSummary(state: SimpleMode.State): String {
+    val road = state.map.outside ?: return stringResource(R.string.mk_outside_none)
+    val names = road.apps.map { it.name } + road.sites
+    if (names.isEmpty()) return stringResource(R.string.mk_outside_none)
+    val more = names.size - 3
+    return names.take(3).joinToString(", ") + if (more > 0) " +$more" else ""
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ColumnScope.OutsideChoice(state: SimpleMode.State, apps: List<RoadApp>, suggestions: List<RoadApp>, act: SimpleActions) {
+    var picking by rememberSaveable { mutableStateOf(false) }
+    var naming by rememberSaveable { mutableStateOf(false) }
+    val road = state.map.outside
+    val had = road?.apps.orEmpty().map { it.uid }.toSet()
+    Quiet(stringResource(R.string.mk_outside_about))
+    val removes = stringResource(R.string.mk_remove)
+    FlowRow(Modifier.padding(top = 4.dp), Arrangement.spacedBy(8.dp)) {
+        road?.apps.orEmpty().forEach { a ->
+            InputChip(true, { act.moveApps(setOf(a.uid), null) }, { Text(a.name) }, Modifier.testTag("out_${a.uid}"), avatar = { AppIcon(a, 20.dp) },
+                trailingIcon = { Text("×", Modifier.semantics { stateDescription = removes }) })
+        }
+        road?.sites.orEmpty().forEach { s ->
+            InputChip(true, { act.moveSite(s, null) }, { Text(s) }, Modifier.testTag("out_$s"),
+                trailingIcon = { Text("×", Modifier.semantics { stateDescription = removes }) })
+        }
+    }
+    val offer = suggestions.filter { it.uid !in had }.take(4)
+    if (offer.isNotEmpty()) {
+        Text(stringResource(R.string.mk_suggestions), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            offer.forEach { a ->
+                SuggestionChip({ act.moveApps(setOf(a.uid), Roads.OUTSIDE) }, { Text(a.name) }, Modifier.testTag("offer_${a.uid}"), icon = { AppIcon(a, 20.dp) })
+            }
+        }
+    }
+    FlowRow {
+        TextButton({ picking = true }, Modifier.testTag("out_apps")) { Text(stringResource(R.string.mk_add_apps)) }
+        TextButton({ naming = true }, Modifier.testTag("out_site")) { Text(stringResource(R.string.mk_add_site)) }
+    }
+    if (picking) AppPicker(stringResource(R.string.mk_q_outside), apps, had, { picking = false }) { ticked ->
+        picking = false
+        sendChanges(had, ticked, Roads.OUTSIDE, act::moveApps)
+    }
+    if (naming) SiteDialog({ naming = false }) { act.moveSite(it, Roads.OUTSIDE) }
+}

@@ -48,6 +48,8 @@
         tools:targetApi="s" />
 
     <!-- required by Window#setHideOverlayWindows (API 31+) on some builds -->
+    <!-- start with strict blocking where the phone's own Advanced Protection is on -->
+    <uses-permission android:name="android.permission.QUERY_ADVANCED_PROTECTION_MODE" />
     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
 
     <!-- https://github.com/celzero/rethink-app/issues/786 set memtagMode to off -->

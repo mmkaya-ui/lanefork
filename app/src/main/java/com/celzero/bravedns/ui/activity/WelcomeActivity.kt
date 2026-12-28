@@ -37,6 +37,7 @@ import androidx.lifecycle.lifecycleScope
 import com.celzero.bravedns.R
 import com.celzero.bravedns.database.RefreshDatabase
 import com.celzero.bravedns.service.PersistentState
+import com.celzero.bravedns.service.SimpleMode
 import com.celzero.bravedns.ui.BaseActivity
 import com.celzero.bravedns.ui.HomeScreenActivity
 import com.celzero.bravedns.util.InstalledAppsPermission
@@ -547,6 +548,7 @@ class WelcomeActivity : BaseActivity() {
 
     @JvmOverloads
     internal fun launchHomeScreen(autoStartVpn: Boolean = false) {
+        if (persistentState.firstTimeLaunch && persistentState.homeStyle.isEmpty()) SimpleMode.startFresh(this)
         persistentState.firstTimeLaunch = false
         val homeIntent = buildHomeScreenIntent(
             packageName = this.packageName,

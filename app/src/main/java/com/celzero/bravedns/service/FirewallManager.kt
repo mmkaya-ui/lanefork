@@ -994,22 +994,25 @@ object FirewallManager : KoinComponent {
     }
 
     fun updateIsProxyExcluded(uid: Int, isProxyExcluded: Boolean) {
-        io {
-            withAppUpdateLock(uid) {
-                try {
-                    withContext(Dispatchers.IO) {
-                        db.updateProxyExcluded(uid, isProxyExcluded)
-                    }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Logger.w(LOG_TAG_FIREWALL, "updateIsProxyExcluded db failed for uid $uid", e)
-                    return@withAppUpdateLock
-                }
+        io { setProxyExcluded(uid, isProxyExcluded) }
+    }
 
-                updateSharedUidCacheField(uid) { appInfo ->
-                    appInfo.isProxyExcluded = isProxyExcluded
+    /** Like [updateIsProxyExcluded], but returns once the change holds. */
+    suspend fun setProxyExcluded(uid: Int, isProxyExcluded: Boolean) {
+        withAppUpdateLock(uid) {
+            try {
+                withContext(Dispatchers.IO) {
+                    db.updateProxyExcluded(uid, isProxyExcluded)
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.w(LOG_TAG_FIREWALL, "updateIsProxyExcluded db failed for uid $uid", e)
+                return@withAppUpdateLock
+            }
+
+            updateSharedUidCacheField(uid) { appInfo ->
+                appInfo.isProxyExcluded = isProxyExcluded
             }
         }
     }

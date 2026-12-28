@@ -1,0 +1,89 @@
+/*
+ * Copyright 2026 mmkaya-ui
+ * Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
+ * see LICENSE-ADDITIONS.md.
+ */
+package com.celzero.bravedns.ui.compose.simple
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.celzero.bravedns.R
+import com.celzero.bravedns.service.LeakTest
+import com.celzero.bravedns.service.LeakTest.Verdict
+import com.celzero.bravedns.service.Road
+import com.celzero.bravedns.ui.compose.lines.LineDot
+import com.celzero.bravedns.ui.compose.themeColor
+
+/** [roads]: those that will be tested. [locked]: Android itself also holds back what is outside a VPN. */
+@Composable
+fun LeakTestContent(state: LeakTest.State, roads: List<Road>, running: Boolean, locked: Boolean, onRun: () -> Unit, onAndroidSettings: () -> Unit) {
+    PlainScreen(R.string.mk_prove_title) {
+        Quiet(stringResource(R.string.mk_prove_about))
+        if (state is LeakTest.State.Done) Results(state.results)
+        when {
+            !running -> Quiet(stringResource(R.string.mk_prove_off))
+            roads.isEmpty() -> Quiet(stringResource(R.string.mk_prove_none))
+            state is LeakTest.State.Running -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CircularProgressIndicator(Modifier.size(24.dp))
+                Text(stringResource(R.string.mk_prove_running, state.name), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            }
+            else -> Button(onRun, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("prove_run")) {
+                Text(stringResource(if (state is LeakTest.State.Done) R.string.mk_prove_again else R.string.mk_prove_run))
+            }
+        }
+        PlainCard {
+            Text(stringResource(R.string.mk_prove_limits), style = MaterialTheme.typography.titleSmall)
+            Quiet(stringResource(if (locked) R.string.mk_prove_limits_locked else R.string.mk_prove_limits_open))
+            if (!locked) TextButton(onAndroidSettings, Modifier.testTag("prove_android")) { Text(stringResource(R.string.mk_prove_android)) }
+        }
+    }
+}
+
+@Composable
+private fun Results(results: List<LeakTest.Result>) {
+    val passed = results.count { it.passed }
+    Text(
+        if (passed == results.size) pluralStringResource(R.plurals.mk_prove_all, passed, passed) else stringResource(R.string.mk_prove_some, passed, results.size),
+        Modifier.testTag("prove_result").semantics { liveRegion = LiveRegionMode.Polite },
+        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
+        color = themeColor(if (passed == results.size) R.attr.chipTextPositive else R.attr.accentBad)
+    )
+    results.forEach { r ->
+        PlainCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LineDot(r.road.id)
+                Text(r.road.name, style = MaterialTheme.typography.titleMedium)
+            }
+            Quiet(stringResource(when {
+                !r.silent -> R.string.mk_prove_answered
+                r.worked -> R.string.mk_prove_silent
+                else -> R.string.mk_prove_unclear
+            }))
+            Verdict.entries.forEach { v ->
+                val names = r.checks.filter { it.verdict == v }.map { it.name }
+                if (names.isEmpty()) return@forEach
+                Text(stringResource(titleOf(v)), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall,
+                    color = themeColor(if (v == Verdict.LEAKS) R.attr.accentBad else R.attr.primaryTextColor))
+                Quiet(names.joinToString(", "))
+            }
+        }
+    }
+}
+
+private fun titleOf(v: Verdict): Int = when (v) {
+    Verdict.WAITS -> R.string.mk_verdict_waits
+    Verdict.LET_OUT -> R.string.mk_verdict_let_out
+    Verdict.OTHER_VPN -> R.string.mk_verdict_other
+    Verdict.LEAKS -> R.string.mk_verdict_leaks
+}

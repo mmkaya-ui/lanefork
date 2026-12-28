@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
 Copyright 2026 RethinkDNS and its authors
 
@@ -54,6 +55,7 @@ object QuickSettingsTileHelper {
                 context,
                 ComponentName(context, BraveTileService::class.java)
             )
+            VpnTileService.ALL.forEach { TileService.requestListeningState(context, ComponentName(context, it)) }
         } catch (e: Exception) {
             Logger.w(Logger.LOG_TAG_VPN, "Tile: err in requesting listening state", e)
         }

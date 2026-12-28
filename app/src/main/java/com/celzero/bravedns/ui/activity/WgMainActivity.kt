@@ -97,6 +97,13 @@ class WgMainActivity :
                     DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download"))
         }) { importFile(it) }
 
+    // a file that was shared with the app, see ShareActivity
+    private fun importShared() {
+        val shared = intent?.data ?: return
+        intent.data = null
+        importFile(shared)
+    }
+
     private fun importFile(data: Uri?) {
             if (data == null) return
             val contentResolver = contentResolver ?: return
@@ -227,6 +234,7 @@ class WgMainActivity :
         observeConfig()
         observeDnsName()
         setupClickListeners()
+        importShared()
     }
 
     private fun setAdapter() {

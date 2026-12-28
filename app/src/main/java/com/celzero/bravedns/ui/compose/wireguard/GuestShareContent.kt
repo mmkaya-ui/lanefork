@@ -104,7 +104,7 @@ private fun Sharing(s: GuestShare.Session, onStop: () -> Unit) {
     OutlinedButton(onStop, Modifier.fillMaxWidth().testTag("guest_stop")) { Text(stringResource(R.string.guest_stop)) }
 }
 
-private fun qrCode(text: String): Bitmap? =
+internal fun qrCode(text: String): Bitmap? =
     try {
         val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, QR_PX, QR_PX, mapOf(EncodeHintType.CHARACTER_SET to "UTF-8", EncodeHintType.MARGIN to 2))
         val px = IntArray(QR_PX * QR_PX) { if (m.get(it % QR_PX, it / QR_PX)) android.graphics.Color.BLACK else android.graphics.Color.WHITE }

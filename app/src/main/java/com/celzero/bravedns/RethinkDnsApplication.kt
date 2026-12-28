@@ -85,6 +85,7 @@ class RethinkDnsApplication : Application(), Configuration.Provider {
         get<WorkScheduler>().schedulePurgeConnectionsLog()
         get<WorkScheduler>().schedulePurgeConsoleLogs()
         get<WorkScheduler>().scheduleBlocklistJob()
+        com.celzero.bravedns.service.WeeklyNote.schedule(this)
         removeOldFiles()
     }
 

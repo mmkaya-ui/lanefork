@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -2356,7 +2357,7 @@ class WireguardManagerTest : KoinTest {
         }
 
     @Test
-    fun `option A - not-equal only SSID rule stays eligible on mobile and ethernet and fails closed when wifi SSID unknown`() = runBlocking {
+    fun `option A - not-equal only SSID rule stays eligible on mobile, ethernet and wifi of unknown name`() = runBlocking {
         val ssidsJson = """[{"name":"HomeWiFi","type":"notequal_exact"}]"""
         val cfg = createMockWgConfigFilesImmutable(
             id = 7, isActive = true, isCatchAll = true,
@@ -2388,7 +2389,7 @@ class WireguardManagerTest : KoinTest {
                 100, "1.1.1.1", 80, "", usesMobileNw = false, ssid = "", default = "",
                 isWifiActive = true, hasActiveNetwork = true
             )
-            assertFalse("NOT_EQUAL-only on Wi-Fi without SSID must fail closed", unknownWifiIds.contains("${ID_WG_BASE}7"))
+            assertTrue("a Wi-Fi of unknown name is not a trusted one", unknownWifiIds.contains("${ID_WG_BASE}7"))
 
             val homeWifiIds = WireguardManager.getAllPossibleConfigIdsForApp(
                 100, "1.1.1.1", 80, "", usesMobileNw = false, ssid = "HomeWiFi", default = "",

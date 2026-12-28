@@ -76,6 +76,7 @@ import com.celzero.bravedns.util.Utilities.showToastUiCentered
 import com.celzero.bravedns.util.handleFrostEffectIfNeeded
 import com.celzero.bravedns.ui.compose.RethinkTheme
 import com.celzero.bravedns.ui.compose.chrome.HomeChromeLayout
+import com.celzero.bravedns.ui.compose.simple.isSimpleView
 import com.celzero.bravedns.ui.compose.chrome.HomeChromeDialog
 import com.celzero.bravedns.ui.compose.chrome.HomeChromeDialogContent
 import com.celzero.bravedns.ui.compose.home.HomeTourAnchors
@@ -145,6 +146,8 @@ class HomeScreenActivity : BaseActivity() {
                         bottomInsets = if (isAtleastO_MR1()) {
                             WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
                         } else WindowInsets(0, 0, 0, 0),
+                        // the simple view has no other places to go, but a notification can lead to one
+                        showNavigation = !isSimpleView() || selectedNavigationItem != R.id.homeScreenFragment,
                     ) {
                         ActivityFragmentContainer(
                             fragmentManager = supportFragmentManager,
@@ -317,6 +320,7 @@ class HomeScreenActivity : BaseActivity() {
             Logger.i(LOG_TAG_UI, "Restart from restore, so refreshing app database...")
             com.celzero.bravedns.service.Blocklists.afterRestore()
             io {
+                com.celzero.bravedns.service.TimedRules.afterRestore()
                 // post-restore DB work must run here (fresh Room connections, post
                 // process restart): the restore worker's close()/reopen() cycle
                 // permanently poisons the previous process' RoomDatabase instances

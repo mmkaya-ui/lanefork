@@ -96,6 +96,14 @@ class DnsLogRepository(private val dnsLogDAO: DnsLogDAO) {
         return dnsLogDAO.getAllRecentlyBlockedDnsApps(sinceTime)
     }
 
+    suspend fun countBlockedDnsSince(since: Long): Int = dnsLogDAO.countBlockedDnsSince(since)
+
+    suspend fun oldestTime(): Long? = dnsLogDAO.oldestTime()
+
+    suspend fun namesOf(uid: Int, start: Long, end: Long, limit: Int): List<String> = dnsLogDAO.namesOf(uid, start, end, limit)
+
+    suspend fun getBlockedDnsLogsSince(since: Long): List<DnsLog> = dnsLogDAO.getBlockedDnsLogsSince(since)
+
     suspend fun getAllRecentlyBlockedDnsDomains(sinceTime: Long): List<BlockedDnsDomainResult> {
         return dnsLogDAO.getAllRecentlyBlockedDnsDomains(sinceTime)
     }

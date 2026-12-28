@@ -137,6 +137,12 @@ import com.celzero.bravedns.util.Utilities.isOtherVpnHasAlwaysOn
 import com.celzero.bravedns.util.Utilities.isPrivateDnsActive
 import com.celzero.bravedns.util.Utilities.showToastUiCentered
 import com.celzero.firestack.backend.Backend
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.celzero.bravedns.ui.compose.simple.AdvancedHomeTop
+import com.celzero.bravedns.ui.compose.simple.SimpleHome
+import com.celzero.bravedns.ui.compose.simple.isSimpleView
 import com.facebook.shimmer.Shimmer
 import com.celzero.bravedns.ui.compose.chrome.ComposeSnackbarPresenter
 import com.waseemsabir.betterypermissionhelper.BatteryPermissionHelper
@@ -163,7 +169,12 @@ class HomeScreenFragment : Fragment() {
         b = HomePresentation(requireContext())
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent { RethinkTheme { HomeContent(b) } }
+            setContent {
+                RethinkTheme {
+                    if (isSimpleView()) SimpleHome(running, ::handleMainScreenBtnClickEvent)
+                    else HomeContent(b) { AdvancedHomeTop() }
+                }
+            }
         }
     }
 
@@ -175,7 +186,13 @@ class HomeScreenFragment : Fragment() {
     private val connectionTrackerRepository by inject<ConnectionTrackerRepository>()
     private val dnsLogRepository by inject<DnsLogRepository>()
 
+    // what the simple view shows
+    private var running by mutableStateOf(false)
     private var isVpnActivated: Boolean = false
+        set(value) {
+            field = value
+            running = value
+        }
 
     // Active-state presentation captured once per view (in px / drawable)
     // before any state-dependent styling runs, so low-emphasis inactive

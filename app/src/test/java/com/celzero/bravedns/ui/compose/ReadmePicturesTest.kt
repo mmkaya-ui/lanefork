@@ -7,6 +7,7 @@ package com.celzero.bravedns.ui.compose
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,12 +28,28 @@ import com.celzero.bravedns.service.BlocklistCatalog
 import com.celzero.bravedns.service.Blocklists
 import com.celzero.bravedns.service.GuestShare
 import com.celzero.bravedns.service.HomeDns
+import com.celzero.bravedns.service.LeakTest
+import com.celzero.bravedns.service.PlainWords
+import com.celzero.bravedns.service.Road
+import com.celzero.bravedns.service.RoadApp
+import com.celzero.bravedns.service.RoadMap
+import com.celzero.bravedns.service.Roads
+import com.celzero.bravedns.service.SimpleMode
+import com.celzero.bravedns.service.TimedRules
+import com.celzero.bravedns.service.WhyBlocked
+import com.celzero.bravedns.service.WhyBlocked.Cause
 import com.celzero.bravedns.ui.compose.dns.BlocklistActions
 import com.celzero.bravedns.ui.compose.dns.BlocklistsContent
 import com.celzero.bravedns.ui.compose.dns.HomeDnsContent
 import com.celzero.bravedns.ui.compose.dns.HomeDnsTest
+import com.celzero.bravedns.ui.compose.lines.RouteMapContent
 import com.celzero.bravedns.ui.compose.rules.AddressRoutePicker
 import com.celzero.bravedns.ui.compose.rules.RouteTunnel
+import com.celzero.bravedns.ui.compose.simple.LeakTestContent
+import com.celzero.bravedns.ui.compose.simple.MoreContent
+import com.celzero.bravedns.ui.compose.simple.SimpleHomeContent
+import com.celzero.bravedns.ui.compose.simple.WhyContent
+import com.celzero.bravedns.ui.compose.simple.WhyState
 import com.celzero.bravedns.ui.compose.wireguard.GuestShareContent
 import com.celzero.bravedns.util.Themes
 import io.mockk.mockk
@@ -40,6 +57,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -51,11 +69,35 @@ import java.io.File
 class ReadmePicturesTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
+    private val chat = RoadApp(10101, "org.example.chat", "Chat")
+    private val tv = RoadApp(10102, "org.example.tv", "TV")
+    private val bank = RoadApp(10103, "org.example.bank", "My Bank")
+    private val mail = RoadApp(10104, "org.example.mail", "Mail")
+    private val sweden = Road("wg1", "Sweden", Road.State.RUNS, takesRest = true, waits = true, apps = listOf(tv), sites = listOf("example.com"))
+    private val house = Road("wg2", "Home (Flint 2)", Road.State.RUNS, waits = true, apps = listOf(chat), sites = listOf("nas.example.net"))
+    private val outside = Road(Roads.OUTSIDE, "", Road.State.RUNS, apps = listOf(bank))
+    private val map = RoadMap(true, listOf(sweden, house, outside))
+
+    // no real app is installed here, so each gets a coloured letter
+    private fun icons() = listOf(chat to 0xFF2E7D32, tv to 0xFFC62828, bank to 0xFF1565C0, mail to 0xFFEF6C00).forEach { (app, color) ->
+        val b = Bitmap.createBitmap(144, 144, Bitmap.Config.ARGB_8888)
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.color = color.toInt(); textSize = 84f; textAlign = android.graphics.Paint.Align.CENTER }
+        android.graphics.Canvas(b).apply {
+            drawRoundRect(0f, 0f, 144f, 144f, 40f, 40f, paint)
+            drawText(app.name.take(1), 72f, 102f, paint.apply { this.color = android.graphics.Color.WHITE })
+        }
+        shadowOf(compose.activity.packageManager).setApplicationIcon(app.packageName, BitmapDrawable(compose.activity.resources, b))
+    }
+
     private fun picture(name: String, before: () -> Unit = {}, content: @Composable () -> Unit) {
+        icons()
         compose.activity.setTheme(Themes.getTheme(Themes.DARK.id))
         compose.setContent {
             RethinkTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() } }
         }
+        compose.waitForIdle()
+        // icons are loaded on another thread
+        Thread.sleep(500)
         compose.waitForIdle()
         before()
         val dir = File("build/reports/screens").apply { mkdirs() }
@@ -97,5 +139,41 @@ class ReadmePicturesTest {
     fun share() = picture("share") {
         val session = GuestShare.Session("wg1", "Provider, Sweden", "AndroidShare_4821", "k7wq2mzp", "192.168.49.1", 41234, 41235, "abc234", "k7wq2mzpxy34")
         GuestShareContent(GuestShare.State.On(session), emptyList(), {}, {})
+    }
+
+    @Test
+    fun simple() = picture("simple") {
+        val state = SimpleMode.State(map, SimpleMode.Blocking.BALANCED, SimpleMode.VpnFor.EVERYTHING, "wg1", true, false, 412, 0)
+        SimpleHomeContent(state, true, listOf(chat, tv, bank, mail), emptyList(), "192.168.8.1", mockk(relaxed = true))
+    }
+
+    @Test
+    fun lines() = picture("lines") { RouteMapContent(map, listOf(chat, tv, bank, mail), mockk(relaxed = true)) }
+
+    @Test
+    fun why() = picture("why") {
+        fun item(target: String, cause: Cause, detail: String, times: Int) = WhyBlocked.Item(target, true, cause, detail, times, NOW)
+        val state = WhyState(loading = false, apps = listOf(WhyBlocked.AppItems(tv.uid, tv.packageName, tv.name, listOf(
+            item("events.appsflyer.com", Cause.LIST, "HaGeZi Pro:privacy", 12), item("video.example.com", Cause.VPN, "Rule #17", 3)))),
+            timed = listOf(TimedRules.Timed("shop.example.com", chat.uid, NOW + 41 * 60_000L, null)))
+        WhyContent(state, NOW, mockk(relaxed = true))
+    }
+
+    @Test
+    fun leaks() = picture("leaks") {
+        fun ok(name: String, isSite: Boolean = false) = LeakTest.Check(name, isSite, LeakTest.Verdict.WAITS)
+        LeakTestContent(LeakTest.State.Done(listOf(
+            LeakTest.Result(sweden, true, true, listOf(ok("TV"), ok("example.com", true))),
+            LeakTest.Result(house, true, true, listOf(ok("Chat"), ok("nas.example.net", true))))), map.vpns, true, true, {}, {})
+    }
+
+    @Test
+    fun words() = picture("words") {
+        val said = PlainWords.read("TV through Sweden, my bank never", listOf(chat, tv, bank, mail), map)
+        MoreContent(said, false, map, true, {}, {}, {}, {})
+    }
+
+    private companion object {
+        const val NOW = 1_800_000_000_000L
     }
 }

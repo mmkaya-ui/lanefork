@@ -980,7 +980,7 @@ class GoVpnAdapterTest : KoinTest {
             )
             verify(exactly = 1) { wgProxy.pause() }
 
-            // Wi-Fi with unknown SSID -> fail closed (pauses)
+            // Wi-Fi with unknown SSID is not the excluded one, so it is not paused again
             adapter.pauseAndResumeProxies(
                 wgConfigs = listOf(wgCfg),
                 isMobileActive = false,
@@ -988,7 +988,7 @@ class GoVpnAdapterTest : KoinTest {
                 ssid = "",
                 hasActiveNetwork = true
             )
-            verify(exactly = 2) { wgProxy.pause() }
+            verify(exactly = 1) { wgProxy.pause() }
         }
 
 

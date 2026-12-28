@@ -714,6 +714,7 @@ class WgConfigDetailActivity : BaseActivity() {
         if (!isRestoredFromState) {
             b.configNameText.setText(config.getName(), TextView.BufferType.NORMAL)
         }
+        b.line = configId.toString()
         b.configIdText.text =
             getString(R.string.single_argument_parenthesis, config.getId().toString())
 

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.chrome
 
@@ -9,8 +10,10 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -41,6 +44,7 @@ internal fun HomeChromeLayout(
     onSelect: (Int) -> Unit,
     bottomInsets: WindowInsets,
     modifier: Modifier = Modifier,
+    showNavigation: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     Column(modifier.fillMaxSize().background(themeColor(R.attr.background))) {
@@ -49,7 +53,8 @@ internal fun HomeChromeLayout(
             .consumeWindowInsets(bottomInsets)) {
             CompositionLocalProvider(LocalHomeNavigationReserved provides true) { content() }
         }
-        HomeBottomNavigation(selectedItem, anchors, windowInsets = bottomInsets, onSelect = onSelect)
+        if (showNavigation) HomeBottomNavigation(selectedItem, anchors, windowInsets = bottomInsets, onSelect = onSelect)
+        else Spacer(Modifier.windowInsetsBottomHeight(bottomInsets))
     }
 }
 
