@@ -60,7 +60,7 @@ the phone: what the full list would have blocked is added.
 Lists update by themselves, weekly unless you change it, only while charging on Wi-Fi, and only if they changed.
 The makers and their licences are shown under the lists: HaGeZi, OISD, Steven Black, 1Hosts, AdGuard, NoCoin.
 
-For routers there is a separate set, see [scripts/router-lists](scripts/router-lists).
+For routers there is a separate set: [optimized-blocklist](https://github.com/mmkaya-ui/optimized-blocklist).
 
 ### Easier
 

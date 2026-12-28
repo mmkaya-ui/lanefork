@@ -35,7 +35,8 @@ This licence takes away no right that others have given you:
 - The code of [Rethink DNS + Firewall + VPN](https://github.com/celzero/rethink-app) stays under the
   [Apache License 2.0](LICENSE). You can get it, without the additions, from its makers.
 - The network engine in `engine/`, with the changes made to it here, is under the Mozilla Public License 2.0.
-- `scripts/router-lists/` is under the GNU General Public License 3.0, see the notice in that folder.
+- The [lists for routers](https://github.com/mmkaya-ui/optimized-blocklist) are a separate project under the GNU General
+  Public License 3.0.
 - Libraries and blocklists stay under the licences of their makers.
 
 ## No warranty
