@@ -396,7 +396,7 @@
     <string name="vpn_profile_error">Nepavyko paleisti VPN profilio.</string>
     <string name="about_version_install_source" translatable="false">v%1$s (%2$s)</string>
     <string name="cd_dns_proxy_mode_internal">Vidinis</string>
-    <string name="about_github_link" translatable="false">https://github.com/celzero/rethink-app</string>
+    <string name="about_github_link" translatable="false">https://github.com/mmkaya-ui/lanefork</string>
     <string name="error_loading_log_file">Klaida įkeliant žurnalo failą</string>
     <string name="contributors_dialog_title">Autoriai</string>
     <string name="collecting_logs_progress_text">Užfiksuojama…</string>

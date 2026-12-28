@@ -200,7 +200,7 @@
     <string name="about_settings_app_info">App Info</string>
     <string name="about_settings_vpn_profile">VPN-profiel</string>
     <string name="about_settings_notification">Meldingsinstellingen</string>
-    <string name="about_github_link" translatable="false">https://github.com/celzero/rethink-app</string>
+    <string name="about_github_link" translatable="false">https://github.com/mmkaya-ui/lanefork</string>
     <string name="about_version_install_source" translatable="false">%1$s (%2$s)</string>
     <string name="notification_screen_error">Kan App Notificatie scherm niet starten.</string>
     <string name="app_info_error">Kon App info niet starten.</string>

@@ -299,7 +299,7 @@
     <string name="about_app_contributors">Autori</string>
     <string name="about_dialog_positive_button">Capito</string>
     <string name="about_mail_bugreport_share_title">Seleziona un servizio di posta</string>
-    <string name="about_github_link" translatable="false">https://github.com/celzero/rethink-app</string>
+    <string name="about_github_link" translatable="false">https://github.com/mmkaya-ui/lanefork</string>
     <string name="about_version_install_source" translatable="false">v%1$s (%2$s)</string>
     <string name="app_info_error">Impossibile aprire le informazioni sull\'app.</string>
     <string name="vpn_profile_error">Impossibile avviare il profilo VPN.</string>

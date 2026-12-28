@@ -504,7 +504,7 @@
     <string name="about_title_desc">Detectar y bloquear las amenazas a la seguridad de la red</string>
     <string name="slide_2_title">Bienvenido</string>
     <string name="about_version_install_source" translatable="false">v%1$s (%2$s)</string>
-    <string name="about_github_link" translatable="false">https://github.com/celzero/rethink-app</string>
+    <string name="about_github_link" translatable="false">https://github.com/mmkaya-ui/lanefork</string>
     <string name="firewall_mode_notification_title">¡Protegido! Conectado al Cortafuegos.</string>
     <string name="status_protected" description="This is a large message in a reassuring color.  It indicates that DNS queries can't be surveilled or modified in transit.">protegido</string>
     <string name="status_protected_with_tor">protegido con tor</string>

@@ -124,7 +124,7 @@
     <string name="bl_hz_doh">Other encrypted DNS, VPN and proxy services. May block a VPN you use.</string>
     <string name="bl_hz_nosafe">Search engines that cannot filter adult results.</string>
     <string name="about_multi_tagline">Many VPNs at once, your rules, no servers of ours</string>
-    <string name="about_multi_intro">An independent app built on Rethink. It has no account, no ads, nothing to buy and no server of its own. It connects only to the DNS server, the VPNs and the blocklists that you pick.</string>
+    <string name="about_multi_intro">An independent app built on Rethink. It has no account, no ads, nothing to buy and no server of its own. It connects to the DNS server, the VPNs and the blocklists that you pick, and to the few services that the privacy policy names.</string>
     <string name="about_privacy">Privacy policy</string>
     <string name="about_privacy_link" translatable="false">https://github.com/mmkaya-ui/lanefork/blob/main/PRIVACY.md</string>
     <string name="about_multi_credits">Based on Rethink DNS + Firewall by Celzero (Apache 2.0) and its engine Firestack (MPL 2.0). Thank you to everyone who made them. Source code and all licences: github.com/mmkaya-ui/lanefork</string>

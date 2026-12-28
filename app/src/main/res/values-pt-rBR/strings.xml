@@ -20,7 +20,7 @@
     <string name="settings_notification_dialog_option_2">\nDNS / DNS + Firewall\nMostrar dois botões para alternar rapidamente entre o modo DNS para economia de bateria e modo normal DNS + Firewall.</string>
     <string name="about_version_install_source" translatable="false">v%1$s (%2$s)</string>
     <string name="about_app_contributors">Autores</string>
-    <string name="about_github_link" translatable="false">https://github.com/celzero/rethink-app</string>
+    <string name="about_github_link" translatable="false">https://github.com/mmkaya-ui/lanefork</string>
     <string name="app_info_error">Não foi possível iniciar as informações do aplicativo.</string>
     <string name="vpn_profile_error">Não foi possível iniciar o perfil VPN.</string>
     <string name="cd_dns_proxy_mode_external">Externo</string>

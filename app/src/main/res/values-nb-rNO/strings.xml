@@ -116,7 +116,7 @@
     <string name="about_settings_notification">Merknadsinnstillinger</string>
     <string name="about_app_contributors">Utviklere</string>
     <string name="about_mail_bugreport_share_title">Velg e-posttilbyder</string>
-    <string name="about_github_link" translatable="false">https://github.com/celzero/rethink-app</string>
+    <string name="about_github_link" translatable="false">https://github.com/mmkaya-ui/lanefork</string>
     <string name="about_version_install_source" translatable="false">v%1$s (%2$s)</string>
     <string name="download_update_dialog_failure_title">Noe gikk galt.</string>
     <string name="univ_ip_delete_dialog_positive">Slett alle</string>

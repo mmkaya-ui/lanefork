@@ -435,7 +435,7 @@
     <string name="about_settings_notification">Benachrichtigungseinstellungen</string>
     <string name="about_app_contributors">Autor:innen</string>
     <string name="about_mail_bugreport_share_title">E-Mail-Anbieter auswählen</string>
-    <string name="about_github_link" translatable="false">https://github.com/celzero/rethink-app</string>
+    <string name="about_github_link" translatable="false">https://github.com/mmkaya-ui/lanefork</string>
     <string name="about_version_install_source" translatable="false">v%1$s (%2$s)</string>
     <string name="app_info_error">App-Info konnte nicht gestartet werden.</string>
     <string name="vpn_profile_error">VPN-Profil konnte nicht gestartet werden.</string>

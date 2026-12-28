@@ -321,7 +321,7 @@
     <string name="hsf_vpn_prepare_failure">হয় VPN অনুমতি অনুপস্থিত, অথবা অন্য একটি অ্যাপ সবসময়-চালু VPN মোডে আছে।</string>
     <string name="about_settings_vpn_profile">ভিপিএন প্রোফাইল</string>
     <string name="hsf_proxy_chip_removed_toast">প্রক্সি সরানো হয়েছে</string>
-    <string name="about_github_link" translatable="false">https://github.com/celzero/rethink-app</string>
+    <string name="about_github_link" translatable="false">https://github.com/mmkaya-ui/lanefork</string>
     <string name="ctbs_app_other_apps">%1$s + %2$s অন্যান্য অ্যাপ(গুলি)</string>
     <string name="ctbs_block_other_apps">%1$s-এর জন্য প্রযোজ্য নিয়মগুলি %2$s অন্যান্য অ্যাপের জন্যও প্রযোজ্য হবে</string>
     <string name="dns_log_dialog_positive">লগ মুছুন</string>

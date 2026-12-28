@@ -852,7 +852,7 @@
     <string name="about_app_contributors" translatable="true">Authors</string>
     <string name="about_dialog_positive_button" translatable="true">Let\'s Go</string>
     <string name="about_mail_bugreport_share_title" translatable="true">Select email provider</string>
-    <string name="about_github_link" translatable="false">https://github.com/celzero/rethink-app</string>
+    <string name="about_github_link" translatable="false">https://github.com/mmkaya-ui/lanefork</string>
     <string name="about_license_link" translatable="false">https://opensource.org/license/apache-2-0</string>
     <string name="about_version_install_source" translatable="false">%1$s (%2$s)</string>
 

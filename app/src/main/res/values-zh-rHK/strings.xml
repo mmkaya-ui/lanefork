@@ -241,7 +241,7 @@
     <string name="about_app_contributors">作者</string>
     <string name="about_dialog_positive_button">一齊出發</string>
     <string name="about_mail_bugreport_share_title">揀電郵供應商</string>
-    <string name="about_github_link" translatable="false">https://github.com/celzero/rethink-app</string>
+    <string name="about_github_link" translatable="false">https://github.com/mmkaya-ui/lanefork</string>
     <string name="about_version_install_source" translatable="false">v%1$s (%2$s)</string>
     <string name="app_info_error">打開唔到 app 資訊。</string>
     <string name="vpn_profile_error">打開唔到 VPN 配置。</string>

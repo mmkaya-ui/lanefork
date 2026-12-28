@@ -124,7 +124,7 @@
     <string name="bl_hz_doh">Diğer şifreli DNS, VPN ve vekil hizmetleri. Kullandığınız bir VPN\'i engelleyebilir.</string>
     <string name="bl_hz_nosafe">Yetişkin sonuçlarını süzemeyen arama motorları.</string>
     <string name="about_multi_tagline">Aynı anda birçok VPN, sizin kurallarınız, bize ait sunucu yok</string>
-    <string name="about_multi_intro">Rethink üzerine kurulu bağımsız bir uygulama. Hesap, reklam, satın alınacak bir şey ve kendi sunucusu yoktur. Yalnızca seçtiğiniz DNS sunucusuna, VPN\'lere ve engelleme listelerine bağlanır.</string>
+    <string name="about_multi_intro">Rethink üzerine kurulu bağımsız bir uygulama. Hesap, reklam, satın alınacak bir şey ve kendi sunucusu yoktur. Seçtiğiniz DNS sunucusuna, VPN\'lere ve engelleme listelerine, bir de gizlilik politikasında adı geçen birkaç hizmete bağlanır.</string>
     <string name="about_privacy">Gizlilik politikası</string>
     <string name="about_multi_credits">Celzero\'nun Rethink DNS + Firewall uygulamasına (Apache 2.0) ve motoru Firestack\'e (MPL 2.0) dayanır. Hazırlayan herkese teşekkürler. Kaynak kod ve bütün lisanslar: github.com/mmkaya-ui/lanefork</string>
     <string name="nav_vpns">VPN\'ler</string>
