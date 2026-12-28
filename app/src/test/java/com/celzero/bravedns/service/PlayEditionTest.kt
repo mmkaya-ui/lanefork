@@ -79,6 +79,25 @@ class PlayEditionTest {
     }
 
     @Test
+    fun `only the whole app has rules by the name of a Wi-Fi and may ask for the location`() {
+        val whole = BuildConfig.WIFI_NAMES
+        assertEquals(BuildConfig.AD_BLOCKING, whole)
+        val asked = context.packageManager.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_PERMISSIONS).requestedPermissions!!.toList()
+        assertEquals(whole, android.Manifest.permission.ACCESS_BACKGROUND_LOCATION in asked)
+        assertEquals(whole, com.celzero.bravedns.ui.compose.simple.Place.PLACES in com.celzero.bravedns.ui.compose.simple.Place.FEATURED)
+        val home = HomeDns.read(HomeDns.write(HomeDns.Settings(true, "192.168.8.1:53", listOf("Home"))))
+        assertEquals(if (whole) listOf("Home") else emptyList<String>(), home.wifiNames)
+        assertTrue(home.enabled)
+    }
+
+    @Test
+    fun `a backup with rules by the name of a Wi-Fi leaves the VPN on everywhere on Google Play`() {
+        withDb { it.execSQL("INSERT INTO WgConfigFiles(id, name, configPath, serverResponse, isActive, isDeletable, isCatchAll, oneWireGuard, useOnlyOnMetered, ssidEnabled, ssids, modifiedTs) " +
+            "VALUES(5, 'x', '', '', 1, 1, 1, 0, 0, 1, 'Home', 0)") }
+        withDb { assertEquals(listOf(if (BuildConfig.WIFI_NAMES) "1" else "0"), names(it, "ssidEnabled", "WgConfigFiles WHERE id = 5")) }
+    }
+
+    @Test
     fun `the words of the Google Play edition promise no ad blocking`() {
         assumeFalse("only on Google Play", BuildConfig.AD_BLOCKING)
         // every language the app has: a text that is not in it falls back to English

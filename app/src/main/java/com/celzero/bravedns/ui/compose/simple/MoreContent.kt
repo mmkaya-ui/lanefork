@@ -21,6 +21,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.R
 import com.celzero.bravedns.service.Places
 import com.celzero.bravedns.service.PlainWords
@@ -53,9 +54,12 @@ enum class Place(@StringRes val title: Int, @StringRes val words: Int) {
     LOGS(R.string.mk_find_logs, R.string.mk_find_logs_w),
     LOOK(R.string.mk_find_look, R.string.mk_find_look_w);
 
+    /** Trusted places are told apart by the names of their Wi-Fi. */
+    val offered: Boolean get() = this != PLACES || BuildConfig.WIFI_NAMES
+
     companion object {
         /** What the screen lists before anyone types. */
-        val FEATURED = listOf(LEAKS, UPDATES, PLACES, PACKS)
+        val FEATURED = listOf(LEAKS, UPDATES, PLACES, PACKS).filter { it.offered }
     }
 }
 
@@ -65,7 +69,7 @@ internal fun find(query: String, wordsOf: (Place) -> String): List<Place> {
     if (asked.isEmpty()) return emptyList()
     return Place.entries.filter { p ->
         val words = wordsOf(p).lowercase().split(Regex("[\\s,]+"))
-        asked.all { a -> words.any { it.startsWith(a) } }
+        p.offered && asked.all { a -> words.any { it.startsWith(a) } }
     }
 }
 

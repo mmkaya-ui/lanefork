@@ -48,7 +48,7 @@ class HomeDnsTest {
     @Test
     fun `settings survive saving and nonsense turns it off`() {
         val s = home.copy(wifiNames = listOf("Home, sweet", "Attic"), strict = true)
-        assertEquals(s, HomeDns.read(HomeDns.write(s)))
+        assertEquals(if (com.celzero.bravedns.BuildConfig.WIFI_NAMES) s else s.copy(wifiNames = emptyList()), HomeDns.read(HomeDns.write(s)))
         assertFalse(HomeDns.read(HomeDns.write(s.copy(server = "nowhere"))).enabled)
         assertFalse(HomeDns.read("{oops").enabled)
         assertFalse(HomeDns.read("").enabled)

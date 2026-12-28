@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.help.HelpIcon
 
@@ -99,16 +100,18 @@ import com.celzero.bravedns.ui.compose.help.HelpIcon
                     WgText(b.msWgHeaderTv)
                     if (b.msWgTaskerManagedTv.isVisible) WgText(b.msWgTaskerManagedTv, Modifier.padding(top = 4.dp))
                     WgSetting("use_mobile_check", b.useMobileRl, b.useMobileTitleTv, stringResource(R.string.wg_setting_use_on_mobile_desc), b.useMobileCheck)
-                    WgSetting("ssid_check", b.ssidFilterRl, b.ssidTitleTv, b.ssidDescTv.text.toString(), b.ssidCheck)
-                    if (b.ssidEditGroup.isVisible) Row {
-                        WgField(b.ssidEditText, stringResource(R.string.lbl_ssid), Modifier.weight(1f), fieldStyle = OriginalFieldStyle.WgInlineSsid)
-                        WgIcon(b.ssidOkBtn, stringResource(R.string.lbl_save))
+                    if (BuildConfig.WIFI_NAMES) {
+                        WgSetting("ssid_check", b.ssidFilterRl, b.ssidTitleTv, b.ssidDescTv.text.toString(), b.ssidCheck)
+                        if (b.ssidEditGroup.isVisible) Row {
+                            WgField(b.ssidEditText, stringResource(R.string.lbl_ssid), Modifier.weight(1f), fieldStyle = OriginalFieldStyle.WgInlineSsid)
+                            WgIcon(b.ssidOkBtn, stringResource(R.string.lbl_save))
+                        }
+                        if (b.ssidDisplayGroup.isVisible) Row(verticalAlignment = Alignment.CenterVertically) {
+                            WgText(b.ssidValueTv, Modifier.weight(1f)); WgIcon(b.ssidEditBtn, stringResource(R.string.rt_edit_dialog_positive))
+                        }
+                        if (b.ssidPermissionErrorLayout.isVisible) { WgText(b.ssidPermissionErrorText); WgAction(b.ssidPermissionErrorAction, source = "activity_wg_detail:ssid_permission_error_action") }
+                        if (b.ssidLocationErrorLayout.isVisible) { WgText(b.ssidLocationErrorText); WgAction(b.ssidLocationErrorAction, source = "activity_wg_detail:ssid_location_error_action") }
                     }
-                    if (b.ssidDisplayGroup.isVisible) Row(verticalAlignment = Alignment.CenterVertically) {
-                        WgText(b.ssidValueTv, Modifier.weight(1f)); WgIcon(b.ssidEditBtn, stringResource(R.string.rt_edit_dialog_positive))
-                    }
-                    if (b.ssidPermissionErrorLayout.isVisible) { WgText(b.ssidPermissionErrorText); WgAction(b.ssidPermissionErrorAction, source = "activity_wg_detail:ssid_permission_error_action") }
-                    if (b.ssidLocationErrorLayout.isVisible) { WgText(b.ssidLocationErrorText); WgAction(b.ssidLocationErrorAction, source = "activity_wg_detail:ssid_location_error_action") }
                 }
                 b.peersList.adapter?.Content(Modifier.fillMaxWidth())
             }

@@ -102,6 +102,8 @@ class NewScreensTest {
 
     @Test
     fun `lists can be paused, updated, switched and checked`() {
+        // with a list against ads and one of the user's own, which the edition for Google Play does not have
+        org.junit.Assume.assumeTrue(com.celzero.bravedns.BuildConfig.AD_BLOCKING)
         val id = BlocklistCatalog.RECOMMENDED
         val state = Blocklists.State(
             listOf(Blocklists.Choice(id, optimized = true), Blocklists.Choice("own_1", name = "Mine", url = "https://example.com/l.txt")),
@@ -134,12 +136,15 @@ class NewScreensTest {
         compose.onNodeWithTag("home_test").performScrollTo().performClick()
         assertEquals(listOf("192.168.8.1:53"), tested)
         compose.onAllNodesWithTag("home_location").assertCountEquals(0)
-        compose.onNodeWithTag("home_wifi").performScrollTo().performTextInput("Attic, Garden")
-        compose.onNodeWithTag("home_location").assertExists()
+        val names = com.celzero.bravedns.BuildConfig.WIFI_NAMES
+        if (names) {
+            compose.onNodeWithTag("home_wifi").performScrollTo().performTextInput("Attic, Garden")
+            compose.onNodeWithTag("home_location").assertExists()
+        } else compose.onAllNodesWithTag("home_wifi").assertCountEquals(0)
         compose.onNodeWithTag("home_vpn_3").performScrollTo().performClick()
         compose.onNodeWithTag("home_strict").performScrollTo().performClick()
         compose.onNodeWithTag("home_save").performScrollTo().assertIsEnabled().performClick()
-        assertEquals(listOf(HomeDns.Settings(true, "192.168.8.1:53", listOf("Attic", "Garden"), 3, true)), saved)
+        assertEquals(listOf(HomeDns.Settings(true, "192.168.8.1:53", if (names) listOf("Attic", "Garden") else emptyList(), 3, true)), saved)
 
         compose.onNodeWithTag("home_server").performScrollTo().performTextReplacement("router")
         compose.onNodeWithTag("home_save").performScrollTo().assertIsNotEnabled()

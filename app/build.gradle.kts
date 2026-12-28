@@ -187,12 +187,15 @@ android {
         create("fdroid") {
             dimension = "releaseChannel"
             buildConfigField("boolean", "AD_BLOCKING", "true")
+            buildConfigField("boolean", "WIFI_NAMES", "true")
         }
         create("play") {
             dimension = "releaseChannel"
             // its own id: Google Play must never "update" the whole app to this edition
             applicationId = "mmkaya.app.lanefork"
             buildConfigField("boolean", "AD_BLOCKING", "false")
+            // rules by the name of a Wi-Fi need the location in the background, which Google Play hardly allows
+            buildConfigField("boolean", "WIFI_NAMES", "false")
         }
         create("full") {
             dimension = "releaseType"

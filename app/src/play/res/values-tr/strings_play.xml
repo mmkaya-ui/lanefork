@@ -34,4 +34,5 @@
         <item quantity="one">%2$d günde %1$d arama engellendi.</item>
         <item quantity="other">%2$d günde %1$d arama engellendi.</item>
     </plurals>
+    <string name="home_dns_where_text">Uygulama evi yönlendiricinin adresinden tanır.</string>
 </resources>

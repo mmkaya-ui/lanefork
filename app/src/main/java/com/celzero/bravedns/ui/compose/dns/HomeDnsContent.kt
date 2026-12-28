@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.R
 import com.celzero.bravedns.service.HomeDns
 import com.celzero.bravedns.ui.compose.themeColor
@@ -82,7 +83,7 @@ fun HomeDnsContent(
 
             Heading(R.string.home_dns_where)
             Text(stringResource(R.string.home_dns_where_text), style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(
+            if (BuildConfig.WIFI_NAMES) OutlinedTextField(
                 wifi, { wifi = it }, Modifier.fillMaxWidth().testTag("home_wifi"),
                 label = { Text(stringResource(R.string.home_dns_wifi_hint)) }, singleLine = true
             )

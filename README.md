@@ -171,8 +171,8 @@ Its app id is `mmkaya.app.multivpn`, so it sits next to the original Rethink wit
 so only one of the two can be on. The app does not update itself.
 
 An edition for Google Play is in preparation. It has no lists and no preset DNS servers against ads and trackers, because Google does not
-want apps that use Android's VPN to touch the ads of others. Lists against malware, scams and whole topics are in it. It has its own app id,
-`mmkaya.app.lanefork`, so it never replaces this one. **This page describes the whole app.**
+want apps that use Android's VPN to touch the ads of others. Lists against malware, scams and whole topics are in it. It also has no rules by
+Wi-Fi name, as these need your location in the background. It has its own app id, `mmkaya.app.lanefork`, so it never replaces this one. **This page describes the whole app.**
 
 ## Which rule wins?
 

@@ -205,6 +205,7 @@ abstract class AppDatabase : RoomDatabase() {
                     super.onOpen(db)
                     setJournalSizeLimit(db)
                     if (!BuildConfig.AD_BLOCKING) removeAdBlockingDns(db)
+                    if (!BuildConfig.WIFI_NAMES) turnOffWifiRules(db)
                     Logger.i(LOG_TAG_APP_DB, "Database opened, ${db.version}")
                 }
             }
@@ -218,6 +219,14 @@ abstract class AppDatabase : RoomDatabase() {
                 "OR url LIKE '%//p2.freedns.controld.com%' OR url LIKE '%//p3.freedns.controld.com%')")
             db.execSQL("DELETE FROM DNSCryptEndpoint WHERE isSelected = 0 AND isCustom = 0 AND dnsCryptName LIKE 'Adguard%'")
             db.execSQL("DELETE FROM SmartDnsEndpoint WHERE isSelected = 0 AND dnsMode = ${SmartDnsMode.PRIVACY.mode}")
+        }
+
+        /**
+         * For the edition on Google Play, which cannot read the names of Wi-Fi networks. A restored backup
+         * may hold such rules: the VPN is then used everywhere, and does not wait for a name that never comes.
+         */
+        internal fun turnOffWifiRules(db: SupportSQLiteDatabase) {
+            db.execSQL("UPDATE WgConfigFiles SET ssidEnabled = 0 WHERE ssidEnabled != 0")
         }
 
         // PRAGMA journal_size_limit sets *and* returns the new limit, i.e. it is a

@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -25,6 +26,7 @@ import android.location.LocationManager
 import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.R
 import com.celzero.bravedns.util.Utilities.isAtleastQ
 
@@ -66,7 +68,7 @@ object SsidPermissionManager {
      * @return true if all foreground permissions are granted, false otherwise
      */
     fun hasForegroundPermissions(context: Context): Boolean {
-        return REQUIRED_PERMISSIONS.all { permission ->
+        return BuildConfig.WIFI_NAMES && REQUIRED_PERMISSIONS.all { permission ->
             ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
         }
     }
@@ -235,6 +237,7 @@ object SsidPermissionManager {
      * @return true if device supports required features, false otherwise
      */
     fun isDeviceSupported(context: Context): Boolean {
+        if (!BuildConfig.WIFI_NAMES) return false
         val packageManager = context.packageManager
         val hasWifi = packageManager.hasSystemFeature(PackageManager.FEATURE_WIFI)
         val hasLocation = packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION)

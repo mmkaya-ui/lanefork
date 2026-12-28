@@ -10,6 +10,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.SystemClock
+import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_DNS
 import com.celzero.firestack.backend.Backend
@@ -81,7 +82,8 @@ object HomeDns {
             Settings(
                 enabled = o.optBoolean("enabled") && server != null,
                 server = server.orEmpty(),
-                wifiNames = (0 until names.length()).map { names.getString(it) },
+                // without names, home is known by the address of its router
+                wifiNames = if (BuildConfig.WIFI_NAMES) (0 until names.length()).map { names.getString(it) } else emptyList(),
                 vpnId = o.optInt("vpn", NO_VPN),
                 strict = o.optBoolean("strict")
             )

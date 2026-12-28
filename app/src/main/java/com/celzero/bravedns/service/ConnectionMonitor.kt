@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2021 RethinkDNS and its authors
  *
@@ -37,6 +38,7 @@ import android.os.SystemClock
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.R
 import com.celzero.bravedns.RethinkDnsApplication.Companion.DEBUG
 import com.celzero.bravedns.data.SsidItem
@@ -507,7 +509,7 @@ class ConnectionMonitor(private val context: Context, private val networkListene
     }
 
     private fun extractCleanSsid(ssid: String?): String? {
-        if (ssid.isNullOrEmpty() || ssid == UNKNOWN_SSID) return null
+        if (!BuildConfig.WIFI_NAMES || ssid.isNullOrEmpty() || ssid == UNKNOWN_SSID) return null
         return ssid.removeSurrounding("\"")
     }
 
