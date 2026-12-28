@@ -108,7 +108,6 @@ class FirewallAssistDesignContractTest {
 
         val expectedRules = listOf(
             "R.string.univ_firewall_rule_1",
-            "R.string.univ_firewall_rule_2",
             "R.string.univ_firewall_rule_3",
             "R.string.univ_firewall_rule_4",
             "R.string.univ_firewall_rule_5",
@@ -120,9 +119,9 @@ class FirewallAssistDesignContractTest {
         for (rule in expectedRules) {
             assertTrue("Expected UniversalFirewallSettingsActivity rule $rule", source.contains(rule))
         }
-        assertTrue(
-            "Background app rule must verify BackgroundAccessibilityService before enabling",
-            source.contains("BackgroundAccessibilityService") && source.contains("setBlockAppWhenBackground")
+        assertFalse(
+            "The background app rule needs an accessibility service, which this build leaves out",
+            source.contains("R.string.univ_firewall_rule_2")
         )
 
         val forbiddenNonUniversalOptions = listOf(

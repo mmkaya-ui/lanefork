@@ -15,7 +15,6 @@
  */
 package com.celzero.bravedns.ui.bottomsheet
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -23,7 +22,6 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.os.Bundle
-import android.provider.Settings
 import android.text.format.DateFormat
 import android.view.LayoutInflater
 import android.view.View
@@ -84,7 +82,6 @@ import com.celzero.bravedns.util.Logger.LOG_TAG_FIREWALL
 import com.celzero.bravedns.util.Themes
 import com.celzero.bravedns.util.UIUtils
 import com.celzero.bravedns.util.Utilities
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -705,12 +702,6 @@ class FirewallAssistBottomSheet : BaseBottomSheetDialogFragment() {
                 }
             ),
             QuickFixSpec(
-                iconRes = R.drawable.ic_foreground,
-                titleRes = R.string.univ_firewall_rule_2,
-                isActive = { persistentState.getBlockAppWhenBackground() },
-                onToggle = { toggleBlockAppWhenBackground() }
-            ),
-            QuickFixSpec(
                 iconRes = R.drawable.ic_unknown_app,
                 titleRes = R.string.univ_firewall_rule_3,
                 isActive = { persistentState.getBlockUnknownConnections() },
@@ -775,20 +766,6 @@ class FirewallAssistBottomSheet : BaseBottomSheetDialogFragment() {
         )
     }
 
-    private fun toggleBlockAppWhenBackground() {
-        if (persistentState.getBlockAppWhenBackground()) {
-            persistentState.setBlockAppWhenBackground(false)
-            return
-        }
-        val ctx = context ?: return
-        if (isBackgroundAccessibilityFunctional(ctx)) {
-            persistentState.setBlockAppWhenBackground(true)
-            return
-        }
-        persistentState.setBlockAppWhenBackground(false)
-        showBackgroundAccessibilityAlert(ctx)
-    }
-
     private fun isBackgroundAccessibilityFunctional(ctx: Context): Boolean {
         val isAccessibilityServiceRunning =
             Utilities.isAccessibilityServiceEnabled(
@@ -801,32 +778,6 @@ class FirewallAssistBottomSheet : BaseBottomSheetDialogFragment() {
                 BackgroundAccessibilityService::class.java
             )
         return isAccessibilityServiceRunning && isAccessibilityServiceEnabled
-    }
-
-    private fun showBackgroundAccessibilityAlert(ctx: Context) {
-        MaterialAlertDialogBuilder(ctx, R.style.App_Dialog_NoDim)
-            .setTitle(R.string.alert_permission_accessibility)
-            .setMessage(R.string.alert_firewall_accessibility_explanation)
-            .setPositiveButton(getString(R.string.univ_accessibility_dialog_positive)) { _, _ ->
-                openAccessibilitySettings(ctx)
-            }
-            .setNegativeButton(getString(R.string.univ_accessibility_dialog_negative)) { _, _ -> }
-            .setCancelable(false)
-            .create()
-            .show()
-    }
-
-    private fun openAccessibilitySettings(ctx: Context) {
-        try {
-            ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        } catch (e: ActivityNotFoundException) {
-            Utilities.showToastUiCentered(
-                ctx,
-                ctx.getString(R.string.alert_firewall_accessibility_exception),
-                Toast.LENGTH_SHORT
-            )
-            Logger.e(LOG_TAG_FIREWALL, "Failure accessing accessibility settings: ${e.message}", e)
-        }
     }
 
     private fun refreshLists(showLoading: Boolean) {

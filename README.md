@@ -34,6 +34,8 @@ narrow wildcards beat wide ones.
   side while idle.
 - Set the app as Always-on VPN with "Block connections without VPN" in Android's settings, so that nothing leaks while
   the app itself is not running.
+- Rethink's rule "Block when the app is not in use" is left out. It needs an accessibility service, and Google Play
+  Protect refuses to install apps from outside a store that have one.
 
 ## Build
 

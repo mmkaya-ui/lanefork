@@ -271,19 +271,8 @@
                 android:value="true" />
         </service>
 
-        <service
-            android:name=".util.BackgroundAccessibilityService"
-            android:exported="true"
-            android:label="@string/app_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_service_config" />
-        </service>
+        <!-- Rethink's accessibility service, for its rule "block when the app is not in use", is left out:
+             Play Protect refuses to install apps from outside a store that have one. -->
 
         <provider
             android:name="androidx.core.content.FileProvider"
