@@ -49,6 +49,7 @@ import com.celzero.bravedns.service.IpRulesManager
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.ProxyManager.ID_WG_BASE
 import com.celzero.bravedns.service.VpnController
+import com.celzero.bravedns.service.VpnServers
 import com.celzero.bravedns.service.WireguardManager
 import com.celzero.bravedns.service.WireguardManager.INVALID_CONF_ID
 import com.celzero.bravedns.service.WireguardManager.WG_UPTIME_THRESHOLD
@@ -331,6 +332,7 @@ class WgConfigDetailActivity : BaseActivity() {
             // texts are updated based on the catch all and one-wg
         }
         setupSsidSection(mapping)
+        b.onChangeServer = VpnServers.serviceOf(config)?.let { { startActivity(VpnServersActivity.intent(this, configId)) } }
         io { updateStatusUi(config.getId()) }
         io { updateFlag(configId) }
         prefillConfig(config)

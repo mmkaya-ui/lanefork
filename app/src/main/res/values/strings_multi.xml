@@ -39,6 +39,8 @@
     <string name="home_dns_no_permission">Without this permission Android does not let the app reach devices at home.</string>
     <string name="home_dns_help_title">Good to know</string>
     <string name="home_dns_help_text">• Apps that you send through another VPN keep that VPN\'s DNS, so your home network does not learn what they open.\n• On a GL.iNet router, the address and AdGuard Home are at http://192.168.8.1. Create the WireGuard server under VPN, then scan its QR code on the VPNs tab.\n• The home VPN must be on, and its allowed addresses must include the router.</string>
+    <string name="welcome_dns_title">Block Ads &amp; Malware with DNS</string>
+    <string name="welcome_dns_text">Choose from more than 40 free lists against ads, trackers and malware.</string>
     <string name="bl_title">Blocklists</string>
     <string name="bl_settings_desc">Block ads, trackers and dangerous sites with free, open lists</string>
     <string name="bl_intro">Pick what to block. The phone downloads the lists and compares names itself, so nobody learns what you open.</string>
@@ -267,6 +269,25 @@
     <string name="prov_ivpn">Sign in and open the WireGuard config file generator. Generate a key, pick a server and download. If you get a .zip, import it as it is.</string>
     <string name="prov_air">Sign in, choose Android and WireGuard, pick a server, tap Generate and download the file.</string>
     <!-- simple mode, lines, leak test -->
+    <string name="srv_once">You need one file only. Afterwards you pick any place of %1$s here in the app.</string>
+    <string name="srv_each">Each file is for one server, so bring one for each place of %1$s that you want.</string>
+    <plurals name="srv_count">
+        <item quantity="one">%1$d server</item>
+        <item quantity="other">%1$d servers</item>
+    </plurals>
+    <string name="srv_change">Change server</string>
+    <string name="srv_change_of">Change server of %1$s</string>
+    <string name="srv_title">%1$s servers</string>
+    <string name="srv_intro">Pick a place for %1$s. Its apps, websites and settings stay the same. The list is asked for without your account or key.</string>
+    <string name="srv_search">City or country</string>
+    <string name="srv_none">No server with this name.</string>
+    <string name="srv_load">%1$d%% busy</string>
+    <string name="srv_failed">%1$s did not send its list of servers. Your VPN stays as it is.</string>
+    <string name="srv_retry">Try again</string>
+    <string name="srv_done">Now through %1$s</string>
+    <string name="srv_not_done">The server could not be changed. Your VPN stays as it was.</string>
+    <string name="srv_here">Already here</string>
+    <string name="srv_here_text">You do not need another file: this VPN can use every server.</string>
     <string name="mk_add">Add</string>
     <string name="mk_add_apps">Add apps</string>
     <string name="mk_add_apps_to">Apps for %1$s</string>

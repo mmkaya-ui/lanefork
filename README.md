@@ -71,6 +71,11 @@ Tap **+** on the VPNs tab and choose NordVPN, Surfshark, Proton VPN, Mullvad, Pu
 service's own site opens in *your browser*, so this app never sees your password. The app tells you which buttons to press there,
 and you import the file you get. Anything else that hands out a WireGuard file works too: QR code, file or paste.
 
+With Surfshark, NordVPN, Mullvad, IVPN, Windscribe and AirVPN you do this once. After that, tap *Change server* and pick a city, with
+how busy it is where the service says so. Your apps and websites stay on that line. The app asks the service for its public list of servers,
+without your account and without your key. For Proton VPN, PureVPN and IPVanish
+we know of no list that an app may use without your password, so there you bring one file for each place.
+
 ExpressVPN, CyberGhost and Private Internet Access do not offer such a file on their websites, so they cannot be used here.
 
 ### AdGuard Home or Pi-hole, also when you are out
@@ -140,7 +145,8 @@ pack holds names of apps and websites, never keys or anything else of a VPN.
 | Crash reports go to the developers in the Play Store version | They stay on the phone until you share them |
 
 So what does it connect to? The DNS server, VPNs and blocklists you pick. When you tap to see your public IP address, it asks Mullvad's
-public checker. When you start the leak test, it asks Quad9 for one address through each of your VPNs. That is the whole list.
+public checker. When you start the leak test, it asks Quad9 for one address through each of your VPNs. When you change the server of a VPN,
+it asks that VPN's service for its list of servers. That is the whole list.
 
 ## Bugs of the original, fixed
 
@@ -162,7 +168,11 @@ You need a 64-bit ARM phone, which is nearly every phone of the last years. The 
    while the app itself is not running.
 
 Its app id is `mmkaya.app.multivpn`, so it sits next to the original Rethink without touching it. Android runs one VPN app at a time,
-so only one of the two can be on. There is no Play Store version, and the app does not update itself.
+so only one of the two can be on. The app does not update itself.
+
+An edition for Google Play is in preparation. It has no lists and no preset DNS servers against ads and trackers, because Google does not
+want apps that use Android's VPN to touch the ads of others. Lists against malware, scams and whole topics are in it. It has its own app id,
+`mmkaya.app.lanefork`, so it never replaces this one. **This page describes the whole app.**
 
 ## Which rule wins?
 
@@ -194,6 +204,8 @@ keyPassword=...
 ```bash
 ./gradlew :app:assembleFdroidFullRelease
 ```
+
+The edition for Google Play is `:app:bundlePlayFullRelease`.
 
 **Check the published app:** the same source gives the same app, apart from the signature. Check out the commit
 that the release names, build it without a `keystore.properties`, and compare:

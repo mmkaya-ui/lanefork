@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import com.celzero.bravedns.R
 import com.celzero.bravedns.service.BlocklistCatalog
 import com.celzero.bravedns.service.BlocklistGroup
-import com.celzero.bravedns.service.BlocklistMaker
 import com.celzero.bravedns.service.BlocklistSource
 import com.celzero.bravedns.service.Blocklists
 import com.celzero.bravedns.ui.compose.themeColor
@@ -61,7 +60,7 @@ fun BlocklistsContent(state: Blocklists.State, updateDays: Int, act: BlocklistAc
                 Text(stringResource(R.string.bl_intro), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
             }
             item { if (chosen.isEmpty()) Recommended(act) else Status(state, updateDays, act) }
-            BlocklistGroup.entries.filter { it != BlocklistGroup.OWN }.forEach { group ->
+            BlocklistGroup.entries.filter { it != BlocklistGroup.OWN && BlocklistCatalog.offers(it) }.forEach { group ->
                 val lists = BlocklistCatalog.all.filter { it.group == group }
                 item(group.name) {
                     GroupHeader(group, lists.count { it.id in chosen }, open == group.name) { open = if (open == group.name) null else group.name }
@@ -70,7 +69,7 @@ fun BlocklistsContent(state: Blocklists.State, updateDays: Int, act: BlocklistAc
                     items(lists, { it.id }) { l -> ListRow(l, chosen[l.id], state.lists[l.id], act) }
                 }
             }
-            item { OwnLists(state, act) }
+            if (BlocklistCatalog.offers(BlocklistGroup.OWN)) item { OwnLists(state, act) }
             if (chosen.isNotEmpty()) item { CheckName(act) }
             item { Credits(act) }
         }
@@ -250,7 +249,7 @@ private fun Credits(act: BlocklistActions) {
     Column {
         Text(stringResource(R.string.bl_credits_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.bl_credits_text), Modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.bodySmall)
-        BlocklistMaker.entries.forEach { m ->
+        BlocklistCatalog.makers.forEach { m ->
             TextButton({ act.open(m.page) }) { Text("${m.label} · ${m.licence}") }
         }
     }

@@ -27,6 +27,7 @@ import android.os.SystemClock.elapsedRealtime
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.R
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.data.AppConfig.Companion.BOOTSTRAP_DNS_IF_NET_DNS_EMPTY
@@ -3225,20 +3226,23 @@ class GoVpnAdapter : KoinComponent {
         return false
     }
 
+    private fun defaultPlusFilter() =
+        if (BuildConfig.AD_BLOCKING) Settings.PlusFilterAdblock else Settings.PlusFilterSecurity
+
     suspend fun setPlusStrategy() {
         if (appConfig.getDnsType().isSmartDns()) {
             val chosenSmartDns = appConfig.getSelectedSmartDnsEndpoint()
             if (chosenSmartDns == null) {
-                Settings.setPlusStrategy(Settings.PlusOrderFastest, Settings.PlusFilterAdblock)
-                Logger.w(LOG_TAG_VPN, "$TAG no smart dns endpoint selected, using default(PlusFilterAdblock)")
+                Settings.setPlusStrategy(Settings.PlusOrderFastest, defaultPlusFilter())
+                Logger.w(LOG_TAG_VPN, "$TAG no smart dns endpoint selected, using default")
             } else {
                 val mode = SmartDnsMode.getTunMode(chosenSmartDns.dnsMode)
                 Settings.setPlusStrategy(Settings.PlusOrderFastest, mode)
                 Logger.i(LOG_TAG_VPN, "$TAG smart dns endpoint selected: $chosenSmartDns, mode: $mode")
             }
         } else {
-            Settings.setPlusStrategy(Settings.PlusOrderFastest, Settings.PlusFilterAdblock)
-            Logger.i(LOG_TAG_VPN, "$TAG not smart dns, using default(PlusFilterAdblock)")
+            Settings.setPlusStrategy(Settings.PlusOrderFastest, defaultPlusFilter())
+            Logger.i(LOG_TAG_VPN, "$TAG not smart dns, using default")
         }
     }
 

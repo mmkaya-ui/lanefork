@@ -67,7 +67,7 @@ import com.celzero.bravedns.R
         }
     }
     if (b.providersOpen) VpnProviderContent(b.provider, { b.provider = it }, { b.onOpenProvider(it) }, { b.onProviderFile() },
-        { b.pasteFab.performClick() }, { b.leaveProvider() })
+        { b.pasteFab.performClick() }, { b.leaveProvider() }, b.switchable, { b.onChangeServer(it) })
     if (b.pasteOpen) AlertDialog(
         onDismissRequest = { b.pasteOpen = false; b.pasteText = "" },
         title = { Text(stringResource(R.string.wg_paste_title)) },

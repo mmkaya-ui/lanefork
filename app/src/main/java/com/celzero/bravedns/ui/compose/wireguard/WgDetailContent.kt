@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.celzero.bravedns.ui.compose.themeColor
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -74,6 +75,9 @@ import com.celzero.bravedns.ui.compose.help.HelpIcon
                         WgText(b.valueIpv4); WgText(b.valueIpv6)
                     }
                     FlowRow(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) { WgAction(b.editBtn, source = "activity_wg_detail:edit_btn"); WgAction(b.deleteBtn, source = "activity_wg_detail:delete_btn") }
+                }
+                b.onChangeServer?.let { change ->
+                    Button(change, Modifier.fillMaxWidth().testTag("change_server")) { Text(stringResource(R.string.srv_change)) }
                 }
                 WgCard(b.actionsCard, contentPadding = PaddingValues(20.dp)) {
                     WgSourceText(stringResource(R.string.lbl_actions), "activity_wg_detail:anonymous_37")

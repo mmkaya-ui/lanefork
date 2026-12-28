@@ -24,6 +24,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import com.celzero.bravedns.ui.compose.wireguard.browserTab
+import com.celzero.bravedns.ui.compose.wireguard.SwitchableVpn
 import com.celzero.bravedns.ui.compose.wireguard.VpnProvider
 import androidx.activity.result.ActivityResultLauncher
 import android.provider.DocumentsContract
@@ -46,6 +47,7 @@ import com.celzero.bravedns.database.EventType
 import com.celzero.bravedns.database.Severity
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.PersistentState
+import com.celzero.bravedns.service.VpnServers
 import com.celzero.bravedns.service.WireguardManager
 import com.celzero.bravedns.ui.BaseActivity
 import com.celzero.bravedns.util.Logger
@@ -237,6 +239,18 @@ class WgMainActivity :
         importShared()
     }
 
+    override fun onResume() {
+        super.onResume()
+        findSwitchable()
+    }
+
+    /** The VPNs that are here already and can move to another server. */
+    private fun findSwitchable() {
+        b.switchable = WireguardManager.getAllMappings().mapNotNull { m ->
+            VpnServers.serviceOf(WireguardManager.getConfigById(m.id))?.let { SwitchableVpn(m.id, m.name, it.title) }
+        }
+    }
+
     private fun setAdapter() {
         setOneWgAdapter()
         setGeneralAdapter()
@@ -416,6 +430,7 @@ class WgMainActivity :
                 UIUtils.openUrl(this, p.url)
             }
         }
+        b.onChangeServer = { startActivity(VpnServersActivity.intent(this, it)) }
         b.onProviderFile = { pickFile(downloadImportLauncher) }
         b.shareFab.setOnClickListener { startActivity(Intent(this, GuestShareActivity::class.java)) }
         b.createFab.setOnClickListener { openTunnelEditorActivity() }

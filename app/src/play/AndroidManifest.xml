@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Changed for Lanefork in 2026, see NOTICE. -->
+<!--
+  Copyright 2026 mmkaya-ui / Lanefork, all rights reserved. Proprietary: no copying, changing or sharing
+  without written permission, see LICENSE.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- no service uses it, and Google Play wants a reason for every one of these -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" tools:node="remove" />
+</manifest>

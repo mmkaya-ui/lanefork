@@ -36,6 +36,7 @@ import com.celzero.bravedns.service.SimpleMode
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.ui.activity.MoreActivity
 import com.celzero.bravedns.ui.activity.RouteMapActivity
+import com.celzero.bravedns.ui.activity.VpnServersActivity
 import com.celzero.bravedns.ui.activity.WgMainActivity
 import com.celzero.bravedns.ui.activity.WhyActivity
 import com.celzero.bravedns.ui.compose.lines.RouteMapCard
@@ -133,6 +134,9 @@ fun SimpleHome(running: Boolean, onStartOrStop: () -> Unit) {
                 return true
             }
             override fun addVpn() = context.startActivity(Intent(context, WgMainActivity::class.java))
+            override fun changeServer(road: String) {
+                Roads.idOf(road)?.let { context.startActivity(VpnServersActivity.intent(context, it)) }
+            }
             override fun openMap() = context.startActivity(Intent(context, RouteMapActivity::class.java))
             override fun openWhy() = context.startActivity(Intent(context, WhyActivity::class.java))
             override fun openMore() = context.startActivity(Intent(context, MoreActivity::class.java))

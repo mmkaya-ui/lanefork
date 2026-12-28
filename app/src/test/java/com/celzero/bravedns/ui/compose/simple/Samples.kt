@@ -33,6 +33,10 @@ internal object Samples {
     val outside = Road(Roads.OUTSIDE, "", Road.State.RUNS, apps = listOf(bank))
     val map = RoadMap(true, listOf(sweden, home, spare, outside))
 
+    private fun place(name: String, city: String, country: String, load: Int?, count: Int = 1) = com.celzero.bravedns.service.VpnServers.Place(city, country,
+        listOf(com.celzero.bravedns.service.VpnServers.Server("$name.prod.surfshark.com", "k".repeat(43) + "=", name, load)), count)
+    val serverPlaces = listOf(place("de-ber", "Berlin", "Germany", 31), place("de-fra", "Frankfurt am Main", "Germany", 24, 218),
+        place("nl-ams", "Amsterdam", "Netherlands", 18, 4), place("us-bdn", "Bend", "United States", null))
     val simple = SimpleMode.State(map, SimpleMode.Blocking.BALANCED, SimpleMode.VpnFor.EVERYTHING, "wg1", true, false, 412, 3)
 
     private fun item(target: String, cause: Cause, detail: String, times: Int = 1) = WhyBlocked.Item(target, true, cause, detail, times, NOW)

@@ -16,6 +16,7 @@
  */
 package com.celzero.bravedns.database
 
+import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_APP_DB
 import android.content.Context
@@ -203,9 +204,21 @@ abstract class AppDatabase : RoomDatabase() {
                 override fun onOpen(db: SupportSQLiteDatabase) {
                     super.onOpen(db)
                     setJournalSizeLimit(db)
+                    if (!BuildConfig.AD_BLOCKING) removeAdBlockingDns(db)
                     Logger.i(LOG_TAG_APP_DB, "Database opened, ${db.version}")
                 }
             }
+
+        /**
+         * For the edition on Google Play. Each time, as a restored backup of the whole app brings them
+         * back. A server that is in use stays: it was picked, and DNS must not stop working.
+         */
+        internal fun removeAdBlockingDns(db: SupportSQLiteDatabase) {
+            db.execSQL("DELETE FROM DoTEndpoint WHERE isSelected = 0 AND isCustom = 0 AND (url LIKE '%adguard-dns.com%' " +
+                "OR url LIKE '%//p2.freedns.controld.com%' OR url LIKE '%//p3.freedns.controld.com%')")
+            db.execSQL("DELETE FROM DNSCryptEndpoint WHERE isSelected = 0 AND isCustom = 0 AND dnsCryptName LIKE 'Adguard%'")
+            db.execSQL("DELETE FROM SmartDnsEndpoint WHERE isSelected = 0 AND dnsMode = ${SmartDnsMode.PRIVACY.mode}")
+        }
 
         // PRAGMA journal_size_limit sets *and* returns the new limit, i.e. it is a
         // result-returning pragma; SQLiteDatabase.execSQL() rejects such statements

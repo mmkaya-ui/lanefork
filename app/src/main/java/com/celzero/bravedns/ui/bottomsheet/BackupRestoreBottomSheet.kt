@@ -16,6 +16,7 @@
  */
 package com.celzero.bravedns.ui.bottomsheet
 
+import com.celzero.bravedns.BuildConfig
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_BACKUP_RESTORE
@@ -196,7 +197,7 @@ class BackupRestoreBottomSheet : BaseBottomSheetDialogFragment() {
     private fun getDownloadSource(): String {
         if (Utilities.isFdroidFlavour()) return getString(R.string.build__flavor_fdroid)
 
-        return getString(R.string.build__flavor_website)
+        return BuildConfig.FLAVOR_releaseChannel
     }
 
     // filename format (Rethink_version_DATE_FORMAT.rbk)

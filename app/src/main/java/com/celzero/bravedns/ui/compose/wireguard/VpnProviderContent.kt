@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.celzero.bravedns.R
+import com.celzero.bravedns.service.VpnServers
 
 /**
  * VPN services that let their customers download a WireGuard file. The page is the service's own; where the address of
@@ -51,6 +52,9 @@ enum class VpnProvider(val title: String, val url: String, @param:StringRes val 
     }
 }
 
+/** A VPN that is here already and can move to another server of its [service], see VpnServers. */
+data class SwitchableVpn(val id: Int, val name: String, val service: String)
+
 /**
  * Opens a page in a tab of the user's own browser, above this app. The browser keeps the address bar, the password
  * manager and the cookies to itself, so this app cannot see what is typed there. A WebView could.
@@ -74,7 +78,9 @@ fun VpnProviderContent(
     onOpen: (VpnProvider) -> Unit,
     onFile: () -> Unit,
     onPaste: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    switchable: List<SwitchableVpn> = emptyList(),
+    onChangeServer: (Int) -> Unit = {}
 ) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         androidx.compose.runtime.key(chosen) {
@@ -84,7 +90,10 @@ fun VpnProviderContent(
             ) {
                 Text(chosen?.title ?: stringResource(R.string.prov_title), Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineSmall)
-                if (chosen == null) Services(onChoose, onFile) else Steps(chosen, onOpen, onFile, onPaste)
+                if (chosen == null) Services(onChoose, onFile) else {
+                    Here(switchable.filter { it.service == chosen.title }, onChangeServer)
+                    Steps(chosen, onOpen, onFile, onPaste)
+                }
                 TextButton(onBack, Modifier.testTag("prov_back")) { Text(stringResource(R.string.prov_back)) }
             }
         }
@@ -115,9 +124,21 @@ private fun Services(onChoose: (VpnProvider) -> Unit, onFile: () -> Unit) {
 }
 
 @Composable
+private fun Here(vpns: List<SwitchableVpn>, onChangeServer: (Int) -> Unit) {
+    if (vpns.isEmpty()) return
+    Section(R.string.srv_here)
+    Text(stringResource(R.string.srv_here_text))
+    vpns.forEach { v ->
+        Button({ onChangeServer(v.id) }, Modifier.fillMaxWidth().testTag("prov_servers_${v.id}")) { Text(stringResource(R.string.srv_change_of, v.name)) }
+    }
+}
+
+@Composable
 private fun Steps(p: VpnProvider, onOpen: (VpnProvider) -> Unit, onFile: () -> Unit, onPaste: () -> Unit) {
     Section(R.string.prov_step_get)
     Text(stringResource(p.steps), Modifier.testTag("prov_steps"))
+    val once = VpnServers.Service.entries.any { it.title == p.title }
+    Text(stringResource(if (once) R.string.srv_once else R.string.srv_each, p.title))
     Text(stringResource(R.string.prov_changed), style = MaterialTheme.typography.bodySmall)
     Button({ onOpen(p) }, Modifier.fillMaxWidth().testTag("prov_open")) { Text(stringResource(R.string.prov_open, p.title)) }
     Text(stringResource(R.string.prov_address, p.host), style = MaterialTheme.typography.bodySmall)

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright 2026 mmkaya-ui / Lanefork, all rights reserved. Proprietary: no copying, changing or sharing
+  without written permission, see LICENSE.
+  The words of the edition for Google Play, which blocks dangerous sites and topics, but no ads.
+-->
+<resources>
+    <string name="home_dns_intro">If your router answers DNS itself or names your devices (a Flint 2, for example), the phone can ask it instead of a server on the internet.</string>
+    <string name="home_dns_help_text">• Apps that you send through another VPN keep that VPN\'s DNS, so your home network does not learn what they open.\n• On a GL.iNet router, the address is http://192.168.8.1. Create the WireGuard server under VPN, then scan its QR code on the VPNs tab.\n• The home VPN must be on, and its allowed addresses must include the router.</string>
+    <string name="welcome_dns_title">Safer DNS</string>
+    <string name="welcome_dns_text">Looked-up names are encrypted. Free, open lists stop malware, phishing and scam sites.</string>
+    <string name="bl_settings_desc">Block dangerous sites and whole topics with free, open lists</string>
+    <string name="bl_start_text">HaGeZi Threats Medium stops most known malware, phishing and scam sites, and rarely breaks anything.</string>
+    <string name="bl_start_button">Turn on HaGeZi Threats Medium</string>
+    <string name="bl_group_security_hint">Malware, phishing and scams. One of the three Threats lists is enough.</string>
+    <string name="help_home_dns_title">Lets your own router answer, for example one that knows the names of your devices.</string>
+    <string name="help_bl_title">Lists of names that belong to dangerous sites or to topics you do not want. Names on a list do not open.</string>
+    <string name="mk_block_light_about">The most important malware, phishing and scam sites. Very unlikely to break anything.</string>
+    <string name="mk_block_balanced_about">More malware, phishing and scam sites. Right for most people.</string>
+    <string name="mk_block_strict_about">All known ones, and fake shops. Takes more storage, and now and then something will need permission.</string>
+    <string name="mk_q_block">Block dangerous sites</string>
+    <string name="mk_status_not_blocking">Dangerous sites are not blocked.</string>
+    <string name="mk_find_lists_w">malware, phishing, scam, block, topics, gambling, adult, hagezi, filter</string>
+    <string name="mk_find_router_w">home, flint, router, network</string>
+    <plurals name="mk_status_blocked">
+        <item quantity="one">%1$d lookup blocked today.</item>
+        <item quantity="other">%1$d lookups blocked today.</item>
+    </plurals>
+    <plurals name="mk_weekly">
+        <item quantity="one">This week: %1$d lookup blocked.</item>
+        <item quantity="other">This week: %1$d lookups blocked.</item>
+    </plurals>
+    <plurals name="mk_weekly_days">
+        <item quantity="one">%1$d lookup blocked in %2$d days.</item>
+        <item quantity="other">%1$d lookups blocked in %2$d days.</item>
+    </plurals>
+</resources>

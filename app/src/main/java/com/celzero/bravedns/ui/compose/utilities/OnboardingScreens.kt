@@ -62,9 +62,9 @@ fun WelcomeScreen(state: WelcomeUiState, skip: () -> Unit, start: () -> Unit) {
     LaunchedEffect(pager) {
         snapshotFlow { pager.currentPage }.distinctUntilChanged().collect { if (!state.pending) state.currentItem = it }
     }
-    val titles = listOf(R.string.slide_2_title, R.string.dns_title, R.string.firewall_title,
+    val titles = listOf(R.string.slide_2_title, R.string.welcome_dns_title, R.string.firewall_title,
         R.string.tour_step_proxy_title, R.string.hsf_start_dialog_header)
-    val descriptions = listOf(R.string.slide_2_desc, R.string.dns_desc, R.string.firewall_desc,
+    val descriptions = listOf(R.string.slide_2_desc, R.string.welcome_dns_text, R.string.firewall_desc,
         R.string.tour_step_vpns_desc, R.string.hsf_start_dialog_message)
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(themeColor(R.attr.colorSurfaceVariant), themeColor(com.google.android.material.R.attr.colorSurface)))).safeDrawingPadding()) {
         HorizontalPager(pager, Modifier.weight(1f).testTag("welcome.pager")) { page ->

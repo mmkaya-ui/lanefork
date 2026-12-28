@@ -6,6 +6,7 @@
 package com.celzero.bravedns.service
 
 import androidx.annotation.StringRes
+import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.R
 
 /** What the lists of a group are for. [tag] stands behind a list's name in the logs. */
@@ -46,7 +47,7 @@ enum class BlocklistMaker(val label: String, val licence: String, val page: Stri
 /** The lists the app knows. They come straight from where their makers publish them. */
 object BlocklistCatalog {
     /** The one to start with: strong, rarely breaks anything. */
-    const val RECOMMENDED = "hz_pro"
+    val RECOMMENDED = if (BuildConfig.AD_BLOCKING) "hz_pro" else "hz_tifmed"
 
     private const val HZ = "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/"
     private const val OISD = "https://raw.githubusercontent.com/sjhgvr/oisd/main/domainswild2_"
@@ -59,7 +60,7 @@ object BlocklistCatalog {
     private fun hz(id: String, name: String, g: BlocklistGroup, file: String, n: Int, about: Int, ranked: Boolean = false) =
         BlocklistSource("hz_$id", "HaGeZi $name", g, "$HZ$file-onlydomains.txt", n, about, ranked, BlocklistMaker.HAGEZI)
 
-    val all: List<BlocklistSource> = listOf(
+    private val everything: List<BlocklistSource> = listOf(
         hz("light", "Light", BlocklistGroup.ADS, "light", 101_000, R.string.bl_hz_light, true),
         hz("multi", "Normal", BlocklistGroup.ADS, "multi", 196_000, R.string.bl_hz_multi, true),
         hz("pro", "Pro", BlocklistGroup.ADS, "pro", 240_000, R.string.bl_hz_pro, true),
@@ -110,6 +111,18 @@ object BlocklistCatalog {
         hz("doh", "Other DNS, VPN & proxy", BlocklistGroup.BYPASS, "doh-vpn-proxy-bypass", 15_000, R.string.bl_hz_doh),
         hz("nosafe", "Search without SafeSearch", BlocklistGroup.BYPASS, "nosafesearch", 100, R.string.bl_hz_nosafe)
     )
+
+    /** What the edition for Google Play leaves out: ads, trackers, and lists that nobody has looked at. */
+    private val notOnPlay = setOf(BlocklistGroup.ADS, BlocklistGroup.DEVICE, BlocklistGroup.OWN)
+
+    internal fun offers(group: BlocklistGroup, adBlocking: Boolean = BuildConfig.AD_BLOCKING): Boolean =
+        adBlocking || group !in notOnPlay
+
+    internal fun offered(adBlocking: Boolean): List<BlocklistSource> = everything.filter { offers(it.group, adBlocking) }
+
+    val all: List<BlocklistSource> = offered(BuildConfig.AD_BLOCKING)
+
+    val makers: List<BlocklistMaker> = BlocklistMaker.entries.filter { m -> all.any { it.maker == m } }
 
     private val byId = all.associateBy { it.id }
 

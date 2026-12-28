@@ -39,6 +39,8 @@
     <string name="home_dns_no_permission">Bu izin olmadan Android, uygulamanın evdeki cihazlara ulaşmasına izin vermez.</string>
     <string name="home_dns_help_title">Bilmekte fayda var</string>
     <string name="home_dns_help_text">• Başka bir VPN üzerinden gönderdiğiniz uygulamalar o VPN\'in DNS\'ini kullanır; ev ağınız ne açtıklarını öğrenmez.\n• GL.iNet yönlendiricide adres ve AdGuard Home http://192.168.8.1 üzerindedir. VPN altında WireGuard sunucusu oluşturun, sonra QR kodunu VPN\'ler sekmesinde tarayın.\n• Ev VPN\'i açık olmalı ve izin verilen adresleri yönlendiriciyi içermelidir.</string>
+    <string name="welcome_dns_title">DNS ile reklam ve zararlı yazılımı engelle</string>
+    <string name="welcome_dns_text">Reklam, izleyici ve kötü amaçlı yazılıma karşı 40\'tan fazla ücretsiz listeden seçin.</string>
     <string name="bl_title">Engelleme listeleri</string>
     <string name="bl_settings_desc">Reklamları, izleyicileri ve tehlikeli siteleri ücretsiz, açık listelerle engelleyin</string>
     <string name="bl_intro">Neyin engelleneceğini seçin. Telefon listeleri indirir ve adları kendisi karşılaştırır; ne açtığınızı kimse öğrenmez.</string>
@@ -267,6 +269,25 @@
     <string name="prov_ivpn">Giriş yapın ve WireGuard yapılandırma dosyası oluşturucuyu açın. Anahtar oluşturun, sunucu seçip indirin. .zip gelirse olduğu gibi içe aktarın.</string>
     <string name="prov_air">Giriş yapın, Android ve WireGuard\'ı seçin, bir sunucu seçin, Generate\'e dokunup dosyayı indirin.</string>
     <!-- simple mode, lines, leak test -->
+    <string name="srv_once">Tek bir dosya yeterlidir. Sonra %1$s konumlarından istediğinizi burada, uygulamada seçersiniz.</string>
+    <string name="srv_each">Her dosya tek bir sunucu içindir; istediğiniz her %1$s konumu için bir dosya getirin.</string>
+    <plurals name="srv_count">
+        <item quantity="one">%1$d sunucu</item>
+        <item quantity="other">%1$d sunucu</item>
+    </plurals>
+    <string name="srv_change">Sunucu değiştir</string>
+    <string name="srv_change_of">%1$s sunucusunu değiştir</string>
+    <string name="srv_title">%1$s sunucuları</string>
+    <string name="srv_intro">%1$s için bir yer seç. Uygulamaları, siteleri ve ayarları aynı kalır. Liste, hesabın veya anahtarın olmadan istenir.</string>
+    <string name="srv_search">Şehir veya ülke</string>
+    <string name="srv_none">Bu adda bir sunucu yok.</string>
+    <string name="srv_load">%%%1$d dolu</string>
+    <string name="srv_failed">%1$s sunucu listesini göndermedi. VPN\'in olduğu gibi kalıyor.</string>
+    <string name="srv_retry">Yeniden dene</string>
+    <string name="srv_done">Artık %1$s üzerinden</string>
+    <string name="srv_not_done">Sunucu değiştirilemedi. VPN\'in olduğu gibi kaldı.</string>
+    <string name="srv_here">Zaten burada</string>
+    <string name="srv_here_text">Başka bir dosya gerekmez: bu VPN tüm sunucuları kullanabilir.</string>
     <string name="mk_add">Ekle</string>
     <string name="mk_add_apps">Uygulama ekle</string>
     <string name="mk_add_apps_to">%1$s için uygulamalar</string>

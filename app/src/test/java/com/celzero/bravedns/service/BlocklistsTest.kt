@@ -135,6 +135,8 @@ class BlocklistsTest {
 
     @Test
     fun `choices survive saving, and unknown or dangerous ones are dropped`() {
+        // the edition for Google Play takes no lists of one's own, see PlayEditionTest
+        org.junit.Assume.assumeTrue(com.celzero.bravedns.BuildConfig.AD_BLOCKING)
         val own = Blocklists.Choice("own_1f", name = "Mine", url = "https://example.com/list.txt")
         val chosen = listOf(Blocklists.Choice(BlocklistCatalog.RECOMMENDED, optimized = true), own)
         assertEquals(chosen, Blocklists.read(Blocklists.write(chosen)))
@@ -169,7 +171,8 @@ class BlocklistsTest {
             assertFalse(it.url, it.url.contains("rethink"))
             assertTrue(it.id, it.maker != null && it.entries > 0 && Regex("[a-z0-9_]+").matches(it.id))
         }
-        assertTrue(BlocklistCatalog.get(BlocklistCatalog.RECOMMENDED)!!.ranked)
+        // only lists against ads have an optimized edition
+        assertEquals(com.celzero.bravedns.BuildConfig.AD_BLOCKING, BlocklistCatalog.get(BlocklistCatalog.RECOMMENDED)!!.ranked)
     }
 
     private companion object {

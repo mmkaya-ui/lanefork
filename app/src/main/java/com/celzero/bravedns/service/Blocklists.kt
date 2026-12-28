@@ -145,7 +145,7 @@ object Blocklists : KoinComponent {
     /** Adds a list of the user's own. False if the address cannot be one. */
     fun addOwn(name: String, url: String): Boolean {
         val address = url.trim()
-        if (!isUsableUrl(address)) return false
+        if (!BlocklistCatalog.offers(BlocklistGroup.OWN) || !isUsableUrl(address)) return false
         // these two are what separates lists in the logs
         val label = name.trim().replace(',', ' ').replace(':', ' ').ifBlank { URL(address).host }
         val choice = Choice("own_" + java.lang.Long.toHexString(DomainHash.of(address)), name = label, url = address)
@@ -188,7 +188,7 @@ object Blocklists : KoinComponent {
                 val source = BlocklistCatalog.get(id)
                 when {
                     source != null -> Choice(id, o.optBoolean("optimized") && source.ranked)
-                    isUsableUrl(url) && ID.matches(id) -> Choice(id, false, o.optString("name"), url)
+                    BlocklistCatalog.offers(BlocklistGroup.OWN) && isUsableUrl(url) && ID.matches(id) -> Choice(id, false, o.optString("name"), url)
                     else -> null // a list that is no longer offered
                 }
             }

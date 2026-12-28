@@ -1163,6 +1163,12 @@ object WireguardManager : KoinComponent {
         writeConfigAndUpdateDb(cfg)
     }
 
+    /** Writes a changed config in the place of the one with its id; if that is on, it connects anew. */
+    suspend fun replaceConfig(cfg: Config) {
+        if (configs.none { it.getId() == cfg.getId() }) throw IllegalArgumentException("no config ${cfg.getId()}")
+        writeConfigAndUpdateDb(cfg)
+    }
+
     private fun addOrUpdateConfig(cfg: Config) {
         val existing = configs.find { it.getId() == cfg.getId() }
         if (existing != null) configs.remove(existing)

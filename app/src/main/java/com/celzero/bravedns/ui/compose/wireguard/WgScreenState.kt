@@ -84,6 +84,9 @@ class WgMainState(context: Context) : WgFormState() {
     var provider by androidx.compose.runtime.mutableStateOf<VpnProvider?>(null)
     var onOpenProvider: (VpnProvider) -> Unit = {}
     var onProviderFile: () -> Unit = {}
+    /** the VPNs whose server can be changed, by their id, for the page of their service */
+    var switchable by androidx.compose.runtime.mutableStateOf<List<SwitchableVpn>>(emptyList())
+    var onChangeServer: (Int) -> Unit = {}
     /** One step back, from the steps of a service to the list, and from there to the VPNs. */
     fun leaveProvider() { if (provider != null) provider = null else providersOpen = false }
     val shareFab = WgControlState(context).apply {
@@ -209,6 +212,8 @@ class WgDetailState(context: Context) : WgFormState() {
         applyTextAppearanceAttribute(context, this, com.google.android.material.R.attr.textAppearanceHeadline6)
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
     }
+    /** set when the VPN is from a service whose servers can be changed */
+    var onChangeServer by mutableStateOf<(() -> Unit)?>(null)
     /** the id of the VPN, which decides its line colour */
     var line by mutableStateOf<String?>(null)
     val configIdText = WgControlState(context, textSource = "activity_wg_detail:config_id_text").apply {

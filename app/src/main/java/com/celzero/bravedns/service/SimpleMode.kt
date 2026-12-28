@@ -36,11 +36,13 @@ object SimpleMode : KoinComponent {
     const val ADVANCED = "advanced"
 
     /** [lists]: the blocklists that make up a level, and whether their short version is used. */
-    enum class Blocking(internal val lists: Map<String, Boolean>) {
-        OFF(emptyMap()),
-        LIGHT(mapOf("hz_light" to true)),
-        BALANCED(mapOf("hz_pro" to true)),
-        STRICT(mapOf("hz_proplus" to true, "hz_tifmini" to false))
+    enum class Blocking(whole: Map<String, Boolean>, play: Map<String, Boolean>) {
+        OFF(emptyMap(), emptyMap()),
+        LIGHT(mapOf("hz_light" to true), mapOf("hz_tifmini" to false)),
+        BALANCED(mapOf("hz_pro" to true), mapOf("hz_tifmed" to false)),
+        STRICT(mapOf("hz_proplus" to true, "hz_tifmini" to false), mapOf("hz_tif" to false, "hz_fake" to false));
+
+        internal val lists = if (BuildConfig.AD_BLOCKING) whole else play
     }
 
     enum class VpnFor {
@@ -64,7 +66,9 @@ object SimpleMode : KoinComponent {
         /** blocked since midnight, or null when nothing is written down */
         val blockedToday: Int? = null,
         /** settings that are on and that simple mode does not show */
-        val extras: Int = 0
+        val extras: Int = 0,
+        /** the server of [vpn] can be changed, see [VpnServers] */
+        val movable: Boolean = false
     ) {
         val road: Road? get() = map.vpns.firstOrNull { it.id == vpn }
     }
@@ -121,6 +125,7 @@ object SimpleMode : KoinComponent {
                 else -> VpnFor.CHOSEN
             },
             vpn = (used ?: map.vpns.firstOrNull())?.id,
+            movable = VpnServers.serviceOf((used ?: map.vpns.firstOrNull())?.id?.let(Roads::idOf)?.let(WireguardManager::getConfigById)) != null,
             stopOnDrop = used?.waits ?: persistentState.stopWhenVpnDrops,
             routerFilter = HomeDns.read(persistentState).enabled,
             blockedToday = if (persistentState.logsEnabled) dnsLogs.countBlockedDnsSince(midnight()) else null,

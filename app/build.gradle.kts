@@ -13,7 +13,9 @@ plugins {
     // id("org.cyclonedx.bom") version "3.2.4"
 }
 
-// the only edition is fdroidFull: no Google services, billing, or crash reporting
+// two editions of the same app, neither with Google services, billing or crash reporting:
+// fdroidFull, the whole one, and playFull for Google Play, whose rules keep apps that use Android's
+// VPN from touching the ads of others. That one has no lists and no DNS servers against ads.
 val taskNames = gradle.startParameter.taskNames.joinToString(",").lowercase()
 val bundleBuild = taskNames.contains("bundle")
 
@@ -184,6 +186,13 @@ android {
     productFlavors {
         create("fdroid") {
             dimension = "releaseChannel"
+            buildConfigField("boolean", "AD_BLOCKING", "true")
+        }
+        create("play") {
+            dimension = "releaseChannel"
+            // its own id: Google Play must never "update" the whole app to this edition
+            applicationId = "mmkaya.app.lanefork"
+            buildConfigField("boolean", "AD_BLOCKING", "false")
         }
         create("full") {
             dimension = "releaseType"

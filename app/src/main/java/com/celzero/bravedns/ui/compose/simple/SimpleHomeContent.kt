@@ -50,6 +50,7 @@ interface SimpleActions {
     fun moveApps(uids: Set<Int>, road: String?)
     fun moveSite(site: String, road: String?): Boolean
     fun addVpn()
+    fun changeServer(road: String)
     fun openMap()
     fun openWhy()
     fun openAdvanced()
@@ -242,6 +243,10 @@ private fun ColumnScope.VpnChoice(state: SimpleMode.State, apps: List<RoadApp>, 
         state.map.vpns.forEach { v ->
             Answer("vpn_${v.id}", v.id == state.vpn, v.name, lead = { LineDot(v.id) }) { act.setVpnFor(state.vpnFor, v.id) }
         }
+    }
+    val movable = state.road?.takeIf { state.movable }
+    if (movable != null) {
+        TextButton({ act.changeServer(movable.id) }, Modifier.testTag("change_server")) { Text(stringResource(R.string.srv_change_of, movable.name)) }
     }
     TextButton(act::addVpn, Modifier.testTag("add_vpn")) { Text(stringResource(R.string.mk_manage_vpns)) }
 

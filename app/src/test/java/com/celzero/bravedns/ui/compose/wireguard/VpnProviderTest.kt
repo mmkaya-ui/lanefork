@@ -109,4 +109,17 @@ class VpnProviderTest {
         val f = File("build/reports/screens/$name.png").apply { parentFile!!.mkdirs() }
         f.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    @Test fun `a server is found by its country and picked with one tap`() {
+        val picked = mutableListOf<String>()
+        val places = com.celzero.bravedns.ui.compose.simple.Samples.serverPlaces
+        compose.setContent {
+            compose.activity.setTheme(Themes.getTheme(Themes.DARK.id))
+            RethinkTheme { VpnServersContent(VpnServersState("Surfshark", "de-fra", places, places[1].id), {}, { picked += it.city }) }
+        }
+        compose.onNodeWithTag("server_Frankfurt am Main").performClick()
+        assertTrue("already there", picked.isEmpty())
+        compose.onNodeWithTag("server_Amsterdam").performClick()
+        assertEquals(listOf("Amsterdam"), picked)
+    }
 }
