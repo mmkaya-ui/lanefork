@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -28,7 +29,6 @@ import com.celzero.bravedns.util.Constants.Companion.INVALID_UID
 import com.celzero.bravedns.util.Constants.Companion.UNSPECIFIED_IP_IPV4
 import com.celzero.bravedns.util.Constants.Companion.UNSPECIFIED_IP_IPV6
 import com.celzero.bravedns.util.ResourceRecordTypes
-import com.celzero.bravedns.util.UIUtils.fetchFavIcon
 import com.celzero.bravedns.util.Utilities.getCountryCode
 import com.celzero.bravedns.util.Utilities.getFlag
 import com.celzero.bravedns.util.Utilities.makeAddressPair
@@ -36,16 +36,8 @@ import com.celzero.bravedns.util.Utilities.normalizeIp
 import com.celzero.bravedns.tunnel.TunDnsManager
 import com.celzero.firestack.backend.Backend
 import com.celzero.firestack.backend.DNSSummary
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
 
 class DnsLogTracker
 internal constructor(
@@ -53,12 +45,6 @@ internal constructor(
     private val persistentState: PersistentState,
     private val context: Context
 ) {
-
-    private val favIconDispatcher = Dispatchers.IO.limitedParallelism(FAVICON_MAX_CONCURRENCY)
-    private val favIconScope = CoroutineScope(SupervisorJob() + favIconDispatcher)
-    private val favIconQueue =
-        Channel<DnsLog>(capacity = FAVICON_QUEUE_CAPACITY, onBufferOverflow = BufferOverflow.DROP_OLDEST)
-    private val favIconWorkersStarted = AtomicBoolean(false)
 
     companion object {
 
@@ -68,8 +54,6 @@ internal constructor(
         val DNS_TTL_GRACE_SEC = TimeUnit.MINUTES.toSeconds(5L)
         private const val RDATA_MAX_LENGTH = 100
         private const val EMPTY_RESPONSE = "--"
-        private const val FAVICON_MAX_CONCURRENCY = 2
-        private const val FAVICON_QUEUE_CAPACITY = 64
 
         /**
          * Arrival-time blocked classification for a dns answer, derived from the
@@ -152,6 +136,11 @@ internal constructor(
         // consume the dns-filter decision recorded in onUpstreamAnswer for this query's
         // flow id; consumed exactly once so a reason is never duplicated across logs
         transaction.blockedReason = TunDnsManager.consumeDnsFilterReason(summary.fid)
+        if (transaction.blocklist.isEmpty() && transaction.blockedReason == FirewallRuleset.RULE2G.id) {
+            val target = TunDnsManager.consumeBlockedTarget(summary.fid)
+            if (target.isNotEmpty()) transaction.blockedTarget = target
+            transaction.blocklist = Blocklists.labelsFor(target.ifEmpty { transaction.qName })
+        }
         return transaction
     }
 
@@ -256,12 +245,6 @@ internal constructor(
             dnsLog.flag = context.getString(R.string.unicode_warning_sign) // Warning sign
         }
 
-        if (persistentState.fetchFavIcon) {
-            if (!dnsLog.groundedQuery()) {
-                enqueueFavIcon(dnsLog)
-            }
-        }
-
         // fetch appName and packageName from uid
         if (transaction.uid != INVALID_UID) {
             val appNames = FirewallManager.getAppNamesByUid(transaction.uid)
@@ -302,22 +285,4 @@ internal constructor(
         dnsLogRepository.insertBatch(dnsLogs)
     }
 
-    private fun enqueueFavIcon(dnsLog: DnsLog) {
-        if (favIconWorkersStarted.compareAndSet(false, true)) {
-            repeat(FAVICON_MAX_CONCURRENCY) {
-                favIconScope.launch {
-                    for (item in favIconQueue) {
-                        try {
-                            fetchFavIcon(context, item)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            Logger.v(LOG_TAG_VPN, "err fetching favicon: ${e.message}")
-                        }
-                    }
-                }
-            }
-        }
-        favIconQueue.trySend(dnsLog)
-    }
 }

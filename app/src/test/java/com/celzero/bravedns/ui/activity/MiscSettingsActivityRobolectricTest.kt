@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2025 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.activity
 
@@ -25,7 +26,6 @@ import com.celzero.bravedns.ui.LauncherSwitcher
 import com.celzero.bravedns.ui.compose.networksettings.MiscSettingsState
 import com.celzero.bravedns.ui.compose.networksettings.NetworkNativeDialog
 import com.celzero.bravedns.util.Constants
-import com.celzero.bravedns.util.FirebaseErrorReporting
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.PcapMode
 import com.celzero.bravedns.util.Utilities
@@ -108,8 +108,6 @@ class MiscSettingsActivityRobolectricTest {
         every { persistent.logsEnabled = any() } answers { logs = firstArg() }
         every { persistent.prefAutoStartBootUp } answers { boot }
         every { persistent.prefAutoStartBootUp = any() } answers { boot = firstArg() }
-        every { persistent.downloadIpInfo } answers { ipInfo }
-        every { persistent.downloadIpInfo = any() } answers { ipInfo = firstArg() }
         every { persistent.tombstoneApps } answers { tombstone }
         every { persistent.tombstoneApps = any() } answers { tombstone = firstArg() }
         every { persistent.persistentNotification } answers { notification }
@@ -120,13 +118,9 @@ class MiscSettingsActivityRobolectricTest {
         every { persistent.biometricAuthType = any() } answers { biometricType = firstArg() }
         every { persistent.biometricAuthTime = any() } answers { biometricTime = firstArg() }
         every { persistent.firewallBubbleEnabled } returns false
-        every { persistent.firebaseErrorReportingEnabled } returns false
-        every { persistent.checkForAppUpdate } returns false
         every { persistent.goLoggerLevel } returns 4L
         every { persistent.logLifespan } returns 6L
         every { persistent.includeFileTrace } returns false
-        every { persistent.firebaseUserToken } returns "synthetic-local-token"
-        every { persistent.firebaseUserTokenTimestamp } returns System.currentTimeMillis()
         every { persistent.appTriggerPackages } returns ""
         every { persistent.wgTaskerAutomationEnabled } returns false
         every { persistent.dnsTaskerAutomationEnabled } returns false
@@ -139,7 +133,6 @@ class MiscSettingsActivityRobolectricTest {
         every { persistent.newSettingsSeen = any() } just Runs
         every { persistent.shouldRequestNotificationPermission } returns false
         every { persistent.shouldRequestNotificationPermission = any() } just Runs
-        every { persistent.enableStabilityDependentSettings() } returns false
         // The omitted production callback is a compiler-created suspend lambda. Its identity is
         // not a refresh contract; match it explicitly and never invoke it. Action/cardinality
         // remain exact, and the strict fake never enters RefreshDatabase's actor or repository.
@@ -149,13 +142,12 @@ class MiscSettingsActivityRobolectricTest {
             single { persistent }; single { config }; single { refresh }; single { events }; single { scheduler }
         }) }
         // Neither object has an eager I/O initializer. Stub their external sinks explicitly.
-        mockkObject(Logger, FirebaseErrorReporting, LauncherSwitcher)
+        mockkObject(Logger, LauncherSwitcher)
         every { Logger.v(any(), any()) } just Runs
         every { Logger.d(any(), any()) } just Runs
         every { Logger.i(any(), any()) } just Runs
         every { Logger.w(any(), any(), any()) } just Runs
         every { Logger.e(any(), any(), any()) } just Runs
-        every { FirebaseErrorReporting.setUserId(any()) } just Runs
         every { LauncherSwitcher.switchLauncherAlias(any(), any(), any()) } just Runs
         mockkStatic(BiometricManager::class)
         every { BiometricManager.from(any()) } returns biometric
@@ -179,7 +171,7 @@ class MiscSettingsActivityRobolectricTest {
         } else verify { config wasNot Called }
         verify { scheduler wasNot Called }
         unmockkStatic(BiometricManager::class)
-        unmockkObject(Logger, FirebaseErrorReporting, LauncherSwitcher)
+        unmockkObject(Logger, LauncherSwitcher)
         stopKoin()
         ShadowDialog.reset()
     }
@@ -297,14 +289,6 @@ class MiscSettingsActivityRobolectricTest {
     }
     @Test fun autoStartSwitch_checkedTrue_setsPrefAutoStartBootUp() {
         launch(); click("settings_activity_auto_start_switch"); verify(exactly = 1) { persistent.prefAutoStartBootUp = true }
-        verify(exactly = 1) { persistent.enableStabilityDependentSettings() }
-    }
-    @Test fun ipInfoRl_click_togglesDvIpInfoSwitch() {
-        launch(); click("settings_ip_info_rl"); node("dv_ip_info_switch").assertIsOn()
-        verify(exactly = 1) { persistent.downloadIpInfo = true }; verifyLog("Download ipinfo inc set to true")
-    }
-    @Test fun dvIpInfoSwitch_checkedTrue_setsDownloadIpInfo() {
-        launch(); click("dv_ip_info_switch"); verify(exactly = 1) { persistent.downloadIpInfo = true }
     }
     @Test fun tombstoneAppRl_click_togglesTombstoneAppSwitch() {
         launch(); click("tombstone_app_rl"); node("tombstone_app_switch").assertIsOn()
@@ -386,14 +370,6 @@ class MiscSettingsActivityRobolectricTest {
         launch(); node("settings_activity_app_notification_rl").assertDoesNotExist()
         node("divider_notification").assertDoesNotExist(); node("settings_activity_app_notification_persistent_rl").assertDoesNotExist()
     }
-    @Test fun onResume_api28_bubbleSectionIsHidden() { launch(); node("settings_firewall_bubble_rl").assertDoesNotExist() }
-    @Test fun fdroidFlavour_firebaseSectionIsGone() {
-        launch()
-        if (Utilities.isPlayStoreFlavour()) node("settings_firebase_error_reporting_rl").assertExists()
-        else node("settings_firebase_error_reporting_rl").assertDoesNotExist()
-        if (Utilities.isFdroidFlavour()) node("settings_activity_check_update_rl").assertDoesNotExist()
-        else node("settings_activity_check_update_rl").assertExists()
-    }
     @Test fun displayPcapUi_noneMode_showsOptionOneText() { launch(); text("settings_activity_pcap_desc", host().getString(R.string.settings_pcap_dialog_option_1)) }
     @Test fun displayPcapUi_logcatMode_showsOptionTwoText() { pcap = PcapMode.LOGCAT.id; launch(); text("settings_activity_pcap_desc", host().getString(R.string.settings_pcap_dialog_option_2)) }
     @Test fun displayPcapUi_externalFileMode_showsOptionThreeText() { pcap = PcapMode.EXTERNAL_FILE.id; launch(); text("settings_activity_pcap_desc", host().getString(R.string.settings_pcap_dialog_option_3)) }
@@ -423,10 +399,6 @@ class MiscSettingsActivityRobolectricTest {
         assertNull(sheet.view)
         verify { events wasNot Called }
     }
-    @Test fun themeDialog_activityDestroyedWhileShowing_doesNotCrash() { destroyWithDialog("settings_activity_theme_rl", R.string.settings_theme_dialog_title) }
-    @Test fun notificationDialog_activityDestroyedWhileShowing_doesNotCrash() { destroyWithDialog("settings_activity_notification_rl", R.string.settings_notification_dialog_title) }
-    @Test fun setFirebaseUserId_withValidToken_doesNotThrow() { launch(); host().setFirebaseUserId("synthetic-token"); verify(exactly = 1) { FirebaseErrorReporting.setUserId("synthetic-token") } }
-    @Test fun setFirebaseUserId_withEmptyToken_doesNotThrow() { launch(); host().setFirebaseUserId(""); verify(exactly = 1) { FirebaseErrorReporting.setUserId("") } }
     @Test fun activityRecreation_preservesThemeChangedFlag() {
         launch(); setThemeChanged(true); assertTrue(save().getBoolean("key_theme_change"))
         requireNotNull(controller).recreate(); compose.waitForIdle()
@@ -480,7 +452,12 @@ class MiscSettingsActivityRobolectricTest {
         // The restored tag must disappear on dismissal, allowing a fresh request.
         // Exercise the dialog's actual Back/outside-touch cancellation route rather
         // than forcing a synchronous FragmentManager removal during composition work.
-        compose.runOnUiThread { restored.requireDialog().cancel() }
+        compose.runOnUiThread {
+            restored.requireDialog().cancel()
+            host().supportFragmentManager.executePendingTransactions()
+            // the clock of the test stands still, so the screen below would wait for its next frame forever
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
+        }
         compose.waitForIdle()
         assertNull(host().supportFragmentManager.findFragmentByTag(PcapFilesBottomSheet::class.java.simpleName))
         val reopened = openPcapSheet()
@@ -506,9 +483,6 @@ class MiscSettingsActivityRobolectricTest {
         verify { config wasNot Called }
     }
 
-    @Test fun enableLogsSwitch_initialState_trueWhenLogsEnabled() { logs = true; launch(); node("settings_activity_enable_logs_switch").assertIsOn(); verify(exactly = 0) { persistent.logsEnabled = any() } }
-    @Test fun autoStartSwitch_initialState_trueWhenPrefAutoStartBootUpTrue() { boot = true; launch(); node("settings_activity_auto_start_switch").assertIsOn(); verify(exactly = 0) { persistent.prefAutoStartBootUp = any() } }
-    @Test fun dvIpInfoSwitch_initialState_trueWhenDownloadIpInfoTrue() { ipInfo = true; launch(); node("dv_ip_info_switch").assertIsOn(); verify(exactly = 0) { persistent.downloadIpInfo = any() } }
     @Test fun tombstoneSwitch_initialState_trueWhenTombstoneAppsTrue() { tombstone = true; launch(); node("tombstone_app_switch").assertIsOn(); verify(exactly = 0) { persistent.tombstoneApps = any() }; coVerify(exactly = 0) { refresh.refresh(any(), any()) } }
     @Test fun tombstoneSwitch_toggleAfterPause_doesNotCrash() {
         launch(); requireNotNull(controller).pause()

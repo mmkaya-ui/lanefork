@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -41,6 +42,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.celzero.bravedns.R
+import com.celzero.bravedns.ui.activity.UniversalFirewallSettingsActivity
 import com.celzero.bravedns.data.BlockSource
 import com.celzero.bravedns.data.DomainRuleUndoTarget
 import com.celzero.bravedns.data.FIREWALL_ASSIST_INITIAL_VISIBLE_DOMAINS
@@ -75,7 +77,7 @@ import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.ui.activity.AppInfoActivity
 import com.celzero.bravedns.ui.activity.NetworkLogsActivity
-import com.celzero.bravedns.util.BackgroundAccessibilityService
+import com.celzero.bravedns.service.ForegroundApps
 import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_FIREWALL
@@ -288,7 +290,7 @@ class FirewallAssistBottomSheet : BaseBottomSheetDialogFragment() {
         val ctx = context
         if (ctx != null &&
             persistentState.getBlockAppWhenBackground() &&
-            !isBackgroundAccessibilityFunctional(ctx)
+            !ForegroundApps.hasAccess(ctx)
         ) {
             persistentState.setBlockAppWhenBackground(false)
         }
@@ -702,6 +704,12 @@ class FirewallAssistBottomSheet : BaseBottomSheetDialogFragment() {
                 }
             ),
             QuickFixSpec(
+                iconRes = R.drawable.ic_foreground,
+                titleRes = R.string.univ_firewall_rule_2,
+                isActive = { persistentState.getBlockAppWhenBackground() },
+                onToggle = { toggleBlockAppWhenBackground() }
+            ),
+            QuickFixSpec(
                 iconRes = R.drawable.ic_unknown_app,
                 titleRes = R.string.univ_firewall_rule_3,
                 isActive = { persistentState.getBlockUnknownConnections() },
@@ -766,18 +774,16 @@ class FirewallAssistBottomSheet : BaseBottomSheetDialogFragment() {
         )
     }
 
-    private fun isBackgroundAccessibilityFunctional(ctx: Context): Boolean {
-        val isAccessibilityServiceRunning =
-            Utilities.isAccessibilityServiceEnabled(
-                ctx,
-                BackgroundAccessibilityService::class.java
-            )
-        val isAccessibilityServiceEnabled =
-            Utilities.isAccessibilityServiceEnabledViaSettingsSecure(
-                ctx,
-                BackgroundAccessibilityService::class.java
-            )
-        return isAccessibilityServiceRunning && isAccessibilityServiceEnabled
+    private fun toggleBlockAppWhenBackground() {
+        val ctx = context ?: return
+        if (persistentState.getBlockAppWhenBackground()) {
+            persistentState.setBlockAppWhenBackground(false)
+        } else if (ForegroundApps.hasAccess(ctx)) {
+            persistentState.setBlockAppWhenBackground(true)
+        } else {
+            // the switch needs a permission that is explained on that screen
+            startActivity(Intent(ctx, UniversalFirewallSettingsActivity::class.java))
+        }
     }
 
     private fun refreshLists(showLoading: Boolean) {

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2018 Jigsaw Operations LLC
  * Copyright 2021 RethinkDNS and its authors
@@ -27,22 +28,14 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.celzero.bravedns.R
 import com.celzero.bravedns.database.ConsoleLog
-import com.celzero.bravedns.database.RpnLog
 import com.celzero.bravedns.net.go.GoVpnAdapter
 import com.celzero.bravedns.net.go.RemoteServiceConfig
-import com.celzero.bravedns.net.go.RemoteServiceStartResult
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
-import com.celzero.bravedns.rpnproxy.RpnProxyManager.WinUpdateResult
 import com.celzero.bravedns.util.Constants.Companion.INVALID_UID
 import com.celzero.bravedns.util.Utilities
 import com.celzero.firestack.backend.Client
 import com.celzero.firestack.backend.DNSTransport
 import com.celzero.firestack.backend.NetStat
-import com.celzero.firestack.backend.Proxy
-import com.celzero.firestack.backend.RDNS
 import com.celzero.firestack.backend.RouterStats
-import com.celzero.firestack.backend.RpnEntitlement
-import com.celzero.firestack.backend.RpnServers
 import com.celzero.firestack.intra.Controller
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -260,29 +253,6 @@ object VpnController : KoinComponent {
         return rvpn?.getProxyAddrById(id)
     }
 
-    fun getRemoteServiceLanIp(): String? {
-        return rvpn?.getRemoteServiceLanIp()
-    }
-
-    suspend fun startRemoteService(
-        type: GoVpnAdapter.RemoteServiceType,
-        config: RemoteServiceConfig,
-        serverKey: String = com.celzero.bravedns.rpnproxy.RpnProxyManager.AUTO_SERVER_ID
-    ): RemoteServiceStartResult {
-        return rvpn?.startRemoteService(type, config, serverKey) ?: RemoteServiceStartResult.NoTunnel
-    }
-
-    suspend fun stopRemoteService(
-        type: GoVpnAdapter.RemoteServiceType,
-        serverKey: String = com.celzero.bravedns.rpnproxy.RpnProxyManager.AUTO_SERVER_ID
-    ) {
-        rvpn?.stopRemoteService(type, serverKey)
-    }
-
-    suspend fun stopRemoteServicesForServer(serverKey: String) {
-        rvpn?.stopRemoteServicesForServer(serverKey)
-    }
-
     suspend fun startGuestProxy(
         type: GoVpnAdapter.RemoteServiceType,
         config: RemoteServiceConfig,
@@ -295,28 +265,6 @@ object VpnController : KoinComponent {
     }
 
     fun areGuestProxiesRunning(): Boolean = rvpn?.areGuestProxiesRunning() == true
-
-    suspend fun stopAllRemoteServices() {
-        rvpn?.stopAllRemoteServices()
-    }
-
-    suspend fun remoteServiceStatus(
-        type: GoVpnAdapter.RemoteServiceType,
-        serverKey: String = com.celzero.bravedns.rpnproxy.RpnProxyManager.AUTO_SERVER_ID
-    ): Int? {
-        return rvpn?.remoteServiceStatus(type, serverKey)
-    }
-
-    fun remoteServiceInfo(
-        type: GoVpnAdapter.RemoteServiceType,
-        serverKey: String = com.celzero.bravedns.rpnproxy.RpnProxyManager.AUTO_SERVER_ID
-    ): GoVpnAdapter.RemoteServiceInfo? {
-        return rvpn?.remoteServiceInfo(type, serverKey)
-    }
-
-    suspend fun getActiveRemoteServices(): Map<GoVpnAdapter.RemoteServiceKey, Pair<Int, GoVpnAdapter.RemoteServiceInfo>> {
-        return rvpn?.getActiveRemoteServices() ?: emptyMap()
-    }
 
     suspend fun getProxyStats(id: String): RouterStats? {
         return rvpn?.getProxyStats(id)
@@ -338,16 +286,8 @@ object VpnController : KoinComponent {
         rvpn?.cpuProfile(filepath)
     }
 
-    suspend fun getRpnStats(id: String): RpnProxyManager.RpnStats? {
-        return rvpn?.getRpnStats(id)
-    }
-
     suspend fun getDnsIps(id: String): String? {
         return rvpn?.getDnsIps(id)
-    }
-
-    suspend fun getRpnAddlInfo(id: String): RpnProxyManager.ActiveRpnAddlInfo? {
-        return rvpn?.getRpnAddlInfo(id)
     }
 
     suspend fun getSupportedIpVersion(id: String): Pair<Boolean, Boolean> {
@@ -487,10 +427,6 @@ object VpnController : KoinComponent {
         return rvpn?.getDnsStatus(id)
     }
 
-    suspend fun getRDNS(type: RethinkBlocklistManager.RethinkBlocklistType): RDNS? {
-        return rvpn?.getRDNS(type)
-    }
-
     fun protectSocket(socket: Socket) {
         rvpn?.protectSocket(socket)
     }
@@ -515,60 +451,16 @@ object VpnController : KoinComponent {
         rvpn?.writeConsoleLog(log)
     }
 
-    fun writeRpnLog(log: RpnLog) {
-        rvpn?.writeRpnLog(log)
-    }
-
-    suspend fun registerAndFetchWinConfig(entitlementBytes: ByteArray?, stateBytes: ByteArray?, deviceId: String): ByteArray? {
-        return rvpn?.registerAndFetchWinIfNeeded(entitlementBytes, stateBytes, deviceId)
-    }
-
     fun notifyDnsConfigChanged() {
         rvpn?.refreshDnsOnConfigUpdate()
-    }
-
-    suspend fun updateWin(): WinUpdateResult {
-        return rvpn?.updateWin() ?: WinUpdateResult.Failed("no vpn service")
-    }
-
-    suspend fun onRpnOptsChange() {
-        rvpn?.onRpnOptsChange()
     }
 
     suspend fun hasProxy(id: String): Boolean {
         return rvpn?.hasProxy(id) ?: false
     }
 
-    suspend fun hasRpnProxy(id: String): Boolean {
-        return rvpn?.hasRpnProxy(id) ?: false
-    }
-
-    suspend fun getWinExpiryTs(): Long? {
-        return rvpn?.getWinExpiryTs()
-    }
-
-    suspend fun isWinRegistered(): Boolean {
-        return rvpn?.isWinRegistered() ?: false
-    }
-
-    suspend fun unregisterWin(): Boolean {
-        return rvpn?.unregisterWin() ?: false
-    }
-
-    suspend fun handleRpnProxies() {
-        rvpn?.handleRpnProxies()
-    }
-
     suspend fun createWgHop(origin: String, hop: String): Pair<Boolean, String> {
         return (rvpn?.createWgHop(origin, hop) ?: Pair(false, "vpn service not available"))
-    }
-
-    suspend fun testRpnProxy(): Boolean {
-        return rvpn?.testRpnProxy() == true
-    }
-
-    suspend fun isRpnReachable(csv: String): Boolean {
-        return rvpn?.isRpnReachable(csv) == true
     }
 
     suspend fun testHop(src: String, hop: String): Pair<Boolean, String?> {
@@ -581,42 +473,6 @@ object VpnController : KoinComponent {
 
     suspend fun removeHop(src: String): Pair<Boolean, String> {
         return rvpn?.removeHop(src) ?: Pair(false, "vpn service not available")
-    }
-
-    suspend fun getRpnProps(type: RpnProxyManager.RpnType): Pair<RpnProxyManager.RpnProps?, String?> {
-        return rvpn?.getRpnProps(type) ?: Pair(null, null)
-    }
-
-    suspend fun getRpnLocations(type: RpnProxyManager.RpnType): Pair<RpnServers?, String?> {
-        return rvpn?.getRpnLocations(type) ?: Pair(null, null)
-    }
-
-    suspend fun addNewWinServer(key: String): Pair<Boolean, String> {
-        return rvpn?.addNewWinServer(key) ?: Pair(false, "vpn service not available")
-    }
-
-    suspend fun handleRpnHop(key: String, configChanged: Boolean): Pair<Boolean, String> {
-        return rvpn?.handleRpnHop(key, configChanged) ?: Pair(false, "vpn service not available")
-    }
-
-    suspend fun removeWinServer(key: String): Pair<Boolean, String> {
-        return rvpn?.removeWinServer(key) ?: Pair(false, "vpn service not available")
-    }
-
-    suspend fun refreshRpnProxy(id: String, cause: String = "unknown"): Boolean {
-        return rvpn?.refreshRpnProxy(id, cause) ?: false
-    }
-
-    suspend fun stopRpnProxy(): Boolean {
-        return rvpn?.stopRpnProxy() ?: false
-    }
-
-    suspend fun reconnectRpnProxy(id: String): Boolean {
-        return rvpn?.reconnectRpnProxy(id) ?: false
-    }
-
-    suspend fun getRpnClientInfoById(id: String): Client? {
-        return rvpn?.getRpnClientInfoById(id)
     }
 
     suspend fun getWgClientInfoById(id: String): Client? {
@@ -663,28 +519,8 @@ object VpnController : KoinComponent {
         rvpn?.initiateWgPing(proxyId)
     }
 
-    suspend fun initiateRpnPing(proxyId: String) {
-        rvpn?.initiateRpnPing(proxyId)
-    }
-
     fun screenLock() {
         rvpn?.screenLock()
-    }
-
-    suspend fun getActiveEntitlement(): RpnEntitlement? {
-        return rvpn?.getActiveEntitlement()
-    }
-
-    suspend fun getWinByKey(key: String): Proxy? {
-        return rvpn?.getWinByKey(key)
-    }
-
-    suspend fun getWinIdentifier(): String? {
-        return rvpn?.getWinIdentifier()
-    }
-
-    suspend fun getWinProxyId(): String? {
-        return rvpn?.getWinProxyId()
     }
 
     suspend fun crashTun(type: Long) {
@@ -699,7 +535,4 @@ object VpnController : KoinComponent {
         return rvpn?.getAllTraceLogsAsBytes()
     }
 
-    suspend fun getEntitlementDetails(prevBytes: ByteArray?, deviceId: String): RpnEntitlement? {
-        return rvpn?.getEntitlementDetails(prevBytes, deviceId)
-    }
 }

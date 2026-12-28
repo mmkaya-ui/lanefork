@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
 <resources>
     <string name="about_title_desc" translatable="true">Tunnista ja estä verkon tietoturvauhat</string>
     <string name="lbl_cancel" translatable="true">Peruuta</string>
@@ -9,7 +10,6 @@
     <string name="title_about" translatable="true">Tietoja</string>
     <string name="settings_title_desc" translatable="true">Erittäin muokattavissa oleva DNS ja palomuuri</string>
     <string name="skip" translatable="true">Ohita</string>
-    <string name="accessibility_service_description" translatable="true">Rethink käyttää esteettömyyspalvelua taustasovellusten tunnistamiseen ja palomuuriin. Rethink ei kerää tai myy mitään tietoa.</string>
     <string name="title_settings" translatable="true">Asetukset</string>
     <string name="lbl_import" translatable="true">Tuo</string>
     <string name="lbl_allowed_ips" translatable="true">Sallitut IP:t</string>
@@ -26,9 +26,7 @@
     <string name="lbl_qr_code" translatable="true">QR-koodi</string>
     <string name="lbl_blocked" translatable="true">Estetty</string>
     <string name="lbl_http_socks5" translatable="true">HTTPS &amp; SOCKS5</string>
-    <string name="finish" translatable="true">Valmis</string>
     <string name="lbl_auto" translatable="true">(automaattinen)</string>
-    <string name="lbl_slow" translatable="true">hidas</string>
     <string name="lbl_domain" translatable="true">Domain</string>
     <string name="lbl_day" translatable="true">pv</string>
     <string name="lbl_network" translatable="true">verkko</string>
@@ -44,7 +42,6 @@
     <string name="lbl_maybe_blocked" translatable="true">Ehkä estetty</string>
     <string name="lbl_applications" translatable="true">Sovellukset</string>
     <string name="lbl_include" translatable="true">Sisällytä</string>
-    <string name="lbl_very" translatable="true">erittäin</string>
     <string name="lbl_all" translatable="true">Kaikki</string>
     <string name="lbl_select_all" translatable="true">valitse kaikki</string>
     <string name="lbl_allowed" translatable="true">Sallittu</string>
@@ -80,10 +77,8 @@
     <string name="lbl_peer" translatable="true">Pari</string>
     <string name="lbl_split" translatable="true">Jaa</string>
     <string name="lbl_on_device" translatable="true">laitteessa</string>
-    <string name="slide_1_desc" translatable="true">Rethink on avoimen lähdekoodin ohjelmisto, jota tukee Mozilla Builders MVP -ohjelma.</string>
     <string name="lbl_rules" translatable="true">säännöt</string>
     <string name="lbl_wireguard" translatable="true">WireGuard</string>
-    <string name="slide_1_title" translatable="true">Vapaa ja avoin lähde</string>
     <string name="lbl_anonymous" translatable="true">anonyymi</string>
     <string name="allow" translatable="true">salli</string>
     <string name="isolate" translatable="true">eristä</string>
@@ -92,7 +87,6 @@
     <string name="hybrid_mode_with_proxy_notification_title" translatable="true">Suojattu! Yhdistetty DNS + palomuuri + välityspalvelimeen.</string>
     <string name="bypass_universal" translatable="true">ohita universaali</string>
     <string name="exclude" translatable="true">Pois sulje</string>
-    <string name="untracked" translatable="true">ei jäljitetty</string>
     <string name="bypass_dns_firewall" translatable="true">ohita DNS ja palomuuri</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification." translatable="true">Muuta suojausasetusta napauttamalla</string>
     <string name="dns_mode_notification_title" translatable="true">Suojattu! Yhdistetty nopeaan ja suojattuun DNS:ään.</string>
@@ -107,10 +101,8 @@
     <string name="status_protected_with_tor" translatable="true">suojattu Torilla</string>
     <string name="notification_action_pause_vpn" translatable="true">Keskeytä</string>
     <string name="status_protected_with_proxy" translatable="true">suojattu välityspalvelimella</string>
-    <string name="hybrid_mode_info_title" translatable="true">DNS + palomuuri</string>
     <string name="dns_mode_info_explanation_new" translatable="true">Valvo, estä ja salaa DNS-pyyntöjä.</string>
     <string name="dns_firewall_mode_info_explanation_new" translatable="true">Kaikki yllä olevat + internet-sensuurin ohittaminen.</string>
-    <string name="status_app_error" translatable="true">sovellusvirhe</string>
     <string name="status_dns_error" translatable="true">DNS-virhe</string>
     <string name="status_dns_server_down" translatable="true">DNS-palvelin alas</string>
     <string name="status_protected_with_private_dns" translatable="true">suojattu yksityisellä DNS:llä</string>
@@ -123,17 +115,12 @@
     <string name="status_protected_with_wg" translatable="true">suojattu WireGuardilla</string>
     <string name="status_protected_with_wg_private_dns" translatable="true">suojattu WireGuardilla ja yksityisellä DNS:llä</string>
     <string name="status_strict" description="This is similar to dns_on, but the protection is being provided by the operating system, not by Rethink.  It is not color-highlighted." translatable="true">yksityinen DNS on käytössä</string>
-    <string name="dns_explanation_dns_connected" translatable="true">Yhdistetty RethinkDNS:ään</string>
     <string name="dns_explanation_firewall_connected" translatable="true">Yhdistetty palomuuriin</string>
-    <string name="dns_explanation_connected" description="The message will be shown when the DNS is connected" translatable="true">Yhdistetty RethinkDNS:ään ja palomuuriin</string>
     <string name="notification_action_resume_vpn" translatable="true">Jatka</string>
     <string name="notification_action_stop_vpn" translatable="true">Lopeta</string>
     <string name="notification_action_dns_mode" translatable="true">DNS</string>
     <string name="notification_action_dns_firewall_mode" translatable="true">DNS + palomuuri</string>
-    <string name="firewall_rules" translatable="true">Verkkosäännöt</string>
     <string name="firewall_mode_info_explanation_new" translatable="true">Valvo verkkotoimintaa ja käytä palomuuria mille tahansa sovellukselle tai IP-osoitteelle.</string>
-    <string name="alert_permission_accessibility" translatable="true">Käyttöoikeus – Esteettömyys</string>
-    <string name="alert_firewall_accessibility_explanation" translatable="true">Rethink käyttää esteettömyyspalvelua seuratakseen, mitkä sovellukset ovat käytössä (etualalla) ja mitkä sovellukset eivät ole käytössä (taustalla). \n \nRethink ei kerää tietoja tai vakoile sinua millään tavalla.</string>
     <string name="status_no_internet" translatable="true">ei internetiä</string>
     <string name="status_exposed" description="This is a large message in a scary color.  It indicates that DNS queries can be surveilled or modified in transit." translatable="true">ei suojattu</string>
     <string name="firewall_mode_info_title" translatable="true">Palomuuri</string>
@@ -142,10 +129,6 @@
     <string name="fapps_info_dialog_positive_btn" translatable="true">Hyvä on</string>
     <string name="lbl_notification" translatable="true">ilmoitus</string>
     <string name="memory_notification_text">Rethink kokee alhaista muistin määrää. Järjestelmä toimet saattaa rajoittua.</string>
-    <string name="alert_firewall_accessibility_exception" translatable="true">Ei onnistuttu avaamaan Saavutettavuuden asetuksia. Yritä myöhemmin uudelleen!</string>
-    <string name="brave_dns_connect_mode_change_firewall" translatable="true">Valitse tila.</string>
-    <string name="brave_dns_connect_mode_change_dns" translatable="true">Valitse tila.</string>
-    <string name="default_dns_name" translatable="true">Oletusarvoinen RDNS</string>
     <string name="custom_url_error_invalid_url" translatable="true">Epäkelpo osoite</string>
     <string name="conn_track_clear_logs_title" translatable="true">Poista kaikki verkkotoiminnan lokit?</string>
     <string name="conn_track_clear_logs_message" translatable="true">Tämä poistaa vain verkkotoiminnan lokit, ei palomuurisääntöjä. Tätä ei voi kumota. Haluatko jatkaa?</string>
@@ -153,5 +136,4 @@
     <string name="dns_query_clear_logs_message" translatable="true">Tämä poistaa kaikki laitteella olevat DNS-lokit. Tätä ei voi kumota. Haluatko jatkaa?</string>
     <string name="bsct_app_info" translatable="true">Tietoa sovelluksesta</string>
     <string name="bsct_block_ip" translatable="true">Estä, luota &lt;u&gt;tähän IP-osoitteeseen&lt;/u&gt; &lt;u&gt;tälle sovellukselle&lt;/u&gt;</string>
-    <string name="alert_firewall_accessibility_regrant_explanation" translatable="true">Käytettävyyspalvelu on pysähtynyt tai kaatunut. <i><b>Mene asetuksiin ja pakota Rethinkin lopetus</b></i> \u0020ja käynnistä se uudelleen <i>Estä mikä tahansa sovellus, jota ei käytetä.</i>\n\nRethink käyttää saavutettavuuspalvelua seuraamaan, mitkä sovellukset ovat käytössä (etualalla) verrattuna niihin, jotka eivät ole käytössä (taustalla).</string>
 </resources>

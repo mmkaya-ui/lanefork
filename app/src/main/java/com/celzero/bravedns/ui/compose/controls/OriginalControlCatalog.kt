@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.controls
 
@@ -43,7 +44,6 @@ internal val originalControlSpecs = mapOf(
     "activity_block_free_dns:bfd_chip_doh" to OriginalControlSpec(R.style.OriginalControl_activity_block_free_dns_bfd_chip_doh, OriginalControlKind.Chip, 0f, false, 0f, emptySet()),
     "activity_block_free_dns:bfd_chip_dot" to OriginalControlSpec(R.style.OriginalControl_activity_block_free_dns_bfd_chip_dot, OriginalControlKind.Chip, 0f, false, 0f, emptySet()),
     "activity_block_free_dns:bfd_chip_odoh" to OriginalControlSpec(R.style.OriginalControl_activity_block_free_dns_bfd_chip_odoh, OriginalControlKind.Chip, 0f, false, 0f, emptySet()),
-    "activity_block_free_dns:bfd_chip_rethink" to OriginalControlSpec(R.style.OriginalControl_activity_block_free_dns_bfd_chip_rethink, OriginalControlKind.Chip, 0f, false, 0f, emptySet()),
     "activity_checkout_proxy:(anonymous)" to OriginalControlSpec(R.style.OriginalControl_activity_checkout_proxy__anonymous_, OriginalControlKind.Button, 0f, false, 0f, emptySet()),
     "activity_checkout_proxy:payment_button" to OriginalControlSpec(R.style.OriginalControl_activity_checkout_proxy_payment_button, OriginalControlKind.Button, 0f, false, 0f, emptySet()),
     "activity_checkout_proxy:payment_failed_button" to OriginalControlSpec(R.style.OriginalControl_activity_checkout_proxy_payment_failed_button, OriginalControlKind.Button, 0f, false, 0f, emptySet()),

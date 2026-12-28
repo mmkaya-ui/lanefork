@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -30,7 +31,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.celzero.bravedns.R
 import com.celzero.bravedns.RethinkDnsApplication.Companion.DEBUG
-import com.celzero.bravedns.customdownloader.IpInfoDownloader
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.data.ConnTrackerMetaData
 import com.celzero.bravedns.data.ConnectionSummary
@@ -38,10 +38,9 @@ import com.celzero.bravedns.database.ConnectionTracker
 import com.celzero.bravedns.net.go.GoVpnAdapter
 import com.celzero.bravedns.net.manager.ConnectionTracer
 import com.celzero.bravedns.receiver.NotificationActionReceiver
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.FirewallManager.NOTIF_CHANNEL_ID_FIREWALL_ALERTS
 import com.celzero.bravedns.service.ProxyManager.ID_WG_BASE
-import com.celzero.bravedns.service.ProxyManager.isNotLocalAndRpnProxy
+import com.celzero.bravedns.service.ProxyManager.isRemoteProxy
 import com.celzero.bravedns.util.AndroidUidConfig
 import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.Constants.Companion.INVALID_UID
@@ -53,7 +52,6 @@ import com.celzero.bravedns.util.UIUtils.getAccentColor
 import com.celzero.bravedns.util.Utilities
 import com.celzero.bravedns.util.Utilities.isAtleastO
 import com.celzero.bravedns.util.Utilities.isAtleastQ
-import com.celzero.bravedns.util.Utilities.isPlayStoreFlavour
 import com.celzero.bravedns.util.Utilities.isUnspecifiedIp
 import com.celzero.bravedns.util.notifySafely
 import com.celzero.bravedns.util.safeActiveNetwork
@@ -100,10 +98,10 @@ object TunFlowManager : KoinComponent {
         val scope: CoroutineScope,
         val isLockdownEnabled: () -> Boolean,
         val isAppPaused: () -> Boolean,
-        val accessibilityServiceFunctional: () -> Boolean,
-        val onAccessibilityFailure: () -> Unit,
+        val usageAccessGranted: () -> Boolean,
+        val onUsageAccessLost: () -> Unit,
         val onVpnLockdownStateChanged: () -> Unit,
-        val handleWgOrRpnProxiesToPing: suspend (String) -> Unit,
+        val handleWgProxyToPing: suspend (String) -> Unit,
         val isIfaceCellular: (String) -> Boolean,
         val isIfaceMetered: (String) -> Boolean,
         val isActiveIfaceCellular: () -> Boolean,
@@ -214,7 +212,7 @@ object TunFlowManager : KoinComponent {
         val cm = getConnTrackerMetaData(s.id)
         if (cm != null) { // if the connection metadata is already tracked, insert with summary
             var proxyRule = ""
-            if (s.pid.isNotEmpty() && isNotLocalAndRpnProxy(s.pid)) {
+            if (s.pid.isNotEmpty() && isRemoteProxy(s.pid)) {
                 proxyRule = FirewallRuleset.RULE12.id
             }
 
@@ -284,11 +282,6 @@ object TunFlowManager : KoinComponent {
                 netLogTracker.updateIpSummary(connectionSummary)
             }
             removeTrackedCid(ctx.scope, connectionSummary.connId, key.uid)
-            if (persistentState.downloadIpInfo) {
-                io(ctx.scope, "dlIpInfo") {
-                    IpInfoDownloader.fetchIpInfoIfRequired(s.target)
-                }
-            }
         } catch (e: NumberFormatException) {
             Logger.e(LOG_TAG_VPN, "onSocketClosed: ${e.message}", e)
         }
@@ -393,7 +386,7 @@ object TunFlowManager : KoinComponent {
         if (domains.isEmpty()) {
             // add probableDomains in case of empty domains, do this only when the log level is
             // debug or below, and when in play-version.
-            val canAddProbableDomains = isPlayStoreFlavour() || Logger.LoggerLevel.fromId(persistentState.goLoggerLevel.toInt())
+            val canAddProbableDomains = Logger.LoggerLevel.fromId(persistentState.goLoggerLevel.toInt())
                 ?.isLessThanOrEqualTo(Logger.LoggerLevel.DEBUG) == true
             if (canAddProbableDomains) {
                 domains = probableDomains?.split(",") ?: emptyList()
@@ -614,7 +607,7 @@ object TunFlowManager : KoinComponent {
 
         cm.proxyDetails = mark.pidcsv // pidcsv will always return single proxy (chosen) in flowing
         cm.destIP = mark.ip
-        val isNotLocalProxy = isNotLocalAndRpnProxy(mark.pidcsv)
+        val isNotLocalProxy = isRemoteProxy(mark.pidcsv)
         if (mark.pidcsv.isNotEmpty() && isNotLocalProxy) {
             cm.blockedByRule = FirewallRuleset.RULE12.id
         }
@@ -987,8 +980,8 @@ object TunFlowManager : KoinComponent {
                 underlyingNetworks = ctx.underlyingNetworks,
                 isLockdown = isLockdown(ctx),
                 isAppPaused = ctx.isAppPaused(),
-                accessibilityServiceFunctional = ctx.accessibilityServiceFunctional(),
-                onAccessibilityFailure = ctx.onAccessibilityFailure,
+                usageAccessGranted = ctx.usageAccessGranted(),
+                onUsageAccessLost = ctx.onUsageAccessLost,
                 keyguardManager = ctx.keyguardManager,
                 connectivityManager = ctx.connectivityManager
             )
@@ -1048,7 +1041,7 @@ object TunFlowManager : KoinComponent {
                 cm.proxyDetails = proxyIds // contains only one proxy id
 
                 // set proxied rule if the proxy is ipn
-                if (proxyIds.isNotEmpty() && isNotLocalAndRpnProxy(proxyIds)) {
+                if (proxyIds.isNotEmpty() && isRemoteProxy(proxyIds)) {
                     cm.blockedByRule = FirewallRuleset.RULE12.id
                 }
 
@@ -1082,12 +1075,12 @@ object TunFlowManager : KoinComponent {
         if (persistentState.smartPersistentKeepalive) {
             io(ctx.scope, "handleSmartKeepAlive") {
                 proxyIds.split(",").forEach {
-                    if (it.startsWith(ID_WG_BASE) || it.startsWith(Backend.RpnWin)) {
+                    if (it.startsWith(ID_WG_BASE)) {
                         Logger.vv(
                             LOG_TAG_VPN,
-                            "rpnProxiesToPing: smart keepalive is enabled, curr used proxy: $it"
+                            "wgToPing: smart keepalive is enabled, curr used proxy: $it"
                         )
-                        ctx.handleWgOrRpnProxiesToPing(it)
+                        ctx.handleWgProxyToPing(it)
                     }
                 }
             }
@@ -1326,22 +1319,6 @@ object TunFlowManager : KoinComponent {
         val isAnyForwarderApp =
             isS5Forwarder || isHttpForwarder || isOrbotForwarder || isDnsProxyForwarder
 
-        val rpnIds = if (RpnProxyManager.isRpnActive()) {
-            RpnProxyManager.getAllPossibleConfigIdsForApp(
-                uid,
-                connTracker.destIP,
-                connTracker.destPort,
-                connTracker.query.orEmpty(),
-                usesMobileNw,
-                ssid,
-                isWifiActive = isWifiActive,
-                hasActiveNetwork = hasActiveNetwork
-            )
-        } else {
-            emptyList()
-        }
-        logd("flow/upstream: rpn-active? ${RpnProxyManager.isRpnActive()}, rpn-ids: $rpnIds for $connId, $uid, ${connTracker.query}, ${connTracker.destIP}")
-
         // add baseOrAutoOrExit in the end of the list if needed (not true for lockdown)
         val wgIds =
             WireguardManager.getAllPossibleConfigIdsForApp(
@@ -1360,28 +1337,18 @@ object TunFlowManager : KoinComponent {
         // canRoute may fail for all configs. if that happens:
         // - traffic is sent to baseOrExit if available
         // - in lockdown mode, traffic is blocked if not active, apply rule#17
-        // (checks for canRoute happen in go; wg/rpn manager returns Backend.Block when an
+        // (checks for canRoute happen in go; wg manager returns Backend.Block when an
         // app-specific lockdown config exists but is not usable on the current network;
         // such traffic must be blocked with rule#17 and not returned as a normal proxy list)
         if (
             wgIds.contains(Backend.Block) ||
-                wgIds.contains(Backend.BlockAll) ||
-                rpnIds.contains(Backend.Block) ||
-                rpnIds.contains(Backend.BlockAll)
+                wgIds.contains(Backend.BlockAll)
         ) {
             connTracker.isBlocked = true
             connTracker.blockedByRule = FirewallRuleset.RULE17.id
             logd("flow/upstream: lockdown config not eligible, block $connId, $uid, ${connTracker.query}, ${connTracker.destIP}")
             return persistAndConstructFlowResponse(ctx, connTracker, Backend.Block, connId, uid, forUpstreamAnswer)
         }
-
-        val hasMappedAutoRpn =
-            appMappedPids.any { it.contains(RpnProxyManager.AUTO_SERVER_ID, ignoreCase = true) }
-        val autoWinId =
-            if (hasMappedAutoRpn && rpnIds.isNotEmpty()) VpnController.getWinByKey("")?.id()
-            else null
-        val (appRpnIds, catchAllRpnIds) =
-            rpnIds.partition { rid -> rid in appMappedPids || (autoWinId != null && rid == autoWinId) }
 
         val (appWgIds, catchAllWgIds) =
             if (WireguardManager.oneWireGuardEnabled()) {
@@ -1390,9 +1357,8 @@ object TunFlowManager : KoinComponent {
                 wgIds.partition { it in appMappedPids }
             }
 
-        // Tier 1: Explicit per-app proxy mappings across RPN, WireGuard, SOCKS5, Orbot, and HTTP
+        // Tier 1: Explicit per-app proxy mappings across WireGuard, SOCKS5, Orbot, and HTTP
         val tier1Ids = buildList {
-            addAll(appRpnIds)
             addAll(appWgIds)
             if (s5Enabled && !isS5Forwarder && ((activeS5Pid != null && activeS5Pid in appMappedPids) || ProxyManager.ID_S5_BASE in appMappedPids)) {
                 add(ProxyManager.ID_S5_BASE)
@@ -1408,12 +1374,11 @@ object TunFlowManager : KoinComponent {
             }
         }.distinct()
 
-        // When an app-specific RPN or WireGuard lockdown config is mapped to this app, keep all
+        // When an app-specific WireGuard lockdown config is mapped to this app, keep all
         // explicit per-app proxies (Tier 1) assigned by the user, but omit catch-all/all-apps
         // proxies (Tier 2) and omit Base/Exit fallback so traffic never leaks unproxied.
-        val appRpnLockdown = appRpnIds.isNotEmpty() && RpnProxyManager.isAnyProxyLockdown(appRpnIds)
         val appWgLockdown = appWgIds.isNotEmpty() && WireguardManager.isAnyProxyLockdown(appWgIds)
-        if (appRpnLockdown || appWgLockdown) {
+        if (appWgLockdown) {
             val ids = tier1Ids.joinToString(",")
             logd("flow/upstream: app lockdown proxy for $connId, $uid => $ids")
             return persistAndConstructFlowResponse(ctx, connTracker, ids, connId, uid, forUpstreamAnswer)
@@ -1424,7 +1389,6 @@ object TunFlowManager : KoinComponent {
             addAll(tier1Ids)
 
             // Tier 2: Catch-all / All-apps proxies
-            addAll(catchAllRpnIds)
             addAll(catchAllWgIds)
             if (s5Enabled && appConfig.isCustomSocks5AllApps() && !isS5Forwarder) {
                 add(ProxyManager.ID_S5_BASE)
@@ -1447,8 +1411,8 @@ object TunFlowManager : KoinComponent {
             return persistAndConstructFlowResponse(ctx, connTracker, ids.joinToString(","), connId, uid, forUpstreamAnswer)
         }
 
-        // carry out no-proxy / global-lockdown fallback after evaluating wireguard, rpn, and
-        // local proxies because wireguard and rpn have catchAll and lockdown
+        // carry out no-proxy / global-lockdown fallback after evaluating wireguard and
+        // local proxies because wireguard has catchAll and lockdown
         if (combined.isEmpty()) {
             // do not block the app if the app is set to forward the traffic via socks5 / http /
             // orbot / dns proxy unless global proxy lockdown is set
@@ -1484,8 +1448,7 @@ object TunFlowManager : KoinComponent {
                 !WireguardManager.isOneWgSplitProxy(oneWgId)
         val anyLockdown =
             isGlobalLockdown ||
-                WireguardManager.isAnyProxyLockdown(wgIds) ||
-                (rpnIds.isNotEmpty() && RpnProxyManager.isAnyProxyLockdown(rpnIds))
+                WireguardManager.isAnyProxyLockdown(wgIds)
 
         // add baseOrAutoOrExit in the end of the list if needed (not true for lockdown,
         // local non-split proxies, or non-split one-wireguard)

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -143,7 +144,7 @@ class TunFirewallManagerTest : KoinTest {
         underlyingNetworks: ConnectionMonitor.UnderlyingNetworks? = null,
         isLockdown: Boolean = false,
         isAppPaused: Boolean = false,
-        accessibilityServiceFunctional: Boolean = false,
+        usageAccessGranted: Boolean = false,
         keyguardManager: KeyguardManager? = null
     ): TunFirewallManager.FirewallParameters {
         return TunFirewallManager.FirewallParameters(
@@ -160,8 +161,8 @@ class TunFirewallManagerTest : KoinTest {
             underlyingNetworks = underlyingNetworks,
             isLockdown = isLockdown,
             isAppPaused = isAppPaused,
-            accessibilityServiceFunctional = accessibilityServiceFunctional,
-            onAccessibilityFailure = null,
+            usageAccessGranted = usageAccessGranted,
+            onUsageAccessLost = null,
             keyguardManager = keyguardManager,
             connectivityManager = connectivityManager
         )
@@ -225,7 +226,8 @@ class TunFirewallManagerTest : KoinTest {
         
         val result = TunFirewallManager.firewall(createParams(connInfo = connInfo))
         assertEquals(FirewallRuleset.RULE1B, result)
-        coVerify { rdb.addNewApp(uid) }
+        // done in the background
+        coVerify(timeout = 5000) { rdb.addNewApp(uid) }
     }
 
     @Test
@@ -542,7 +544,7 @@ class TunFirewallManagerTest : KoinTest {
         every { persistentState.getBlockAppWhenBackground() } returns true
         every { FirewallManager.isAppForeground(uid, any()) } returns false
         
-        val result = TunFirewallManager.firewall(createParams(connInfo = createConnInfo(uid = uid), accessibilityServiceFunctional = true))
+        val result = TunFirewallManager.firewall(createParams(connInfo = createConnInfo(uid = uid), usageAccessGranted = true))
         assertEquals(FirewallRuleset.RULE4, result)
     }
 
@@ -552,7 +554,7 @@ class TunFirewallManagerTest : KoinTest {
         every { persistentState.getBlockAppWhenBackground() } returns true
         every { FirewallManager.isAppForeground(uid, any()) } returns true
         
-        val result = TunFirewallManager.firewall(createParams(createConnInfo(uid = uid), accessibilityServiceFunctional = true))
+        val result = TunFirewallManager.firewall(createParams(createConnInfo(uid = uid), usageAccessGranted = true))
         assertEquals(FirewallRuleset.RULE0, result)
     }
 
@@ -691,14 +693,14 @@ class TunFirewallManagerTest : KoinTest {
     }
 
     @Test
-    fun `onAccessibilityFailure callback should be triggered`() = runTest {
+    fun `onUsageAccessLost callback should be triggered`() = runTest {
         val uid = 10123
         every { persistentState.getBlockAppWhenBackground() } returns true
-        val onAccessibilityFailure = mockk<() -> Unit>(relaxed = true)
-        val params = createParams(connInfo = createConnInfo(uid = uid), accessibilityServiceFunctional = false).copy(onAccessibilityFailure = onAccessibilityFailure)
+        val onUsageAccessLost = mockk<() -> Unit>(relaxed = true)
+        val params = createParams(connInfo = createConnInfo(uid = uid), usageAccessGranted = false).copy(onUsageAccessLost = onUsageAccessLost)
         
         TunFirewallManager.firewall(params)
-        verify { onAccessibilityFailure() }
+        verify { onUsageAccessLost() }
     }
 
     @Test

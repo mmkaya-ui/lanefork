@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -23,7 +24,6 @@ import android.widget.Toast
 import com.celzero.bravedns.R
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.database.RefreshDatabase
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.util.Constants
@@ -85,10 +85,9 @@ class NotificationActionReceiverTest {
             )
         }
 
-        mockkObject(VpnController, RpnProxyManager)
+        mockkObject(VpnController)
         every { VpnController.isVpnLockdown() } returns false
         every { appConfig.isProxyEnabled() } returns false
-        every { RpnProxyManager.isRpnActive() } returns false
         every { appConfig.getBraveMode() } returns AppConfig.BraveMode.DNS_FIREWALL
 
         receiver = spyk(NotificationActionReceiver())
@@ -97,7 +96,7 @@ class NotificationActionReceiverTest {
 
     @After
     fun tearDown() {
-        unmockkObject(VpnController, RpnProxyManager)
+        unmockkObject(VpnController)
         stopKoin()
         ShadowToast.reset()
     }
@@ -107,7 +106,7 @@ class NotificationActionReceiverTest {
     }
 
     @Test
-    fun `dns action switches to DNS mode when unlocked and no proxy or RPN is active`() {
+    fun `dns action switches to DNS mode when unlocked and no proxy is active`() {
         every { appConfig.getBraveMode() } returns AppConfig.BraveMode.DNS_FIREWALL
 
         receiver.onReceive(receiverContext, actionIntent(Constants.NOTIF_ACTION_DNS_VPN))
@@ -156,19 +155,6 @@ class NotificationActionReceiverTest {
         )
     }
 
-    @Test
-    fun `dns action rejects switch and shows toast when RPN is active`() {
-        every { RpnProxyManager.isRpnActive() } returns true
-
-        receiver.onReceive(receiverContext, actionIntent(Constants.NOTIF_ACTION_DNS_VPN))
-
-        verify(exactly = 0) { appConfig.changeBraveMode(any()) }
-        verify(exactly = 0) { pendingResult.finish() }
-        assertEquals(
-            app.getString(R.string.notif_dns_mode_proxy_error),
-            ShadowToast.getTextOfLatestToast()
-        )
-    }
 
     @Test
     fun `dns firewall action switches to DNS_FIREWALL mode when in DNS mode`() {

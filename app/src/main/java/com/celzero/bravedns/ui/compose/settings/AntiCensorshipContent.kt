@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.settings
 
@@ -23,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.celzero.bravedns.R
+import com.celzero.bravedns.ui.compose.help.HelpIcon
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.wireguard.WgControlState
 
@@ -96,5 +98,6 @@ private fun AntiCensorshipRow(sourceId: String, row: WgControlState, radio: WgCo
             Text(title, Modifier.padding(vertical = 5.dp), fontSize = 14.sp, color = themeColor(R.attr.primaryTextColor))
             Text(description, Modifier.padding(bottom = 5.dp), fontSize = 12.sp, color = themeColor(R.attr.secondaryTextColor))
         }
+        HelpIcon(title)
     }
 }

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2022 RethinkDNS and its authors
  *
@@ -22,7 +23,6 @@ import android.net.Uri
 import androidx.core.net.toUri
 import androidx.preference.PreferenceManager
 import androidx.room.RoomDatabase
-import androidx.room.withTransaction
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
@@ -52,17 +52,13 @@ import com.celzero.bravedns.backup.BackupHelper.Companion.isStorageFullError
 import com.celzero.bravedns.backup.BackupHelper.Companion.unzip
 import com.celzero.bravedns.database.AppDatabase
 import com.celzero.bravedns.database.LogDatabase
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
-import com.celzero.bravedns.rpnproxy.SubscriptionStateMachineV2
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.VpnController
-import com.celzero.bravedns.util.Constants.Companion.RPN_PROXY_FOLDER_NAME
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_BACKUP_RESTORE
 import com.celzero.bravedns.util.Utilities
 import com.celzero.bravedns.util.Utilities.deleteRecursive
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
 import java.io.File
@@ -79,7 +75,6 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
         private set
     internal var logsSkipped: Boolean = false
         private set
-    private var lastProbeOneTimeCount: Int = 0
     private var closedLiveDbsForRestore: Boolean = false
 
     companion object {
@@ -97,8 +92,6 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
         // file name prefix for the throwaway copies used to rehearse migrations
         private const val PROBE_PREFIX = "restore_probe_"
         private const val ROLLBACK_SUFFIX = ".restore_rollback"
-        private const val WIN_STATE_FILE_NAME = "win_state.json"
-        private const val WIN_ENTITLEMENT_FILE_NAME = "win_response.json"
 
         // must match PersistentState.firstTimeLaunch key
         private const val PREF_FIRST_TIME_LAUNCH = "is_first_time_launch"
@@ -166,53 +159,6 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
             "remote_svc_http_password"
         )
 
-        /**
-         * Reconciles subscription rows after a backup restore.
-         *
-         * Subscription (SUBS) rows, device-bound RpnProxy rows, and orphan state history are
-         * dropped; valid active subscriptions are recreated by Google Play billing reconciliation.
-         * One-time (INAPP) rows are preserved for server re-validation.
-         */
-        suspend fun reconcileSubscriptionEntries(appDb: AppDatabase) {
-            reconcileSubscriptionEntriesAndCountOneTime(appDb)
-        }
-
-        internal suspend fun reconcileSubscriptionEntriesAndCountOneTime(appDb: AppDatabase): Int? {
-            return try {
-                val statusDao = appDb.subscriptionStatusDao()
-                val historyDao = appDb.subscriptionStateHistoryDao()
-                val rpnProxyDao = appDb.rpnProxyDao()
-                val restored = statusDao.getAllSubscriptions()
-                val oneTimeIds = restored
-                    .filter { SubscriptionStateMachineV2.isInAppProduct(it.productId) }
-                    .map { it.id }
-                    .toSet()
-
-                appDb.withTransaction {
-                    restored.filter { it.id !in oneTimeIds }.forEach { sub ->
-                        statusDao.deleteById(sub.id)
-                        historyDao.deleteHistoryBySubscriptionId(sub.id)
-                    }
-                    historyDao.deleteOrphans()
-                    rpnProxyDao.deleteAll()
-                }
-
-                Logger.i(
-                    LOG_TAG_BACKUP_RESTORE,
-                    "reconciled restored subscription entries: preserved ${oneTimeIds.size} one-time, " +
-                        "dropped ${restored.size - oneTimeIds.size} subscription row(s)"
-                )
-                oneTimeIds.size
-            } catch (e: Exception) {
-                Logger.crash(
-                    LOG_TAG_BACKUP_RESTORE,
-                    "err while reconciling subscription entries during restore, reason? ${e.message}",
-                    e
-                )
-                null
-            }
-        }
-
         internal fun isBackupablePref(key: String): Boolean {
             return !key.contains("androidx.security", ignoreCase = true) &&
                 !key.contains("keyset", ignoreCase = true) &&
@@ -221,20 +167,6 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
                 key != BackupHelper.PREF_PENDING_POST_RESTORE
         }
 
-        internal fun clearStaleWinFiles(context: Context) {
-            val dirs = listOfNotNull(
-                File(context.filesDir, RPN_PROXY_FOLDER_NAME),
-                context.getExternalFilesDir(RPN_PROXY_FOLDER_NAME)
-            )
-            dirs.forEach { dir ->
-                listOf(WIN_STATE_FILE_NAME, WIN_ENTITLEMENT_FILE_NAME).forEach { name ->
-                    val f = File(dir, name)
-                    if (f.exists() && !f.delete()) {
-                        Logger.w(LOG_TAG_BACKUP_RESTORE, "failed to delete stale RPN file: ${f.path}")
-                    }
-                }
-            }
-        }
     }
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
@@ -292,7 +224,6 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
     }
 
     private fun doRestore(importUri: Uri?, importPath: String?): Boolean {
-        lastProbeOneTimeCount = 0
         closedLiveDbsForRestore = false
         val tempDir = getTempDir(context)
         // clear leftovers of a previously failed restore so a partial unzip of
@@ -376,9 +307,6 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
             }
 
             cleanupDbRollbacks(rollbacks)
-            if (lastProbeOneTimeCount == 0) {
-                clearStaleWinFiles(context)
-            }
             if (!restoreWireGuardFiles(tempDir)) {
                 Logger.w(LOG_TAG_BACKUP_RESTORE, "failed to restore wireguard files; post-restore refresh will clean missing entries")
             }
@@ -472,8 +400,6 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
             preservedEntries.forEach { (key, value) ->
                 putPrefValue(editor, key, value)
             }
-            // Force RPN state disabled until billing/server reconciliation confirms entitlement
-            editor.putInt(PersistentState.USE_RPN, RpnProxyManager.RpnState.DISABLED.id)
             // Restored installs must never fall back into first-time onboarding
             editor.putBoolean(PREF_FIRST_TIME_LAUNCH, false)
             // Persisted across process restart so HomeScreenActivity reconciles even if
@@ -762,15 +688,6 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
             }
             probeDb.openHelper.writableDatabase // runs migrations + Room schema validation
             if (probeDb is AppDatabase) {
-                val oneTimeCount = runBlocking { reconcileSubscriptionEntriesAndCountOneTime(probeDb) }
-                if (oneTimeCount == null) {
-                    Logger.w(
-                        LOG_TAG_BACKUP_RESTORE,
-                        "subscription reconciliation failed during restore probe for ${file.name}"
-                    )
-                    return false
-                }
-                lastProbeOneTimeCount = oneTimeCount
                 runCatching {
                     probeDb.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use {
                         it.moveToFirst()
@@ -778,7 +695,7 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
                 }
                 probeDb.close()
                 if (!Utilities.copy(probeFile.path, file.path)) {
-                    Logger.w(LOG_TAG_BACKUP_RESTORE, "failed copying reconciled probe back to ${file.path}")
+                    Logger.w(LOG_TAG_BACKUP_RESTORE, "failed copying migrated probe back to ${file.path}")
                     return false
                 }
             } else {

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -15,8 +16,6 @@
  */
 package com.celzero.bravedns.viewmodel
 
-import com.celzero.bravedns.sponsor.viewmodel.SponsorViewModel
-import org.koin.android.ext.koin.androidApplication
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -32,34 +31,21 @@ object ViewModelModule {
         viewModel { AppInfoViewModel(get()) }
         viewModel { CustomDomainViewModel(get()) }
         viewModel { CustomIpViewModel(get()) }
-        viewModel { RethinkEndpointViewModel(get()) }
         viewModel { AppCustomIpViewModel(get()) }
-        viewModel { RethinkRemoteFileTagViewModel(get()) }
-        viewModel { RethinkLocalFileTagViewModel(get()) }
         viewModel { AppConnectionsViewModel(get(), get(), get(), get()) }
         viewModel { SummaryStatisticsViewModel(get(), get()) }
         viewModel { DetailedStatisticsViewModel(get(), get()) }
-        viewModel { LocalBlocklistPacksMapViewModel(get()) }
-        viewModel { RemoteBlocklistPacksMapViewModel(get()) }
         viewModel { ProxyAppsMappingViewModel(get()) }
         viewModel { WgConfigViewModel(get()) }
         viewModel { DoTEndpointViewModel(get()) }
         viewModel { ODoHEndpointViewModel(get()) }
-        viewModel { BlockFreeDnsViewModel(get(), get(), get(), get(), get(), get()) }
+        viewModel { BlockFreeDnsViewModel(get(), get(), get(), get(), get()) }
         viewModel { RethinkLogViewModel(get()) }
         viewModel { AlertsViewModel(get(), get()) }
-        viewModel { ConsoleLogViewModel(get(), get(), get(), get()) }
+        viewModel { ConsoleLogViewModel(get(), get()) }
         viewModel { DomainConnectionsViewModel(get()) }
         viewModel { WgNwActivityViewModel(get()) }
         viewModel { EventsViewModel(get()) }
-        viewModel { PurchaseHistoryViewModel(get()) }
-        viewModel { ManagePurchaseViewModel() }
-        viewModel { ServerOrderHistoryViewModel(get()) }
-        viewModel { ServerSelectionViewModel() }
-        viewModel { EntitlementDetailViewModel() }
-        viewModel { RethinkBlocklistViewModel(get(), get()) }
-        viewModel { SponsorViewModel(androidApplication(), get(), get()) }
-        viewModel { RemoteServiceLogsViewModel(get()) }
     }
 
     val modules = listOf(modelModules)

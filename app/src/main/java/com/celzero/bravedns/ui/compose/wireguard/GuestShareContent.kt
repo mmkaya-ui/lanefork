@@ -1,4 +1,8 @@
-/* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
+/*
+ * Copyright 2026 mmkaya-ui
+ * Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
+ * see LICENSE-ADDITIONS.md.
+ */
 package com.celzero.bravedns.ui.compose.wireguard
 
 import android.graphics.Bitmap

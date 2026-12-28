@@ -1,72 +1,21 @@
-import com.android.build.api.dsl.SigningConfig
+// Changed for Rethink Multi in 2026, see NOTICE.
 import com.android.build.api.variant.FilterConfiguration
-import org.gradle.api.provider.Property
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import java.io.FileInputStream
 import java.util.Properties
-import java.lang.reflect.Method
 
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.ksp)
-    // rethink-tv fork: Compose Compiler plugin for the `tv` flavor's
-    // Compose-for-TV UI. Safe to apply project-wide — phone variants
-    // contain no @Composable and the plugin then no-ops.
     alias(libs.plugins.kotlinCompose)
     // To generate a BOM in CycloneDX format:
     // ./gradlew cyclonedxBom
     // id("org.cyclonedx.bom") version "3.2.4"
 }
 
-// apply Google Services and Firebase Crashlytics plugins conditionally
-// strategy: For command-line builds, check task names. For IDE, always apply plugins,
-// but they'll only process play/website variants (Firebase deps are scoped to those variants)
+// the only edition is fdroidFull: no Google services, billing, or crash reporting
 val taskNames = gradle.startParameter.taskNames.joinToString(",").lowercase()
-val playBuild = taskNames.contains("play")
-val fdroidBuild = taskNames.contains("fdroid")
-// for alpha builds generate universal apk only
-val alphaBuild = taskNames.contains("alpha")
-
-if (playBuild && (fdroidBuild || alphaBuild)) {
-    throw GradleException(
-        "Cannot mix Play tasks with F-Droid or Alpha tasks in a single Gradle invocation " +
-            "(Firebase plugins are configured per invocation). " +
-            "Run them as separate Gradle commands."
-    )
-}
-
-// check for fdroidserver value is set in system env
-val fdroidBuildServer: String? = System.getenv("fdroidserver")
-val isFdroidBuildServer = !fdroidBuildServer.isNullOrEmpty() && fdroidBuildServer != "null"
-val deGoogled = !playBuild || fdroidBuild || isFdroidBuildServer || alphaBuild
 val bundleBuild = taskNames.contains("bundle")
-val shouldSplit = !alphaBuild && !bundleBuild
-
-// Pass -PwebsiteDegoogled=true when building the fdroid flavor with our own keys.
-// Official F-Droid builds omit this flag and will be labeled as "fdroid".
-// IzzyOnDroid builds pass -Pizzyondroid=true instead (.github/workflows/izzyondroid.yml);
-// they are degoogled builds with our keys too, so the izzy flag implies websiteDegoogled.
-val isIzzyBuild = providers.gradleProperty("izzyondroid")
-    .orNull?.toBoolean() ?: false
-val isWebsiteDegoogled = isIzzyBuild ||
-    (providers.gradleProperty("websiteDegoogled").orNull?.toBoolean() ?: false)
-
-// file-level so the reflective lookup stays outside the buildTypes scope
-fun findMethodByName(receiver: Any, name: String): Method? =
-    receiver.javaClass.methods.firstOrNull { it.name == name }
-
-logger.info("app-task names: '$taskNames'")
-logger.info("gradle deGoogled? $deGoogled (playBuild: $playBuild, fdroidBuild: $fdroidBuild, fdroidBuildServer: $isFdroidBuildServer)")
-logger.info("gradle alphaBuild? $alphaBuild, bundleBuild? $bundleBuild, should split? $shouldSplit")
-
-// don't apply firebase plugins for fdroid CLI builds
-if (!deGoogled) {
-    apply(plugin = "com.google.gms.google-services")
-    apply(plugin = "com.google.firebase.crashlytics")
-    logger.warn("app firebase plugins applied")
-} else {
-    logger.info("app firebase plugins SKIPPED (non-play build)")
-}
 
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties = Properties()
@@ -120,15 +69,6 @@ java {
     }
 }
 
-val tvKsAlias: String? = System.getenv("TV_RELEASE_KS_ALIAS")
-val tvKsPassphrase: String? = System.getenv("TV_RELEASE_KS_PASSPHRASE")
-val tvKsFile: String? = System.getenv("TV_RELEASE_KS_FILE")
-val tvKsStorePassphrase: String? = System.getenv("TV_RELEASE_KS_STORE_PASSPHRASE")
-val hasTvReleaseSigningConfig =
-    listOf(tvKsAlias, tvKsPassphrase, tvKsFile, tvKsStorePassphrase)
-        .all { value -> !value.isNullOrEmpty() }
-var tvReleaseSigningConfig: SigningConfig? = null
-
 android {
     compileSdk = libs.versions.android.compileSdk.get().toInt()
     // https://developer.android.com/studio/build/configure-app-module
@@ -139,8 +79,6 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // Defaults to false; the fdroid flavor overrides it via -PwebsiteDegoogled=true.
-        buildConfigField("boolean", "IS_WEBSITE_DEGOOGLD_BUILD", "false")
     }
 
     // do not include sdk dependency information in apks and bundle
@@ -160,50 +98,14 @@ android {
             enableV2Signing = true // Android 7.0–8.1
             enableV3Signing = true // Android 9.0+ (supports v3 verification & key rotation)
         }
-        // archive.is/wlwD8
-        create("alpha") {
-            keyAlias = System.getenv("ALPHA_KS_ALIAS")
-            keyPassword = System.getenv("ALPHA_KS_PASSPHRASE")
-            // https://stackoverflow.com/a/34640602
-            storeFile = System.getenv("ALPHA_KS_FILE")?.let { file(it) }
-            storePassword = System.getenv("ALPHA_KS_STORE_PASSPHRASE")
-        }
-        create("izzyondroid") {
-            keyAlias = System.getenv("IZZYONDROID_KS_ALIAS")
-            keyPassword = System.getenv("IZZYONDROID_KS_PASSWORD")
-            storeFile = System.getenv("IZZYONDROID_KS_FILE")?.let { file(it) }
-            storePassword = System.getenv("IZZYONDROID_KS_PASSWORD")
-        }
-        if (hasTvReleaseSigningConfig) {
-            tvReleaseSigningConfig = create("tvRelease") {
-                keyAlias = tvKsAlias
-                keyPassword = tvKsPassphrase
-                storeFile = file(requireNotNull(tvKsFile))
-                storePassword = tvKsStorePassphrase
-            }
-        }
     }
 
-    // https://developer.android.com/studio/build/configure-apk-splits
-    // alpha builds produce a single universal apk
-    // release builds produce split apk and universal apk
     splits {
         abi {
-            if (!shouldSplit) {
-                logger.warn(
-                    if (bundleBuild) "app bundle build (APK ABI splits disabled)"
-                    else "universal apk only (splits disabled)"
-                )
-                isEnable = false
-            } else {
-                logger.warn("split apks and universal apk (splits enabled)")
-                isEnable = true
-                reset()
-                // comma-separated list of ABIs to generate apks for
-                include("x86", "armeabi-v7a", "arm64-v8a", "x86_64")
-                // generates a universal APK in addition to per-ABI apks
-                isUniversalApk = true
-            }
+            isEnable = !bundleBuild
+            reset()
+            include("arm64-v8a")
+            isUniversalApk = false
         }
     }
 
@@ -228,48 +130,17 @@ android {
             ndk {
                 // Use SYMBOL_TABLE to reduce symbol file size significantly
                 debugSymbolLevel = "SYMBOL_TABLE"
-                // Only process symbols for the most common ABIs to avoid Crashlytics index errors
-                // This reduces the total symbol data Crashlytics needs to process
-                abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86_64"))
-            }
-            if (!deGoogled) {
-                // nativeSymbolUploadEnabled is only available when the crashlytics plugin is applied
-                // Since it's applied conditionally, we use the string-based API to configure it
-                // to avoid compilation errors when the plugin is not applied or its classes are not visible
-                val crashlyticsExtension = extensions.findByName("firebaseCrashlytics")
-                if (crashlyticsExtension != null) {
-                    val setter = findMethodByName(crashlyticsExtension, "setNativeSymbolUploadEnabled")
-                    if (setter != null) {
-                        setter.invoke(crashlyticsExtension, true)
-                    } else {
-                        logger.warn("firebaseCrashlytics extension has no setNativeSymbolUploadEnabled; skipping native symbol upload setup")
-                    }
-                }
             }
             // build unsigned when signing keys are unavailable
-            if (isWebsiteDegoogled && !System.getenv("IZZYONDROID_KS_FILE").isNullOrEmpty()) {
-                signingConfig = signingConfigs.getByName("izzyondroid")
-            } else if (!isWebsiteDegoogled && keystorePropertiesFile.exists() && !keystoreProperties.getProperty("storeFile").isNullOrEmpty()) {
+            if (keystorePropertiesFile.exists() && !keystoreProperties.getProperty("storeFile").isNullOrEmpty()) {
                 signingConfig = signingConfigs.getByName("config")
             }
-            // IzzyOnDroid builds ship as com.celzero.bravedns.izzy
             // this private build has its own id, so that it installs next to the original app
-            applicationIdSuffix = if (isIzzyBuild) ".izzy" else ".multivpn"
+            applicationIdSuffix = ".multivpn"
         }
         register("leakCanary") {
             matchingFallbacks += listOf("debug")
             initWith(getByName("debug"))
-        }
-        register("alpha") {
-            // archive.is/y8uCB
-            applicationIdSuffix = ".alpha"
-            optimization {
-                enable = true // Enables code and resource optimizations (AGP 9.3 DSL).
-            }
-            if (!System.getenv("ALPHA_KS_FILE").isNullOrEmpty()) {
-                signingConfig = signingConfigs.getByName("alpha")
-            }
-            resValue("string", "app_name", "Rethink(α)")
         }
         register("releaseDebug") {
             initWith(getByName("release"))
@@ -280,28 +151,6 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             ndk {
                 debugSymbolLevel = "SYMBOL_TABLE"
-                abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86_64"))
-            }
-        }
-    }
-
-    // fix: injectCrashlyticsBuildIds task has a buffer overflow bug
-    // apply crashlytics configuration to firebase builds only
-    if (!deGoogled) {
-        // workaround for crashlytics gradle plugin bug with large native symbols
-        afterEvaluate {
-            tasks.configureEach {
-                if (name.contains("injectCrashlyticsBuildIds")) {
-                    enabled = false
-                    logger.warn("disabled build id injection for: $name (workaround for IndexOutOfBoundsException)")
-                    logger.warn("native symbols will still be uploaded via uploadCrashlyticsSymbolFile task")
-                }
-
-                if (name.contains("uploadCrashlyticsSymbolFile")) {
-                    doFirst {
-                        logger.info("uploading crashlytics symbols: $name")
-                    }
-                }
             }
         }
     }
@@ -334,15 +183,7 @@ android {
 
     flavorDimensions += listOf("releaseChannel", "releaseType")
     productFlavors {
-        create("play") {
-            dimension = "releaseChannel"
-        }
         create("fdroid") {
-            dimension = "releaseChannel"
-            // true only when built with -PwebsiteDegoogled=true or -Pizzyondroid=true (our own keys).
-            buildConfigField("boolean", "IS_WEBSITE_DEGOOGLD_BUILD", isWebsiteDegoogled.toString())
-        }
-        create("website") {
             dimension = "releaseChannel"
         }
         create("full") {
@@ -355,20 +196,10 @@ android {
             buildConfigField("int", "BASE_VERSION_CODE", appVersionCode.toString())
             vectorDrawables.useSupportLibrary = true
         }
-        create("tv") {
-            dimension = "releaseType"
-            minSdk = 24
-            versionCode = appVersionCode
-            versionName = gitVersion
-            buildConfigField("int", "BASE_VERSION_CODE", appVersionCode.toString())
-            vectorDrawables.useSupportLibrary = true
-        }
     }
     sourceSets {
         getByName("main").res.directories.add("src/full/res")
         getByName("full").res.directories.clear()
-        maybeCreate("testPlayTv").kotlin.directories.add("src/testTvBilling/java")
-        maybeCreate("testWebsiteTv").kotlin.directories.add("src/testTvBilling/java")
     }
     lint {
         abortOnError = true
@@ -381,11 +212,6 @@ android {
         )
     }
 
-    if (hasTvReleaseSigningConfig && tvReleaseSigningConfig != null) {
-        logger.warn("rethink-tv: TV_RELEASE_KS_* env vars detected; TV release variants will be signed with tvRelease")
-    } else {
-        logger.warn("rethink-tv: TV_RELEASE_KS_* env vars NOT set; using the configured release signing config")
-    }
 }
 
 kotlin {
@@ -412,52 +238,14 @@ tasks.withType<Test>().configureEach {
 
 androidComponents {
     onVariants(selector().all()) { variant ->
-        if (!deGoogled) {
-            val isRelease = variant.buildType == "release"
-            val sourceFile = file(
-                "${rootDir.parent}/firebase/${if (isRelease) "release" else "debug"}/google-services.json"
-            )
-            val processTaskName =
-                "process${variant.name.replaceFirstChar { it.uppercaseChar() }}GoogleServices"
-            tasks.named(processTaskName).configure {
-                @Suppress("UNCHECKED_CAST")
-                val jsonFiles = findMethodByName(this, "getGoogleServicesJsonFiles")
-                    ?.invoke(this) as? Property<Collection<File>>
-                    ?: throw GradleException("$processTaskName has no getGoogleServicesJsonFiles()")
-                val candidates = listOf(sourceFile) + jsonFiles.get()
-                jsonFiles.set(candidates)
-                inputs.property("isReleaseGoogleServices", isRelease)
-                doFirst {
-                    val selected = candidates.firstOrNull { it.isFile }
-                    if (isRelease && selected != null &&
-                        selected.readText().contains("\"rethink-dns-firewall-test\"")
-                    ) {
-                        throw GradleException(
-                            "Refusing to build Play release with debug google-services.json at $selected. " +
-                                "Place production google-services.json at $sourceFile."
-                        )
-                    }
-                }
-            }
-        }
-        // Billing-capable TV RPN screens shared by play/website TV (fdroidTv stays unbilled).
-        if (variant.flavorName == "playTv" || variant.flavorName == "websiteTv") {
-            variant.sources.java?.addStaticSourceDirectory("src/tvBilling/java")
-            variant.sources.kotlin?.addStaticSourceDirectory("src/tvBilling/java")
-        }
-        val isTvVariant = variant.productFlavors.any { it.second == "tv" }
-        if (isTvVariant && variant.buildType == "release") {
-            tvReleaseSigningConfig?.let { variant.signingConfig.from(it) }
-        }
-        val tvVersionOffset = if (isTvVariant) 100_000_000 else 0
         variant.outputs.forEach { output ->
             val abi =
                 output.filters.find { it.filterType == FilterConfiguration.FilterType.ABI }?.identifier
             if (abi != null) {
                 // ABI-specific output: assign the correct per-ABI version code
-                // e.g. for arm64-v8a: 3 * 10000000 + versionCode (+ 100000000 for TV)
+                // e.g. for arm64-v8a: 3 * 10000000 + versionCode
                 val multiplier = abiVersionCodes[abi] ?: 0
-                val v = tvVersionOffset + multiplier * 10000000 + (output.versionCode.get())
+                val v = multiplier * 10000000 + (output.versionCode.get())
                 output.versionCode.set(v)
             } else {
                 // universal APK: preserve existing production behaviour (arm64-v8a multiplier)
@@ -465,26 +253,10 @@ androidComponents {
                 // when splits are disabled (e.g. alpha builds), firstAbi is null; fall back to
                 // the arm64-v8a multiplier (3) so versionCode arithmetic still works
                 val multiplier = abiVersionCodes.getValue("arm64-v8a")
-                val v = tvVersionOffset + multiplier * 10000000 + (output.versionCode.get())
+                val v = multiplier * 10000000 + (output.versionCode.get())
                 output.versionCode.set(v)
             }
         }
-    }
-}
-
-val download = configurations.create("download") {
-    isTransitive = false
-}
-
-val firestackRepo = project.findProperty("firestackRepo")?.toString() ?: "github"
-val firestackCommit = project.findProperty("firestackCommit")?.toString() ?: "main"
-
-fun firestackDependency(): String {
-    return when (firestackRepo) {
-        "jitpack" -> "com.github.celzero:firestack:$firestackCommit@aar"
-        "github" -> "com.github.celzero:firestack:$firestackCommit@aar"
-        "ossrh" -> "com.celzero:firestack:$firestackCommit@aar"
-        else -> throw GradleException("Unknown firestackRepo: $firestackRepo")
     }
 }
 
@@ -545,20 +317,14 @@ dependencies {
     "fullImplementation"(libs.facebookShimmerShimmer)
 
     // Koin core
-    download(libs.insertKoinKoinCore)
     implementation(libs.insertKoinKoinCore)
     // Koin main (Scope, ViewModel ...)
-    download(libs.insertKoinKoinAndroid)
     implementation(libs.insertKoinKoinAndroid)
 
-    download(libs.huAutsoftKrate)
     implementation(libs.huAutsoftKrate)
 
-    // add ":debug" suffix to the dependency to include debug symbols
-    download(firestackDependency())
-    "websiteImplementation"(firestackDependency())
-    "fdroidImplementation"(firestackDependency())
-    "playImplementation"(firestackDependency())
+    // the network engine, built by engine/build.sh from Firestack's source with engine/*.patch
+    implementation(files("../engine/firestack.aar"))
 
     // Work manager
     implementation(libs.androidxWorkWorkRuntimeKtx) {
@@ -571,7 +337,6 @@ dependencies {
 
     // for handling IP addresses and subnets, both IPv4 and IPv6
     // seancfoley.github.io/IPAddress/ipaddress.html
-    download(libs.githubSeancfoleyIpaddress)
     implementation(libs.githubSeancfoleyIpaddress)
 
     testImplementation(libs.junitJunit)
@@ -602,11 +367,8 @@ dependencies {
 
     "fullImplementation"(libs.androidxBiometricBiometric)
 
-    "playImplementation"(libs.googleAndroidPlayAppUpdate)
-    "playImplementation"(libs.googleAndroidPlayAppUpdateKtx)
 
     // for encrypting wireguard configuration files
-    implementation(libs.androidxSecuritySecurityCrypto)
     implementation(libs.androidxSecuritySecurityAppAuthenticator)
     androidTestImplementation(libs.androidxSecuritySecurityAppAuthenticator)
 
@@ -616,31 +378,6 @@ dependencies {
     // for confetti animation
     "fullImplementation"(libs.nlDionsegijnKonfettiCompose)
 
-    "tvImplementation"(libs.jetbrainsKotlinKotlinStdlibJdk8)
-    "tvImplementation"(libs.androidxAppcompatAppcompat)
-    "tvImplementation"(libs.androidxCoreCoreKtx)
-    "tvImplementation"(libs.androidxConstraintlayoutConstraintlayout)
-    "tvImplementation"(libs.androidxSwiperefreshlayoutSwiperefreshlayout)
-    "tvImplementation"(libs.jetbrainsKotlinxKotlinxCoroutinesCore)
-    "tvImplementation"(libs.jetbrainsKotlinxKotlinxCoroutinesAndroid)
-    "tvImplementation"(libs.androidxLifecycleLifecycleViewmodelKtx)
-    "tvImplementation"(libs.androidxLifecycleLifecycleRuntimeKtx)
-    "tvImplementation"(libs.androidxFragmentFragmentKtx)
-    "tvImplementation"(libs.androidxViewpager2Viewpager2)
-    "tvImplementation"(libs.squareupOkhttp3Okhttp)
-    "tvImplementation"(libs.squareupOkhttp3OkhttpDnsoverhttps)
-    "tvImplementation"(libs.squareupOkhttp3LoggingInterceptor)
-    "tvImplementation"(libs.squareupRetrofit2Retrofit)
-    "tvImplementation"(libs.squareupRetrofit2ConverterGson)
-    "tvImplementation"(libs.githubBumptechGlideGlide) { exclude(group = "glide-parent") }
-    "tvImplementation"(libs.githubBumptechGlideOkhttp3Integration) { exclude(group = "glide-parent") }
-    "kspTv"(libs.githubBumptechGlideCompilerTv)
-    "tvImplementation"(libs.facebookShimmerShimmer)
-    "tvImplementation"(libs.androidxNavigationNavigationFragmentKtx)
-    "tvImplementation"(libs.androidxNavigationNavigationUiKtx)
-    "tvImplementation"(libs.androidxBiometricBiometric)
-    "tvImplementation"(libs.journeyappsZxingAndroidEmbedded)
-    "tvImplementation"(libs.nlDionsegijnKonfettiCompose)
 
     implementation(platform(libs.androidxComposeComposeBom))
     implementation(libs.androidxComposeRuntimeRuntime)
@@ -649,13 +386,9 @@ dependencies {
     implementation(libs.androidxComposeFoundationFoundation)
     implementation(libs.androidxComposeRuntimeRuntimeLivedata)
     implementation(libs.androidxComposeMaterial3Material3)
-    "tvImplementation"(platform(libs.androidxComposeComposeBomTv))
-    "tvImplementation"(libs.androidxTvTvMaterial)
     implementation(libs.androidxActivityActivityCompose)
     implementation(libs.androidxLifecycleLifecycleRuntimeCompose)
     implementation(libs.androidxLifecycleLifecycleViewmodelCompose)
-    "tvImplementation"(libs.insertKoinKoinAndroidxCompose)
-    "tvImplementation"(libs.androidxNavigationNavigationCompose)
     implementation(libs.androidxComposeMaterialMaterialIconsExtended)
     implementation(libs.androidxPagingPagingCompose)
 
@@ -670,38 +403,9 @@ dependencies {
     androidTestImplementation(libs.androidxComposeUiTestJunit4)
     debugImplementation(libs.androidxComposeUiTestManifest)
 
-    // for in-app purchases
-    "playImplementation"(libs.androidBillingclientBilling)
-    "websiteImplementation"(libs.androidBillingclientBilling)
-    // for stripe payment gateway
-    //"websiteImplementation"("com.stripe:stripe-android:21.21.0)"
-    //"fdroidImplementation"("com.stripe:stripe-android:21.21.0)"
-
-    // Google Play developer api model classes (ProductPurchaseV2, SubscriptionPurchaseV2, …)
-    // Only model classes + GsonFactory are needed, Apache HTTP transport is excluded.
-    // The version v3-rev20240301-2.0.0 cited in the API docs does not exist on Maven Central;
-    // v3-rev20260318-2.0.0 is the closest available release with the same model classes.
-    // ref: github.com/googleapis/google-api-java-client-services/tree/main/clients/google-api-services-androidpublisher/v3
-    "playImplementation"(libs.googleApisGoogleApiServicesAndroidpublisher) {
-        // Exclude Apache HTTP transport, conflicts with Android's built-in HTTP stack
-        exclude(group = "com.google.http-client", module = "google-http-client-apache-v2")
-        exclude(group = "org.apache.httpcomponents")
-        // Exclude OAuth, not needed for model-only parsing
-        exclude(group = "com.google.oauth-client")
-    }
-    "websiteImplementation"(libs.googleApisGoogleApiServicesAndroidpublisher) {
-        exclude(group = "com.google.http-client", module = "google-http-client-apache-v2")
-        exclude(group = "org.apache.httpcomponents")
-        exclude(group = "com.google.oauth-client")
-    }
-
     lintChecks(libs.androidSecurityLintLint)
 
     // battery optimization permission helper
     implementation(libs.waseemsabirBetterypermissionhelper)
 
-    // Firebase dependencies for error reporting (play variants only)
-    "playImplementation"(platform(libs.googleFirebaseFirebaseBom))
-    "playImplementation"(libs.googleFirebaseFirebaseCrashlytics)
-    "playImplementation"(libs.googleFirebaseFirebaseCrashlyticsNdk)
 }

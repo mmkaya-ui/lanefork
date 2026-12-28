@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -19,12 +20,9 @@ import android.app.KeyguardManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Process
-import android.os.SystemClock
-import android.os.SystemClock.elapsedRealtime
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.data.ConnTrackerMetaData
 import com.celzero.bravedns.database.RefreshDatabase
-import com.celzero.bravedns.util.Constants.Companion.ACTIVE_NETWORK_CHECK_THRESHOLD_MS
 import com.celzero.bravedns.util.Constants.Companion.INVALID_UID
 import com.celzero.bravedns.util.Constants.Companion.UID_EVERYBODY
 import com.celzero.bravedns.util.IPUtil
@@ -43,7 +41,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.math.abs
 import kotlin.math.pow
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -73,12 +70,12 @@ object TunFirewallManager : KoinComponent {
         val underlyingNetworks: ConnectionMonitor.UnderlyingNetworks? = null,
         val isLockdown: Boolean = false,
         val isAppPaused: Boolean = false,
-        val accessibilityServiceFunctional: Boolean = false,
-        val onAccessibilityFailure: (() -> Unit)? = null,
+        val usageAccessGranted: Boolean = false,
+        val onUsageAccessLost: (() -> Unit)? = null,
         val keyguardManager: KeyguardManager? = null,
         val connectivityManager: ConnectivityManager,
         // dry-run (connection simulator): evaluate rules without side effects
-        // (no add-new-app db write, no onDeviceLocked/onAccessibilityFailure callbacks)
+        // (no add-new-app db write, no onDeviceLocked/onUsageAccessLost callbacks)
         val dryRun: Boolean = false
     )
 
@@ -358,7 +355,7 @@ object TunFirewallManager : KoinComponent {
                 return FirewallRuleset.RULE6
             }
 
-            if (blockBackgroundData(uid, params.accessibilityServiceFunctional, params.onAccessibilityFailure, params.keyguardManager, params.dryRun)) {
+            if (blockBackgroundData(uid, params.usageAccessGranted, params.onUsageAccessLost, params.keyguardManager, params.dryRun)) {
                 logd("firewall($connId): background data blocked, $uid")
                 return FirewallRuleset.RULE4
             }
@@ -673,17 +670,17 @@ object TunFirewallManager : KoinComponent {
 
     private fun blockBackgroundData(
         uid: Int,
-        accessibilityServiceFunctional: Boolean,
-        onAccessibilityFailure: (() -> Unit)?,
+        usageAccessGranted: Boolean,
+        onUsageAccessLost: (() -> Unit)?,
         keyguardManager: KeyguardManager?,
         dryRun: Boolean = false
     ): Boolean {
         if (!persistentState.getBlockAppWhenBackground()) return false
 
-        if (!accessibilityServiceFunctional) {
-            Logger.w(LOG_TAG_VPN, "accessibility service not functional, disable bg-block")
+        if (!usageAccessGranted) {
+            Logger.w(LOG_TAG_VPN, "no usage access, cannot tell which app is in use")
             if (!dryRun) {
-                onAccessibilityFailure?.invoke()
+                onUsageAccessLost?.invoke()
             }
             return false
         }

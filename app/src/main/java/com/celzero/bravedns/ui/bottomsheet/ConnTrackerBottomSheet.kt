@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -31,11 +32,9 @@ import android.os.Bundle
 import android.text.Spanned
 import android.text.TextUtils
 import android.text.format.DateUtils
-import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -51,7 +50,7 @@ import com.celzero.bravedns.service.FirewallRuleset
 import com.celzero.bravedns.service.FirewallRuleset.Companion.getFirewallRule
 import com.celzero.bravedns.service.IpRulesManager
 import com.celzero.bravedns.service.PersistentState
-import com.celzero.bravedns.service.ProxyManager.isNotLocalAndRpnProxy
+import com.celzero.bravedns.service.ProxyManager.isRemoteProxy
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.ui.activity.AppInfoActivity
 import com.celzero.bravedns.util.Constants
@@ -221,7 +220,7 @@ class ConnTrackerBottomSheet : BaseBottomSheetDialogFragment(), KoinComponent {
         }
 
         val rule = info?.blockedByRule ?: return
-        val isIpnProxy = isNotLocalAndRpnProxy(info?.proxyDetails.orEmpty())
+        val isIpnProxy = isRemoteProxy(info?.proxyDetails.orEmpty())
         // TODO: below code is not required, remove it in future (20/03/2023)
         if (rule.contains(FirewallRuleset.RULE2G.id)) {
             b.bsConnTrackAppInfoTxt.text =
@@ -245,7 +244,7 @@ class ConnTrackerBottomSheet : BaseBottomSheetDialogFragment(), KoinComponent {
     }
 
     private fun isInvalidProxyDetails(): Boolean {
-        val isIpnProxy = isNotLocalAndRpnProxy(info?.proxyDetails.orEmpty())
+        val isIpnProxy = isRemoteProxy(info?.proxyDetails.orEmpty())
         val rule = info?.blockedByRule ?: return false
         val isRuleAddedAsProxy = getFirewallRule(rule)?.id == FirewallRuleset.RULE12.id
         if (isRuleAddedAsProxy && (info?.proxyDetails.isNullOrEmpty() || !isIpnProxy)) {

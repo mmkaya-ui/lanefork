@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.statistics
 
@@ -15,11 +16,9 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.celzero.bravedns.R
 import com.celzero.bravedns.data.AppConnection
 import com.celzero.bravedns.ui.compose.appdetails.DrawableImage
@@ -50,19 +49,6 @@ internal fun StatisticsRow(title: String, subtitle: String?, flag: String, count
         }
     }
 }
-/** Original list_item_rpn_stat_app is deliberately not the summary-row template. */
-@Composable
-internal fun RpnStatisticsAppRow(title: String, metadata: String, total: String, icon: Drawable?) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(32.dp)) { if (icon != null) DrawableImage(icon, Modifier.fillMaxSize()) }
-        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(title, style = utilityTextStyle(size = 14f), color = themeColor(R.attr.primaryTextColor), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(metadata, Modifier.alpha(.7f), style = utilityTextStyle(size = 11f), color = themeColor(R.attr.primaryLightColorText), maxLines = 1, overflow = TextOverflow.Clip)
-        }
-        Text(total, Modifier.padding(start = 8.dp), style = utilityTextStyle(size = 13f, family = "sans-serif-medium"), color = themeColor(R.attr.primaryTextColor), maxLines = 1)
-    }
-}
-
 /** Original expandable app header; keeps its 32dp icon and separate 16sp count. */
 @Composable
 internal fun BlocklistStatisticsAppRow(title: String, count: String, icon: Drawable?, expanded: Boolean, tag: String, onClick: () -> Unit) {

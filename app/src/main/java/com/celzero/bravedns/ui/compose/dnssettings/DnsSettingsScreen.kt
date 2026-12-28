@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.dnssettings
 
@@ -25,6 +26,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.celzero.bravedns.R
+import com.celzero.bravedns.ui.compose.help.HelpIcon
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.settings.SettingsCard
 import com.celzero.bravedns.ui.compose.settings.NoDimDialogWindow
@@ -52,22 +54,21 @@ fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDn
                 }
             }
             SettingsCard(Modifier.padding(4.dp), contentPadding = 10.dp, cornerRadius = 8.dp) {
-                DnsChoice(b.networkDnsRb, R.string.network_dns, "network", b.networkDnsInfo.onClick)
+                DnsChoice(b.quad9DnsRb, R.string.dc_quad9_radio, "quad9")
                 DnsChoice(b.customDnsRb, R.string.dc_custom_dns_radio, "custom")
-                DnsChoice(b.rethinkPlusDnsRb, R.string.dc_rethink_dns_radio, "rethink")
+                DnsChoice(b.networkDnsRb, R.string.network_dns, "network", b.networkDnsInfo.onClick)
                 DnsChoice(b.smartDnsRb, R.string.smart_dns, "smart")
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).alpha(.5f)) {
                     Text(b.connectedStatusTitle.text, Modifier.weight(1f).padding(5.dp), fontSize = 14.sp, color = themeColor(R.attr.primaryTextColor))
                     Text(b.connectedStatusTitleUrl.text, Modifier.weight(1f).padding(5.dp), textAlign = TextAlign.End, fontSize = 14.sp, color = themeColor(R.attr.primaryTextColor))
                 }
             }
+            SettingsCard(Modifier.padding(4.dp), cornerRadius = 8.dp) {
+                DnsSettingRow("dcHomeDnsRl", b.dcHomeDnsRl, R.string.home_dns_title, b.dcHomeDnsDesc.text.ifEmpty { stringResource(R.string.home_dns_row_off) }, R.drawable.ic_home_black_24dp, null, count = b.dcHomeDnsCount)
+            }
             DnsHeading(R.string.dc_block_heading)
             SettingsCard(Modifier.padding(4.dp), cornerRadius = 8.dp) {
-                DnsSettingRow("dcLocalBlocklistRl", b.dcLocalBlocklistRl, R.string.dc_local_block_heading, b.dcLocalBlocklistDesc.text.ifEmpty { stringResource(R.string.dc_local_block_desc_1) }, R.drawable.ic_local_blocklist, null, count = b.dcLocalBlocklistCount)
-                if (b.dcLocalBlocklistRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp), color = themeColor(R.attr.primaryLightColorText).copy(alpha = .12f))
-                DnsSettingRow("dcDownloaderRl", b.dcDownloaderRl, R.string.settings_custom_downloader_heading, stringResource(R.string.settings_custom_downloader_desc), R.drawable.ic_update, b.dcDownloaderSwitch)
-                if (b.dcDownloaderRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp), color = themeColor(R.attr.primaryLightColorText).copy(alpha = .12f))
-                DnsSettingRow("dcCheckUpdateRl", b.dcCheckUpdateRl, R.string.dc_check_update_heading, stringResource(R.string.dc_check_update_desc), R.drawable.ic_blocklist_update_check, b.dcCheckUpdateSwitch)
+                DnsSettingRow("dcLocalBlocklistRl", b.dcLocalBlocklistRl, R.string.bl_title, b.dcLocalBlocklistDesc.text.ifEmpty { stringResource(R.string.bl_settings_desc) }, R.drawable.ic_local_blocklist, null, count = b.dcLocalBlocklistCount)
             }
             DnsHeading(R.string.dc_filtering_heading)
             SettingsCard(Modifier.padding(4.dp), cornerRadius = 8.dp) {
@@ -79,8 +80,6 @@ fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDn
             }
             DnsHeading(R.string.lbl_advanced)
             SettingsCard(Modifier.padding(4.dp), cornerRadius = 8.dp) {
-                DnsSettingRow("dcFaviconRl", b.dcFaviconRl, R.string.dc_dns_website_heading, stringResource(R.string.dc_dns_website_desc), R.drawable.ic_fav_icon, b.dcFaviconSwitch)
-                if (b.dcFaviconRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp), color = themeColor(R.attr.primaryLightColorText).copy(alpha = .12f))
                 DnsSettingRow("dcEnableCacheRl", b.dcEnableCacheRl, R.string.dc_setting_dns_cache_heading, stringResource(R.string.dc_setting_dns_cache_desc), R.drawable.ic_auto_start, b.dcEnableCacheSwitch)
                 if (b.dcEnableCacheRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp), color = themeColor(R.attr.primaryLightColorText).copy(alpha = .12f))
                 DnsSettingRow("dcProxyDnsRl", b.dcProxyDnsRl, R.string.dc_proxy_dns_heading, stringResource(R.string.dc_proxy_dns_desc), R.drawable.ic_prevent_dns_proxy, b.dcProxyDnsSwitch)
@@ -108,8 +107,9 @@ fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDn
 @Composable private fun DnsChoice(control: DnsControl, label: Int, key: String, onInfo: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).heightIn(min = 48.dp).testTag("dns-choice-$key").clickable(role = Role.RadioButton) { control.isChecked = true; control.onClick() }, verticalAlignment = Alignment.CenterVertically) {
-            OriginalRadioButton("fragment_dns_configure:" + when (key) { "rethink" -> "rethink_plus_dns_rb"; else -> "${key}_dns_rb" }, control.isChecked, onClick = null, enabled = control.isEnabled, indicatorOnly = true)
+            OriginalRadioButton("fragment_dns_configure:" + "${key}_dns_rb", control.isChecked, onClick = null, enabled = control.isEnabled, indicatorOnly = true)
             Text(stringResource(label), Modifier.weight(1f), color = themeColor(R.attr.primaryTextColor))
+            HelpIcon(label)
             if (onInfo == null) Icon(painterResource(R.drawable.ic_right_arrow_white), null, tint = Color.Unspecified)
         }
         if (onInfo != null) IconButton(onClick = onInfo, modifier = Modifier.testTag("dns-system-info")) { Icon(painterResource(R.drawable.ic_info_white_16), stringResource(R.string.dns_settings_system_info_action), tint = Color.Unspecified) }
@@ -127,6 +127,7 @@ fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDn
             }
             Text(description, Modifier.padding(top = 5.dp), fontSize = 12.sp, color = themeColor(R.attr.primaryTextColor))
         }
+        HelpIcon(title)
         if (toggle != null) OriginalSwitch("fragment_dns_configure:" + requireNotNull(dnsSwitchSources[key]), toggle.isChecked, { toggle.isChecked = it }, Modifier.testTag("dns-switch-$key"), enabled = toggle.isEnabled && toggle.isClickable)
         else Icon(painterResource(R.drawable.ic_arrow_down_small), null, Modifier.padding(10.dp), tint = Color.Unspecified)
     }
@@ -149,11 +150,8 @@ fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDn
 
 private val dnsSwitchSources = mapOf(
     "dcCaptivePortalRl" to "dc_captive_portal_switch",
-    "dcDownloaderRl" to "dc_downloader_switch",
-    "dcCheckUpdateRl" to "dc_check_update_switch",
     "dcAlgRl" to "dc_alg_switch",
     "dcSplitDnsRl" to "dc_split_dns_switch",
-    "dcFaviconRl" to "dc_favicon_switch",
     "dcEnableCacheRl" to "dc_enable_cache_switch",
     "dcProxyDnsRl" to "dc_proxy_dns_switch",
     "dcPreventDnsLeaksRl" to "dc_prevent_dns_leaks_switch",

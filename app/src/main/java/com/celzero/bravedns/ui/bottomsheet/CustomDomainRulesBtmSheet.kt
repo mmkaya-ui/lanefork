@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.bottomsheet
 import android.content.DialogInterface
@@ -14,8 +15,6 @@ import androidx.lifecycle.lifecycleScope
 import com.celzero.bravedns.R
 import com.celzero.bravedns.database.*
 import com.celzero.bravedns.service.DomainRulesManager
-import com.celzero.bravedns.service.IpRulesManager
-import com.celzero.bravedns.service.IpRulesManager.IpRuleStatus
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.ui.compose.RethinkTheme
@@ -28,7 +27,7 @@ import com.celzero.bravedns.util.Utilities
 import kotlinx.coroutines.*
 import org.koin.android.ext.android.inject
 
-class CustomDomainRulesBtmSheet : BaseBottomSheetDialogFragment(), ProxyCountriesBtmSheet.CountriesDismissListener, WireguardListBtmSheet.WireguardDismissListener {
+class CustomDomainRulesBtmSheet : BaseBottomSheetDialogFragment(), WireguardListBtmSheet.WireguardDismissListener {
     private val persistentState by inject<PersistentState>()
     private val eventLogger by inject<EventLogger>()
     private lateinit var cd: CustomDomain
@@ -113,7 +112,6 @@ class CustomDomainRulesBtmSheet : BaseBottomSheetDialogFragment(), ProxyCountrie
         logEvent("Deleted custom domain rule for ${cd.domain}")
         dismiss()
     }
-    override fun onDismissCC(obj: Any?) { updateFromPicker(obj) }
     override fun onDismissWg(obj: Any?) { updateFromPicker(obj) }
     private fun updateFromPicker(obj: Any?) {
         try {

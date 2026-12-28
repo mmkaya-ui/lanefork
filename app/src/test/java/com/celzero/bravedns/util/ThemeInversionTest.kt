@@ -1,3 +1,8 @@
+/*
+ * Copyright 2026 mmkaya-ui
+ * Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
+ * see LICENSE-ADDITIONS.md.
+ */
 package com.celzero.bravedns.util
 
 import android.app.Application

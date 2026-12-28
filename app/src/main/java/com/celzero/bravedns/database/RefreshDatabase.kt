@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -36,7 +37,6 @@ import androidx.core.content.ContextCompat
 import com.celzero.bravedns.R
 import com.celzero.bravedns.database.AppInfoRepository.Companion.NO_PACKAGE_PREFIX
 import com.celzero.bravedns.receiver.NotificationActionReceiver
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.DomainRulesManager
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.FirewallManager
@@ -77,7 +77,6 @@ internal constructor(
     private val connTrackerRepository: ConnectionTrackerRepository,
     private val dnsLogRepository: DnsLogRepository,
     private val rethinkLogRepository: RethinkLogRepository,
-    private val remoteServiceLogRepository: RemoteServiceLogRepository,
     private val persistentState: PersistentState,
     private val eventLogger: EventLogger
 ) {
@@ -173,14 +172,12 @@ internal constructor(
             val pxm = ProxyManager.load()
             val wgm = WireguardManager.load(forceRefresh = false)
             val hm = WgHopManager.load(forceRefresh = false)
-            // val tm = TcpProxyHelper.load() // no need to load tcp-proxy mapping now (055v)
-            val rm = RpnProxyManager.load()
             // needs firewall and proxy mappings loaded
             ProxyManager.migrateCustomSocks5IfNeeded()
 
             Logger.i(
                 LOG_TAG_APP_DB,
-                "reload: fm: $fm; ip: $ipm; dom: $dm; px: $pxm; wg: $wgm; hm: $hm, rm: $rm"
+                "reload: fm: $fm; ip: $ipm; dom: $dm; px: $pxm; wg: $wgm; hm: $hm"
             )
 
             val canTombstone = persistentState.tombstoneApps
@@ -1162,7 +1159,6 @@ internal constructor(
         dnsLogRepository.purgeDnsLogsByDate(date)
         connTrackerRepository.purgeLogsByDate(date)
         rethinkLogRepository.purgeLogsByDate(date)
-        remoteServiceLogRepository.purgeLogsByDate(date)
     }
 
     private suspend fun logEvent(severity: Severity, msg: String, details: String) {

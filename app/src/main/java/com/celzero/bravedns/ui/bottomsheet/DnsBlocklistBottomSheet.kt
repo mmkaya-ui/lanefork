@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
 Copyright 2020 RethinkDNS and its authors
 
@@ -27,30 +28,20 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
-import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.text.Spanned
 import android.text.TextUtils
 import android.text.format.DateUtils
-import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import com.bumptech.glide.Glide
-import com.bumptech.glide.RequestBuilder
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
-import com.bumptech.glide.request.target.CustomTarget
-import com.bumptech.glide.request.transition.DrawableCrossFadeFactory
-import com.bumptech.glide.request.transition.Transition
 import com.celzero.bravedns.R
 import com.celzero.bravedns.database.DnsLog
 import com.celzero.bravedns.database.EventSource
 import com.celzero.bravedns.database.EventType
 import com.celzero.bravedns.database.Severity
-import com.celzero.bravedns.glide.FavIconDownloader
 import com.celzero.bravedns.service.DomainRulesManager
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.FirewallManager
@@ -61,14 +52,12 @@ import com.celzero.bravedns.ui.activity.ConnIdLogsActivity
 import com.celzero.bravedns.ui.activity.DomainConnectionsActivity
 import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.Themes
-import com.celzero.bravedns.util.UIUtils
 import com.celzero.bravedns.util.UIUtils.fetchColor
 import com.celzero.bravedns.util.UIUtils.htmlToSpannedText
 import com.celzero.bravedns.util.Utilities
 import com.celzero.bravedns.util.Utilities.getIcon
 import com.celzero.bravedns.util.Utilities.showToastUiCentered
 import com.celzero.bravedns.viewmodel.DomainConnectionsViewModel
-import com.celzero.bravedns.ui.compose.wireguard.WgAlertDialogBuilder
 import com.google.common.collect.HashMultimap
 import com.google.common.collect.Multimap
 import com.google.gson.Gson
@@ -193,7 +182,7 @@ class DnsBlocklistBottomSheet : BaseBottomSheetDialogFragment() {
         lifecycleScope.launch {
             kotlinx.coroutines.delay(150.milliseconds) // Let basic UI settle first
             if (!isAdded || presentation == null) return@launch
-            displayFavIcon()
+            showHeaderFlag()
         }
     }
 
@@ -840,154 +829,6 @@ class DnsBlocklistBottomSheet : BaseBottomSheetDialogFragment() {
         if (presentation == null) return
 
         b.dnsBlockHeaderFlag.visibility = View.GONE
-    }
-
-    private fun displayFavIcon() {
-        if (!isAdded) return
-
-        val currentLog = log
-        if (currentLog == null) {
-            Logger.w(LOG_TAG_DNS, "Transaction detail missing, no need to update ui")
-            return
-        }
-
-        if (!persistentState.fetchFavIcon || currentLog.groundedQuery()) {
-            // no favicon will be loaded; the flag takes the header slot instead
-            showHeaderFlag()
-            return
-        }
-
-        val trim = currentLog.queryStr.dropLastWhile { it == '.' }
-
-        // no need to check in glide cache if the value is available in failed cache
-        if (FavIconDownloader.isUrlAvailableInFailedCache(trim) != null) {
-            b.dnsBlockFavIcon.visibility = View.GONE
-            showHeaderFlag()
-        } else {
-            // Glide will cache the icons against the urls. To extract the fav icon from the
-            // cache, first verify that the cache is available with the next dns url.
-            // If it is not available then glide will throw an error, do the duckduckgo
-            // url check in that case.
-            lookupForImageNextDns(trim)
-        }
-    }
-
-    // FIXME: the glide app code to fetch the image from the cache is repeated in
-    // both lookupForImageNextDns() and lookupForImageDuckduckgo().
-    // come up with common method to handle this
-    private fun lookupForImageNextDns(query: String) {
-        val url = FavIconDownloader.constructFavIcoUrlNextDns(query)
-        val duckduckgoUrl = FavIconDownloader.constructFavUrlDuckDuckGo(query)
-        val duckduckgoDomainURL = FavIconDownloader.getDomainUrlFromFdqnDuckduckgo(query)
-        try {
-            Logger.d(LOG_TAG_DNS, "Glide, TransactionViewHolder lookupForImageNextDns :$url")
-            val factory = DrawableCrossFadeFactory.Builder().setCrossFadeEnabled(true).build()
-            var request = Glide.with(requireContext().applicationContext)
-                .load(url)
-                .onlyRetrieveFromCache(true)
-                .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
-                .timeout(2000) // Prevent hanging - fail fast if cache lookup is slow
-                .transition(DrawableTransitionOptions.withCrossFade(factory))
-
-            val errorRequest = lookupForImageDuckduckgo(duckduckgoUrl, duckduckgoDomainURL)
-            if (errorRequest != null) {
-                request = request.error(errorRequest)
-            }
-
-            request.into(
-                    object : CustomTarget<Drawable>(64, 64) {
-                        override fun onLoadFailed(errorDrawable: Drawable?) {
-                            // the application-scoped Glide request can deliver
-                            // after onDestroyView() cleared the binding while
-                            // the fragment is still added; `b` would throw
-                            if (presentation == null) return
-
-                            b.dnsBlockFavIcon.visibility = View.GONE
-                            showHeaderFlag()
-                        }
-
-                        override fun onResourceReady(
-                            resource: Drawable,
-                            transition: Transition<in Drawable>?
-                        ) {
-                            Logger.d(
-                                LOG_TAG_DNS,
-                                "Glide - CustomViewTarget onResourceReady() nextdns: $url"
-                            )
-                            if (presentation == null) return
-
-                            b.dnsBlockFavIcon.visibility = View.VISIBLE
-                            b.dnsBlockFavIcon.setImageDrawable(resource)
-                            hideHeaderFlag()
-                        }
-
-                        override fun onLoadCleared(placeholder: Drawable?) {
-                            if (presentation == null) return
-
-                            b.dnsBlockFavIcon.visibility = View.GONE
-                            showHeaderFlag()
-                        }
-                    }
-                )
-        } catch (e: Exception) {
-            Logger.d(LOG_TAG_DNS, "Glide - TransactionViewHolder Exception() -${e.message}")
-            lookupForImageDuckduckgo(duckduckgoUrl, duckduckgoDomainURL)?.into(
-                object : CustomTarget<Drawable>(64, 64) {
-                    override fun onLoadFailed(errorDrawable: Drawable?) {
-                        if (presentation == null) return
-
-                        b.dnsBlockFavIcon.visibility = View.GONE
-                        showHeaderFlag()
-                    }
-
-                    override fun onResourceReady(
-                        resource: Drawable,
-                        transition: Transition<in Drawable>?
-                    ) {
-                        Logger.d(
-                            LOG_TAG_DNS,
-                            "Glide - CustomViewTarget onResourceReady() duckduckgo: $url"
-                        )
-                        if (presentation == null) return
-
-                        b.dnsBlockFavIcon.visibility = View.VISIBLE
-                        b.dnsBlockFavIcon.setImageDrawable(resource)
-                        hideHeaderFlag()
-                    }
-
-                    override fun onLoadCleared(placeholder: Drawable?) {
-                        if (presentation == null) return
-
-                        b.dnsBlockFavIcon.visibility = View.GONE
-                        showHeaderFlag()
-                    }
-                }
-            )
-        }
-    }
-
-    private fun lookupForImageDuckduckgo(url: String, domainUrl: String): RequestBuilder<Drawable>? {
-        return try {
-            Logger.d(
-                LOG_TAG_DNS,
-                "Glide - TransactionViewHolder lookupForImageDuckduckgo: $url, $domainUrl"
-            )
-            val factory = DrawableCrossFadeFactory.Builder().setCrossFadeEnabled(true).build()
-            Glide.with(requireContext().applicationContext)
-                .load(url)
-                .onlyRetrieveFromCache(true)
-                .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
-                .timeout(2000) // Prevent hanging - fail fast if cache lookup is slow
-                .error(
-                    Glide.with(requireContext().applicationContext)
-                        .load(domainUrl)
-                        .onlyRetrieveFromCache(true)
-                        .timeout(2000)
-                )
-                .transition(DrawableTransitionOptions.withCrossFade(factory))
-        } catch (e: Exception) {
-            null
-        }
     }
 
     private fun logEvent(msg: String, details: String) {

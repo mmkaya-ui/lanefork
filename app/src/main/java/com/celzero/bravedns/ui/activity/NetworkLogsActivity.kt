@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
 Copyright 2020 RethinkDNS and its authors
 
@@ -69,7 +70,6 @@ class NetworkLogsActivity : BaseActivity() {
     private var isUnivNavigated = false
     // to handle the wireguard connections
     private var isWireGuardLogs = false
-    private var isRpnLogs = false
     private var isProxyLogs = false
 
     private val persistentState by inject<PersistentState>()
@@ -84,7 +84,6 @@ class NetworkLogsActivity : BaseActivity() {
     
     companion object {
         const val RULES_SEARCH_ID_WIREGUARD = "W:"
-        const val RULES_SEARCH_ID_RPN = "RPN:"
         const val RULES_SEARCH_ID_PROXY = "PX:"
     }
 
@@ -107,8 +106,6 @@ class NetworkLogsActivity : BaseActivity() {
             isUnivNavigated = true
         } else if(searchParam.contains(RULES_SEARCH_ID_WIREGUARD)) {
             isWireGuardLogs = true
-        } else if (searchParam.contains(RULES_SEARCH_ID_RPN)) {
-            isRpnLogs = true
         } else if (searchParam.contains(RULES_SEARCH_ID_PROXY)) {
             isProxyLogs = true
         }
@@ -184,13 +181,6 @@ class NetworkLogsActivity : BaseActivity() {
                 0 -> ConnectionTrackerFragment.newInstance(searchParam)
                 1 -> DnsLogFragment.newInstance(searchParam)
                 2 -> WgNwStatsFragment.newInstance(searchParam)
-                else -> ConnectionTrackerFragment.newInstance(searchParam)
-            }
-        }
-        if (isRpnLogs) {
-            return when(position) {
-                0 -> ConnectionTrackerFragment.newInstance(searchParam)
-                1 -> DnsLogFragment.newInstance(searchParam)
                 else -> ConnectionTrackerFragment.newInstance(searchParam)
             }
         }

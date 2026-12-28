@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
 <resources>
     <string-array name="urls">
-        <item>@string/url0</item>
-        <item>@string/url1</item>
-        <item>@string/url2</item>
-        <item>@string/url3</item>
         <item>@string/url4</item>
         <item>@string/url5</item>
         <item>@string/url6</item>
@@ -19,15 +16,9 @@
         <item>@string/url15</item>
         <item>@string/url16</item>
         <item>@string/url17</item>
-        <item>@string/url18</item>
-        <item>@string/url19</item>
         <item>@string/url20</item>
     </string-array>
     <string-array name="ips">
-        <item>@string/ips0</item>
-        <item>@string/ips1</item>
-        <item>@string/ips2</item>
-        <item>@string/ips3</item>
         <item>@string/ips4</item>
         <item>@string/ips5</item>
         <item>@string/ips6</item>
@@ -42,8 +33,6 @@
         <item>@string/ips15</item>
         <item>@string/ips16</item>
         <item>@string/ips17</item>
-        <item>@string/ips18</item>
-        <item>@string/ips19</item>
         <item>@string/ips20</item>
     </string-array>
 </resources>

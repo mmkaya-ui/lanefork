@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
 <resources>
     <string name="title_about" translatable="true">Om</string>
     <string name="title_settings" translatable="true">Indstillinger</string>
@@ -7,10 +8,8 @@
     <string name="settings_title_desc" translatable="true">En yderst brugerdefinerbar DNS og Firewall</string>
     <string name="about_title_desc" translatable="true">Opdag og blokér netværkssikkerhedstrusler</string>
     <string name="txt_home" translatable="true">Hjem</string>
-    <string name="accessibility_service_description" translatable="true">Rethink bruger tilgængelighedstjenester til at opdage baggrundsapplikationer og sætte en firewall op. Rethink indsamler eller sælger ingen oplysninger.</string>
     <string name="next" translatable="true">Næste</string>
     <string name="skip" translatable="true">Spring over</string>
-    <string name="finish" translatable="true">Fuldfør</string>
     <string name="lbl_cancel" translatable="true">Annullér</string>
     <string name="lbl_apply" translatable="true">Anvend</string>
     <string name="lbl_dismiss" translatable="true">Afvis</string>
@@ -51,8 +50,6 @@
     <string name="lbl_http" translatable="true">HTTP</string>
     <string name="lbl_http_socks5" translatable="true">HTTPS &amp; SOCKS5</string>
     <string name="lbl_fast" translatable="true">hurtig</string>
-    <string name="lbl_slow" translatable="true">langsom</string>
-    <string name="lbl_very" translatable="true">meget</string>
     <string name="lbl_add" translatable="true">tilføj</string>
     <string name="lbl_app_wise" translatable="true">pr app</string>
     <string name="lbl_sec" translatable="true">sek</string>
@@ -80,22 +77,16 @@
     <string name="lbl_unselected" translatable="true">Ikke valgt</string>
     <string name="lbl_notification" translatable="true">notifikation</string>
     <string name="lbl_test" translatable="true">test</string>
-    <string name="lbl_protos" translatable="true">protos</string>
     <string name="lbl_experimental" translatable="true">(eksperimentel)</string>
     <string name="lbl_service_providers" translatable="true">Serviceudbydere</string>
     <string name="lbl_hop" translatable="true">Relæer</string>
     <string name="lbl_manual" translatable="true">Vejledning</string>
-    <string name="lbl_default" translatable="true">Standard</string>
     <string name="lbl_action" translatable="true">Handling</string>
     <string name="lbl_connect" translatable="true">Tilslut</string>
     <string name="lbl_criteria" translatable="true">Kriterier</string>
     <string name="memory_notification_text">Rethink oplever lav hukommelse. Systemhandlinger kan være begrænsede.</string>
     <string name="slide_2_title" translatable="true">Velkommen</string>
     <string name="slide_2_desc" translatable="true">Rethink er den nemmeste måde at overvåge netværksaktivitet, omgå internetcensur og beskyt apps med en firewall på din Android-enhed.</string>
-    <string name="slide_1_title" translatable="true">Gratis og open source</string>
-    <string name="slide_1_desc" translatable="true">Rethink er open source-software understøttet af Mozilla Builders MVP-program, FOSS United Foundation.</string>
-    <string name="wireguard_title" translatable="true">Sikkert internet med WireGuard</string>
-    <string name="wireguard_desc" translatable="true">Kryptér din internettrafik med WireGuard. Vælg forskellige ruter for forskellige apps.</string>
     <string name="firewall_title" translatable="true">Beskyt din Android-enhed med firewall</string>
     <string name="firewall_desc" translatable="true">Kontrollér apps\' internetbrug; begræns forbindelser baseret på app- eller netværksaktivitet.</string>
     <string name="dns_title" translatable="true">Blokér reklamer &amp; malware med DNS</string>
@@ -105,7 +96,6 @@
     <string name="bypass_universal" translatable="true">omgå universel</string>
     <string name="exclude" translatable="true">ekskludér</string>
     <string name="isolate" translatable="true">isolér</string>
-    <string name="untracked" translatable="true">ikke tracket</string>
     <string name="bypass_dns_firewall" translatable="true">omgå dns &amp; firewall</string>
     <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">Advarsel: Rethink er blevet deaktiveret</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification." translatable="true">Tryk for at ændre beskyttelsesindstilling</string>
@@ -134,9 +124,7 @@
     <string name="status_protected_with_wg_private_dns" translatable="true">beskyttet med wireguard &amp; privat dns</string>
     <string name="status_strict" description="This is similar to dns_on, but the protection is being provided by the operating system, not by Rethink.  It is not color-highlighted." translatable="true">privat dns er aktiveret</string>
     <string name="status_exposed" description="This is a large message in a scary color.  It indicates that DNS queries can be surveilled or modified in transit." translatable="true">ikke beskyttet</string>
-    <string name="dns_explanation_dns_connected" translatable="true">Tilsluttet RethinkDNS</string>
     <string name="dns_explanation_firewall_connected" translatable="true">Tilsluttet firewall</string>
-    <string name="dns_explanation_connected" description="The message will be shown when the DNS is connected" translatable="true">Tilsluttet RethinkDNS og firewall</string>
     <string name="universal_firewall_explanation" translatable="true">Anvend firewall-regler på alle programmer baseret på enhedshændelser, f.eks. firewall når enheden er låst, eller når en bestemt app ikke er i brug.</string>
     <string name="notification_action_resume_vpn" translatable="true">FORTSÆT</string>
     <string name="notification_action_pause_vpn" translatable="true">SÆT PÅ PAUSE</string>
@@ -144,20 +132,11 @@
     <string name="notification_action_dns_mode" translatable="true">DNS</string>
     <string name="notification_action_dns_firewall_mode" translatable="true">DNS + firewall</string>
     <string name="dns_mode_info_title" translatable="true">DNS</string>
-    <string name="firewall_rules" translatable="true">Netværksregler</string>
     <string name="firewall_mode_info_title" translatable="true">Firewall</string>
     <string name="firewall_mode_info_explanation_new" translatable="true">Overvåg netværksaktivitet og beskyt enhver app eller IP-adresse bag en firewall.</string>
     <string name="apps_info_title" translatable="true">Apps</string>
-    <string name="hybrid_mode_info_title" translatable="true">DNS + firewall</string>
     <string name="dns_mode_info_explanation_new" translatable="true">Overvåg, blokér og kryptér DNS-anmodninger.</string>
     <string name="dns_firewall_mode_info_explanation_new" translatable="true">Alle ovenstående + omgå internetcensur.</string>
-    <string name="alert_permission_accessibility" translatable="true">Tilladelse - tilgængelighed</string>
-    <string name="alert_firewall_accessibility_explanation" translatable="true">Rethink bruger tilgængelighedstjenester til at spore, hvilke apps der er i brug (i forgrunden) mod dem, der ikke er i brug (i baggrunden).\n\nRethink indsamler ikke oplysninger eller spionerer på dig på nogen som helst måde.</string>
-    <string name="alert_firewall_accessibility_regrant_explanation" translatable="true">Rethink tilgængelighedstjeneste er stoppet eller brudt sammen. <i><b>Gå til indstillinger og gennemtving et stop</b></i> Rethink og opstart igen for at bruge <i>Blokér alle apps, der ikke er i brug</i>-funktionen.\n\nRethink bruger tilgængelighedstjenester til at spore, hvilke apps der er i brug (i forgrunden) mod dem, der ikke er i brug (i baggrunden).</string>
-    <string name="alert_firewall_accessibility_exception" translatable="true">Kunne ikke åbne tilgængelighedsindstillinger. Prøv igen senere!</string>
-    <string name="brave_dns_connect_mode_change_firewall" translatable="true">Vælg tilstand.</string>
-    <string name="brave_dns_connect_mode_change_dns" translatable="true">Vælg tilstand.</string>
-    <string name="default_dns_name" translatable="true">RDNS standard</string>
     <string name="custom_url_error_invalid_url" translatable="true">Ugyldig URL</string>
     <string name="conn_track_clear_logs_title" translatable="true">Slet alle netværkslogfiler?</string>
     <string name="conn_track_clear_logs_message" translatable="true">Dette sletter kun netværkslogfiler, men ikke firewall-regler. Dette kan ikke omgøres. Vil du fortsætte?</string>
@@ -168,12 +147,8 @@
     <string name="bsct_app_info" translatable="true">App-information</string>
     <string name="bsct_block_ip" translatable="true">Blokér, stol på &lt;u&gt;denne IP&lt;/u&gt; for &lt;u&gt;denne app&lt;/u&gt;</string>
     <string name="bsct_block_domain" translatable="true">Blokér, stol på &lt;u&gt;domæne(r)&lt;/u&gt; for &lt;u&gt;denne app&lt;/u&gt;</string>
-    <string name="bsct_block" translatable="true">Blokér, omgå, ekskludér, isolér &lt;u&gt;denne app&lt;/u&gt;</string>
-    <string name="bsct_conn_block_desc" translatable="true">blokerede %1$s af %2$s</string>
-    <string name="bsct_conn_block_desc_device" translatable="true">blokerede %1$s på enheden</string>
     <string name="bsct_conn_desc_allowed" translatable="true">tilladt på %1$s%2$s</string>
     <string name="bsct_conn_desc_blocked" translatable="true">blokeret på %1$s%2$s</string>
-    <string name="bsct_conn_rule_explanation" translatable="true">&lt;u&gt;#1&lt;/u&gt;: Blokerer en app fra at forbinde til internettet.\n&lt;u&gt;#2&lt;/u&gt;: Blokerer enhver app fra tilslutning til en bestemt IP.\n&lt;u&gt;#3&lt;/u&gt;: Blokerer alle forbindelser, når enheden er låst (Universel firewall).\n&lt;u&gt;#4&lt;/u&gt;: Blokerer enhver app, der ikke er i brug (Universel firewall).\n&lt;u&gt;#5&lt;/u&gt;: Blokerer forbindelser, når kildeapp\'en er ukendt (Universel firewall).\n&lt;u&gt;#6&lt;/u&gt;: Blokerer al UDP-trafik undtagen DNS (Universel firewall).\n&lt;u&gt;#7&lt;/u&gt;: Blokér forbindelser, når DNS omgås (Universel firewall).</string>
     <string name="always_on_dialog_heading" translatable="true">Deaktivér \"Altid på-VPN\"</string>
     <string name="always_on_dialog" translatable="true">\"Altid på-VPN\" er aktiveret på denne enhed. For at starte Rethink skal du gå til indstillinger og deaktivere \"Altid på-VPN\".</string>
     <string name="always_on_dialog_positive_btn" translatable="true">Gå til indstillinger</string>

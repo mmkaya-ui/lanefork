@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
 Copyright 2020 RethinkDNS and its authors
 
@@ -23,7 +24,6 @@ import com.celzero.bravedns.ui.compose.trafficlogs.*
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
 import android.content.Context
-import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.View
 import androidx.core.content.ContextCompat
@@ -352,15 +352,7 @@ class ConnectionLogAdapter(private val context: Context) : LogPagingPresenter<Me
                             b.connectionDelay.text = ""
                         }
 
-                        if (isRpnProxy(log.rpid)) {
-                            b.connectionSummaryLl.visibility = View.VISIBLE
-                            b.connectionDelay.text =
-                                context.getString(
-                                    R.string.ci_desc,
-                                    b.connectionDelay.text,
-                                    context.getString(R.string.symbol_sparkle)
-                                )
-                        } else if (isConnectionProxied(log.blockedByRule, log.proxyDetails)) {
+                        if (isConnectionProxied(log.blockedByRule, log.proxyDetails)) {
                             b.connectionSummaryLl.visibility = View.VISIBLE
                             b.connectionDelay.text =
                                 context.getString(
@@ -422,15 +414,7 @@ class ConnectionLogAdapter(private val context: Context) : LogPagingPresenter<Me
                                 context.getString(R.string.symbol_turtle)
                             )
                     }
-                    if (isRpnProxy(log.rpid)) {
-                        b.connectionSummaryLl.visibility = View.VISIBLE
-                        b.connectionDelay.text =
-                            context.getString(
-                                R.string.ci_desc,
-                                b.connectionDelay.text,
-                                context.getString(R.string.symbol_sparkle)
-                            )
-                    } else if (containsRelayProxy(log.rpid)) {
+                    if (containsRelayProxy(log.rpid)) {
                         b.connectionDelay.text =
                             context.getString(
                                 R.string.ci_desc,
@@ -475,13 +459,9 @@ class ConnectionLogAdapter(private val context: Context) : LogPagingPresenter<Me
         private fun isConnectionProxied(ruleName: String?, proxyDetails: String): Boolean {
             if (ruleName == null) return false
             val rule = FirewallRuleset.getFirewallRule(ruleName) ?: return false
-            val proxy = ProxyManager.isNotLocalAndRpnProxy(proxyDetails)
+            val proxy = ProxyManager.isRemoteProxy(proxyDetails)
             val isProxyError = FirewallRuleset.isProxyError(ruleName)
             return (FirewallRuleset.isProxied(rule) && proxyDetails.isNotEmpty() && proxy) || isProxyError
-        }
-
-        private fun isRpnProxy(pid: String): Boolean {
-            return pid.isNotEmpty() && ProxyManager.isRpnProxy(pid)
         }
 
         private fun isConnectionHeavier(log: MergedConnectionLog): Boolean {

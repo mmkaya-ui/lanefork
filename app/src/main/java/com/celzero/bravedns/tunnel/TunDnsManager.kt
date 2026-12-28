@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 package com.celzero.bravedns.tunnel
 
 import android.app.KeyguardManager
@@ -6,14 +7,15 @@ import com.celzero.bravedns.RethinkDnsApplication.Companion.DEBUG
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.data.ConnTrackerMetaData
 import com.celzero.bravedns.database.ConnectionTracker
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.AddressRoutes
 import com.celzero.bravedns.service.AppKillSwitch
+import com.celzero.bravedns.service.Blocklists
 import com.celzero.bravedns.service.ConnectionMonitor
 import com.celzero.bravedns.service.RouteDecision
 import com.celzero.bravedns.service.DomainRulesManager
 import com.celzero.bravedns.service.FirewallManager
 import com.celzero.bravedns.service.FirewallRuleset
+import com.celzero.bravedns.service.HomeDns
 import com.celzero.bravedns.service.IpRulesManager
 import com.celzero.bravedns.service.LogActivityAggregator
 import com.celzero.bravedns.service.LogActivityEvent
@@ -25,7 +27,6 @@ import com.celzero.bravedns.service.ProxyManager
 import com.celzero.bravedns.service.ProxyManager.ID_WG_BASE
 import com.celzero.bravedns.service.ProxyManager.isAnyUserSetProxy
 import com.celzero.bravedns.service.TunFirewallManager
-import com.celzero.bravedns.service.TunFlowManager
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.service.WireguardManager
 import com.celzero.bravedns.ui.bottomsheet.BlockFreeDnsModeBottomSheet
@@ -75,6 +76,7 @@ object TunDnsManager: KoinComponent {
     internal const val BRANCH_GLOBAL_TRUSTED_DF = "global-trusted-df"
     internal const val BRANCH_DEFAULT_DF = "default-df"
     internal const val BRANCH_QTYPE_BLOCK = "qtype-block"
+    internal const val BRANCH_BLOCKLIST = "blocklist"
 
     internal const val BRANCH_UA_INVALID_UID = "upstream-invalid-uid"
     internal const val BRANCH_UA_CAPTIVE_PORTAL = "upstream-captive-portal"
@@ -86,6 +88,7 @@ object TunDnsManager: KoinComponent {
     internal const val BRANCH_UA_FIREWALL_BLOCKED = "upstream-firewall-blocked"
     internal const val BRANCH_UA_ISOLATE_TRUSTED = "upstream-isolate-trusted"
     internal const val BRANCH_UA_BYPASS = "upstream-bypass"
+    internal const val BRANCH_UA_BLOCKLIST = "upstream-blocklist"
     internal const val BRANCH_UA_NO_ACTION = "upstream-no-action"
 
     enum class UpstreamAction { KEEP_PREVIOUS, BLOCK, BYPASS }
@@ -146,12 +149,12 @@ object TunDnsManager: KoinComponent {
         val underlyingNetworks: ConnectionMonitor.UnderlyingNetworks?,
         val keyguardManager: KeyguardManager?,
         val connectivityManager: ConnectivityManager,
-        val accessibilityServiceFunctional: Boolean,
+        val usageAccessGranted: Boolean,
         val isSpecialApp: suspend (Int) -> Boolean,
         val isConnectionMetered: (String) -> Boolean,
         val determineProxyDetails: suspend (ConnTrackerMetaData, Boolean, Boolean) -> Mark,
         val onDeviceLocked: (() -> Unit)?,
-        val onAccessibilityFailure: (() -> Unit)?,
+        val onUsageAccessLost: (() -> Unit)?,
         val isCaptivePortal: Boolean,
         val fid: String = ""
     )
@@ -176,6 +179,16 @@ object TunDnsManager: KoinComponent {
         CacheBuilder.newBuilder()
             .expireAfterWrite(Duration.ofSeconds(300))
             .build()
+
+    // the listed name behind a blocked one, by flow id, for the log
+    private val blockedTargets: Cache<String, String> =
+        CacheBuilder.newBuilder().expireAfterWrite(Duration.ofSeconds(300)).build()
+
+    fun consumeBlockedTarget(fid: String): String {
+        val target = blockedTargets.getIfPresent(fid) ?: return ""
+        blockedTargets.invalidate(fid)
+        return target
+    }
 
     // gomobile's DNSOpts() constructor invokes native seq code which cannot run under JVM
     // (Robolectric) tests; the constructor itself NPEs and cannot be intercepted by a shadow or
@@ -256,13 +269,13 @@ object TunDnsManager: KoinComponent {
         if (appMode.isDnsMode()) {
             val r = getTransportIdForDnsMode(uid, d.fqdn, rinr, d.isLockdown, d.isIfaceCellular, d.ssid, d.fid, d.isWifiActive, d.hasActiveNetwork)
             logd("onQuery: fid: ${d.fid}, getTransportIdForDnsMode for ${d.fqdn}, decision: $r")
-            return checkUserAllowedDnsQtypes(r, d.qtype, d.fid)
+            return checkBlocklists(checkUserAllowedDnsQtypes(r, d.qtype, d.fid), rinr)
         }
 
         if (appMode.isDnsFirewallMode()) {
             val r = getTransportIdForDnsFirewallMode(uid, d.fqdn, d.origin, rinr = rinr, isLockdown = d.isLockdown, isIfaceCellular = d.isIfaceCellular, ssid = d.ssid, fid = d.fid, isWifiActive = d.isWifiActive, hasActiveNetwork = d.hasActiveNetwork)
             logd("onQuery: fid: ${d.fid}, getTransportIdForDnsFirewallMode for ${d.fqdn}, decision: $r")
-            return checkUserAllowedDnsQtypes(r, d.qtype, d.fid)
+            return checkBlocklists(checkUserAllowedDnsQtypes(r, d.qtype, d.fid), rinr)
         }
 
         val smartDnsEnabled = appConfig.isSmartDnsEnabled()
@@ -275,7 +288,7 @@ object TunDnsManager: KoinComponent {
         val r = makeDecision(uid, Pair(tid, ""), d.fqdn, false, d.isIfaceCellular, d.ssid, BRANCH_FALLBACK, d.isWifiActive, d.hasActiveNetwork) // should not reach here
         logd("onQuery: fid: ${d.fid}, makeDecision (fallback) for ${d.fqdn}, decision: $r")
         loge("onQuery: fid: ${d.fid}, unknown mode ${appMode}, ${d.fqdn}, returning $r")
-        return checkUserAllowedDnsQtypes(r, d.qtype, d.fid)
+        return checkBlocklists(checkUserAllowedDnsQtypes(r, d.qtype, d.fid), rinr)
     }
 
     // function to decide the dns-stage decision on Dns only mode
@@ -372,14 +385,14 @@ object TunDnsManager: KoinComponent {
             val anyAppBypass = FirewallManager.isAnyAppBypassesDns()
             logd("onQuery: fid: $fid, FirewallManager.isAnyAppBypassesDns for $fqdn")
             if (anyAppBypass) {
-                val opts = makeDecision(uid, transportIdsAlg(tid), fqdn, true, isIfaceCellular, ssid, BRANCH_NO_UID_BYPASS, isWifiActive, hasActiveNetwork)
+                val opts = makeDecision(uid, tid, fqdn, true, isIfaceCellular, ssid, BRANCH_NO_UID_BYPASS, isWifiActive, hasActiveNetwork)
                 logd("onQuery: fid: $fid, makeDecision(no-uid-bypass) for $fqdn")
                 return opts
             }
             val domainTrusted = DomainRulesManager.isDomainTrusted(fqdn)
             logd("onQuery: fid: $fid, DomainRulesManager.isDomainTrusted for $fqdn")
             if (domainTrusted) {
-                val opts = makeDecision(uid, transportIdsAlg(tid), fqdn, true, isIfaceCellular, ssid, BRANCH_NO_UID_TRUSTED, isWifiActive, hasActiveNetwork)
+                val opts = makeDecision(uid, tid, fqdn, true, isIfaceCellular, ssid, BRANCH_NO_UID_TRUSTED, isWifiActive, hasActiveNetwork)
                 logd("onQuery: fid: $fid, makeDecision(no-uid-trusted) for $fqdn")
                 return opts
             }
@@ -566,31 +579,26 @@ object TunDnsManager: KoinComponent {
             // only when there is an uid, we need to calculate wireguard ids
             // gives all the possible wgs for the app regardless of usesMobileNetwork
             val ssid = ssid ?: ""
-            val rpnIds = if (RpnProxyManager.isRpnActive()) RpnProxyManager.getAllPossibleConfigIdsForApp(uid, ip = "", port = 0, domain, usesCellularNw, ssid, isWifiActive = isWifiActive, hasActiveNetwork = hasActiveNetwork) else emptyList()
-            val defTid = if (rpnIds.isNotEmpty()) "" else defaultTid
-            val wgIds = WireguardManager.getAllPossibleConfigIdsForApp(uid, ip = "", port = 0, domain, usesCellularNw, ssid, defTid, isWifiActive = isWifiActive, hasActiveNetwork = hasActiveNetwork, avoid = avoid)
-            val updatedRpnIds = rpnIds.map { if (it == Backend.Block) Backend.BlockAll else it }.distinct()
+            val wgIds = WireguardManager.getAllPossibleConfigIdsForApp(uid, ip = "", port = 0, domain, usesCellularNw, ssid, defaultTid, isWifiActive = isWifiActive, hasActiveNetwork = hasActiveNetwork, avoid = avoid)
             val updatedWgIds = wgIds.map { if (it == Backend.Block) Backend.BlockAll else it }.distinct()
 
-            logv("(onQuery) fid: $fid, wg ids($updatedWgIds), rpn id($updatedRpnIds) found for uid: $uid")
-            val combinedIds = updatedRpnIds + updatedWgIds
-            val wgRpnIds = combinedIds.joinToString(",")
-            val rpnOrWgOrDefaultTid =
-                if (combinedIds.any { it == Backend.BlockAll }) {
+            logv("(onQuery) fid: $fid, wg ids($updatedWgIds) found for uid: $uid")
+            val wgOrDefaultTid =
+                if (updatedWgIds.any { it == Backend.BlockAll }) {
                     logd("(onQuery) fid: $fid, proxy block rule present, return BlockAll for uid: $uid")
                     Backend.BlockAll
-                } else if (combinedIds.isNotEmpty() && isAnyWgOrRpnDns(combinedIds)) {
-                    logd("(onQuery-pid) fid: $fid, wg/rpn ids($wgRpnIds) found for uid: $uid")
-                    wgRpnIds
+                } else if (updatedWgIds.isNotEmpty() && isAnyWgDns(updatedWgIds)) {
+                    logd("(onQuery-pid) fid: $fid, wg ids($updatedWgIds) found for uid: $uid")
+                    updatedWgIds.joinToString(",")
                 } else if (globalProxyLockdown && persistentState.proxyDns && isAppRoutedByLocalProxy(uid)) {
                     logd("(onQuery) fid: $fid, local proxy routes uid: $uid under global-proxy-lockdown, return $defaultTid")
                     defaultTid
                 } else {
-                    logd("(onQuery) fid: $fid, no wg/rpn found, return $fallbackTid, global-proxy-lockdown? $globalProxyLockdown")
+                    logd("(onQuery) fid: $fid, no wg found, return $fallbackTid, global-proxy-lockdown? $globalProxyLockdown")
                     fallbackTid
                 }
-            logd("(onQuery) fid: $fid, dns ids($rpnOrWgOrDefaultTid) found for uid: $uid")
-            return Pair(rpnOrWgOrDefaultTid, "")
+            logd("(onQuery) fid: $fid, dns ids($wgOrDefaultTid) found for uid: $uid")
+            return Pair(wgOrDefaultTid, "")
         }
     }
 
@@ -672,6 +680,19 @@ object TunDnsManager: KoinComponent {
         }
     }
 
+    // the user's own rules come first: names, apps and addresses they trust have noblock set
+    private fun checkBlocklists(result: DnsDecision, rinr: Boolean): DnsDecision {
+        if (result.noblock || (result.uid == rethinkUid && !rinr)) return result
+        if (isAlreadyBlocked(result.tid.first) || !Blocklists.blocks(result.domain)) return result
+        return result.copy(tid = Pair(Backend.BlockAll, ""), branch = BRANCH_BLOCKLIST, rule = FirewallRuleset.RULE2G)
+    }
+
+    // trackers hide behind names of the site itself, which then point to a listed name
+    private fun listedTarget(params: UpstreamAnswerParams, uid: Int): String? {
+        if (params.rcvdDnsOpts.noblock || uid == rethinkUid) return null
+        return params.smm.targets.orEmpty().split(",").firstOrNull { it.isNotBlank() && Blocklists.blocks(it.trim()) }
+    }
+
     private suspend fun makeDecision(
         uid: Int,
         tid: Pair<String, String>,
@@ -689,6 +710,18 @@ object TunDnsManager: KoinComponent {
 
     internal suspend fun decisionToDnsOpts(decision: DnsDecision): DNSOpts {
         return decision.toNsOpts("")
+    }
+
+    private val normalTransports = setOf(Backend.Preferred, Backend.System, Backend.Plus)
+
+    // where the server at home answers in place of the usual one: how to reach it, else null
+    private fun DnsDecision.homeRoute(pidcsv: String): String? {
+        if (tid.first !in normalTransports || uid == rethinkUid) return null
+        if (branch == BRANCH_CAPTIVE_PORTAL || branch == BRANCH_FORCE_BYPASS) return null
+        return HomeDns.route(HomeDns.read(persistentState), pidcsv, ssid, isIfaceCellular) { id ->
+            appConfig.getBraveMode().isDnsFirewallMode() &&
+                WireguardManager.isUsable(ID_WG_BASE + id, isIfaceCellular, ssid.orEmpty(), isWifiActive, hasActiveNetwork)
+        }
     }
 
     private suspend fun DnsDecision.toNsOpts(fid: String): DNSOpts {
@@ -718,7 +751,8 @@ object TunDnsManager: KoinComponent {
             trackDnsFilterReason(fid, effectiveRule.id)
         }
 
-        opts.tidcsv =  buildTidCsv(tidCsv, pidcsv)
+        val home = homeRoute(pidcsv)
+        opts.tidcsv = if (home != null) "${appendDnsCacheIfNeeded(HomeDns.ID)}:$home" else buildTidCsv(tidCsv, pidcsv)
         opts.tidseccsv = buildTidCsv(secCsv, pidcsv)
         opts.noblock = noblock
         log("onQuery: fid: $fid, for $uid, $domain, returning $opts")
@@ -737,33 +771,6 @@ object TunDnsManager: KoinComponent {
 
             if (pids.isEmpty()) id else "$id:$pids"
         }
-    }
-
-    private fun transportIdsAlg(preferredId: Pair<String, String>): Pair<String, String> {
-        if (!persistentState.enableDnsAlg) {
-            // if dns alg is not enabled, then return the preferred id as it is, no need to append
-            // BlockFree, only alg needs ip address mapping which is why we use BlockFree transport
-            return preferredId
-        }
-        if (persistentState.splitDns) {
-            // case when splitDns is true, then tid will already be appended with Fixed
-            // so no need to append BlockFree again
-            return preferredId // ex: CT+Preferred,Fixed
-        }
-        // case when userPreferredId is Alg, then return BlockFree + tid
-        // tid can be System / ProxyId / Preferred
-        return if (isRethinkDnsEnabled()) {
-            val tr1 = Backend.BlockFree
-            val tr2 = preferredId.first // ideally, it should be Preferred
-            val p = Pair(tr1, tr2)
-            p
-        } else {
-            preferredId
-        }
-    }
-
-    private fun isRethinkDnsEnabled(): Boolean {
-        return appConfig.isRethinkDnsConnected() && !WireguardManager.oneWireGuardEnabled()
     }
 
     private fun canUseDnsCacheOnTransportId(userPreferredId: String): Boolean {
@@ -851,12 +858,6 @@ object TunDnsManager: KoinComponent {
                 (pkgName == com.celzero.bravedns.util.OrbotHelper.ORBOT_PACKAGE_NAME ||
                     appConfig.getConnectedOrbotProxy()?.proxyAppName == pkgName)
 
-        val rpnIds =
-            if (RpnProxyManager.isRpnActive()) {
-                RpnProxyManager.getAllPossibleConfigIdsForApp(uid, "", 0, domain, usesCellularNw, ssidStr, isWifiActive = isWifiActive, hasActiveNetwork = hasActiveNetwork)
-            } else {
-                emptyList()
-            }
         // if the enabled wireguard is catchall-wireguard or one-wireguard, wgIds includes
         // that wireguard id
         val wgIds =
@@ -874,19 +875,10 @@ object TunDnsManager: KoinComponent {
             )
 
         if (
-            wgIds.any { it == Backend.Block || it == Backend.BlockAll } ||
-                rpnIds.any { it == Backend.Block || it == Backend.BlockAll }
+            wgIds.any { it == Backend.Block || it == Backend.BlockAll }
         ) {
             return Backend.Block
         }
-
-        val hasMappedAutoRpn =
-            appMappedPids.any { it.contains(RpnProxyManager.AUTO_SERVER_ID, ignoreCase = true) }
-        val autoWinId =
-            if (hasMappedAutoRpn && rpnIds.isNotEmpty()) VpnController.getWinByKey("")?.id()
-            else null
-        val (appRpnIds, catchAllRpnIds) =
-            rpnIds.partition { rid -> rid in appMappedPids || (autoWinId != null && rid == autoWinId) }
 
         val (appWgIds, catchAllWgIds) =
             if (WireguardManager.oneWireGuardEnabled()) {
@@ -895,9 +887,8 @@ object TunDnsManager: KoinComponent {
                 wgIds.partition { it in appMappedPids }
             }
 
-        // Tier 1: Explicit per-app proxy mappings across RPN, WireGuard, SOCKS5, Orbot, and HTTP
+        // Tier 1: Explicit per-app proxy mappings across WireGuard, SOCKS5, Orbot, and HTTP
         val tier1Ids = buildList {
-            addAll(appRpnIds)
             addAll(appWgIds)
             if (s5Enabled && !isS5Forwarder && ((activeS5Pid != null && activeS5Pid in appMappedPids) || ProxyManager.ID_S5_BASE in appMappedPids)) {
                 add(ProxyManager.ID_S5_BASE)
@@ -913,12 +904,11 @@ object TunDnsManager: KoinComponent {
             }
         }.distinct()
 
-        // When an app-specific RPN or WireGuard lockdown config is mapped to this app, keep all
+        // When an app-specific WireGuard lockdown config is mapped to this app, keep all
         // explicit per-app proxies (Tier 1) assigned by the user, but omit catch-all/all-apps
         // proxies (Tier 2) and omit defaultProxy (Base) so DNS queries never leak unproxied.
-        val appRpnLockdown = appRpnIds.isNotEmpty() && RpnProxyManager.isAnyProxyLockdown(appRpnIds)
         val appWgLockdown = appWgIds.isNotEmpty() && WireguardManager.isAnyProxyLockdown(appWgIds)
-        if (appRpnLockdown || appWgLockdown) {
+        if (appWgLockdown) {
             logd("(onQuery-pid) fid: $fid, app lockdown proxy for uid: $uid => $tier1Ids")
             return tier1Ids.joinToString(",")
         }
@@ -928,7 +918,6 @@ object TunDnsManager: KoinComponent {
             addAll(tier1Ids)
 
             // Tier 2: Catch-all / All-apps proxies
-            addAll(catchAllRpnIds)
             addAll(catchAllWgIds)
             if (s5Enabled && appConfig.isCustomSocks5AllApps() && !isS5Forwarder) {
                 add(ProxyManager.ID_S5_BASE)
@@ -956,13 +945,10 @@ object TunDnsManager: KoinComponent {
                 !WireguardManager.isOneWgSplitProxy(oneWgId)
         val anyLockdown =
             isGlobalProxyLockdown ||
-                WireguardManager.isAnyProxyLockdown(wgIds) ||
-                (rpnIds.isNotEmpty() && RpnProxyManager.isAnyProxyLockdown(rpnIds))
-        val onlyRpn = combined.all { it.startsWith(Backend.RpnWin, ignoreCase = true) }
+                WireguardManager.isAnyProxyLockdown(wgIds)
 
-        // no need to add default proxy (Base) in case only rpn ids are available,
-        // when non-split one-wg is active, or when lockdown is active
-        if (!anyLockdown && !hasNonSplitOneWg && !onlyRpn && defaultProxy !in combined) {
+        // no need to add default proxy (Base) when non-split one-wg is active, or when lockdown is active
+        if (!anyLockdown && !hasNonSplitOneWg && defaultProxy !in combined) {
             combined.add(defaultProxy)
         }
 
@@ -971,8 +957,8 @@ object TunDnsManager: KoinComponent {
     }
 
 
-    private fun isAnyWgOrRpnDns(tid: List<String>): Boolean {
-        return tid.any { it.startsWith(ID_WG_BASE, ignoreCase = true) || it.startsWith(Backend.RpnWin, ignoreCase = true) }
+    private fun isAnyWgDns(tid: List<String>): Boolean {
+        return tid.any { it.startsWith(ID_WG_BASE, ignoreCase = true) }
     }
 
     private fun appendDnsCacheIfNeeded(id: String): String {
@@ -1089,9 +1075,18 @@ object TunDnsManager: KoinComponent {
                 return
             }
         }
+        noteHomeAnswer(summary)
         aggregateDnsActivity(summary)
         netLogTracker.processDnsLog(summary)
         onRegionUpdate(summary.region)
+    }
+
+    private fun noteHomeAnswer(summary: DNSSummary) {
+        if (summary.cached || summary.id.removePrefix(Backend.CT) != HomeDns.ID) return
+        when (summary.status) {
+            Backend.Complete -> HomeDns.onAnswer(true)
+            Backend.NoResponse, Backend.SendFailed, Backend.TransportError -> HomeDns.onAnswer(false)
+        }
     }
 
     /**
@@ -1230,6 +1225,12 @@ object TunDnsManager: KoinComponent {
             Logger.w(LOG_TAG_VPN, "onUpstreamAnswer: fid: ${params.fid}, empty ipcsv, returning prev DNSOpts()")
             return UpstreamDecision(UpstreamAction.KEEP_PREVIOUS, BRANCH_UA_EMPTY_IPCSV)
         }
+        val listed = listedTarget(params, uid)
+        if (listed != null) {
+            logd("onUpstreamAnswer: fid: ${params.fid}, ${params.smm.qName} points to $listed, which is on a blocklist")
+            if (!dryRun) blockedTargets.put(params.smm.fid.ifEmpty { params.fid }, listed)
+            return UpstreamDecision(UpstreamAction.BLOCK, BRANCH_UA_BLOCKLIST, FirewallRuleset.RULE2G)
+        }
         if (appConfig.getBraveMode().isDnsMode()) {
             return UpstreamDecision(UpstreamAction.KEEP_PREVIOUS, BRANCH_UA_DNS_MODE)
         }
@@ -1308,8 +1309,8 @@ object TunDnsManager: KoinComponent {
             underlyingNetworks = params.underlyingNetworks,
             isLockdown = params.isLockdown,
             isAppPaused = VpnController.isAppPaused(),
-            accessibilityServiceFunctional = params.accessibilityServiceFunctional,
-            onAccessibilityFailure = params.onAccessibilityFailure,
+            usageAccessGranted = params.usageAccessGranted,
+            onUsageAccessLost = params.onUsageAccessLost,
             keyguardManager = params.keyguardManager,
             connectivityManager = params.connectivityManager,
             dryRun = dryRun

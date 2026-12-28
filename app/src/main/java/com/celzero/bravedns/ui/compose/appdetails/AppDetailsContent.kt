@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.appdetails
 
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextAlign
 import com.celzero.bravedns.R
+import com.celzero.bravedns.ui.compose.help.HelpIcon
 import androidx.cardview.R as CardR
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.wireguard.*
@@ -156,6 +158,7 @@ private data class Section(val type:AppInsightsSection,val heading:WgControlStat
     Row(Modifier.fillMaxWidth().clickable(role=Role.Switch){row.performClick()}.semantics{toggleableState=if(switch.isChecked)androidx.compose.ui.state.ToggleableState.On else androidx.compose.ui.state.ToggleableState.Off}.padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
         Icon(painterResource(icon),null,Modifier.padding(end=12.dp).size(24.dp))
         Column(Modifier.weight(1f)){Text(stringResource(title),fontSize=14.sp);if(desc.isNotEmpty())Text(desc,fontSize=12.sp)}
+        HelpIcon(title)
         OriginalSwitch("activity_app_details:$sourceId",switch.isChecked,onCheckedChange=null)
     }
 }

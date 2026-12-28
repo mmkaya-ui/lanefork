@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -19,7 +20,6 @@ import com.celzero.bravedns.util.Logger.LOG_TAG_APP
 import android.content.Context
 import com.celzero.bravedns.scheduler.EnhancedBugReport
 import com.celzero.bravedns.service.PersistentState
-import com.celzero.bravedns.util.Utilities.isFdroidFlavour
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -118,9 +118,6 @@ class GlobalExceptionHandler private constructor(
             val exception = Logger.throwableToException(throwable)
             Logger.e(LOG_TAG_APP, "uncaught exception in thread ${thread.name}", exception)
 
-            // Report to Firebase if available
-            reportToFirebase(exception, oomSnapshot, oomDiag)
-
             // Add some custom context information
             logExceptionContext(thread, exception, oomDiag)
 
@@ -137,31 +134,6 @@ class GlobalExceptionHandler private constructor(
                 Logger.e(LOG_TAG_APP, "no default exception handler found, terminating process")
                 exitProcess(1)
             }
-        }
-    }
-
-    /**
-     * Report the uncaught exception to Firebase
-     */
-    private fun reportToFirebase(exception: Exception, oomSnapshot: OomSnapshot?, oomDiag: String?) {
-        if (isFdroidFlavour()) return
-
-        try {
-            if (oomSnapshot != null) {
-                try {
-                    FirebaseErrorReporting.setCustomKey("oom_heap_used_mb", oomSnapshot.heapUsedMb.toString())
-                    FirebaseErrorReporting.setCustomKey("oom_heap_total_mb", oomSnapshot.heapTotalMb.toString())
-                    FirebaseErrorReporting.setCustomKey("oom_heap_max_mb", oomSnapshot.heapMaxMb.toString())
-                    FirebaseErrorReporting.setCustomKey("oom_active_threads", oomSnapshot.activeThreads.toString())
-                    oomDiag?.let { FirebaseErrorReporting.log(it) }
-                } catch (_: Throwable) {
-                    // Best-effort diagnostics; never block recording the exception.
-                }
-            }
-            FirebaseErrorReporting.recordException(exception)
-        } catch (t: Throwable) {
-            // Firebase might not be available in all build variants (e.g., fdroid)
-            Logger.w(LOG_TAG_APP, "crashlytics reporting not available: ${t.message}")
         }
     }
 
@@ -216,8 +188,7 @@ class GlobalExceptionHandler private constructor(
                 // First try: get context from WeakReference
                 val context = contextRef?.get()
                 if (context != null) {
-                    val token = persistentState.firebaseUserToken
-                    EnhancedBugReport.writeLogsToFile(context, token, msg)
+                    EnhancedBugReport.writeLogsToFile(context, "", msg)
                     Logger.i(LOG_TAG_APP, "crash logs written to file successfully")
                     return@launch
                 }

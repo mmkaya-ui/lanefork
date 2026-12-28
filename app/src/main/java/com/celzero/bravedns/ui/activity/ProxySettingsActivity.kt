@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -20,7 +21,6 @@ import com.celzero.bravedns.ui.compose.RethinkTheme
 import com.celzero.bravedns.ui.compose.networksettings.*
 import com.celzero.bravedns.ui.compose.wireguard.WgControlState
 
-import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -31,19 +31,13 @@ import android.text.format.DateUtils
 import android.view.View
 import android.view.animation.Animation
 import android.view.animation.RotateAnimation
-import com.celzero.bravedns.ui.compose.wireguard.WgControlState as CompoundButton
-import android.widget.TextView
 import android.widget.Toast
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.celzero.bravedns.R
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.database.ProxyEndpoint
-import com.celzero.bravedns.database.ProxyEndpoint.Companion.DEFAULT_PROXY_TYPE
-import com.celzero.bravedns.database.RefreshDatabase
-import com.celzero.bravedns.database.Severity
 import com.celzero.bravedns.net.doh.Transaction
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.FirewallManager
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.ProxyManager
@@ -52,18 +46,13 @@ import com.celzero.bravedns.service.WireguardManager
 import com.celzero.bravedns.service.WireguardManager.WG_UPTIME_THRESHOLD
 import com.celzero.bravedns.ui.BaseActivity
 import com.celzero.bravedns.ui.bottomsheet.OrbotBottomSheet
-import com.celzero.bravedns.ui.fragment.RethinkPlusFragment
-import com.celzero.bravedns.ui.fragment.ServerSelectionFragment
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_PROXY
 import com.celzero.bravedns.util.OrbotHelper
-import com.celzero.bravedns.util.SnackbarHelper.applySystemBarEdgeInsets
-import com.celzero.bravedns.util.SnackbarHelper.capitalizeWords
 import com.celzero.bravedns.util.Themes
 import com.celzero.bravedns.util.Themes.Companion.getCurrentTheme
 import com.celzero.bravedns.util.UIUtils
 import com.celzero.bravedns.util.UIUtils.openUrl
-import com.celzero.bravedns.util.Utilities
 import com.celzero.bravedns.util.Utilities.delay
 import com.celzero.bravedns.util.Utilities.isAtleastQ
 import com.celzero.bravedns.util.Utilities.showToastUiCentered
@@ -148,7 +137,6 @@ class ProxySettingsActivity : BaseActivity() {
         refreshOrbotUi()
         handleProxyUi()
         displayWireguardUi()
-        displayRpnUi()
         // socks5 and http may have changed in their own screens
         refreshSocks5Status()
         refreshHttpStatus()
@@ -176,20 +164,11 @@ class ProxySettingsActivity : BaseActivity() {
     }
 
     private fun initView() {
-        if (Utilities.isFdroidFlavour()) {
-            b.rpnHeader.visibility = View.GONE
-            b.settingsActivityRpnContainer.visibility = View.GONE
-        }
         b.settingsActivityHttpProxyContainer.visibility = View.VISIBLE
         refreshHttpStatus()
     }
 
     private fun initClickListeners() {
-
-        b.settingsActivityRpnContainer.setOnClickListener { openRpnScreen() }
-
-        b.rpnRefresh.setOnClickListener { refresh(b.rpnRefresh) }
-
         b.wgRefresh.setOnClickListener { refresh(b.wgRefresh) }
 
         b.settingsActivitySocks5Rl.setOnClickListener { openSocks5Screen() }
@@ -213,9 +192,6 @@ class ProxySettingsActivity : BaseActivity() {
         iv.isEnabled = false
         b.startRefresh(iv, animation)
         io {
-            if (RpnProxyManager.isRpnActive()) {
-                VpnController.refreshRpnProxy(Backend.RpnWin, "ui:proxySettings")
-            }
             VpnController.refreshOrPauseOrResumeOrReAddProxies("ui:proxySettings")
         }
         delay(REFRESH_TIMEOUT, lifecycleScope) {
@@ -322,90 +298,6 @@ class ProxySettingsActivity : BaseActivity() {
 
         val bottomSheetFragment = OrbotBottomSheet()
         bottomSheetFragment.show(this.supportFragmentManager, bottomSheetFragment.tag)
-    }
-
-    /**
-     * Updates the RPN row description to reflect the current subscription / activation state.
-     *
-     * - RPN enabled & active → show selected-country summary (same style as WireGuard desc)
-     * - RPN enabled / valid sub but not yet active → show plan name
-     * - No valid subscription → default "Subscribe" call-to-action
-     *
-     * Always visible, the row is the entry point to either subscribe or manage the proxy.
-     */
-    private fun displayRpnUi() {
-        val isEnabled = RpnProxyManager.isRpnEnabled()
-        val hasValidSub = RpnProxyManager.hasValidSubscription()
-        val isExpiredSub = RpnProxyManager.hasExpiredSubscription()
-        val isActive = RpnProxyManager.isRpnActive()
-
-        when {
-            isExpiredSub -> {
-                b.settingsActivityRpnDesc.text = getString(R.string.lbl_expired)
-                b.settingsActivityRpnIcon.alpha = 0.6f
-                b.wgRefresh.visibility = View.GONE
-            }
-            isEnabled && isActive -> {
-                io {
-                    val selectedConfigs = RpnProxyManager.getSelectedCCs()
-                    val ccs = selectedConfigs.map { it.city.capitalizeWords() }
-                    val desc =
-                        if (selectedConfigs.isNotEmpty()) {
-                            val countryList =
-                                ccs.take(6).joinToString(", ")
-                            getString(
-                                R.string.two_argument_dot,
-                                getString(R.string.lbl_active),
-                                countryList,
-                            )
-                        } else {
-                            getString(
-                                R.string.two_argument_dot,
-                                getString(R.string.lbl_active),
-                                getString(R.string.rpn_title),
-                            )
-                        }
-                    uiCtx {
-                        b.settingsActivityRpnDesc.text = desc
-                        b.settingsActivityRpnIcon.alpha = 1.0f
-                        b.wgRefresh.visibility = View.GONE
-                    }
-                }
-            }
-            isEnabled || hasValidSub -> {
-                // Subscription valid but proxy not yet active
-                b.settingsActivityRpnDesc.text = getString(R.string.rpn_title)
-                b.settingsActivityRpnIcon.alpha = 1.0f
-                b.wgRefresh.visibility = View.GONE
-            }
-            else -> {
-                b.settingsActivityRpnDesc.text = getString(R.string.proxy_rpn_desc_inactive)
-                b.settingsActivityRpnIcon.alpha = 0.5f
-                b.wgRefresh.visibility = View.VISIBLE
-            }
-        }
-    }
-
-    /**
-     * Navigates to the appropriate RPN screen:
-     * - If the user has an active/valid subscription or an expired non-revoked subscription
-     *   → open [ServerSelectionFragment] (inactive/recovery mode when expired).
-     * - Otherwise → open [RethinkPlusFragment] (the purchase / sign-up flow).
-     */
-    private fun openRpnScreen() {
-        val fragmentClass: Class<out androidx.fragment.app.Fragment> =
-            if (RpnProxyManager.isRpnEnabled() ||
-                RpnProxyManager.hasValidSubscription() ||
-                RpnProxyManager.hasExpiredSubscription()
-            ) {
-                ServerSelectionFragment::class.java
-            } else {
-                RethinkPlusFragment::class.java
-            }
-
-        val intent =
-            FragmentHostActivity.createIntent(context = this, fragmentClass = fragmentClass)
-        startActivity(intent)
     }
 
     private fun displayWireguardUi() {

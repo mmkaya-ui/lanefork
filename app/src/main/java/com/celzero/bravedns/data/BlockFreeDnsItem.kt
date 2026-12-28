@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -20,7 +21,7 @@ package com.celzero.bravedns.data
  * ODoH, DNS Proxy) for use in the Block-Free DNS selector UI.
  *
  * The [key] encodes both the type and identifier: "TYPE::url"
- * e.g. "DOH::https://dns.google/dns-query" or "RETHINK::https://basic.rethinkdns.com/"
+ * e.g. "DOH::https://dns.google/dns-query"
  */
 data class BlockFreeDnsItem(
     /** Composite key stored in PersistentState: "TYPE::url_or_identifier" */
@@ -35,7 +36,6 @@ data class BlockFreeDnsItem(
 }
 
 enum class BlockFreeDnsType(val label: String, val prefix: String) {
-    RETHINK("Rethink", "RETHINK"),
     DOH("DoH", "DOH"),
     DOT("DoT", "DOT"),
     DNSCRYPT("DNSCrypt", "DNSCRYPT"),

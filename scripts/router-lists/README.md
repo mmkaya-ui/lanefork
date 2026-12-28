@@ -1,38 +1,82 @@
-# Optimized blocklists for a router
+# Optimized DNS blocklists
 
-Three of HaGeZi's lists, cut down to the entries that block something people really look up. About a
-tenth of the size, and nearly the same effect. Made for AdGuard Home on a GL.iNet Flint 2; works with
-anything that reads AdGuard lists. How much each list catches is measured every week: see [STATS.md](STATS.md).
+**A tenth of the entries, almost the same blocking.** Big blocklists carry hundreds of thousands of names that
+hardly anyone ever looks up. These are three of [HaGeZi's lists](https://github.com/hagezi/dns-blocklists), cut
+down every week to the entries that block something people really look up or visit.
+
+| | Full lists | Optimized |
+|---|--:|--:|
+| Ads and trackers (Pro++) | 280,041 | **31,838** |
+| Adult sites (NSFW) | 314,143 | **30,269** |
+| Gambling (Mini) | 72,193 | **7,773** |
+| **All in one file** | 666,377 | **69,077** |
+| Lookups still caught | 100% | **97–99.6%** |
+
+Sizes of 28 December 2026. This week's: [STATS.md](STATS.md).
+
+## Why use it
+
+- **Less memory, faster start.** Made for routers such as the GL.iNet Flint 2 with AdGuard Home, where
+  every entry is held in memory and is read again at each start and update.
+- **Smaller downloads.** 1.4 MB instead of three big files.
+- **Measured, not guessed.** Each week's lists are tested against rankings that were not used to make them.
+- **Hidden trackers are kept.** Some trackers hide behind a name of the website itself. No ranking shows
+  them, so they are kept by a list from AdGuard.
+- **Updates itself**, in the open: one short [Python file](build.py) and a [GitHub Action](.github/workflows/update.yml).
 
 ## Use it
 
-In AdGuard Home: **Filters → DNS blocklists → Add blocklist → Add a custom list**, with this address
-(put your own account and repository name in):
+In AdGuard Home: **Filters → DNS blocklists → Add blocklist → Add a custom list**, with this address:
 
     https://raw.githubusercontent.com/OWNER/REPO/main/lists/all-in-one.txt
 
-Then turn off the three big lists. If you want to be able to switch them one by one, add
-`pro-plus.txt`, `nsfw.txt` and `gambling-mini.txt` from the same folder instead.
+Then turn off the big lists that it replaces. To switch the topics one by one, add these instead:
 
-The router fetches changes by itself: **Settings → General settings → Filters update interval**.
+    https://raw.githubusercontent.com/OWNER/REPO/main/lists/pro-plus.txt
+    https://raw.githubusercontent.com/OWNER/REPO/main/lists/nsfw.txt
+    https://raw.githubusercontent.com/OWNER/REPO/main/lists/gambling-mini.txt
 
-## How it stays up to date
-
-Every Monday a [GitHub Action](.github/workflows/update.yml) downloads the full lists, compares them
-with what people look up (Cisco Umbrella top 1 million) and visit (Chrome's top 1 million websites),
-keeps the entries that match, and commits the result. If a source is down or suddenly almost empty, the
-old lists stay. To run it at once: **Actions → Update lists → Run workflow**. To optimize another
-list, add a line to `SOURCES` in [build.py](build.py).
+AdGuard Home fetches changes by itself: **Settings → General settings → Filters update interval**. Pi-hole
+(version 6 or 5.16 and later), AdGuard and uBlock Origin read the same files.
 
 ## What it does not do
 
-An entry is left out if no popular name matches it. Rarely visited sites on the full lists are therefore not
-blocked. If a child must not reach *any* adult site, keep the full NSFW list, or use a
-family DNS server such as Cloudflare's `1.1.1.3` upstream as well.
+**Rarely visited sites get through.** An entry is left out if no popular name matches it. The figures above are
+weighted by popularity; counted by name, 91–98% of the popular names are caught. If a child must not reach
+*any* adult site, keep the full NSFW list, or use a family DNS server such as Cloudflare's `1.1.1.3` upstream.
 
-## Credits and licence
+It is no protection against malware either: harmful sites are new and rarely visited. Use HaGeZi's
+[Threat Intelligence Feeds](https://github.com/hagezi/dns-blocklists#tif) or a filtering server such as Quad9 for that.
 
-The entries come from [HaGeZi's DNS blocklists](https://github.com/hagezi/dns-blocklists) (GPL-3.0), changed
-only by leaving entries out, so everything here is [GPL-3.0](LICENSE) too. Rankings:
-[Cisco Umbrella popularity list](https://s3-us-west-1.amazonaws.com/umbrella-static/index.html) and
-[Chrome UX Report](https://developer.chrome.com/docs/crux), through [crux-top-lists](https://github.com/zakird/crux-top-lists).
+## Compared with HaGeZi's own Mini lists
+
+HaGeZi publishes small versions too, built on the same idea. They keep names from wider rankings (top 10 million)
+and the past 12 months. Measured in the same way on 28 December 2026:
+
+| | Entries | Lookups caught | Visits caught |
+|---|--:|--:|--:|
+| Pro++ | 280,041 | 100% | 100% |
+| HaGeZi's Pro++ Mini | 133,646 | 99.9% | 99.9% |
+| Pro++ here | 31,838 | 99.6% | 99.2% |
+
+If your device has memory to spare, HaGeZi's Mini is the more thorough choice, and it is updated daily. Use
+this one if size matters more, or for the NSFW list, which has no Mini version.
+
+## How it works
+
+Every Monday the Action downloads the full lists and keeps the entries that match
+
+- the names looked up most: Cisco Umbrella top 1 million, five days out of the past four weeks,
+- the sites visited most: Chrome's top 1 million websites, the past three months,
+- known trackers that hide behind a website's own name: AdGuard's cname-trackers.
+
+If a source is down or suddenly almost empty, the old lists stay. To run it at once: **Actions → Update lists →
+Run workflow**. To optimize another list, fork this and add a line to `SOURCES` in [build.py](build.py).
+
+A name is blocked that should not be? The entries are HaGeZi's, so please
+[report it there](https://github.com/hagezi/dns-blocklists/issues); the fix arrives here with the next update.
+
+## Licence and credit
+
+Open under [GPL-3.0](LICENSE). Use, change and share it freely, but **keep the credit** to HaGeZi for the entries and
+to this project for the selection. The words to use are in [NOTICE.md](NOTICE.md).

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
 <resources>
     <string name="title_about" translatable="true">Haqida</string>
     <string name="title_settings" translatable="true">Sozlamalar</string>
@@ -6,7 +7,6 @@
     <string name="txt_home" translatable="true">Uy</string>
     <string name="next" translatable="true">Keyingi</string>
     <string name="skip" translatable="true">O\'tkazish</string>
-    <string name="finish" translatable="true">Yakunlash</string>
     <string name="lbl_all" translatable="true">Hammasi</string>
     <string name="lbl_allowed" translatable="true">Ruxsat berildi</string>
     <string name="lbl_blocked" translatable="true">Bloklandi</string>
@@ -30,8 +30,6 @@
     <string name="lbl_http" translatable="true">HTTP</string>
     <string name="lbl_http_socks5" translatable="true">HTTP &amp; SOCKS5</string>
     <string name="lbl_fast" translatable="true">tez</string>
-    <string name="lbl_slow" translatable="true">sekin</string>
-    <string name="lbl_very" translatable="true">juda</string>
     <string name="lbl_add" translatable="true">qo\'shish</string>
     <string name="lbl_day" translatable="true">kun</string>
     <string name="lbl_allowed_ips" translatable="true">Ruxsat berilgan IPlar</string>
@@ -43,7 +41,6 @@
     <string name="lbl_notification" translatable="true">bildirishnoma</string>
     <string name="lbl_test" translatable="true">test</string>
     <string name="slide_2_title" translatable="true">Hush kelibsiz</string>
-    <string name="wireguard_title" translatable="true">WireGuard bilan xavfsiz internet</string>
     <string name="firewall_title" translatable="true">Androidingizni Firewall bilan himoya qiling</string>
     <string name="allow" translatable="true">ruxsat berish</string>
     <string name="block" translatable="true">bloklash</string>
@@ -53,7 +50,6 @@
     <string name="hybrid_mode_notification_title" translatable="true">Himoyalandi! DNS + Firewallga ulandi.</string>
     <string name="hybrid_mode_with_proxy_notification_title" translatable="true">Himoyalandi! DNS + Firewall + Proksiga ulandi.</string>
     <string name="status_protected" description="This is a large message in a reassuring color. It indicates that DNS queries can't be surveilled or modified in transit." translatable="true">himoyalandi</string>
-    <string name="status_app_error" translatable="true">ilova xatosi</string>
     <string name="status_dns_error" translatable="true">dns xatosi</string>
     <string name="status_no_internet" translatable="true">internetga ulanmagan</string>
     <string name="status_protected_with_tor" translatable="true">tor bilan himoyalandi</string>

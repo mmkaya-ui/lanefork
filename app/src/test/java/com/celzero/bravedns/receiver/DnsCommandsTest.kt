@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -25,7 +26,6 @@ import com.celzero.bravedns.database.DoTEndpoint
 import com.celzero.bravedns.database.EventSource
 import com.celzero.bravedns.database.EventType
 import com.celzero.bravedns.database.ODoHEndpoint
-import com.celzero.bravedns.database.RethinkDnsEndpoint
 import com.celzero.bravedns.database.Severity
 import com.celzero.bravedns.database.SmartDnsEndpoint
 import com.celzero.bravedns.service.EventLogger
@@ -97,18 +97,18 @@ class DnsCommandsTest {
         Logger.updateConfigLevel(Logger.LoggerLevel.ERROR.id)
     }
 
-    // ── Parsers & RDNS ordinal IDs ───────────────────────────────────────────
+    // ── Parsers ───────────────────────────────────────────
 
     @Test
-    fun `parseDnsType supports all 8 types case-insensitively and aliases`() {
+    fun `parseDnsType supports all 7 types case-insensitively and aliases`() {
         assertEquals(AppConfig.DnsType.DOH, DnsCommands.parseDnsType("DoH"))
         assertEquals(AppConfig.DnsType.DOT, DnsCommands.parseDnsType(" dot "))
         assertEquals(AppConfig.DnsType.ODOH, DnsCommands.parseDnsType("ODOH"))
         assertEquals(AppConfig.DnsType.DNSCRYPT, DnsCommands.parseDnsType("dnscrypt"))
         assertEquals(AppConfig.DnsType.DNS_PROXY, DnsCommands.parseDnsType("dnsproxy"))
         assertEquals(AppConfig.DnsType.DNS_PROXY, DnsCommands.parseDnsType("proxy"))
-        assertEquals(AppConfig.DnsType.RETHINK_REMOTE, DnsCommands.parseDnsType("rdns"))
-        assertEquals(AppConfig.DnsType.RETHINK_REMOTE, DnsCommands.parseDnsType("rethink"))
+        assertNull(DnsCommands.parseDnsType("rdns"))
+        assertNull(DnsCommands.parseDnsType("rethink"))
         assertEquals(AppConfig.DnsType.SMART_DNS, DnsCommands.parseDnsType("smart"))
         assertEquals(AppConfig.DnsType.SYSTEM_DNS, DnsCommands.parseDnsType("system"))
         assertEquals(AppConfig.DnsType.SYSTEM_DNS, DnsCommands.parseDnsType("network"))
@@ -153,23 +153,6 @@ class DnsCommandsTest {
         assertNull(DnsCommands.parseBypassMode(null))
     }
 
-    @Test
-    fun `rethink ordinal ids remain deterministic regardless of active status`() {
-        val rdnsPlus = RethinkDnsEndpoint("RDNS Plus", "https://sky.rethinkdns.com/", Constants.MISSING_UID, "", true, true, 0, 1, 0L)
-        val rdnsDefault = RethinkDnsEndpoint("RDNS Default", "https://sky.rethinkdns.com/rec", Constants.MISSING_UID, "", false, false, 0, 0, 0L)
-        val rdnsPrivacy = RethinkDnsEndpoint("RDNS Privacy", "https://sky.rethinkdns.com/1:QAcCAIAcAhCkAg==", Constants.MISSING_UID, "", false, false, 0, 11, 0L)
-        val custom = RethinkDnsEndpoint("Custom B", "https://example.com/dns", Constants.MISSING_UID, "", false, true, 0, 0, 0L)
-
-        // Even when passed active-first (as the DAO query returns), RDNS Default is 1 and RDNS Plus is 2
-        val list = listOf(rdnsPlus, custom, rdnsPrivacy, rdnsDefault)
-        assertEquals(1, RethinkDnsEndpoint.automationId(rdnsDefault, list))
-        assertEquals(2, RethinkDnsEndpoint.automationId(rdnsPlus, list))
-        assertEquals(7, RethinkDnsEndpoint.automationId(rdnsPrivacy, list))
-        assertEquals(8, RethinkDnsEndpoint.automationId(custom, list))
-        assertEquals(rdnsPlus, RethinkDnsEndpoint.findByAutomationId(2, list))
-        assertEquals(custom, RethinkDnsEndpoint.findByAutomationId(8, list))
-        assertNull(RethinkDnsEndpoint.findByAutomationId(9, list))
-    }
 
     // ── setDns ───────────────────────────────────────────────────────────────
 
@@ -224,19 +207,6 @@ class DnsCommandsTest {
         coVerify(exactly = 0) { appConfig.enableSystemDns(any(), any()) }
     }
 
-    @Test
-    fun `setDns switches RDNS Plus by ordinal id 2`() = runTest {
-        val rdnsDefault = RethinkDnsEndpoint("RDNS Default", "https://sky.rethinkdns.com/rec", Constants.MISSING_UID, "", true, false, 0, 0, 0L)
-        val rdnsPlus = RethinkDnsEndpoint("RDNS Plus", "https://sky.rethinkdns.com/", Constants.MISSING_UID, "", false, true, 0, 0, 0L)
-        coEvery { appConfig.getGlobalRethinkEndpoints() } returns listOf(rdnsDefault, rdnsPlus)
-
-        val failures = commands.setDns("rdns", "2", "com.trusted.app")
-        assertTrue(failures.isEmpty())
-        assertTrue(rdnsPlus.isActive)
-        coVerify(exactly = 1) {
-            appConfig.handleRethinkChanges(rdnsPlus, EventSource.AUTOMATION, match { it.contains("com.trusted.app") })
-        }
-    }
 
     @Test
     fun `setDns switches DoH, DoT, ODoH, DNSCrypt, Smart, and non-app DnsProxy`() = runTest {

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -19,7 +20,6 @@ import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_PROXY
 import com.celzero.bravedns.service.ProxyManager.ID_WG_BASE
 import com.celzero.bravedns.service.VpnController
-import com.celzero.firestack.backend.Backend
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -153,15 +153,6 @@ class WgProxyPingController(private val scope: CoroutineScope) {
 
     private suspend fun pingProxy(proxyId: String) {
         when {
-            // spl-case: for auto proxy send empty proxyId which will ping main proxy
-            proxyId == Backend.RpnWin -> {
-                VpnController.initiateRpnPing("")
-            }
-
-            proxyId.startsWith(Backend.RpnWin) -> {
-                VpnController.initiateRpnPing(proxyId)
-            }
-
             proxyId.startsWith(ID_WG_BASE) -> {
                 VpnController.initiateWgPing(proxyId)
             }

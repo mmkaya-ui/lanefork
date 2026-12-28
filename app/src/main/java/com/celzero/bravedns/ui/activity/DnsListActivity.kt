@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2021 RethinkDNS and its authors
  *
@@ -16,7 +17,6 @@
 package com.celzero.bravedns.ui.activity
 
 import android.content.Context
-import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.core.view.WindowInsetsControllerCompat
@@ -121,16 +121,6 @@ class DnsListActivity : BaseActivity() {
             )
         }
 
-        b.cardRethinkDns.onClick = { invokeRethinkActivity() }
-    }
-
-    private fun invokeRethinkActivity() {
-        val intent = Intent(this, ConfigureRethinkBasicActivity::class.java)
-        intent.putExtra(
-            ConfigureRethinkBasicActivity.INTENT,
-            ConfigureRethinkBasicActivity.FragmentLoader.DB_LIST.ordinal
-        )
-        startActivity(intent)
     }
 
     override fun onResume() {
@@ -145,7 +135,6 @@ class DnsListActivity : BaseActivity() {
         b.cardDnscrypt.strokeWidth = 0
         b.cardDot.strokeWidth = 0
         b.cardOdoh.strokeWidth = 0
-        b.cardRethinkDns.strokeWidth = 0
         b.initialDoh.color = fetchColor(this, R.attr.primaryTextColor)
         b.abbrDoh.color = fetchColor(this, R.attr.primaryTextColor)
         b.initialDnsproxy.color = fetchColor(this, R.attr.primaryTextColor)
@@ -156,8 +145,6 @@ class DnsListActivity : BaseActivity() {
         b.abbrDot.color = fetchColor(this, R.attr.primaryTextColor)
         b.initialOdoh.color = fetchColor(this, R.attr.primaryTextColor)
         b.abbrOdoh.color = fetchColor(this, R.attr.primaryTextColor)
-        b.initialRethinkDns.color = fetchColor(this, R.attr.primaryTextColor)
-        b.abbrRethinkDns.color = fetchColor(this, R.attr.primaryTextColor)
     }
 
     private fun updateSelectedStatus() {
@@ -229,12 +216,6 @@ class DnsListActivity : BaseActivity() {
                 b.cardOdoh.strokeWidth = 2
                 b.initialOdoh.color = textColor
                 b.abbrOdoh.color = textColor
-            }
-            AppConfig.DnsType.RETHINK_REMOTE -> {
-                b.cardRethinkDns.strokeColor = strokeColor
-                b.cardRethinkDns.strokeWidth = 2
-                b.initialRethinkDns.color = textColor
-                b.abbrRethinkDns.color = textColor
             }
             else -> {
                 // no-op

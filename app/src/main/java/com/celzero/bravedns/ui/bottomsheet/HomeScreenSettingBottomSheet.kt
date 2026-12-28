@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -41,7 +42,6 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.celzero.bravedns.ui.compose.RethinkTheme
 import com.celzero.bravedns.ui.compose.settings.HomeModeState
 import com.celzero.bravedns.ui.compose.settings.HomeModeContent
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.VpnController
@@ -215,8 +215,6 @@ class HomeScreenSettingBottomSheet : BaseBottomSheetDialogFragment() {
         b.bsHomeScreenVpnLockdownDesc.setOnClickListener {
             if (VpnController.isVpnLockdown()) {
                 openVpnProfile(requireContext())
-            } else if (RpnProxyManager.isRpnActive()) {
-                openProxySettings(SCREEN_PROXY)
             } else if (appConfig.isProxyEnabled()) {
                 // open WireGuard directly only when no other proxy is running alongside it
                 val onlyWg =
@@ -295,7 +293,7 @@ class HomeScreenSettingBottomSheet : BaseBottomSheetDialogFragment() {
     // disable dns and firewall mode, show user that vpn in lockdown mode indicator if needed
     private fun handleLockdownModeIfNeeded() {
         val isLockdown = VpnController.isVpnLockdown()
-        val isProxyEnabled = appConfig.isProxyEnabled() || RpnProxyManager.isRpnActive()
+        val isProxyEnabled = appConfig.isProxyEnabled()
         if (isLockdown) {
             b.bsHomeScreenVpnLockdownDesc.text = htmlToSpannedText(getString(R.string.hs_btm_sheet_lock_down))
             b.bsHomeScreenVpnLockdownDesc.visibility = View.VISIBLE
@@ -388,13 +386,13 @@ class HomeScreenSettingBottomSheet : BaseBottomSheetDialogFragment() {
     private fun getConnectionStatus(): String {
         return when (appConfig.getBraveMode()) {
             AppConfig.BraveMode.DNS -> {
-                getString(R.string.dns_explanation_dns_connected)
+                getString(R.string.mode_on_dns)
             }
             AppConfig.BraveMode.FIREWALL -> {
                 getString(R.string.dns_explanation_firewall_connected)
             }
             else -> {
-                getString(R.string.dns_explanation_connected)
+                getString(R.string.mode_on_dns_firewall)
             }
         }
     }

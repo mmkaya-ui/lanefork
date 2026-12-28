@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -26,13 +27,11 @@ import com.celzero.bravedns.database.DnsProxyEndpointDAO
 import com.celzero.bravedns.database.DoHEndpointDAO
 import com.celzero.bravedns.database.DoTEndpointDAO
 import com.celzero.bravedns.database.ODoHEndpointDAO
-import com.celzero.bravedns.database.RethinkDnsEndpointDao
 import com.celzero.bravedns.util.Constants
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class BlockFreeDnsViewModel(
-    private val rethinkDao: RethinkDnsEndpointDao,
     private val dohDao: DoHEndpointDAO,
     private val dotDao: DoTEndpointDAO,
     private val dnsCryptDao: DnsCryptEndpointDAO,
@@ -58,11 +57,9 @@ class BlockFreeDnsViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val items = mutableSetOf<BlockFreeDnsItem>()
 
-            // TODO: missing Rethink's DOT option which need to be included
             // 0. Load default DNS options
             Constants.DEFAULT_DNS_LIST.forEach {
                 val type = when (it.type.uppercase()) {
-                    "RETHINK" -> BlockFreeDnsType.RETHINK
                     "DOH" -> BlockFreeDnsType.DOH
                     "DOT" -> BlockFreeDnsType.DOT
                     "DNSCRYPT" -> BlockFreeDnsType.DNSCRYPT
@@ -79,18 +76,6 @@ class BlockFreeDnsViewModel(
                         type = type,
                         name = it.name,
                         url = it.url
-                    )
-                )
-            }
-
-            // 1. Rethink
-            rethinkDao.getAllForBlockFree().forEach { ep ->
-                items.add(
-                    BlockFreeDnsItem(
-                        key = BlockFreeDnsType.buildKey(BlockFreeDnsType.RETHINK, ep.url),
-                        type = BlockFreeDnsType.RETHINK,
-                        name = ep.name,
-                        url = ep.url
                     )
                 )
             }

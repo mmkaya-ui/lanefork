@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose
 
@@ -8,7 +9,6 @@ import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.home.HomePresentation
 import com.celzero.bravedns.ui.compose.networksettings.MiscSettingsState
 import com.celzero.bravedns.ui.compose.networksettings.NetworkNode
-import com.celzero.bravedns.ui.compose.rpn.RpnSelectionState
 import com.celzero.bravedns.util.UIUtils
 import org.junit.Assert.*
 import org.junit.Test
@@ -68,33 +68,7 @@ class UpstreamPresentationIntegrationTest {
         assertFalse(state.settingsConnectionCheckRl.isChecked)
     }
 
-    @Test fun expiryOffersRecoveryEvenWithSelectedServersAndClearsAfterRenewal() {
-        val state = RpnSelectionState(context)
-        state.updateSelection(hasSelection = true, loading = true, expired = true, stopped = true)
-        assertFalse(state.emptySelectionCard.isVisible)
-        state.updateSelection(hasSelection = true, loading = false, expired = true, stopped = true)
-        assertTrue(state.emptySelectionCard.isVisible)
-        assertTrue(state.emptySelectionActionBtn.isVisible)
-        assertTrue(state.rvSelectedServers.isVisible)
-        state.updateSelection(hasSelection = true, loading = false, expired = false, stopped = false)
-        assertFalse(state.emptySelectionCard.isVisible)
-        assertFalse(state.emptySelectionActionBtn.isVisible)
-    }
 
-    @Test fun remoteServiceTileDefaultsHiddenAndDispatchesOnlyWhenEnabled() {
-        val state = RpnSelectionState(context)
-        assertEquals(View.GONE, state.qsRemoteServiceTile.visibility)
-        var calls = 0
-        state.qsRemoteServiceTile.setOnClickListener { calls++ }
-        state.qsRemoteServiceTile.visibility = View.VISIBLE
-        state.qsRemoteServiceState.text = "On"
-        assertTrue(state.qsRemoteServiceTile.performClick())
-        assertEquals(1, calls)
-        assertEquals("On", state.qsRemoteServiceState.text)
-        state.qsRemoteServiceTile.isEnabled = false
-        assertFalse(state.qsRemoteServiceTile.performClick())
-        assertEquals(1, calls)
-    }
 
     private fun flatten(node: NetworkNode): List<NetworkNode> =
         listOf(node) + node.children.flatMap(::flatten)

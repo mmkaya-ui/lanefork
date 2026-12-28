@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -58,7 +59,6 @@ object TransportIdDecoder {
             id == Backend.Goos -> "GoOS resolver"
             id == Backend.Bootstrap -> "Bootstrap resolver"
             id.startsWith(ProxyManager.ID_WG_BASE, ignoreCase = true) -> "WireGuard tunnel DNS ($id)"
-            id.startsWith(Backend.RpnWin, ignoreCase = true) -> "Rethink Plus proxy DNS (WIN)"
             else -> id
         }
         return base + cacheSuffix
@@ -70,7 +70,6 @@ object TransportIdDecoder {
         return when {
             id == Backend.Base -> "direct (no proxy)"
             id.startsWith(ProxyManager.ID_WG_BASE, ignoreCase = true) -> "WireGuard tunnel ($id)"
-            id.startsWith(Backend.RpnWin, ignoreCase = true) -> "Rethink Plus proxy (WIN)"
             id.startsWith(ProxyManager.ID_S5_BASE, ignoreCase = true) -> "SOCKS5 proxy"
             id.startsWith(ProxyManager.ID_HTTP_BASE, ignoreCase = true) -> "HTTP proxy"
             id.startsWith(ProxyManager.ID_ORBOT_BASE, ignoreCase = true) -> "Orbot"

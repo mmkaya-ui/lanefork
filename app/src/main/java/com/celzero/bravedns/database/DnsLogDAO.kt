@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -38,6 +39,9 @@ interface DnsLogDAO {
     @Query("select * from DNSLogs order by id desc LIMIT $MAX_LOGS")
     fun getAllDnsLogs(): PagingSource<Int, DnsLog>
 
+    @Query("select distinct queryStr from DNSLogs where time >= :time and isBlocked = 0")
+    fun namesSince(time: Long): List<String>
+
     @Query("select * from DNSLogs where uid = :uid order by id desc LIMIT $MAX_LOGS")
     fun getAllDnsLogs(uid: Int): PagingSource<Int, DnsLog>
 
@@ -53,9 +57,6 @@ interface DnsLogDAO {
 
     @Query("select * from DNSLogs where proxyId like :wgDnsId order by id desc LIMIT $MAX_LOGS")
     fun getDnsLogsForWireGuard(wgDnsId: String): PagingSource<Int, DnsLog>
-
-    @Query("select * from DNSLogs where proxyId like :rpnDnsId order by id desc LIMIT $MAX_LOGS")
-    fun getDnsLogsForRpn(rpnDnsId: String): PagingSource<Int, DnsLog>
 
     @Query(
         "select * from DNSLogs where proxyId = :proxyId or (',' || proxyId || ',') like :csvToken order by id desc LIMIT $MAX_LOGS"
@@ -150,16 +151,6 @@ interface DnsLogDAO {
         "select cast((time - :rangeStart)/:bucketMs as integer) as bucketIndex, isBlocked as blocked, count(id) as total from DNSLogs where time >= :rangeStart and time < :rangeEnd group by bucketIndex, blocked"
     )
     suspend fun getActivityBuckets(
-        rangeStart: Long,
-        rangeEnd: Long,
-        bucketMs: Long
-    ): List<ActivityBucketRow>
-
-    @Query(
-        "select cast((time - :rangeStart)/:bucketMs as integer) as bucketIndex, isBlocked as blocked, count(id) as total from DNSLogs where time >= :rangeStart and time < :rangeEnd and proxyId like :proxyIdFilter group by bucketIndex, blocked"
-    )
-    suspend fun getRpnActivityBuckets(
-        proxyIdFilter: String,
         rangeStart: Long,
         rangeEnd: Long,
         bucketMs: Long

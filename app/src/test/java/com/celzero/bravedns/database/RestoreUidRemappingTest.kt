@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -22,7 +23,6 @@ import androidx.preference.PreferenceManager
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.celzero.bravedns.backup.BackupHelper
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.service.DomainRulesManager
 import com.celzero.bravedns.service.EventLogger
@@ -363,11 +363,9 @@ class RestoreUidRemappingTest {
             mockkObject(DomainRulesManager)
             mockkObject(WireguardManager)
             mockkObject(WgHopManager)
-            mockkObject(RpnProxyManager)
             coEvery { WireguardManager.restoreProcessRetrieveWireGuardConfigs() } returns Unit
             coEvery { WireguardManager.load(any()) } returns 0
             coEvery { WgHopManager.load(any()) } returns 0
-            coEvery { RpnProxyManager.load() } returns 0
 
             val refreshDb =
                 RefreshDatabase(
@@ -375,7 +373,6 @@ class RestoreUidRemappingTest {
                     connTrackerRepository = mockk(relaxed = true),
                     dnsLogRepository = mockk(relaxed = true),
                     rethinkLogRepository = mockk(relaxed = true),
-                    remoteServiceLogRepository = mockk(relaxed = true),
                     persistentState = persistentState,
                     eventLogger = eventLogger
                 )

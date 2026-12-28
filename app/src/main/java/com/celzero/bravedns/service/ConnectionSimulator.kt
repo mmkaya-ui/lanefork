@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -137,12 +138,12 @@ object ConnectionSimulator : KoinComponent {
                 underlyingNetworks = null, // falls back to active-network metered state
                 keyguardManager = keyguardManager2,
                 connectivityManager = cm2,
-                accessibilityServiceFunctional = false,
+                usageAccessGranted = ForegroundApps.hasAccess(appCtx),
                 isSpecialApp = { u -> TunFlowManager.isSpecialApp(u) },
                 isConnectionMetered = { _ -> cm2.safeIsActiveNetworkMetered() },
                 determineProxyDetails = { _, _, _ -> Mark() },
                 onDeviceLocked = null,
-                onAccessibilityFailure = null,
+                onUsageAccessLost = null,
                 isCaptivePortal = isCaptivePortal
             )
             val decision = TunDnsManager.decideUpstreamAnswer(upstreamParams, dryRun = true)
@@ -252,7 +253,7 @@ object ConnectionSimulator : KoinComponent {
         return when {
             appConfig.isSystemDns() -> "System DNS"
             appConfig.isSmartDnsEnabled() -> "Smart DNS / Plus"
-            appConfig.isRethinkDnsConnected() -> "Rethink DNS (DoH/DoT)"
+            appConfig.isQuad9Selected() -> "Quad9 (DoH)"
             appConfig.isDnsProxyActive() -> "DNS proxy"
             else -> "custom"
         }

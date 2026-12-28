@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 package com.celzero.bravedns.ui.compose.dnssettings
 import androidx.compose.runtime.*
 class DnsProtocolCard {
@@ -11,17 +12,14 @@ class DnsProtocolState {
     val abbrDoh = DnsControl()
     val abbrDot = DnsControl()
     val abbrOdoh = DnsControl()
-    val abbrRethinkDns = DnsControl()
     val cardDnscrypt = DnsProtocolCard()
     val cardDnsproxy = DnsProtocolCard()
     val cardDoh = DnsProtocolCard()
     val cardDot = DnsProtocolCard()
     val cardOdoh = DnsProtocolCard()
-    val cardRethinkDns = DnsProtocolCard()
     val initialDnscrypt = DnsControl()
     val initialDnsproxy = DnsControl()
     val initialDoh = DnsControl()
     val initialDot = DnsControl()
     val initialOdoh = DnsControl()
-    val initialRethinkDns = DnsControl()
 }

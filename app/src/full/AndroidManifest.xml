@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- for the rule "block any app not in use": the user allows it under Settings > Usage access -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
 
     <application
         android:name=".RethinkDnsApplication"
@@ -81,9 +86,6 @@
             android:name=".ui.activity.CustomRulesActivity"
             android:finishOnTaskLaunch="true" />
         <activity
-            android:name=".ui.activity.ConfigureRethinkBasicActivity"
-            android:finishOnTaskLaunch="true" />
-        <activity
             android:name=".ui.activity.ProxySettingsActivity"
             android:finishOnTaskLaunch="true" />
         <activity
@@ -121,25 +123,7 @@
             android:name=".ui.activity.WgConfigDetailActivity"
             android:finishOnTaskLaunch="true" />
         <activity
-            android:name=".ui.activity.CheckoutActivity"
-            android:finishOnTaskLaunch="true" />
-        <activity
-            android:name=".ui.activity.PurchaseHistoryActivity"
-            android:finishOnTaskLaunch="true" />
-        <activity
-            android:name=".ui.activity.ServerOrderHistoryActivity"
-            android:finishOnTaskLaunch="true" />
-        <activity
-            android:name=".ui.activity.CustomerSupportActivity"
-            android:finishOnTaskLaunch="true" />
-        <activity
-            android:name=".ui.activity.TcpProxyMainActivity"
-            android:finishOnTaskLaunch="true" />
-        <activity
             android:name=".ui.activity.WgIncludeAppsActivity"
-            android:finishOnTaskLaunch="true" />
-        <activity
-            android:name=".ui.activity.RpnBypassAppsActivity"
             android:finishOnTaskLaunch="true" />
         <activity
             android:name=".ui.activity.UniversalFirewallSettingsActivity"
@@ -191,14 +175,9 @@
             android:name=".ui.activity.DomainConnectionsActivity"
             android:finishOnTaskLaunch="true" />
         <activity
-            android:name=".ui.activity.PingTestActivity"
-            android:finishOnTaskLaunch="true" />
-        <activity
             android:name=".ui.activity.ConnectionCheckActivity"
             android:finishOnTaskLaunch="true" />
         <activity android:name=".ui.activity.FragmentHostActivity"
-            android:finishOnTaskLaunch="true" />
-        <activity android:name=".ui.activity.RpnWinProxyDetailsActivity"
             android:finishOnTaskLaunch="true" />
         <activity android:name=".ui.activity.BubbleActivity"
             android:allowEmbedded="true"
@@ -207,14 +186,12 @@
             android:excludeFromRecents="true"
             android:taskAffinity=""
             android:launchMode="standard"/>
-        <activity android:name=".ui.activity.RpnConfigDetailActivity"
-                    android:finishOnTaskLaunch="true" />
-        <activity android:name=".ui.activity.RemoteServiceLogsActivity"
-            android:finishOnTaskLaunch="true" />
         <activity android:name=".ui.activity.GuestShareActivity"
             android:finishOnTaskLaunch="true" />
-        <activity android:name=".ui.activity.RpnRemoteServiceActivity"
-            android:finishOnTaskLaunch="true" />
+        <activity android:name=".ui.activity.BlocklistsActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.activity.HomeDnsActivity"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.activity.AutomationActivity"
             android:finishOnTaskLaunch="true"
@@ -270,9 +247,6 @@
                 android:name="autoStoreLocales"
                 android:value="true" />
         </service>
-
-        <!-- Rethink's accessibility service, for its rule "block when the app is not in use", is left out:
-             Play Protect refuses to install apps from outside a store that have one. -->
 
         <provider
             android:name="androidx.core.content.FileProvider"

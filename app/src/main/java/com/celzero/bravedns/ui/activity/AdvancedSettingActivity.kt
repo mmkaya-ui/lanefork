@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -31,7 +32,6 @@ import com.celzero.bravedns.ui.compose.settings.AdvancedSettingsContent
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.ui.BaseActivity
 import com.celzero.bravedns.ui.tour.GuidedTourManager
-import com.celzero.bravedns.ui.tour.RpnOnboardingManager
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
 import com.celzero.bravedns.util.Themes
@@ -83,7 +83,6 @@ class AdvancedSettingActivity : BaseActivity() {
             b.settingsAutoDialRl.visibility = View.VISIBLE
             b.dvAutoDialSwitch.isChecked = persistentState.autoDialsParallel
             b.settingsResetTourRl.visibility = View.VISIBLE
-            b.settingsResetRpnTourRl.visibility = View.VISIBLE
             b.settingsPtModeRl.visibility = View.VISIBLE
             updatePtModeDescription()
             b.settingsGoMaxMemoryLl.visibility = View.VISIBLE
@@ -95,7 +94,6 @@ class AdvancedSettingActivity : BaseActivity() {
             b.settingsExperimentalRl.visibility = View.GONE
             b.settingsAutoDialRl.visibility = View.GONE
             b.settingsResetTourRl.visibility = View.GONE
-            b.settingsResetRpnTourRl.visibility = View.GONE
             b.settingsPtModeRl.visibility = View.GONE
             b.settingsGoMaxMemoryLl.visibility = View.GONE
         }
@@ -174,11 +172,6 @@ class AdvancedSettingActivity : BaseActivity() {
             b.settingsResetTourDesc.text = getString(R.string.tour_debug_reset_done)
         }
 
-        b.settingsResetRpnTourRl.setOnClickListener {
-            RpnOnboardingManager.resetForDebug(persistentState)
-            b.settingsResetRpnTourDesc.text = "RPN tour reset, will show again on next dashboard visit ✓"
-        }
-
         b.settingsPtModeRl.setOnClickListener {
             showPtModeDialog()
         }
@@ -228,59 +221,8 @@ class AdvancedSettingActivity : BaseActivity() {
     }
 
     private fun clearResidue() {
-        // when app is in play store version delete the local blocklists
-        if (isPlayStoreFlavour()) {
-            // delete the local blocklists
-            deleteLocalBlocklists()
-        }
-        deleteUnusedBlocklists()
         deleteLogs()
         io { WireguardManager.deleteResidueWgs() }
-    }
-
-    private fun deleteLocalBlocklists() {
-        // in play version so delete the local blocklists
-        val path = blocklistCanonicalPath(this, LOCAL_BLOCKLIST_DOWNLOAD_FOLDER_NAME)
-        val dir = File(path)
-        val res = deleteRecursive(dir)
-        // reset the local blocklists
-        if (res) {
-            persistentState.localBlocklistStamp = ""
-            persistentState.localBlocklistTimestamp = 0L
-        }
-        Logger.i(LOG_TAG_UI, "$TAG; local blocklists deleted, path: $path")
-    }
-
-    private fun deleteUnusedBlocklists() {
-        Logger.v(LOG_TAG_UI, "$TAG; deleting unused blocklists")
-        // delete all the blocklists other than the one in the settings
-        val localTsDir = persistentState.localBlocklistTimestamp
-        val remoteTsDir = persistentState.remoteBlocklistTimestamp
-        val localBlocklistDir = File(blocklistCanonicalPath(this, LOCAL_BLOCKLIST_DOWNLOAD_FOLDER_NAME))
-        val remoteBlocklistDir = File(blocklistCanonicalPath(this, REMOTE_BLOCKLIST_DOWNLOAD_FOLDER_NAME))
-        // all the blocklists are named with their timestamp as directory name
-        if (localBlocklistDir.exists() && localBlocklistDir.isDirectory) {
-            localBlocklistDir.listFiles()?.forEach { file ->
-                if (file.isDirectory && file.name.toLongOrNull() != localTsDir) {
-                    if (deleteRecursive(file)) {
-                        Logger.i(LOG_TAG_UI, "$TAG; deleted unused local blocklist: ${file.name}")
-                    } else {
-                        Logger.w(LOG_TAG_UI, "$TAG; failed to delete unused local blocklist: ${file.name}")
-                    }
-                }
-            }
-        }
-        if (remoteBlocklistDir.exists() && remoteBlocklistDir.isDirectory) {
-            remoteBlocklistDir.listFiles()?.forEach { file ->
-                if (file.isDirectory && file.name.toLongOrNull() != remoteTsDir) {
-                    if (deleteRecursive(file)) {
-                        Logger.i(LOG_TAG_UI, "$TAG; deleted unused remote blocklist: ${file.name}")
-                    } else {
-                        Logger.w(LOG_TAG_UI, "$TAG; failed to delete unused remote blocklist: ${file.name}")
-                    }
-                }
-            }
-        }
     }
 
     private fun deleteLogs(): Boolean {

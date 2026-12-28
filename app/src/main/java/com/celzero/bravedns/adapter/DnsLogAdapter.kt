@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
 Copyright 2020 RethinkDNS and its authors
 
@@ -21,7 +22,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.celzero.bravedns.ui.compose.trafficlogs.*
 
 import com.celzero.bravedns.util.Logger
-import com.celzero.bravedns.util.Logger.LOG_TAG_DNS
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
 import android.content.Context
 import android.graphics.drawable.Drawable
@@ -30,33 +30,22 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.recyclerview.widget.DiffUtil
-import com.bumptech.glide.Glide
-import com.bumptech.glide.RequestBuilder
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade
-import com.bumptech.glide.request.target.CustomTarget
-import com.bumptech.glide.request.transition.DrawableCrossFadeFactory
-import com.bumptech.glide.request.transition.Transition
 import com.celzero.bravedns.R
 import com.celzero.bravedns.RethinkDnsApplication.Companion.DEBUG
 import com.celzero.bravedns.database.DnsLog
-import com.celzero.bravedns.glide.FavIconDownloader
 import com.celzero.bravedns.net.doh.Transaction
 import com.celzero.bravedns.service.FirewallRuleset
 import com.celzero.bravedns.service.ProxyManager
 import com.celzero.bravedns.service.ProxyManager.ID_WG_BASE
-import com.celzero.bravedns.service.WireguardManager
 import com.celzero.bravedns.ui.bottomsheet.DnsBlocklistBottomSheet
 import com.celzero.bravedns.util.Constants
-import com.celzero.bravedns.util.Constants.Companion.MAX_ENDPOINT
-import com.celzero.bravedns.util.UIUtils
 import com.celzero.bravedns.util.UIUtils.fetchColor
 import com.celzero.bravedns.util.Utilities.getDefaultIcon
 import com.celzero.bravedns.util.Utilities.getIcon
 import com.celzero.firestack.backend.Backend
 import com.google.gson.Gson
 
-class DnsLogAdapter(val context: Context, val loadFavIcon: Boolean, val isRethinkDns: Boolean) : LogPagingPresenter<DnsLog>(DIFF_CALLBACK) {
+class DnsLogAdapter(val context: Context) : LogPagingPresenter<DnsLog>(DIFF_CALLBACK) {
 
     companion object {
         private const val TAG = "DnsLogAdapter"
@@ -74,25 +63,15 @@ class DnsLogAdapter(val context: Context, val loadFavIcon: Boolean, val isRethin
             }
     }
 
-
-
-
-
-
-
     override fun itemKey(value: DnsLog): Any = value.id
     @Composable override fun Row(value: DnsLog, generation: Int) {
         val owner = LocalLifecycleOwner.current
         val presentation = remember { Presentation(DnsRowState(context)) }
-        DisposableEffect(value) {
-            presentation.clear(); presentation.update(value)
-            onDispose { presentation.clearFavIcon() }
-        }
+        LaunchedEffect(value) { presentation.clear(); presentation.update(value) }
         DnsLogRow(presentation.b)
     }
 
     private inner class Presentation(val b: DnsRowState) {
-        private val targets = mutableListOf<CustomTarget<Drawable>>()
         fun clear() {
             b.dnsWallTime.text = ""
             b.dnsFlag.text = ""
@@ -221,15 +200,7 @@ class DnsLogAdapter(val context: Context, val loadFavIcon: Boolean, val isRethin
                     )
             }
 
-            // show star if RethinkDNS or RPN is used
-            if (isRethinkUsed(log)) {
-                b.dnsUnicodeHint.text =
-                    context.getString(
-                        R.string.ci_desc,
-                        b.dnsUnicodeHint.text,
-                        getRethinkUnicode(log)
-                    )
-            } else if (isGoosOrSystemUsed(log)) {
+            if (isGoosOrSystemUsed(log)) {
                 // show duck icon in case of system or goos transport
                 b.dnsUnicodeHint.text =
                     context.getString(
@@ -313,26 +284,11 @@ class DnsLogAdapter(val context: Context, val loadFavIcon: Boolean, val isRethin
         private fun isConnectionProxied(proxy: String?): Boolean {
             if (proxy.isNullOrEmpty()) return false
 
-            return ProxyManager.isNotLocalAndRpnProxy(proxy)
+            return ProxyManager.isRemoteProxy(proxy)
         }
 
         private fun containsMultipleIPs(log: DnsLog): Boolean {
             return log.responseIps.split(",").size > 1
-        }
-
-        private fun isRethinkUsed(log: DnsLog): Boolean {
-            if (log.status != Transaction.Status.COMPLETE.name) {
-                return false
-            }
-
-            // now the rethink dns is added as preferred in the backend, instead of separate
-            // id, so match it with Preferred and BlockFree
-            return if (isRethinkDns) {
-                (log.resolverId.contains(Backend.Preferred) ||
-                        log.resolverId.contains(Backend.BlockFree))
-            } else {
-                false
-            }
         }
 
         private fun isGoosOrSystemUsed(log: DnsLog): Boolean {
@@ -350,19 +306,6 @@ class DnsLogAdapter(val context: Context, val loadFavIcon: Boolean, val isRethin
 
             // ideally bootstrap will not be sent from go-tun, just in case check for it
             return log.resolverId.contains(Backend.Default) || log.resolverId.contains(Backend.Bootstrap)
-        }
-
-        private fun getRethinkUnicode(log: DnsLog): String {
-            // resolver check for rethink dns is done before calling this method
-            if (log.relayIP.startsWith(Backend.RpnWin) || log.relayIP == Backend.Auto) return context.getString(
-                R.string.symbol_sparkle
-            )
-
-            return if (log.serverIP.contains(MAX_ENDPOINT)) {
-                context.getString(R.string.symbol_max)
-            } else {
-                context.getString(R.string.symbol_sky)
-            }
         }
 
         private fun displayAppDetails(log: DnsLog) {
@@ -386,43 +329,17 @@ class DnsLogAdapter(val context: Context, val loadFavIcon: Boolean, val isRethin
         private fun displayIcon(log: DnsLog) {
             b.dnsFlag.text = log.flag
             b.dnsFlag.visibility = View.VISIBLE
-            b.dnsFavIcon.visibility = View.GONE
-            if (!loadFavIcon || log.groundedQuery()) {
-                clearFavIcon()
-                return
-            }
-
-            // no need to check in glide cache if the value is available in failed cache
-            if (
-                FavIconDownloader.isUrlAvailableInFailedCache(log.queryStr.dropLast(1)) != null
-            ) {
-                hideFavIcon()
-                showFlag()
-            } else {
-                // Glide will cache the icons against the urls. To extract the fav icon from the
-                // cache, first verify that the cache is available with the next dns url.
-                // If it is not available then glide will throw an error, do the duckduckgo
-                // url check in that case.
-                displayNextDnsFavIcon(log)
-            }
         }
 
         private fun displayDnsType(log: DnsLog) {
-            if (ProxyManager.isRpnProxy(log.proxyId)) {
-                b.dnsTypeName.text = context.getString(R.string.rpn_title)
-                return
-            } else if (isConnectionProxied(log.proxyId) && log.proxyId.startsWith(ID_WG_BASE)) {
+            if (isConnectionProxied(log.proxyId) && log.proxyId.startsWith(ID_WG_BASE)) {
                 b.dnsTypeName.text = context.getString(R.string.lbl_wg)
                 return
             }
             val type = Transaction.TransportType.fromOrdinal(log.dnsType)
             when (type) {
                 Transaction.TransportType.DOH -> {
-                    if (isRethinkDns && isRethinkUsed(log)) {
-                        b.dnsTypeName.text = context.getString(R.string.lbl_rdns)
-                    } else {
-                        b.dnsTypeName.text = context.getString(R.string.other_dns_list_tab1)
-                    }
+                    b.dnsTypeName.text = context.getString(R.string.other_dns_list_tab1)
                 }
                 Transaction.TransportType.DNS_CRYPT -> {
                     b.dnsTypeName.text = context.getString(R.string.lbl_dc_abbr)
@@ -437,121 +354,6 @@ class DnsLogAdapter(val context: Context, val loadFavIcon: Boolean, val isRethin
                     b.dnsTypeName.text = context.getString(R.string.lbl_odoh)
                 }
             }
-        }
-
-        fun clearFavIcon() {
-            targets.forEach { Glide.with(context.applicationContext).clear(it) }; targets.clear()
-        }
-
-        private fun displayNextDnsFavIcon(log: DnsLog) {
-            val trim = log.queryStr.dropLastWhile { it == '.' }
-            // url to check if the icon is cached from nextdns
-            val nextDnsUrl = FavIconDownloader.constructFavIcoUrlNextDns(trim)
-            // url to check if the icon is cached from duckduckgo
-            val duckduckGoUrl = FavIconDownloader.constructFavUrlDuckDuckGo(trim)
-            // subdomain to check if the icon is cached from duckduckgo
-            val duckduckgoDomainURL = FavIconDownloader.getDomainUrlFromFdqnDuckduckgo(trim)
-            try {
-                val factory = DrawableCrossFadeFactory.Builder().setCrossFadeEnabled(true).build()
-                var request = Glide.with(context.applicationContext)
-                    .load(nextDnsUrl)
-                    .onlyRetrieveFromCache(true)
-                    .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
-                    .transition(withCrossFade(factory))
-
-                val errorRequest = displayDuckduckgoFavIcon(duckduckGoUrl, duckduckgoDomainURL)
-                if (errorRequest != null) {
-                    request = request.error(errorRequest)
-                }
-
-                request.into(
-                        object : CustomTarget<Drawable>(64, 64) {
-                            override fun onLoadFailed(errorDrawable: Drawable?) {
-                                showFlag()
-                                hideFavIcon()
-                            }
-
-                            override fun onResourceReady(
-                                resource: Drawable,
-                                transition: Transition<in Drawable>?
-                            ) {
-                                hideFlag()
-                                showFavIcon(resource)
-                            }
-
-                            override fun onLoadCleared(placeholder: Drawable?) {
-                                hideFavIcon()
-                                showFlag()
-                            }
-                        }.also { targets += it }
-                    )
-            } catch (_: Exception) {
-                Logger.d(LOG_TAG_DNS, "err loading icon, load flag instead")
-                displayDuckduckgoFavIcon(duckduckGoUrl, duckduckgoDomainURL)?.into(
-                    object : CustomTarget<Drawable>(64, 64) {
-                        override fun onLoadFailed(errorDrawable: Drawable?) {
-                            showFlag()
-                            hideFavIcon()
-                        }
-
-                        override fun onResourceReady(
-                            resource: Drawable,
-                            transition: Transition<in Drawable>?
-                        ) {
-                            hideFlag()
-                            showFavIcon(resource)
-                        }
-
-                        override fun onLoadCleared(placeholder: Drawable?) {
-                            hideFavIcon()
-                            showFlag()
-                        }
-                    }.also { targets += it }
-                )
-            }
-        }
-
-        /**
-        * Loads the fav icons from the cache, the icons are cached by favIconDownloader. On
-        * failure, will check if there is a icon for top level domain is available in cache. Else,
-        * will show the Flag.
-        *
-        * This method will be executed only when show fav icon setting is turned on.
-        */
-        private fun displayDuckduckgoFavIcon(url: String, subDomainURL: String): RequestBuilder<Drawable>? {
-            return try {
-                val factory = DrawableCrossFadeFactory.Builder().setCrossFadeEnabled(true).build()
-                Glide.with(context.applicationContext)
-                    .load(url)
-                    .onlyRetrieveFromCache(true)
-                    .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
-                    .error(
-                        Glide.with(context.applicationContext)
-                            .load(subDomainURL)
-                            .onlyRetrieveFromCache(true)
-                    )
-                    .transition(withCrossFade(factory))
-            } catch (e: Exception) {
-                null
-            }
-        }
-
-        private fun showFavIcon(drawable: Drawable) {
-            b.dnsFavIcon.visibility = View.VISIBLE
-            b.dnsFavIcon.setImageDrawable(drawable)
-        }
-
-        private fun hideFavIcon() {
-            b.dnsFavIcon.visibility = View.GONE
-            b.dnsFavIcon.setImageDrawable(null)
-        }
-
-        private fun showFlag() {
-            b.dnsFlag.visibility = View.VISIBLE
-        }
-
-        private fun hideFlag() {
-            b.dnsFlag.visibility = View.GONE
         }
     }
 }

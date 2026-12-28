@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -40,7 +41,7 @@ import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.FirewallRuleset
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.ui.BaseActivity
-import com.celzero.bravedns.util.BackgroundAccessibilityService
+import com.celzero.bravedns.service.ForegroundApps
 import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_FIREWALL
@@ -248,20 +249,7 @@ class UniversalFirewallSettingsActivity :
             return
         }
 
-        val isAccessibilityServiceRunning =
-            Utilities.isAccessibilityServiceEnabled(
-                this,
-                BackgroundAccessibilityService::class.java
-            )
-        val isAccessibilityServiceEnabled =
-            Utilities.isAccessibilityServiceEnabledViaSettingsSecure(
-                this,
-                BackgroundAccessibilityService::class.java
-            )
-        val isAccessibilityServiceFunctional =
-            isAccessibilityServiceRunning && isAccessibilityServiceEnabled
-
-        if (isAccessibilityServiceFunctional) {
+        if (ForegroundApps.hasAccess(this)) {
             persistentState.setBlockAppWhenBackground(true)
             logEvent("Univ firewall background mode changed toggled to $isChecked")
             b.firewallBackgroundModeCheck.isChecked = true
@@ -271,7 +259,7 @@ class UniversalFirewallSettingsActivity :
         showPermissionAlert()
         b.firewallBackgroundModeCheck.isChecked = false
         persistentState.setBlockAppWhenBackground(false)
-        logEvent("Univ firewall background mode change to $isChecked failed due to accessibility service not enabled")
+        logEvent("Univ firewall background mode change to $isChecked failed as usage access is not allowed")
     }
 
     override fun onResume() {
@@ -291,39 +279,11 @@ class UniversalFirewallSettingsActivity :
     private fun checkAppNotInUseRule() {
         if (!persistentState.getBlockAppWhenBackground()) return
 
-        val isAccessibilityServiceRunning =
-            Utilities.isAccessibilityServiceEnabled(
-                this,
-                BackgroundAccessibilityService::class.java
-            )
-        val isAccessibilityServiceEnabled =
-            Utilities.isAccessibilityServiceEnabledViaSettingsSecure(
-                this,
-                BackgroundAccessibilityService::class.java
-            )
+        if (ForegroundApps.hasAccess(this)) return
 
-        Logger.d(
-            LOG_TAG_FIREWALL,
-            "backgroundEnabled? ${persistentState.getBlockAppWhenBackground()}, isServiceEnabled? $isAccessibilityServiceEnabled, isServiceRunning? $isAccessibilityServiceRunning"
-        )
-        val isAccessibilityServiceFunctional =
-            isAccessibilityServiceRunning && isAccessibilityServiceEnabled
-
-        if (!isAccessibilityServiceFunctional) {
-            persistentState.setBlockAppWhenBackground(false)
-            b.firewallBackgroundModeCheck.isChecked = false
-            Utilities.showToastUiCentered(
-                this,
-                getString(R.string.accessibility_failure_toast),
-                Toast.LENGTH_SHORT
-            )
-            return
-        }
-
-        if (isAccessibilityServiceRunning) {
-            b.firewallBackgroundModeCheck.isChecked = persistentState.getBlockAppWhenBackground()
-            return
-        }
+        persistentState.setBlockAppWhenBackground(false)
+        b.firewallBackgroundModeCheck.isChecked = false
+        Utilities.showToastUiCentered(this, getString(R.string.usage_access_lost_toast), Toast.LENGTH_SHORT)
     }
 
     private var maxValue: Double = 0.0
@@ -340,28 +300,28 @@ class UniversalFirewallSettingsActivity :
 
     private fun showPermissionAlert() {
         val builder = WgAlertDialogBuilder(this, R.style.App_Dialog_NoDim)
-        builder.setTitle(R.string.alert_permission_accessibility)
-        builder.setMessage(R.string.alert_firewall_accessibility_explanation)
-        builder.setPositiveButton(getString(R.string.univ_accessibility_dialog_positive)) { _, _ ->
-            openAccessibilitySettings()
+        builder.setTitle(R.string.usage_access_title)
+        builder.setMessage(R.string.usage_access_explanation)
+        builder.setPositiveButton(getString(R.string.usage_access_open_settings)) { _, _ ->
+            openUsageAccessSettings()
         }
-        builder.setNegativeButton(getString(R.string.univ_accessibility_dialog_negative)) { _, _ ->
+        builder.setNegativeButton(getString(R.string.lbl_cancel)) { _, _ ->
         }
         builder.setCancelable(false)
         builder.create().show()
     }
 
-    private fun openAccessibilitySettings() {
+    private fun openUsageAccessSettings() {
         try {
-            val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
             startActivity(intent)
         } catch (e: ActivityNotFoundException) {
             Utilities.showToastUiCentered(
                 this,
-                getString(R.string.alert_firewall_accessibility_exception),
+                getString(R.string.usage_access_open_failed),
                 Toast.LENGTH_SHORT
             )
-            Logger.e(LOG_TAG_FIREWALL, "Failure accessing accessibility settings: ${e.message}", e)
+            Logger.e(LOG_TAG_FIREWALL, "cannot open usage access settings: ${e.message}", e)
         }
     }
 

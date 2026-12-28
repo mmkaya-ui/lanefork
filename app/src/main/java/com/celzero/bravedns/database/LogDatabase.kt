@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -41,10 +42,9 @@ import kotlin.concurrent.withLock
         RethinkLog::class,
         IpInfo::class,
         Event::class,
-        TrafficStatsBucket::class,
-        RemoteServiceLog::class
+        TrafficStatsBucket::class
     ],
-    version = 18,
+    version = 19,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -52,7 +52,7 @@ abstract class LogDatabase : RoomDatabase() {
 
     companion object {
         const val LOGS_DATABASE_NAME = "rethink_logs.db"
-        const val SCHEMA_VERSION = 18
+        const val SCHEMA_VERSION = 19
         private const val PRAGMA = "pragma wal_checkpoint(full)"
         // cap the WAL file size (32MB). This is the high-volume database (connection and
         // DNS logs); without a limit, the -wal file stays at its high-water mark forever
@@ -136,6 +136,7 @@ abstract class LogDatabase : RoomDatabase() {
                 .addMigrations(MIGRATION_15_16)
                 .addMigrations(MIGRATION_16_17)
                 .addMigrations(MIGRATION_17_18)
+                .addMigrations(MIGRATION_18_19)
 
         private fun createRoomCallback(): Callback =
             object : Callback() {
@@ -546,6 +547,13 @@ abstract class LogDatabase : RoomDatabase() {
                 }
             }
 
+        internal val MIGRATION_18_19: Migration =
+            object : Migration(18, 19) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("DROP TABLE IF EXISTS RemoteServiceLog")
+                }
+            }
+
         internal val MIGRATION_17_18: Migration =
             object : Migration(17, 18) {
                 override fun migrate(db: SupportSQLiteDatabase) {
@@ -606,8 +614,6 @@ abstract class LogDatabase : RoomDatabase() {
 
     abstract fun trafficStatsDAO(): TrafficStatsDAO
 
-    abstract fun remoteServiceLogDAO(): RemoteServiceLogDAO
-
     fun connectionTrackerRepository() = ConnectionTrackerRepository(connectionTrackerDAO())
 
     fun rethinkConnectionLogRepository() = RethinkLogRepository(rethinkConnectionLogDAO())
@@ -618,5 +624,4 @@ abstract class LogDatabase : RoomDatabase() {
 
     fun trafficStatsRepository() = TrafficStatsRepository(trafficStatsDAO())
 
-    fun remoteServiceLogRepository() = RemoteServiceLogRepository(remoteServiceLogDAO())
 }

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.bottomsheet
 
@@ -35,7 +36,8 @@ class SummaryStatsFilterBottomSheet : BaseBottomSheetDialogFragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val model = SummaryFilterSelection(filters.value ?: SectionFilter.entries.toSet()) { filters.value = it }
         selection = model
-        val providers = persistentState.downloadIpInfo
+        // needs lookups of every visited address at a website, which this app does not do
+        val providers = false
         return ComposeView(inflater.context).apply {
             id = R.id.summary_filter_compose
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)

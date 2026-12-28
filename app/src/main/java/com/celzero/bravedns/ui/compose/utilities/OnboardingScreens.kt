@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.utilities
 
@@ -64,7 +65,7 @@ fun WelcomeScreen(state: WelcomeUiState, skip: () -> Unit, start: () -> Unit) {
     val titles = listOf(R.string.slide_2_title, R.string.dns_title, R.string.firewall_title,
         R.string.tour_step_proxy_title, R.string.hsf_start_dialog_header)
     val descriptions = listOf(R.string.slide_2_desc, R.string.dns_desc, R.string.firewall_desc,
-        R.string.tour_step_rpn_desc, R.string.hsf_start_dialog_message)
+        R.string.tour_step_vpns_desc, R.string.hsf_start_dialog_message)
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(themeColor(R.attr.colorSurfaceVariant), themeColor(com.google.android.material.R.attr.colorSurface)))).safeDrawingPadding()) {
         HorizontalPager(pager, Modifier.weight(1f).testTag("welcome.pager")) { page ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -92,9 +93,6 @@ fun WelcomeScreen(state: WelcomeUiState, skip: () -> Unit, start: () -> Unit) {
                     2 -> Text(listOf(R.string.lbl_app_wise, R.string.isolate, R.string.lbl_logs)
                         .map { stringResource(it) }.joinToString(" · "))
                     3 -> {
-                        val comingSoon = WelcomeActivity.shouldShowComingSoonForRpn(Utilities.isFdroidFlavour(), Utilities.isAlphaBuild())
-                        Text(stringResource(if (comingSoon) R.string.coming_soon_toast else R.string.rpn_title))
-                        Text(stringResource(R.string.rpn_desc_four))
                         Text(stringResource(R.string.fs_configure_proxy_desc))
                     }
                     4 -> {

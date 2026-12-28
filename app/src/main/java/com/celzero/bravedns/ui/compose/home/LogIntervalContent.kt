@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.home
 
@@ -6,7 +7,6 @@ import com.celzero.bravedns.ui.compose.controls.*
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.view.View
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -32,7 +32,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -41,23 +40,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
-import com.bumptech.glide.Glide
-import com.bumptech.glide.RequestBuilder
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.request.target.CustomTarget
-import com.bumptech.glide.request.transition.Transition
 import com.celzero.bravedns.R
-import com.celzero.bravedns.glide.FavIconDownloader
 import com.celzero.bravedns.ui.adapter.AppActivityAdapter
 import com.celzero.bravedns.ui.adapter.AppActivityEntry
 import com.celzero.bravedns.ui.adapter.AppActivitySummary
-import com.celzero.bravedns.ui.compose.rpn.RpnSignature
-import com.celzero.bravedns.ui.compose.rpn.RpnSignatureState
 import com.celzero.bravedns.ui.compose.themeColor
-import com.celzero.bravedns.ui.custom.EmbeddedDolphinContent
 import com.celzero.bravedns.util.Constants.Companion.TIME_FORMAT_1
 import com.celzero.bravedns.util.Utilities
-import java.util.Locale
 
 class IntervalRangeGroup(context: Context) : HomeNode(context) {
     fun interface OnButtonCheckedListener { fun onButtonChecked(group: IntervalRangeGroup, buttonId: Int, checked: Boolean) }
@@ -74,10 +63,6 @@ class IntervalRangeGroup(context: Context) : HomeNode(context) {
     }
 }
 class IntervalRows(context: Context) : HomeNode(context) { var adapter: AppActivityAdapter? by mutableStateOf(null) }
-class IntervalSignature(context: Context) : HomeNode(context) {
-    val presentation = RpnSignatureState()
-    fun setContent(content: EmbeddedDolphinContent.Signature) { presentation.setContent(content) }
-}
 class LogIntervalPresentation(context: Context) {
     val bsLaiRange = HomeNode(context)
     val bsLaiRangeCard = HomeNode(context)
@@ -90,7 +75,6 @@ class LogIntervalPresentation(context: Context) {
     val bsLaiBlockedCount = HomeNode(context).apply { text = "0" }
     val bsLaiEmpty = HomeNode(context).apply { visibility = View.GONE }
     val bsLaiRecycler = IntervalRows(context)
-    val dolphinSignature = IntervalSignature(context)
 }
 
 @Composable
@@ -117,7 +101,6 @@ fun LogIntervalContent(b: LogIntervalPresentation) {
         if (b.bsLaiRecycler.isVisible) Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
             b.bsLaiRecycler.adapter?.let { adapter -> repeat(adapter.getItemCount()) { index -> adapter.Row(index) } }
         }
-        if (b.dolphinSignature.isVisible) RpnSignature(b.dolphinSignature.presentation, Modifier.fillMaxWidth())
     }
 }
 
@@ -137,7 +120,6 @@ fun AppActivityNativeRow(
     row: Any,
     expanded: Boolean,
     showBlockedCount: Boolean,
-    favIconEnabled: Boolean,
     formatCount: (Long) -> String,
     resolveIconForUid: (Context, Int) -> Drawable?,
     onGroupClicked: (AppActivitySummary) -> Unit,
@@ -164,7 +146,7 @@ fun AppActivityNativeRow(
         }
         is AppActivityEntry -> {
             Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(start = 48.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                CachedActivityIcon(row, favIconEnabled)
+                Text(row.flag, Modifier.size(18.dp), textAlign = TextAlign.Center, color = themeColor(R.attr.primaryLightColorText), fontSize = 12.sp)
                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SelectionContainer(Modifier.weight(1f)) { Text(row.label, color = themeColor(R.attr.primaryLightColorText), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -178,38 +160,3 @@ fun AppActivityNativeRow(
     }
 }
 
-@Composable
-private fun CachedActivityIcon(entry: AppActivityEntry, enabled: Boolean) {
-    val context = LocalContext.current.applicationContext
-    var drawable by remember(entry.label, enabled) { mutableStateOf<Drawable?>(null) }
-    DisposableEffect(entry.label, enabled, context) {
-        var active = true
-        var target: CustomTarget<Drawable>? = null
-        if (enabled && entry.label.isNotBlank()) {
-            val domain = entry.label.dropLastWhile { it == '.' }
-            if (FavIconDownloader.isUrlAvailableInFailedCache(domain) == null) {
-                val requestTarget = object : CustomTarget<Drawable>() {
-                    override fun onResourceReady(resource: Drawable, transition: Transition<in Drawable>?) { if (active) drawable = resource }
-                    override fun onLoadCleared(placeholder: Drawable?) { if (active) drawable = null }
-                    override fun onLoadFailed(errorDrawable: Drawable?) { if (active) drawable = null }
-                }
-                target = requestTarget
-                val nextDns = FavIconDownloader.constructFavIcoUrlNextDns(domain)
-                val duck = FavIconDownloader.constructFavUrlDuckDuckGo(domain)
-                val parent = FavIconDownloader.getDomainUrlFromFdqnDuckduckgo(domain)
-                fun cached(url: String): RequestBuilder<Drawable> = Glide.with(context).load(url).onlyRetrieveFromCache(true).diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
-                val fallback = runCatching { cached(duck).error(cached(parent)) }.getOrNull()
-                try {
-                    var request = cached(nextDns)
-                    if (fallback != null) request = request.error(fallback)
-                    request.into(requestTarget)
-                } catch (_: Exception) { fallback?.into(requestTarget) }
-            }
-        }
-        onDispose { active = false; target?.let { Glide.with(context).clear(it) } }
-    }
-    Crossfade(targetState = drawable, animationSpec = tween(300), modifier = Modifier.size(18.dp), label = "cached icon") { image ->
-        if (image == null) Text(entry.flag, Modifier.fillMaxSize(), textAlign = TextAlign.Center, color = themeColor(R.attr.primaryLightColorText), fontSize = 12.sp)
-        else Image(remember(image) { image.toBitmap().asImageBitmap() }, null, Modifier.padding(1.dp).size(16.dp))
-    }
-}

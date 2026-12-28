@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -20,7 +21,6 @@ import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_PROXY
 import com.celzero.bravedns.database.AppInfo
 import com.celzero.bravedns.database.ProxyAppMappingRepository
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.database.ProxyApplicationMapping
 import com.celzero.bravedns.util.UIUtils.getRelativeTimeSpan
 import com.celzero.firestack.backend.Backend
@@ -42,7 +42,6 @@ object ProxyManager : KoinComponent {
     const val ID_S5_BASE = "S5"
     const val ID_HTTP_BASE = "HTTP"
     const val ID_NONE = "SYSTEM" // no proxy
-    val ID_RPN_WIN get() = Backend.RpnWin // rpn win proxy
 
     const val TCP_PROXY_NAME = "Rethink-Proxy"
     const val ORBOT_PROXY_NAME = "Orbot"
@@ -124,10 +123,6 @@ object ProxyManager : KoinComponent {
 
     private suspend fun loadLocked(): Int {
         var a = db.getApps()
-        if (a.any { it.proxyId == Backend.RpnWin }) {
-            db.migrateProxyId(Backend.RpnWin, Backend.RpnWin + RpnProxyManager.AUTO_SERVER_ID)
-            a = db.getApps()
-        }
         val cfg = runCatching { getKoin().getOrNull<AppConfig>() }.getOrNull()
         if (cfg != null && a.any { it.proxyId == ID_S5_BASE }) {
             val s5Id = runCatching { cfg.getSocks5ProxyDetails()?.id }.getOrNull()
@@ -597,15 +592,14 @@ object ProxyManager : KoinComponent {
             pid.startsWith(ID_WG_BASE) ||
             pid.startsWith(ID_TCP_BASE) ||
             pid.startsWith(ID_S5_BASE) ||
-            pid.startsWith(ID_HTTP_BASE) ||
-            pid.startsWith(ID_RPN_WIN)
+            pid.startsWith(ID_HTTP_BASE)
     }
 
     fun getAppCountForProxy(proxyId: String): Int {
         return pamSet.count { it.proxyId == proxyId }
     }
 
-    fun isNotLocalAndRpnProxy(ipnProxyId: String): Boolean {
+    fun isRemoteProxy(ipnProxyId: String): Boolean {
         if (ipnProxyId.isEmpty()) return false
         // check if the proxy id is not the base, block, exit, auto or ingress
         // all these are special cases and should not be considered as proxied traffic
@@ -613,8 +607,7 @@ object ProxyManager : KoinComponent {
             ipnProxyId != Backend.Block &&
             ipnProxyId != Backend.Exit &&
             ipnProxyId != Backend.Auto &&
-            ipnProxyId != Backend.Ingress &&
-            !ipnProxyId.startsWith(Backend.RPN)
+            ipnProxyId != Backend.Ingress
     }
 
     fun isLocalProxy(pid: String): Boolean {
@@ -630,17 +623,7 @@ object ProxyManager : KoinComponent {
         return pid.startsWith(ID_WG_BASE) ||
                 pid.startsWith(ID_ORBOT_BASE) ||
                 pid.startsWith(ID_S5_BASE) ||
-                pid.startsWith(ID_HTTP_BASE) ||
-                pid.startsWith(Backend.RpnWin)
-    }
-
-    fun isRpnProxy(ipnProxyId: String): Boolean {
-        if (ipnProxyId.isEmpty()) return false
-
-        val pid = if (ipnProxyId.startsWith(Backend.CT)) ipnProxyId.substringAfter(Backend.CT) else ipnProxyId
-        // check if the proxy id is not the base, block, exit, auto or ingress
-        // all these are special cases and should not be considered as proxied traffic
-        return pid.startsWith(Backend.RpnWin) || pid == Backend.Auto
+                pid.startsWith(ID_HTTP_BASE)
     }
 
     data class ProxyStats(val routerStats: RouterStats?, val ip4: Boolean?, val ip6: Boolean?, val addr: String?)

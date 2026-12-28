@@ -1,12 +1,14 @@
 ! Title: HaGeZi Pro++, NSFW and Gambling Mini Optimized
 ! Description: Only the entries that block something people really look up.
 ! Expires: 7 days
-! License: GPL-3.0
-! Last modified: 2026-12-28 10:30 UTC
+! License: GPL-3.0, credit required, see NOTICE.md
+! Homepage: https://github.com/OWNER/REPO
+! Selection: mmkaya-ui. Entries: HaGeZi, https://github.com/hagezi/dns-blocklists
+! Last modified: 2026-12-28 10:57 UTC
 ! Cut from: https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro.plus-onlydomains.txt
 ! Cut from: https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/nsfw-onlydomains.txt
 ! Cut from: https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/gambling.mini-onlydomains.txt
-! Number of entries: 69060
+! Number of entries: 69077
 ||0--0-0-0apache-metric-ejemplo.supertms.com^
 ||0-0-0apache-metric.supertms.com^
 ||0-0-devs-metric-0-0-devs.supertms.com^
@@ -428,6 +430,7 @@
 ||1nto.com^
 ||1nv59.casino^
 ||1osb.com^
+||1p-data.co^
 ||1p-data.com^
 ||1passforallsites.com^
 ||1pdata.app^
@@ -3119,6 +3122,7 @@
 ||ad-cdek.ru^
 ||ad-cdn.allsaints.tv^
 ||ad-cdn.technoratimedia.com.edgesuite.net^
+||ad-cloud.jp^
 ||ad-collect.hzyoka.com^
 ||ad-config-server-alb-1568245422.us-west-2.elb.amazonaws.com^
 ||ad-core-lb-v3.lf.bytelb.net^
@@ -3217,6 +3221,7 @@
 ||ad-server.ondatv.space^
 ||ad-server.xhgamesdk.com^
 ||ad-service.cloud^
+||ad-shield.cc^
 ||ad-snaptube.app^
 ||ad-spire.net^
 ||ad-sportbrillen.com^
@@ -4089,6 +4094,7 @@
 ||ads.bakusai.com^
 ||ads.basirah.digital^
 ||ads.bestads.com.queniuaa.com^
+||ads.bid^
 ||ads.bloomberg.com^
 ||ads.blue-skyjs.org^
 ||ads.botasot.info^
@@ -15548,6 +15554,7 @@
 ||clobberprocurertightwad.com^
 ||clocklink.com^
 ||clog.iteldrive.com^
+||clog.jp^
 ||clog.miguvideo.com^
 ||clog.weverse.io^
 ||clog3.net^
@@ -18212,6 +18219,7 @@
 ||datadome.seatgeek.com.first-party-js.datadome.co^
 ||datadrivenpromotion.com^
 ||datafa.st^
+||datafast.io^
 ||datafinder-beacon-voyager.pixocial.com^
 ||dataflow.biliapi.com^
 ||dataforce.net^
@@ -18256,6 +18264,7 @@
 ||datatechone.com^
 ||datatechonert.com^
 ||dataunion.com.br^
+||dataunlocker.com^
 ||datausage.st-panel-api.com^
 ||dataverixa.com^
 ||datawav.club^
@@ -21079,6 +21088,7 @@
 ||emskz.com^
 ||emssas.bancsabadell.com^
 ||emsservice.de^
+||emtag.net^
 ||emu.hulu.com^
 ||emucasino.com^
 ||emuokunmaster.com^
@@ -23185,6 +23195,7 @@
 ||fatfuckmov.com^
 ||fatgrannytube.com^
 ||fathom-cdn.b-cdn.net^
+||fathomdns.com^
 ||fatmedia.io^
 ||fatmomtube.com^
 ||fatmoviessex.com^
@@ -28190,6 +28201,7 @@
 ||helabet-brasil.com^
 ||helabet.com^
 ||helahela.xyz^
+||heleric.com^
 ||helios.g2a.com^
 ||helix.bitformations.ca^
 ||helix.svt.se^
@@ -46109,6 +46121,7 @@
 ||popbrajogo.com^
 ||popcard.unibuddy.co^
 ||popcash.net^
+||popcashjs.b-cdn.net^
 ||popcasino.se^
 ||popconvert.com^
 ||popdemission.com^
@@ -47875,6 +47888,7 @@
 ||possssno.sbs^
 ||post-view.com^
 ||post-your-girls.com^
+||post.eyepinnews.com^
 ||postadverts.com^
 ||postaffiliatepro.com^
 ||postback.glanceapis.com^
@@ -49743,6 +49757,7 @@
 ||real4kporn.com^
 ||realbabes.com.au^
 ||realbdsmporn.net^
+||realbig.online^
 ||realbooru.com^
 ||realbritishsex.com^
 ||realclick.vn^
@@ -57147,6 +57162,7 @@
 ||storefront.getjurni.ai^
 ||storefront.retailconnect.app^
 ||storeify.my^
+||storetail.io^
 ||storetally.com^
 ||storeya.com^
 ||storiesinmarathi.com^
@@ -60628,6 +60644,7 @@
 ||track.solunexnexoria.vip^
 ||track.southernliving.com^
 ||track.sp.actionkit.com^
+||track.sp.crdl.io^
 ||track.sportsace.com^
 ||track.starmakerstudios.com^
 ||track.tanahvip.com^
@@ -61352,6 +61369,7 @@
 ||trueanallive.com^
 ||trueanthem.com^
 ||truebigtits.com^
+||truedata.co^
 ||trueelove.online^
 ||truefit.com^
 ||truehits.in.th^
@@ -64911,6 +64929,7 @@
 ||webzmegz.com^
 ||wec.co.kr^
 ||wecamgirls.com^
+||wecantrack.com^
 ||wecima.singles^
 ||wee.co.il^
 ||weebcentral.com^

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -16,7 +17,6 @@
 package com.celzero.bravedns.service
 
 import com.celzero.bravedns.database.RefreshDatabase
-import com.celzero.bravedns.iab.SecureIdentityStore
 import com.celzero.bravedns.net.go.P2TrafficQuantiles
 import com.celzero.bravedns.net.go.TrafficQuantiles
 import org.koin.android.ext.koin.androidContext
@@ -29,12 +29,8 @@ object ServiceModule {
         single { LogActivityAggregator(get(), get(), get()) }
         single<TrafficQuantiles> { P2TrafficQuantiles() }
         single { TrafficStatsAggregator(get(), get()) }
-        single { NetLogTracker(androidContext(), get(), get(), get(), get(), get(), get()) }
-        single { RefreshDatabase(androidContext(), get(), get(), get(), get(), get(), get()) }
-        // SecureIdentityStore: encrypted file-backed store for accountId + deviceId.
-        // Registered here (main) so both PipKeyManager (main) and BillingServerRepository
-        // (play/website) share the same singleton and never diverge on stored values.
-        single { SecureIdentityStore(androidContext()) }
+        single { NetLogTracker(androidContext(), get(), get(), get(), get(), get()) }
+        single { RefreshDatabase(androidContext(), get(), get(), get(), get(), get()) }
     }
 
     val modules = listOf(serviceModules)

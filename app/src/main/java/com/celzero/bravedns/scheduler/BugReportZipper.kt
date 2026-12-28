@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2021 RethinkDNS and its authors
  *
@@ -24,7 +25,6 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.database.ConsoleLogRepository
-import com.celzero.bravedns.database.RpnLogRepository
 import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.Utilities
 import com.celzero.firestack.intra.Intra
@@ -312,28 +312,10 @@ object BugReportZipper {
         )
     }
 
-    suspend fun dumpRpnLogs(
-        logDb: RpnLogRepository,
-        file: File,
-        maxBytes: Long = MAX_ZIP_SIZE_BYTES,
-    ): Boolean {
-        return dumpLogRows(
-            file = file,
-            maxBytes = maxBytes,
-            label = "rpn log",
-            totalLogs = { logDb.getLogCount() },
-            fetchChunk = { lastId, limit, offset ->
-                logDb.getLogsChunked(lastId, limit, offset).map {
-                    LogRow(it.id, it.timestamp, it.level, it.message)
-                }
-            }
-        )
-    }
-
     private data class LogRow(val id: Int, val timestamp: Long, val level: Long, val message: String)
 
     /**
-     * Shared chunked export used by [dumpConsoleLogs] and [dumpRpnLogs]: fetches up to
+     * Shared chunked export used by [dumpConsoleLogs]: fetches up to
      * [MAX_CONSOLE_LOG_LINES] newest rows, then serializes them as
      * `timestamp,level,message` lines (newest first), keeping only what fits [maxBytes].
      */

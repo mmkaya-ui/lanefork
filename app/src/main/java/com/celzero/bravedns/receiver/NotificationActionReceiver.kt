@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -25,7 +26,6 @@ import android.widget.Toast
 import com.celzero.bravedns.R
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.database.RefreshDatabase
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.FirewallManager
 import com.celzero.bravedns.service.FirewallManager.NOTIF_CHANNEL_ID_FIREWALL_ALERTS
 import com.celzero.bravedns.service.PersistentState
@@ -69,7 +69,6 @@ class NotificationActionReceiver : BroadcastReceiver(), KoinComponent {
             Constants.NOTIF_ACTION_DB_CORRUPTED_CLEAR -> clearCorruptedDatabase(manager)
             Constants.NOTIF_ACTION_DB_CORRUPTED_DISMISS -> dismissCorruptedDatabase(manager)
             Constants.NOTIF_ACTION_RETHINK_BLOCK_DISMISS -> dismissRethinkBlock(manager)
-            Constants.NOTIF_ACTION_STOP_REMOTE_SERVICE -> stopRemoteService()
         }
     }
 
@@ -117,10 +116,6 @@ class NotificationActionReceiver : BroadcastReceiver(), KoinComponent {
         VpnController.stop("notif", context)
     }
 
-    private fun stopRemoteService() {
-        io { VpnController.stopAllRemoteServices() }
-    }
-
     private fun dismissCorruptedDatabase(manager: NotificationManager) {
         manager.cancel(NOTIF_CHANNEL_ID_FIREWALL_ALERTS, RefreshDatabase.NOTIF_ID_DB_CORRUPTION)
     }
@@ -141,8 +136,8 @@ class NotificationActionReceiver : BroadcastReceiver(), KoinComponent {
             )
             return
         }
-        if (appConfig.isProxyEnabled() || RpnProxyManager.isRpnActive()) {
-            Logger.i(LOG_TAG_VPN, "ignoring dns mode notification action: proxy or rpn active")
+        if (appConfig.isProxyEnabled()) {
+            Logger.i(LOG_TAG_VPN, "ignoring dns mode notification action: proxy active")
             Utilities.showToastUiCentered(
                 toastCtx,
                 context.getString(R.string.notif_dns_mode_proxy_error),

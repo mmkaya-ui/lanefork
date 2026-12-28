@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
 <resources>
     <string name="title_settings" translatable="true">Mipangilio</string>
     <string name="title_statistics" translatable="true">Takwimu</string>
     <string name="pause_title_desc" translatable="true">Kupumzika</string>
     <string name="about_title_desc" translatable="true">Gundua na zuia tishio kwa usalama mtandaoni</string>
     <string name="txt_home" translatable="true">Nyumbani</string>
-    <string name="accessibility_service_description" translatable="true">Rethink hutumia huduma inayofikika (accessibility service) ili kugundua na kuzuia programu zinazofanya kazi kwa nyuma (background applications). Rethink haikusanyi wala kuuza taarifa yoyote.</string>
     <string name="next" translatable="true">Inayofuta</string>
     <string name="skip" translatable="true">Potezea</string>
-    <string name="finish" translatable="true">Maliza</string>
     <string name="lbl_cancel" translatable="true">Hairisha</string>
     <string name="lbl_all" translatable="true">Yote</string>
     <string name="lbl_allowed" translatable="true">Ruhusiwa</string>

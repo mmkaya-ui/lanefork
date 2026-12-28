@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -25,9 +26,8 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.celzero.bravedns.sponsor.database.SponsorDao
-import com.celzero.bravedns.sponsor.database.SponsorEntity
 import com.celzero.bravedns.util.Constants
+import com.celzero.bravedns.util.Constants.Companion.QUAD9_DOH
 
 @Database(
     entities =
@@ -40,25 +40,14 @@ import com.celzero.bravedns.util.Constants
         DnsCryptRelayEndpoint::class,
         ProxyEndpoint::class,
         CustomDomain::class,
-        RethinkDnsEndpoint::class,
-        RethinkRemoteFileTag::class,
-        RethinkLocalFileTag::class,
-        LocalBlocklistPacksMap::class,
-        RemoteBlocklistPacksMap::class,
         WgConfigFiles::class,
         ProxyApplicationMapping::class,
-        TcpProxyEndpoint::class,
         DoTEndpoint::class,
         ODoHEndpoint::class,
-        RpnProxy::class,
         WgHopMap::class,
-        SubscriptionStatus::class,
-        SubscriptionStateHistory::class,
-        CountryConfig::class,
-        SponsorEntity::class,
         SmartDnsEndpoint::class
     ],
-    version = 36,
+    version = 37,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -66,7 +55,7 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         const val DATABASE_NAME = "bravedns.db"
-        const val SCHEMA_VERSION = 36
+        const val SCHEMA_VERSION = 37
         // Pre-packaged asset at the current schema version (31). Because the asset's
         // user_version matches @Database.version and its room_master_table identity_hash
         // matches the hash Room 2.8.1 computes for v31, Room opens it with NO migration
@@ -195,6 +184,7 @@ abstract class AppDatabase : RoomDatabase() {
                 .addMigrations(MIGRATION_33_34)
                 .addMigrations(MIGRATION_34_35)
                 .addMigrations(MIGRATION_35_36)
+                .addMigrations(MIGRATION_36_37)
                 .build()
         }
 
@@ -1622,6 +1612,35 @@ abstract class AppDatabase : RoomDatabase() {
                 }
             }
 
+        // Rethink Multi keeps nothing of Rethink's own services: its dns, blocklists, paid proxy and
+        // sponsoring. Quad9 becomes the dns wherever Rethink's was in use, on new installs too, as
+        // those start from the asset and run this as well. Any other choice is left alone.
+        internal val MIGRATION_36_37: Migration =
+            object : Migration(36, 37) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    listOf(
+                        "RethinkDnsEndpoint", "RethinkRemoteFileTag", "RethinkLocalFileTag",
+                        "LocalBlocklistPacksMap", "RemoteBlocklistPacksMap", "TcpProxyEndpoint",
+                        "RpnProxy", "SubscriptionStatus", "SubscriptionStateHistory",
+                        "CountryConfig", "Sponsor"
+                    ).forEach { db.execSQL("DROP TABLE IF EXISTS `$it`") }
+                    // apps and rules that pointed to rethink's paid servers (ids start with wgyrpn);
+                    // left behind, an app's kill switch would wait for a server that is gone
+                    db.execSQL("DELETE FROM ProxyApplicationMapping WHERE proxyId LIKE 'wgyrpn%'")
+                    db.execSQL("UPDATE CustomIp SET proxyId = '' WHERE proxyId LIKE 'wgyrpn%'")
+                    db.execSQL("UPDATE CustomDomain SET proxyId = '' WHERE proxyId LIKE 'wgyrpn%'")
+                    db.execSQL(
+                        "DELETE FROM DoHEndpoint WHERE dohURL LIKE '%rethinkdns.com%' OR dohURL LIKE '%bravedns.com%'"
+                    )
+                    db.execSQL(
+                        "INSERT INTO DoHEndpoint(dohName, dohURL, dohExplanation, isSelected, isCustom, " +
+                            "isSecure, modifiedDataTime, latency) SELECT 'Quad9 Secure', '$QUAD9_DOH', " +
+                            "'R.string.quad9_dns_desc', 0, 0, 1, 0, 0 " +
+                            "WHERE NOT EXISTS (SELECT 1 FROM DoHEndpoint WHERE dohURL = '$QUAD9_DOH')"
+                    )
+                }
+            }
+
         // ref: stackoverflow.com/a/57204285
         private fun doesColumnExistInTable(
             db: SupportSQLiteDatabase,
@@ -1662,47 +1681,23 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun customIpEndpointDao(): CustomIpDao
 
-    abstract fun rethinkEndpointDao(): RethinkDnsEndpointDao
-
-    abstract fun rethinkRemoteFileTagDao(): RethinkRemoteFileTagDao
-
-    abstract fun rethinkLocalFileTagDao(): RethinkLocalFileTagDao
-
-    abstract fun localBlocklistPacksMapDao(): LocalBlocklistPacksMapDao
-
-    abstract fun remoteBlocklistPacksMapDao(): RemoteBlocklistPacksMapDao
-
     abstract fun appDatabaseRawQueries(): AppDatabaseRawQueryDao
 
     abstract fun wgConfigFilesDAO(): WgConfigFilesDAO
 
     abstract fun wgApplicationMappingDao(): ProxyApplicationMappingDAO
 
-    abstract fun tcpProxyEndpointDao(): TcpProxyDAO
-
     abstract fun dotEndpointDao(): DoTEndpointDAO
 
     abstract fun odohEndpointDao(): ODoHEndpointDAO
 
-    abstract fun rpnProxyDao(): RpnProxyDao
-
     abstract fun wgHopMapDao(): WgHopMapDao
-
-    abstract fun subscriptionStatusDao(): SubscriptionStatusDao
-
-    abstract fun subscriptionStateHistoryDao(): SubscriptionStateHistoryDao
-
-    abstract fun sponsorDao(): SponsorDao
-
-    abstract fun countryConfigDAO(): CountryConfigDAO
 
     abstract fun smartDnsEndpointDao(): SmartDnsEndpointDAO
 
     fun appInfoRepository() = AppInfoRepository(appInfoDAO())
 
     fun dohEndpointRepository() = DoHEndpointRepository(dohEndpointsDAO())
-
-    fun countryConfigRepository() = CountryConfigRepository(countryConfigDAO())
 
     fun smartDnsEndpointRepository() = SmartDnsEndpointRepository(smartDnsEndpointDao())
 
@@ -1719,32 +1714,14 @@ abstract class AppDatabase : RoomDatabase() {
 
     fun customIpRepository() = CustomIpRepository(customIpEndpointDao())
 
-    fun rethinkEndpointRepository() = RethinkDnsEndpointRepository(rethinkEndpointDao())
-
-    fun rethinkRemoteFileTagRepository() = RethinkRemoteFileTagRepository(rethinkRemoteFileTagDao())
-
-    fun rethinkLocalFileTagRepository() = RethinkLocalFileTagRepository(rethinkLocalFileTagDao())
-
-    fun localBlocklistPacksMapRepository() =
-        LocalBlocklistPacksMapRepository(localBlocklistPacksMapDao())
-
-    fun remoteBlocklistPacksMapRepository() =
-        RemoteBlocklistPacksMapRepository(remoteBlocklistPacksMapDao())
-
     fun wgConfigFilesRepository() = WgConfigFilesRepository(wgConfigFilesDAO())
 
     fun wgApplicationMappingRepository() = ProxyAppMappingRepository(wgApplicationMappingDao())
-
-    fun tcpProxyEndpointRepository() = TcpProxyRepository(tcpProxyEndpointDao())
 
     fun dotEndpointRepository() = DoTEndpointRepository(dotEndpointDao())
 
     fun odohEndpointRepository() = ODoHEndpointRepository(odohEndpointDao())
 
-    fun rpnProxyRepository() = RpnProxyRepository(rpnProxyDao())
-
     fun wgHopMapRepository() = WgHopMapRepository(wgHopMapDao())
-
-    fun subscriptionStatusRepository() = SubscriptionStatusRepository(subscriptionStatusDao())
 
 }

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -667,13 +668,6 @@ class WelcomeActivity : BaseActivity() {
 
         internal fun shouldShowOptionalSection(showInstalledApps: Boolean): Boolean {
             return showInstalledApps
-        }
-
-        internal fun shouldShowComingSoonForRpn(
-            isFdroid: Boolean,
-            isAlpha: Boolean
-        ): Boolean {
-            return isFdroid || isAlpha
         }
 
         internal fun buildHomeScreenIntent(

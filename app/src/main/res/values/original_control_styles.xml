@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
 <!-- Generated from 23cb6dd; style attributes only. No layouts are inflated. -->
 <resources>
     <style name="OriginalControl_activity_app_details_aad_active_conns_chip" parent="@style/ThinnerChip.Action">
@@ -185,7 +186,6 @@
     <style name="OriginalControl_activity_block_free_dns_bfd_chip_doh" parent="@style/Widget.Material3.Chip.Filter" />
     <style name="OriginalControl_activity_block_free_dns_bfd_chip_dot" parent="@style/Widget.Material3.Chip.Filter" />
     <style name="OriginalControl_activity_block_free_dns_bfd_chip_odoh" parent="@style/Widget.Material3.Chip.Filter" />
-    <style name="OriginalControl_activity_block_free_dns_bfd_chip_rethink" parent="@style/Widget.Material3.Chip.Filter" />
     <style name="OriginalControl_activity_checkout_proxy__anonymous_" parent="">
         <item name="android:background">@drawable/rectangle_border_background</item>
         <item name="android:textColor">?attr/primaryTextColor</item>

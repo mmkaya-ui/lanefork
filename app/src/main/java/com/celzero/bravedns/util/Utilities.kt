@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -15,17 +16,12 @@
  */
 package com.celzero.bravedns.util
 
-import android.accessibilityservice.AccessibilityService
-import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.PendingIntent
-import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
-import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
@@ -33,18 +29,15 @@ import android.graphics.drawable.Drawable
 import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
-import android.net.Uri
 import android.os.Build
 import android.os.Looper
 import android.os.Process
 import android.provider.Settings
 import android.text.TextUtils
-import android.text.TextUtils.SimpleStringSplitter
 import android.util.LruCache
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.accessibility.AccessibilityManager
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.annotation.ChecksSdkIntAtLeast
@@ -60,18 +53,12 @@ import com.celzero.bravedns.net.doh.CountryMap
 import com.celzero.bravedns.service.BraveVPNService
 import com.celzero.bravedns.util.Constants.Companion.BUILD_TYPE_ALPHA
 import com.celzero.bravedns.util.Constants.Companion.FLAVOR_FDROID
-import com.celzero.bravedns.util.Constants.Companion.FLAVOR_PLAY
 import com.celzero.bravedns.util.Constants.Companion.FLAVOR_TV
-import com.celzero.bravedns.util.Constants.Companion.FLAVOR_WEBSITE
 import com.celzero.bravedns.util.Constants.Companion.INVALID_UID
-import com.celzero.bravedns.util.Constants.Companion.LOCAL_BLOCKLIST_DOWNLOAD_FOLDER_NAME
 import com.celzero.bravedns.util.Constants.Companion.MISSING_UID
-import com.celzero.bravedns.util.Constants.Companion.PKG_NAME_PLAY_STORE
-import com.celzero.bravedns.util.Constants.Companion.REMOTE_BLOCKLIST_DOWNLOAD_FOLDER_NAME
 import com.celzero.bravedns.util.Constants.Companion.UNSPECIFIED_IP_IPV4
 import com.celzero.bravedns.util.Constants.Companion.UNSPECIFIED_IP_IPV6
 import com.celzero.bravedns.util.Logger.LOG_TAG_APP_DB
-import com.celzero.bravedns.util.Logger.LOG_TAG_APP_UPDATE
 import com.celzero.bravedns.util.Logger.LOG_TAG_DOWNLOAD
 import com.celzero.bravedns.util.Logger.LOG_TAG_FIREWALL
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
@@ -162,70 +149,6 @@ object Utilities {
         }
     }
 
-    @Suppress("ReturnCount")
-    fun isAccessibilityServiceEnabled(
-        context: Context,
-        service: Class<out AccessibilityService?>
-    ): Boolean {
-        val am = context.getSystemService<AccessibilityManager>() ?: return false
-        val enabledServices =
-            am.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
-        for (enabledService in enabledServices) {
-            val enabledServiceInfo: ServiceInfo = enabledService.resolveInfo.serviceInfo
-            Logger.i(
-                LOG_TAG_VPN,
-                "Accessibility enabled check for: ${enabledServiceInfo.packageName}"
-            )
-            if (
-                enabledServiceInfo.packageName == context.packageName &&
-                    enabledServiceInfo.name == service.name
-            ) {
-                return true
-            }
-        }
-        Logger.w(
-            LOG_TAG_VPN,
-            "Accessibility failure, ${context.packageName},  ${service.name}, return size: ${enabledServices.count()}"
-        )
-        return false
-    }
-
-    @Suppress("ReturnCount")
-    fun isAccessibilityServiceEnabledViaSettingsSecure(
-        context: Context,
-        accessibilityService: Class<out AccessibilityService?>
-    ): Boolean {
-        try {
-            val expectedComponentName = ComponentName(context, accessibilityService)
-            val enabledServicesSetting: String =
-                Settings.Secure.getString(
-                    context.contentResolver,
-                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-                ) ?: return false
-            val colonSplitter = SimpleStringSplitter(':')
-            colonSplitter.setString(enabledServicesSetting)
-            while (colonSplitter.hasNext()) {
-                val componentNameString = colonSplitter.next()
-                val enabledService = ComponentName.unflattenFromString(componentNameString)
-                if (expectedComponentName == enabledService) {
-                    Logger.i(
-                        LOG_TAG_VPN,
-                        "SettingsSecure accessibility enabled for: ${expectedComponentName.packageName}"
-                    )
-                    return true
-                }
-            }
-        } catch (e: Settings.SettingNotFoundException) {
-            Logger.w(
-                LOG_TAG_VPN,
-                "isAccessibilityServiceEnabled err on isAccessibilityServiceEnabledViaSettingsSecure() ${e.message}",
-                e
-            )
-        }
-        Logger.w(LOG_TAG_VPN, "accessibility service not enabled via Settings Secure")
-        return isAccessibilityServiceEnabled(context, accessibilityService)
-    }
-
     // Return a two-letter ISO country code, or null if that fails.
     fun getCountryCode(address: InetAddress?, context: Context): String? {
         initCountryMapIfNeeded(context)
@@ -234,6 +157,13 @@ object Utilities {
         } else {
             countryMap?.getCountryCode(address)
         })
+    }
+
+    /** Flag of the country an address is registered in, from the list inside the app; empty if unknown. */
+    fun getFlagForIp(ip: String, context: Context): String {
+        val address = runCatching { HostName(ip).asAddress()?.toInetAddress() }.getOrNull() ?: return ""
+        val country = getCountryCode(address, context)
+        return if (country.isNullOrBlank() || country.startsWith("--")) "" else getFlag(country)
     }
 
     private fun initCountryMapIfNeeded(context: Context) {
@@ -754,33 +684,9 @@ object Utilities {
         return BuildConfig.FLAVOR_releaseType == FLAVOR_TV
     }
 
-    fun isWebsiteFlavour(): Boolean {
-        return BuildConfig.FLAVOR_releaseChannel == FLAVOR_WEBSITE
-    }
 
-    fun isPlayStoreFlavour(): Boolean {
-        return BuildConfig.FLAVOR_releaseChannel == FLAVOR_PLAY
-    }
 
-    fun isWebsiteDegoogledFlavour(): Boolean {
-        return isFdroidFlavour() && BuildConfig.IS_WEBSITE_DEGOOGLD_BUILD
-    }
 
-    /**
-     * Whether Google Play billing can be used on this device for this build.
-     *
-     * Returns `true` only when:
-     *  - the running flavor ships the Play Billing implementation (play or website), and
-     *  - the Play Store (Google Play Services) package is installed and enabled.
-     *
-     * The fdroid flavor has no billing client and always returns `false`. On devices without
-     * Google Play Services (e.g. degoogled phones running the play/website build), the sponsor
-     * UI uses this to fall back to the Stripe web option only.
-     */
-    fun isGooglePlayServicesAvailable(context: Context): Boolean {
-        if (!isPlayStoreFlavour() && !isWebsiteFlavour()) return false
-        return getApplicationInfo(context, PKG_NAME_PLAY_STORE)?.enabled == true
-    }
 
 
     /** Returns true when the app is built with the "alpha" build type. */
@@ -788,29 +694,6 @@ object Utilities {
         return BuildConfig.BUILD_TYPE == BUILD_TYPE_ALPHA
     }
 
-    /**
-     * Takes the user to this app's Play Store listing; last-resort path when the
-     * in-app update API fails. Falls back to the web listing, then a toast.
-     */
-    fun openPlayStorePage(activity: android.app.Activity) {
-        if (activity.isFinishing || activity.isDestroyed) return
-        val listing = "market://details?id=${activity.packageName}"
-        try {
-            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(listing)))
-        } catch (e: ActivityNotFoundException) {
-            Logger.w(LOG_TAG_APP_UPDATE, "no handler for $listing, trying web listing")
-            try {
-                activity.startActivity(
-                    Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("https://play.google.com/store/apps/details?id=${activity.packageName}")
-                    )
-                )
-            } catch (e: ActivityNotFoundException) {
-                showToastUiCentered(activity, activity.getString(R.string.no_browser_error), Toast.LENGTH_SHORT)
-            }
-        }
-    }
 
     /**
      * Whether this install is affected by the MIUI floating-toolbar crash: on Xiaomi
@@ -869,79 +752,15 @@ object Utilities {
         return false
     }
 
-    fun localBlocklistFileDownloadPath(ctx: Context, which: String, timestamp: Long): String {
-        return blocklistDownloadBasePath(ctx, LOCAL_BLOCKLIST_DOWNLOAD_FOLDER_NAME, timestamp) +
-            File.separator +
-            which
-    }
 
-    fun oldLocalBlocklistDownloadDir(ctx: Context, timestamp: Long): String {
-        return ctx.filesDir.canonicalPath + File.separator + timestamp + File.separator
-    }
 
-    fun hasLocalBlocklists(ctx: Context, timestamp: Long): Boolean {
-        val a =
-            Constants.ONDEVICE_BLOCKLISTS_ADM.all {
-                localBlocklistFile(ctx, it.filename, timestamp)?.exists() == true
-            }
-        return a
-    }
 
-    fun tempDownloadBasePath(ctx: Context, which: String, timestamp: Long): String {
-        // instead of creating folder for actual timestamp, create for its negative value
-        return blocklistCanonicalPath(ctx, which) + File.separator + (-1 * timestamp)
-    }
 
-    fun blocklistDownloadBasePath(ctx: Context, which: String, timestamp: Long): String {
-        return blocklistCanonicalPath(ctx, which) + File.separator + timestamp
-    }
 
-    fun blocklistCanonicalPath(ctx: Context, which: String): String {
-        return ctx.filesDir.canonicalPath + File.separator + which
-    }
 
-    private fun localBlocklistFile(ctx: Context, which: String, timestamp: Long): File? {
-        return try {
-            val localBlocklist = localBlocklistFileDownloadPath(ctx, which, timestamp)
 
-            return File(localBlocklist)
-        } catch (e: IOException) {
-            Logger.e(LOG_TAG_VPN, "err fetching local blocklist: " + e.message, e)
-            null
-        }
-    }
 
-    @Suppress("ReturnCount")
-    fun hasRemoteBlocklists(ctx: Context, timestamp: Long): Boolean {
-        val remoteDir =
-            blocklistDir(ctx, REMOTE_BLOCKLIST_DOWNLOAD_FOLDER_NAME, timestamp) ?: return false
-        val remoteFile =
-            blocklistFile(remoteDir.absolutePath, Constants.ONDEVICE_BLOCKLIST_FILE_TAG)
-                ?: return false
-        return remoteFile.exists()
-    }
 
-    fun blocklistDir(ctx: Context?, which: String, timestamp: Long): File? {
-        if (ctx == null) {
-            Logger.v(LOG_TAG_UI, "Context is null, returning null")
-            return null
-        }
-        return try {
-            File(blocklistDownloadBasePath(ctx, which, timestamp))
-        } catch (e: IOException) {
-            Logger.e(LOG_TAG_VPN, "Could not fetch remote blocklist: " + e.message, e)
-            null
-        }
-    }
-
-    fun blocklistFile(dirPath: String, fileName: String): File? {
-        return try {
-            return File(dirPath + fileName)
-        } catch (e: IOException) {
-            Logger.e(LOG_TAG_VPN, "Could not fetch remote blocklist: " + e.message, e)
-            null
-        }
-    }
 
     fun isNonApp(p: String): Boolean {
         return p.startsWith(NO_PACKAGE_PREFIX)

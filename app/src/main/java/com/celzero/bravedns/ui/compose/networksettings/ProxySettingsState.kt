@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.networksettings
 
@@ -13,17 +14,6 @@ class ProxySettingsState(context: Context) {
     val node0 = WgControlState(context, checkable = false)
     val node1 = WgControlState(context, checkable = false)
     val settingsActivityVpnLockdownDesc = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.settings_lock_down_proxy_desc); visibility = View.VISIBLE }
-    val rpnHeader = WgControlState(context, checkable = false)
-    val rpnTitle = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.rpn_title); textColor = UIUtils.fetchColor(context, androidx.appcompat.R.attr.colorPrimary) }
-    val rpnRefresh = WgControlState(context, checkable = false) .apply { imageResource = R.drawable.ic_refresh_white }
-    val node6 = WgControlState(context, checkable = false)
-    val node7 = WgControlState(context, checkable = false)
-    val settingsActivityRpnContainer = WgControlState(context, checkable = false)
-    val settingsActivityRpnIcon = WgControlState(context, checkable = false) .apply { alpha = 0.5f; imageResource = R.drawable.ic_rethink_plus_sparkle }
-    val node10 = WgControlState(context, checkable = false)
-    val node11 = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.proxy_rpn_heading) }
-    val settingsActivityRpnDesc = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.proxy_rpn_desc_inactive) }
-    val settingsActivityRpnImg = WgControlState(context, checkable = false) .apply { imageResource = R.drawable.ic_right_arrow_white }
     val wgHeader = WgControlState(context, checkable = false)
     val settingsWireguardTitle = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.lbl_wireguard); textColor = UIUtils.fetchColor(context, androidx.appcompat.R.attr.colorPrimary) }
     val wgRefresh = WgControlState(context, checkable = false) .apply { visibility = View.GONE; imageResource = R.drawable.ic_refresh_white }
@@ -70,22 +60,6 @@ class ProxySettingsState(context: Context) {
     val layout = NetworkNode(NetworkKind.SCROLL, control = node0, fillWidth = true, children = listOf(
         NetworkNode(NetworkKind.COLUMN, control = node1, margin = NetworkInsets(0f, 10f, 0f, 0f), fillWidth = true, children = listOf(
             NetworkNode(NetworkKind.TEXT, control = settingsActivityVpnLockdownDesc, key = "network.settings_activity_vpn_lockdown_desc", appearance = androidx.appcompat.R.style.TextAppearance_AppCompat_Subhead, textSizeRes = R.dimen.default_font_text_view, leadingIcon = R.drawable.dis_allowed, iconGap = 10f, margin = NetworkInsets(4f, 0f, 4f, 0f), padding = NetworkInsets(10f, 10f, 10f, 10f), fillWidth = true),
-            NetworkNode(NetworkKind.ROW, control = rpnHeader, key = "network.rpn_header", margin = NetworkInsets(55f, 0f, 0f, 0f), fillWidth = true, children = listOf(
-                NetworkNode(NetworkKind.TEXT, control = rpnTitle, key = "network.rpn_title", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(0f, 10f, 0f, 5f), padding = NetworkInsets(5f, 5f, 5f, 5f), flexible = true),
-                NetworkNode(NetworkKind.ICON, control = rpnRefresh, key = "network.rpn_refresh", margin = NetworkInsets(0f, 0f, 20f, 0f), padding = NetworkInsets(5f, 5f, 5f, 5f), trailing = true)
-            )),
-            NetworkNode(NetworkKind.CARD, control = node6, margin = NetworkInsets(4f, 4f, 4f, 4f), fillWidth = true, cornerRadius = 8f, children = listOf(
-                NetworkNode(NetworkKind.COLUMN, control = node7, fillWidth = true, children = listOf(
-                    NetworkNode(NetworkKind.ROW, control = settingsActivityRpnContainer, key = "network.settings_activity_rpn_container", padding = NetworkInsets(0f, 15f, 0f, 15f), fillWidth = true, children = listOf(
-                        NetworkNode(NetworkKind.ICON, control = settingsActivityRpnIcon, key = "network.settings_activity_rpn_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),
-                        NetworkNode(NetworkKind.COLUMN, control = node10, flexible = true, children = listOf(
-                            NetworkNode(NetworkKind.TEXT, control = node11, appearance = androidx.appcompat.R.style.TextAppearance_AppCompat_Subhead, textSizeRes = R.dimen.large_font_text_view),
-                            NetworkNode(NetworkKind.TEXT, control = settingsActivityRpnDesc, key = "network.settings_activity_rpn_desc", textSizeRes = R.dimen.default_font_text_view, padding = NetworkInsets(0f, 5f, 0f, 5f))
-                        )),
-                        NetworkNode(NetworkKind.ICON, control = settingsActivityRpnImg, key = "network.settings_activity_rpn_img", margin = NetworkInsets(0f, 0f, 10f, 0f), padding = NetworkInsets(10f, 10f, 10f, 10f), trailing = true)
-                    ))
-                ))
-            )),
             NetworkNode(NetworkKind.ROW, control = wgHeader, key = "network.wg_header", fillWidth = true, children = listOf(
                 NetworkNode(NetworkKind.TEXT, control = settingsWireguardTitle, key = "network.settings_wireguard_title", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(55f, 10f, 0f, 5f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
                 NetworkNode(NetworkKind.ICON, control = wgRefresh, key = "network.wg_refresh", margin = NetworkInsets(0f, 0f, 20f, 0f), padding = NetworkInsets(5f, 5f, 5f, 5f), trailing = true)

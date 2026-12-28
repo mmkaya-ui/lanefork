@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -42,7 +43,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
-import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.icu.text.CompactDecimalFormat
 import android.net.ConnectivityManager
@@ -82,9 +82,8 @@ import com.celzero.bravedns.database.EventSource
 import com.celzero.bravedns.database.EventType
 import com.celzero.bravedns.database.Severity
 import com.celzero.bravedns.net.doh.Transaction
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
-import com.celzero.bravedns.rpnproxy.RpnProxyManager.AUTO_SERVER_ID
 import com.celzero.bravedns.scheduler.WorkScheduler
+import com.celzero.bravedns.service.Blocklists
 import com.celzero.bravedns.service.DomainRulesManager
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.FirewallManager
@@ -100,13 +99,9 @@ import com.celzero.bravedns.service.WireguardManager.WG_UPTIME_THRESHOLD
 import com.celzero.bravedns.ui.activity.AlertsActivity
 import com.celzero.bravedns.ui.activity.AppInfoActivity
 import com.celzero.bravedns.ui.activity.AppListActivity
-import com.celzero.bravedns.ui.activity.ConfigureRethinkBasicActivity
-import com.celzero.bravedns.ui.activity.ConfigureRethinkBasicActivity.Companion.RETHINK_BLOCKLIST_NAME
-import com.celzero.bravedns.ui.activity.ConfigureRethinkBasicActivity.Companion.RETHINK_BLOCKLIST_URL
 import com.celzero.bravedns.ui.activity.CustomRulesActivity
 import com.celzero.bravedns.ui.activity.DnsDetailActivity
 import com.celzero.bravedns.ui.activity.FirewallActivity
-import com.celzero.bravedns.ui.activity.FragmentHostActivity
 import com.celzero.bravedns.ui.activity.NetworkLogsActivity
 import com.celzero.bravedns.ui.activity.PauseActivity
 import com.celzero.bravedns.ui.activity.ProxySettingsActivity
@@ -159,7 +154,6 @@ import java.util.Locale
 import java.util.Locale.getDefault
 import java.util.concurrent.TimeUnit
 import kotlin.math.log10
-import kotlin.math.min
 import kotlin.time.Duration.Companion.milliseconds
 
 class HomeScreenFragment : Fragment() {
@@ -316,14 +310,14 @@ class HomeScreenFragment : Fragment() {
         private const val INACTIVE_TEXT_SCALE = 0.6f
         private const val INACTIVE_ELEMENT_ALPHA = 0.45f
 
-        // Monochrome proxy-health scheme (non-RPN proxies): one neutral hue
+        // Monochrome proxy-health scheme (plain proxies): one neutral hue
         // with stepped alpha per state — active stays fully opaque, idle and
         // failing fade out so visual weight tracks importance.
         private const val MONO_IDLE_ALPHA = 153    // 0.6
         private const val MONO_FAILING_ALPHA = 89  // 0.35
 
         // The "Stopped" slot always renders as a dimmed neutral (it is not a
-        // health signal — it only flags that the RPN itself is not routing)
+        // health signal — it only counts VPNs that are off)
         private const val STOPPED_ALPHA = 89       // 0.35
 
         // Blocklist-count suffix on the DNS card: rendered smaller and lighter
@@ -379,7 +373,6 @@ class HomeScreenFragment : Fragment() {
         RULES,
         PROXY,
         ALERTS,
-        RETHINK,
         PROXY_WIREGUARD
     }
 
@@ -430,7 +423,6 @@ class HomeScreenFragment : Fragment() {
         // BraveVPNService is created, not on every home-screen resume
         syncDnsStatus()
         observeVpnState()
-        //observeSponsorState()
         scheduleTourIfNeeded()
     }
 
@@ -575,13 +567,7 @@ class HomeScreenFragment : Fragment() {
 
         b.fhsCardProxyLl.setOnClickListener {
             Logger.v(LOG_TAG_UI, "$TAG: click event on proxy card")
-            // RPN-owned cards (active or stopped-but-purchased) land on RPN
-            // server selection; only when RPN AND WireGuard are both active
-            // does the tap open the combined proxy settings screen.
-            val isRpnOwned = RpnProxyManager.isRpnActive() || RpnProxyManager.hasValidSubscription()
             when {
-                isRpnOwned && appConfig.isWireGuardEnabled() -> startActivity(ScreenType.PROXY)
-                isRpnOwned -> openRpnServerSelection()
                 // with socks5 also on, land on the combined screen that shows both
                 appConfig.isWireGuardEnabled() && !appConfig.isCustomSocks5Enabled() ->
                     startActivity(ScreenType.PROXY_WIREGUARD)
@@ -590,7 +576,7 @@ class HomeScreenFragment : Fragment() {
             logEvent(
                 EventType.UI_NAVIGATION,
                 "HomeScreen: Proxy card clicked",
-                "Navigating to rpn: ${RpnProxyManager.isRpnActive()}, wg: ${appConfig.isWireGuardEnabled()}  from HomeScreenFragment"
+                "wg: ${appConfig.isWireGuardEnabled()}"
             )
         }
 
@@ -610,31 +596,6 @@ class HomeScreenFragment : Fragment() {
         } else {
             // no-op
         }
-    }
-
-    private fun openRpnDashboardScreen() {
-        val args = Bundle().apply { putString("ARG_KEY", "Launch_Rethink_Support_Dashboard") }
-        startActivity(
-            FragmentHostActivity.createIntent(
-                context = requireContext(),
-                fragmentClass = RethinkPlusDashboardFragment::class.java,
-                args = args
-            )
-        )
-    }
-
-    /**
-     * Opens the RPN server-selection screen directly, bypassing
-     * [ProxySettingsActivity]. Used when the proxy card is tapped while RPN
-     * is active.
-     */
-    private fun openRpnServerSelection() {
-        startActivity(
-            FragmentHostActivity.createIntent(
-                context = requireContext(),
-                fragmentClass = ServerSelectionFragment::class.java
-            )
-        )
     }
 
     private fun logEvent(type: EventType, msg: String, details: String) {
@@ -820,14 +781,7 @@ class HomeScreenFragment : Fragment() {
         Logger.vv(LOG_TAG_UI, "$TAG enableProxyCardIfNeeded")
         if (isVpnActivated && !appConfig.getBraveMode().isDnsMode()) {
             Logger.vv(LOG_TAG_UI, "$TAG enableProxyCardIfNeeded: isVpnActivated")
-            // A purchased (but currently stopped) RPN keeps the card alive so
-            // the health row can render the "Stopped" state instead of
-            // collapsing the card to "proxy inactive".
-            val isAnyProxyEnabled =
-                appConfig.isProxyEnabled() ||
-                    RpnProxyManager.isRpnActive() ||
-                    RpnProxyManager.hasValidSubscription() ||
-                    RpnProxyManager.hasExpiredSubscription()
+            val isAnyProxyEnabled = appConfig.isProxyEnabled()
             Logger.vv(LOG_TAG_UI, "$TAG enableProxyCardIfNeeded: isAnyProxyEnabled=$isAnyProxyEnabled")
             if (isAnyProxyEnabled) {
                 showProxyActiveIndicator()
@@ -937,20 +891,13 @@ class HomeScreenFragment : Fragment() {
 
     /**
      * Starts the health-row poll for the given persisted proxy status.
-     * A status of `-1` means no proxy provider is configured; that still
-     * shows a poll when RPN is purchased (but stopped) so the card can
-     * render the RPN "Stopped" state, and only collapses to the compact
-     * "proxy inactive" indicator when there is no RPN purchase.
+     * A status of `-1` means no proxy is configured: the card then collapses to "proxy inactive".
      */
     private fun startProxyPollingForStatus(resId: Int) {
         if (resId != -1) {
             startProxyStatePolling(resId)
         } else if (view != null && isAdded) {
-            if (RpnProxyManager.hasValidSubscription()) {
-                startProxyStatePolling(R.string.rpn_title)
-            } else {
-                showProxyInactive()
-            }
+            showProxyInactive()
         }
     }
 
@@ -1085,23 +1032,20 @@ class HomeScreenFragment : Fragment() {
         val isSocks5 = appConfig.isCustomSocks5Enabled()
         val isHttp = appConfig.isCustomHttpProxyEnabled()
         val isOrbot = appConfig.isOrbotProxyEnabled()
-        if (isWg || RpnProxyManager.isRpnActive() || isSocks5 || isHttp || isOrbot) {
+        if (isWg || isSocks5 || isHttp || isOrbot) {
             withContext(Dispatchers.IO) {
                 if (view == null || !isAdded) return@withContext
 
                 val proxies = if (isWg) WireguardManager.getActiveConfigs() else emptyList()
-                val rpnProxies = if (RpnProxyManager.isRpnActive()) RpnProxyManager.getEnabledConfigs() else emptyList()
                 var active = 0
                 var failing = 0
                 var idle = 0
                 val now = System.currentTimeMillis()
-                Logger.v(LOG_TAG_UI, "$TAG active proxies; wg: ${proxies.size}, rpn: ${rpnProxies.size}, s5: $isSocks5, http: $isHttp, orbot: $isOrbot")
+                Logger.v(LOG_TAG_UI, "$TAG active proxies; wg: ${proxies.size}, s5: $isSocks5, http: $isHttp, orbot: $isOrbot")
 
-                // If no proxies are configured yet while WireGuard/RPN is initializing, show checking
-                if (proxies.isEmpty() && rpnProxies.isEmpty() && !isSocks5 && !isHttp && !isOrbot) {
-                    val stoppedCount =
-                        (if (isRpnStoppedEarly()) RpnProxyManager.getEnabledConfigs().size else 0) +
-                            getStoppedWgCount()
+                // If no proxies are configured yet while WireGuard is starting, show checking
+                if (proxies.isEmpty() && !isSocks5 && !isHttp && !isOrbot) {
+                    val stoppedCount = getStoppedWgCount()
                     uiCtx {
                         showProxyCardHeader()
                         b.fhsCardOtherProxyCount.setTextAnimated(getString(R.string.lbl_checking))
@@ -1118,14 +1062,6 @@ class HomeScreenFragment : Fragment() {
                     failing = triple.second
                     idle = triple.third
                     Logger.v(LOG_TAG_UI, "$TAG wg proxy status: act: $active, fail: $failing, idle: $idle")
-                }
-                rpnProxies.forEach {
-                    val proxyId = if (it.key.equals(AUTO_SERVER_ID, true)) Backend.RpnWin else Backend.RpnWin + it.key
-                    val triple = getProxyStatus(proxyId, now, active, failing, idle)
-                    active = triple.first
-                    failing = triple.second
-                    idle = triple.third
-                    Logger.v(LOG_TAG_UI, "$TAG rpn proxy status: act: $active, fail: $failing, idle: $idle")
                 }
                 if (isSocks5) {
                     val triple = getProxyStatus(ProxyManager.ID_S5_BASE, now, active, failing, idle)
@@ -1157,34 +1093,28 @@ class HomeScreenFragment : Fragment() {
 
                 // headline lists every kind of proxy that is on, e.g. "WireGuard / SOCKS5 / HTTP"
                 val headlines = buildList {
-                    if (rpnProxies.isNotEmpty()) add(getString(R.string.rpn_title))
                     if (proxies.isNotEmpty()) add(getString(R.string.lbl_wireguard))
                     if (isSocks5) add(getString(R.string.lbl_socks5))
                     if (isHttp) add(getString(R.string.lbl_http))
                     if (isOrbot) add(getString(R.string.orbot))
                 }
 
-                val isRpnStopped =
-                    (RpnProxyManager.hasValidSubscription() || RpnProxyManager.hasExpiredSubscription()) &&
-                        !RpnProxyManager.isRpnActive()
-                val rpnStoppedCount = if (isRpnStopped) RpnProxyManager.getEnabledConfigs().size else 0
-                val stoppedCount = getStoppedWgCount() + rpnStoppedCount
+                val stoppedCount = getStoppedWgCount()
 
                 uiCtx {
                     showProxyCardHeader()
-                    // Colored scheme is reserved for RPN (also when RPN and
-                    // other proxies are active together); non-RPN proxies render monochrome.
+                    // the VPNs get the colored scheme; plain proxies stay monochrome
                     updateProxyHealthCounts(
                         active,
                         idle,
                         failing,
-                        colored = rpnProxies.isNotEmpty(),
+                        colored = proxies.isNotEmpty(),
                         stopped = stoppedCount,
                         showStopped = isStoppedSlotVisible()
                     )
                     Logger.v(LOG_TAG_UI, "$TAG overall proxy status; wg: ${proxies.size}, active: $active, failing: $failing, idle: $idle")
 
-                    if (active == 0 && idle == 0 && failing == 0 && (proxies.isNotEmpty() || rpnProxies.isNotEmpty())) {
+                    if (active == 0 && idle == 0 && failing == 0 && proxies.isNotEmpty()) {
                         Logger.w(LOG_TAG_UI, "$TAG proxy status empty but proxies exist, health row shows no state")
                     }
 
@@ -1206,55 +1136,14 @@ class HomeScreenFragment : Fragment() {
             // For non-WireGuard proxies, show active if any proxy is enabled
             if (view == null || !isAdded) return
 
-            if (appConfig.isProxyEnabled() || RpnProxyManager.isRpnActive()) {
+            if (appConfig.isProxyEnabled()) {
                 showProxyActiveIndicator()
-            } else if (RpnProxyManager.hasValidSubscription() || RpnProxyManager.hasExpiredSubscription()) {
-                // RPN purchased (or expired non-revoked) and not routing: render the RPN
-                // "Stopped"/"Expired" state instead of collapsing the card to "proxy inactive"
-                showRpnStopped()
-                return
             } else {
                 showProxyInactive()
                 return
             }
             showProxyCardHeader()
-            val headline =
-                if (RpnProxyManager.isRpnActive() && !appConfig.isProxyEnabled()) {
-                    getString(R.string.rpn_title)
-                } else {
-                    getString(resId)
-                }
-            b.fhsCardOtherProxyCount.setTextAnimated(headline)
-        }
-    }
-
-    /**
-     * Renders the RPN "Stopped" state on the proxy card: the headline reads
-     * "RPN" and every selected RPN server is counted in the "Stopped" slot
-     * while the live/idle/failing counts stay zero. Only reachable when a
-     * valid RPN subscription exists but RPN is not routing.
-     * Must be called off the Main thread (it fetches the selected servers).
-     */
-    private suspend fun showRpnStopped() {
-        val stopped = withContext(Dispatchers.IO) {
-            if (view == null || !isAdded) return@withContext 0
-            RpnProxyManager.getEnabledConfigs().size
-        }
-        uiCtx {
-            if (view == null || !isAdded) return@uiCtx
-
-            showProxyCardHeader()
-            b.fhsCardOtherProxyCount.alpha = 1f
-            b.fhsCardOtherProxyCount.isSelected = true
-            b.fhsCardOtherProxyCount.setTextAnimated(getString(R.string.rpn_title))
-            updateProxyHealthCounts(
-                active = 0,
-                idle = 0,
-                failing = 0,
-                colored = true,
-                stopped = stopped,
-                showStopped = true
-            )
+            b.fhsCardOtherProxyCount.setTextAnimated(getString(resId))
         }
     }
 
@@ -1265,9 +1154,8 @@ class HomeScreenFragment : Fragment() {
         Logger.vv(LOG_TAG_UI, "$TAG init stats check for $proxyId")
 
         // socks5, http, and orbot have neither per-proxy dns nor a wireguard handshake, so they
-        // are judged by their status enum the same way rpn is
-        val isRpn =
-            proxyId.startsWith(Backend.RpnWin) ||
+        // are judged by their status enum alone
+        val isPlainProxy =
                 proxyId == ProxyManager.ID_S5_BASE ||
                 proxyId == ProxyManager.ID_HTTP_BASE ||
                 proxyId == ProxyManager.ID_ORBOT_BASE ||
@@ -1278,7 +1166,7 @@ class HomeScreenFragment : Fragment() {
 
         val status = UIUtils.ProxyStatus.entries.find { s -> s.id == statusPair.first }
 
-        val dnsStats = if (!isRpn && isSplitDns()) {
+        val dnsStats = if (!isPlainProxy && isSplitDns()) {
             VpnController.getDnsStatus(proxyId)
         } else {
             null
@@ -1290,16 +1178,16 @@ class HomeScreenFragment : Fragment() {
             return Triple(active, failing, idle)
         }
 
-        // DNS error check (WireGuard only – dnsStats is null for RPN)
+        // DNS error check (WireGuard only – plain proxies have none)
         if (dnsStats != null && isDnsError(dnsStats)) {
             failing++
             return Triple(active, failing, idle)
         }
 
         // Null stats: for WireGuard this is a genuine failure signal.
-        // For RPN, the proxy entry might not yet be registered; treat as idle/waiting.
+        // A plain proxy might not yet be registered; treat as idle/waiting.
         if (stats == null) {
-            if (isRpn) idle++ else failing++
+            if (isPlainProxy) idle++ else failing++
             return Triple(active, failing, idle)
         }
 
@@ -1307,8 +1195,8 @@ class HomeScreenFragment : Fragment() {
         val since = stats.since
 
         // since/lastOK uptime heuristic: only applied to WireGuard.
-        // For RPN the status enum owns the failure decision.
-        if (!isRpn && now - since > WG_UPTIME_THRESHOLD && lastOk == 0L) {
+        // For plain proxies the status enum owns the failure decision.
+        if (!isPlainProxy && now - since > WG_UPTIME_THRESHOLD && lastOk == 0L) {
             failing++
             return Triple(active, failing, idle)
         }
@@ -1316,7 +1204,7 @@ class HomeScreenFragment : Fragment() {
         if (status != null) {
             when (status) {
                 UIUtils.ProxyStatus.TOK -> {
-                    if (isRpn || lastOk > 0L || now - since < WG_UPTIME_THRESHOLD) {
+                    if (isPlainProxy || lastOk > 0L || now - since < WG_UPTIME_THRESHOLD) {
                         active++
                     } else {
                         failing++
@@ -1327,9 +1215,9 @@ class HomeScreenFragment : Fragment() {
                     active++
                 }
                 UIUtils.ProxyStatus.TZZ -> {
-                    // Idle state.  For RPN, idle is a normal operational state; count it.
+                    // Idle state.  For plain proxies, idle is normal; count it.
                     // For WireGuard, only count as idle if it ever had a successful handshake.
-                    if (isRpn || lastOk > 0L || now - since < WG_UPTIME_THRESHOLD) {
+                    if (isPlainProxy || lastOk > 0L || now - since < WG_UPTIME_THRESHOLD) {
                         idle++
                     } else {
                         failing++
@@ -1428,30 +1316,22 @@ class HomeScreenFragment : Fragment() {
         showProxyCardHeader()
         b.fhsProxyHealthContainer.isVisible = true
         b.fhsCardOtherProxyCount.alpha = 1f
-        // Provisional scheme until the proxy poll computes the exact one:
-        // colored only when RPN is active, monochrome otherwise. The stopped
-        // slot (RPN-only) shows with a provisional 0; the poll corrects both.
-        val isRpnActive = RpnProxyManager.isRpnActive()
-        applyProxyHealthColorScheme(isRpnActive)
+        // provisional until the first poll
+        applyProxyHealthColorScheme(appConfig.isWireGuardEnabled())
         updateStoppedSlot(isStoppedSlotVisible())
         b.fhsProxyStoppedCount.text = "0"
     }
 
     /**
-     * Applies the proxy-health row color scheme. RPN users get the semantic
-     * accent colors (good/warning/bad); everyone else (WireGuard-only, plain
-     * SOCKS5/HTTP proxies) gets a monochrome scheme where a single neutral
-     * hue fades with importance: active is fully opaque, idle is dimmer, and
-     * failing is the dimmest. When RPN and WireGuard are both active, the
-     * colored scheme wins.
+     * Applies the proxy-health row color scheme: accent colors (good/warning/bad) for the VPNs,
+     * one neutral hue that fades with importance for plain SOCKS5/HTTP proxies.
      * Must be called on Main.
      */
     private fun applyProxyHealthColorScheme(colored: Boolean) {
         if (view == null || !isAdded) return
 
         val ctx = requireContext()
-        // The stopped slot tracks the RPN alone and carries no health
-        // semantics, so it stays a dimmed neutral in both schemes.
+        // The stopped slot carries no health semantics, so it stays a dimmed neutral in both schemes.
         val stopped = ColorUtils.setAlphaComponent(
             UIUtils.fetchColor(ctx, R.attr.primaryLightColorText),
             STOPPED_ALPHA
@@ -1495,9 +1375,8 @@ class HomeScreenFragment : Fragment() {
     /**
      * Renders the per-state proxy counts (Live / Idle / Failing) in the health
      * row at the bottom of the proxy card. [colored] selects the accent-color
-     * scheme (RPN) versus the monochrome scheme (all other proxies).
-     * [stopped] is the count shown in the RPN-only "Stopped" slot (1 when the
-     * RPN is not routing), and [showStopped] controls that slot's visibility.
+     * scheme (VPNs) versus the monochrome scheme (all other proxies).
+     * [stopped] counts the VPNs that are set up but off; [showStopped] shows that slot.
      * Must be called on Main.
      */
     private fun updateProxyHealthCounts(
@@ -1535,16 +1414,7 @@ class HomeScreenFragment : Fragment() {
         return stopped.coerceAtLeast(0)
     }
 
-    private fun isStoppedSlotVisible(): Boolean {
-        return RpnProxyManager.isRpnActive() ||
-            RpnProxyManager.hasValidSubscription() ||
-            getStoppedWgCount() > 0
-    }
-
-    /** True when a valid RPN subscription exists but RPN is not routing. */
-    private fun isRpnStoppedEarly(): Boolean {
-        return !RpnProxyManager.isRpnActive() && RpnProxyManager.hasValidSubscription()
-    }
+    private fun isStoppedSlotVisible(): Boolean = getStoppedWgCount() > 0
 
     private fun toggleLogsView(mode: ActivityDisplayMode) {
         if (displayMode == mode) return
@@ -2558,20 +2428,14 @@ class HomeScreenFragment : Fragment() {
 
         val generation = ++dnsBlocklistGeneration
 
-        // for RethinkDNS Plus, append the number of blocklists in-use,
-        // rendered smaller and lighter than the resolver name, mirroring
-        // RethinkEndpointAdapter.updateDnsStatus()
-        if (appConfig.isRethinkDnsConnected()) {
-            io {
-                val count = appConfig.getRemoteRethinkEndpoint()?.blocklistCount ?: 0
-                if (count > 0) {
-                    uiCtx {
-                        if (generation != dnsBlocklistGeneration) return@uiCtx
-                        val countLabel =
-                            getString(R.string.blocklist_count_home_screen, count.toString())
-                        b.fhsCardDnsConnectedDns.text =
-                            withBlocklistCountSuffix(dnsName, countLabel)
-                    }
+        // append the number of blocklists in use, smaller and lighter than the resolver name
+        io {
+            val count = Blocklists.enabledCount()
+            if (count > 0) {
+                uiCtx {
+                    if (generation != dnsBlocklistGeneration || view == null || !isAdded) return@uiCtx
+                    val countLabel = getString(R.string.blocklist_count_home_screen, count.toString())
+                    b.fhsCardDnsConnectedDns.text = withBlocklistCountSuffix(dnsName, countLabel)
                 }
             }
         }
@@ -3223,19 +3087,8 @@ class HomeScreenFragment : Fragment() {
             return
         }
 
-        if (canStartRethinkActivity()) {
-            // no need to pass value in intent, as default load to Rethink remote
-            startActivity(ScreenType.RETHINK, screenToLoad)
-            return
-        }
-
         startActivity(ScreenType.DNS, screenToLoad)
         return
-    }
-
-    private fun canStartRethinkActivity(): Boolean {
-        val dns = appConfig.getDnsType()
-        return dns.isRethinkRemote() && !WireguardManager.oneWireGuardEnabled()
     }
 
     private fun showPrivateDnsDialog() {
@@ -3271,24 +3124,10 @@ class HomeScreenFragment : Fragment() {
                 ScreenType.RULES -> Intent(requireContext(), CustomRulesActivity::class.java)
                 ScreenType.PROXY -> Intent(requireContext(), ProxySettingsActivity::class.java)
                 ScreenType.ALERTS -> Intent(requireContext(), AlertsActivity::class.java)
-                ScreenType.RETHINK ->
-                    Intent(requireContext(), ConfigureRethinkBasicActivity::class.java)
-
                 ScreenType.PROXY_WIREGUARD -> Intent(requireContext(), WgMainActivity::class.java)
             }
-        if (type == ScreenType.RETHINK) {
-            io {
-                val endpoint = appConfig.getRemoteRethinkEndpoint()
-                val url = endpoint?.url
-                val name = endpoint?.name
-                intent.putExtra(RETHINK_BLOCKLIST_NAME, name)
-                intent.putExtra(RETHINK_BLOCKLIST_URL, url)
-                uiCtx { startActivity(intent) }
-            }
-        } else {
-            intent.putExtra(Constants.VIEW_PAGER_SCREEN_TO_LOAD, screenToLoad)
-            startActivity(intent)
-        }
+        intent.putExtra(Constants.VIEW_PAGER_SCREEN_TO_LOAD, screenToLoad)
+        startActivity(intent)
     }
 
     private fun prepareAndStartVpn() {
@@ -3393,7 +3232,6 @@ class HomeScreenFragment : Fragment() {
         val isProxyLockdown = persistentState.wgGlobalLockdown
         // TODO: check if rethink is part of any active proxies, if not then we need to show
         // the warning (in case of Proxy lockdown) regardless of proxyExcluded.
-        // val isAnyProxyActive = appConfig.isProxyEnabled() || RpnProxyManager.isRpnActive()
         if (isProxyExcluded && isProxyLockdown) {
             Logger.d(LOG_TAG_UI, "$tag rethink is exempted from proxy but in proxy lockdown mode")
             return true
@@ -3641,7 +3479,6 @@ class HomeScreenFragment : Fragment() {
                     (if (appConfig.isCustomSocks5Enabled()) 1 else 0)
             val privateDnsActive = isPrivateDnsActive(ctx)
             statusId = when {
-                RpnProxyManager.isRpnActive() -> R.string.status_protected_with_rpn
                 appConfig.getBraveMode().isDnsMode() && privateDnsActive ->
                     R.string.status_protected_with_private_dns
                 appConfig.getBraveMode().isDnsMode() -> R.string.status_protected

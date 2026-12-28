@@ -1,15 +1,16 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.networksettings
 
 import com.celzero.bravedns.ui.compose.resources.obtainOrderedStyledAttributes
 
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLocale
 import com.celzero.bravedns.ui.compose.controls.*
 import com.celzero.bravedns.ui.compose.fields.OriginalSpinner
 import com.celzero.bravedns.ui.compose.fields.OriginalTextField
 import com.celzero.bravedns.ui.compose.fields.OriginalFieldStyle
 import com.celzero.bravedns.ui.compose.fields.originalFieldFamily
-import android.os.Bundle
 import android.os.Build
 import android.view.View
 import android.view.MotionEvent
@@ -23,7 +24,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
@@ -63,6 +63,9 @@ import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.celzero.bravedns.R
+import com.celzero.bravedns.ui.compose.help.HelpIcon
+import com.celzero.bravedns.ui.compose.help.HelpOnHold
+import com.celzero.bravedns.ui.compose.help.helpFor
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.settings.SettingsCard
 import com.celzero.bravedns.ui.compose.utilities.utilityTextStyle
@@ -185,6 +188,7 @@ fun NetworkContent(node: NetworkNode, modifier: Modifier = Modifier, refreshing:
                    extraChildren: Map<WgControlState, List<NetworkNode>> = emptyMap(), scrollContainer: Boolean = true) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    val configuration = LocalConfiguration.current
     val resolvedTextSize = node.textSize ?: node.textSizeRes?.let { with(density) { context.resources.getDimension(it).toSp().value } }
     val state = node.control
     if (state?.visibility == View.GONE) return
@@ -242,7 +246,13 @@ fun NetworkContent(node: NetworkNode, modifier: Modifier = Modifier, refreshing:
                     style = utilityTextStyle(node.appearance, resolvedTextSize, node.fontFamily, node.textWeight, node.letterSpacing))
             }
             val body = @Composable {
-                if (node.leadingIcon != null) Row(m, verticalAlignment = Alignment.CenterVertically) {
+                val title = state!!.text.toString()
+                val help = remember(title, configuration) { helpFor(context.resources, title) }
+                if (help != null && node.leadingIcon == null && state.maxLines > 0) Row(m, verticalAlignment = Alignment.CenterVertically) {
+                    // at the end of the row, where a tap meant for the row itself does not hit it
+                    text(Modifier.weight(1f))
+                    HelpIcon(title)
+                } else if (node.leadingIcon != null) Row(m, verticalAlignment = Alignment.CenterVertically) {
                     Image(painterResource(node.leadingIcon), null, Modifier.size(24.dp))
                     Spacer(Modifier.width(node.iconGap.dp))
                     text(Modifier.weight(1f))
@@ -264,7 +274,7 @@ fun NetworkContent(node: NetworkNode, modifier: Modifier = Modifier, refreshing:
                     infiniteRepeatable(tween(animation.durationMs, easing = Easing { animation.interpolator.getInterpolation(it) })), label = "refresh angle")
                 degrees
             } else 0f
-            if (clickable) IconButton({ state!!.performClick() }, m.rotate(angle), enabled = state!!.isEnabled && state.isClickable) { icon() }
+            if (clickable) HelpOnHold(node.description?.toString()) { IconButton({ state!!.performClick() }, m.rotate(angle), enabled = state!!.isEnabled && state.isClickable) { icon() } }
             else Box(m.rotate(angle)) { icon() }
         }
         NetworkKind.SWITCH, NetworkKind.CHECK -> WgCheck(state!!, node.description?.toString(), node.kind == NetworkKind.SWITCH, m, compoundSource = originalCompoundKeyForId(node.key!!.substringAfterLast('.')))

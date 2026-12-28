@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -15,12 +16,11 @@
  */
 package com.celzero.bravedns.adapter
 
-import com.celzero.bravedns.database.CountryConfig
 import com.celzero.bravedns.wireguard.Config
 
 /**
  * Sealed class representing different types of hop items
- * Used by GenericHopAdapter to support both WireGuard and RPN hopping
+ * Used by GenericHopAdapter
  */
 sealed class HopItem {
     abstract fun getId(): Int
@@ -35,14 +35,4 @@ sealed class HopItem {
         override fun getName(): String = config.getName()
         override fun isActive(): Boolean = active
     }
-
-    /**
-     * RPN proxy hop item (country-based)
-     */
-    data class RpnProxyHop(val countryConfig: CountryConfig, val active: Boolean) : HopItem() {
-        override fun getId(): Int = countryConfig.cc.hashCode()
-        override fun getName(): String = countryConfig.cc
-        override fun isActive(): Boolean = active
-    }
 }
-

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -16,6 +17,10 @@
 package com.celzero.bravedns.util
 
 import android.content.Context
+import java.util.TimeZone
+import java.util.Locale
+import java.util.Date
+import java.text.SimpleDateFormat
 import android.os.SystemClock
 import com.celzero.bravedns.net.go.GoVpnAdapter
 import com.celzero.bravedns.util.Logger.LOG_TAG_BUG_REPORT
@@ -45,7 +50,7 @@ object ProcessInfoCollector {
         val heavy = "===========================================================\n"
         val light = "-----------------------------------------------------------\n"
         val sb = StringBuilder()
-        val now = SupportDiagnostics.formatTs(System.currentTimeMillis())
+        val now = utcNow()
 
         sb.append(heavy)
         sb.append("  RETHINK PROCESS / MEMORY / THREAD SNAPSHOT\n")
@@ -226,4 +231,9 @@ object ProcessInfoCollector {
         val s = totalSec % 60
         return String.format(java.util.Locale.US, "%02d:%02d:%02d", h, m, s)
     }
+
+    private fun utcNow(): String =
+        SimpleDateFormat("yyyy-MM-dd HH:mm:ss 'UTC'", Locale.US)
+            .apply { timeZone = TimeZone.getTimeZone("UTC") }
+            .format(Date())
 }

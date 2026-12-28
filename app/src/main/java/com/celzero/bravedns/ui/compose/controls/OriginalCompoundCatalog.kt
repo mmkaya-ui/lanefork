@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.controls
 
@@ -138,7 +139,7 @@ internal val originalCompoundSpecs = mapOf(
     "dialog_wg_ssid:radioWildcard" to OriginalCompoundSpec(R.style.OriginalCompound_dialog_wg_ssid_radioWildcard, OriginalCompoundKind.MaterialRadioButton, 0.0f, 0f, false),
     "fragment_dns_configure:network_dns_rb" to OriginalCompoundSpec(R.style.OriginalCompound_fragment_dns_configure_network_dns_rb, OriginalCompoundKind.MaterialRadioButton, 0f, 0f, false),
     "fragment_dns_configure:custom_dns_rb" to OriginalCompoundSpec(R.style.OriginalCompound_fragment_dns_configure_custom_dns_rb, OriginalCompoundKind.MaterialRadioButton, 0f, 0f, false),
-    "fragment_dns_configure:rethink_plus_dns_rb" to OriginalCompoundSpec(R.style.OriginalCompound_fragment_dns_configure_rethink_plus_dns_rb, OriginalCompoundKind.MaterialRadioButton, 0f, 0f, false),
+    "fragment_dns_configure:quad9_dns_rb" to OriginalCompoundSpec(R.style.OriginalCompound_fragment_dns_configure_rethink_plus_dns_rb, OriginalCompoundKind.MaterialRadioButton, 0f, 0f, false),
     "fragment_dns_configure:smart_dns_rb" to OriginalCompoundSpec(R.style.OriginalCompound_fragment_dns_configure_smart_dns_rb, OriginalCompoundKind.MaterialRadioButton, 0f, 0f, false),
     "fragment_dns_configure:dc_downloader_switch" to OriginalCompoundSpec(R.style.OriginalCompound_fragment_dns_configure_dc_downloader_switch, OriginalCompoundKind.MaterialSwitch, 0f, 0f, false),
     "fragment_dns_configure:dc_check_update_switch" to OriginalCompoundSpec(R.style.OriginalCompound_fragment_dns_configure_dc_check_update_switch, OriginalCompoundKind.MaterialSwitch, 0f, 0f, false),

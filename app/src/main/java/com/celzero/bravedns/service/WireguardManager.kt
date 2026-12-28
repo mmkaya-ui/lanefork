@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -25,7 +26,6 @@ import com.celzero.bravedns.data.SsidItem
 import com.celzero.bravedns.database.WgConfigFiles
 import com.celzero.bravedns.database.WgConfigFilesImmutable
 import com.celzero.bravedns.database.WgConfigFilesRepository
-import com.celzero.bravedns.service.ProxyManager.ID_RPN_WIN
 import com.celzero.bravedns.service.ProxyManager.ID_WG_BASE
 import com.celzero.bravedns.util.Constants.Companion.WIREGUARD_FOLDER_NAME
 import com.celzero.bravedns.util.UIUtils.getRelativeTimeSpan
@@ -39,13 +39,12 @@ import com.celzero.firestack.backend.RouterStats
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.CopyOnWriteArraySet
 
 object WireguardManager : KoinComponent {
@@ -69,7 +68,6 @@ object WireguardManager : KoinComponent {
 
     // mutex for the migration so that concurrent load() calls
     // do not race while decrypting and overwriting the same files
-    private val migrationMutex = Mutex()
 
     // retrieve last added config id
     private var lastAddedConfigId = 0
@@ -95,26 +93,21 @@ object WireguardManager : KoinComponent {
     }
 
     suspend fun load(forceRefresh: Boolean): Int = withContext(Dispatchers.IO) {
-        // migration: old encrypted wg configs to plain text files.
-        // must run before any config read so that the rest of this always uses plaintext files
-        migrateEncryptedConfigsIfNeeded()
-
         if (!forceRefresh && configs.isNotEmpty()) {
             Logger.i(LOG_TAG_PROXY, "configs already loaded; returning...")
             return@withContext configs.size
         }
         // go through all files in the wireguard directory and load them
-        // parse the files as those are now plain text
         // increment the id by 1, as the first config id is 0
         lastAddedConfigId = db.getLastAddedConfigId()
         val m = db.getWgConfigs().map { it.toImmutable() }
         mappings = CopyOnWriteArraySet(m)
         for (it in mappings) {
             val path = it.configPath
-            // Convert any remaining encrypted files (e.g., after a downgrade/upgrade cycle)
-            // to plaintext before parsing. Missing or undecryptable files are marked inactive.
-            if (!ensurePlaintextConfigFile(path)) {
-                Logger.w(LOG_TAG_PROXY, "wg config missing or undecryptable: $path")
+            val bytes = try {
+                WireguardConfigFileManager.read(File(path))
+            } catch (e: IOException) {
+                Logger.e(LOG_TAG_PROXY, "wg config missing or undecryptable: $path", e)
                 if (it.isActive) {
                     val inactive = it.copy(isActive = false, oneWireGuard = false)
                     mappings.remove(it)
@@ -125,7 +118,6 @@ object WireguardManager : KoinComponent {
                 continue
             }
             val config = try {
-                val bytes = WireguardConfigFileManager.read(File(path))
                 Config.parse(ByteArrayInputStream(bytes))
             } catch (e: Exception) {
                 Logger.e(LOG_TAG_PROXY, "Config parse failure for wg config: $path", e)
@@ -133,7 +125,7 @@ object WireguardManager : KoinComponent {
             }
             if (config == null) {
                 Logger.e(LOG_TAG_PROXY, "err loading wg config: $path, invalid config")
-                // TODO: delete the warp config from the wireguard directory, now part of rpn proxy
+                // TODO: delete the warp config from the wireguard directory
                 // below code should be removed post v055o
                 if ((it.id == WARP_ID && it.name == WARP_NAME) || (it.id == SEC_WARP_ID && it.name == SEC_WARP_NAME)) {
                     deleteConfig(it.id)
@@ -150,6 +142,7 @@ object WireguardManager : KoinComponent {
                         .build()
                 Logger.d(LOG_TAG_PROXY, "read wg config: ${it.id}, ${it.name}")
                 configs.add(c)
+                WireguardConfigFileManager.sealIfPlain(File(path))
             }
         }
         // Recovery path above (and any other non-disableConfig deactivation) can leave the
@@ -162,109 +155,6 @@ object WireguardManager : KoinComponent {
             appConfig.addProxy(AppConfig.ProxyType.WIREGUARD, AppConfig.ProxyProvider.WIREGUARD)
         }
         configs.size
-    }
-
-    /**
-     * migration that converts encrypted wg config files created by older app versions into plain
-     * text files. files already containing a valid Interface section are skipped,
-     * completion is tracked by [PersistentState.wireguardPlainFileMigrationDone].
-     * TODO: better way to find whether the file is encrypted other than reading like this
-     * but adding this as it is one time thing
-     *
-     * if a file cannot be decrypted (keystore invalidated, corrupted keyset, etc.) the
-     * config is marked inactive in the database and removed from the tunnel so the app
-     * continues to work. The encrypted file is deleted to prevent repeated failures.
-     */
-    private suspend fun migrateEncryptedConfigsIfNeeded() {
-        if (persistentState.wireguardPlainFileMigrationDone) {
-            return
-        }
-
-        migrationMutex.withLock {
-            // Double-check after acquiring the lock; another caller may have finished migration.
-            if (persistentState.wireguardPlainFileMigrationDone) {
-                return@withLock
-            }
-
-            Logger.i(LOG_TAG_PROXY, "migrate: starting encrypted wg config migration")
-            val configs = db.getWgConfigs()
-            var migratedCount = 0
-            var failedCount = 0
-
-            configs.forEach { entry ->
-                val file = File(entry.configPath)
-                if (!file.exists()) {
-                    Logger.w(LOG_TAG_PROXY, "migrate: file missing for config ${entry.id}: ${entry.configPath}")
-                    return@forEach
-                }
-
-                if (WireguardConfigFileManager.isPlaintextConfig(file)) {
-                    Logger.v(LOG_TAG_PROXY, "migrate: config ${entry.id} is already plaintext")
-                    return@forEach
-                }
-
-                try {
-                    val bytes = EncryptedFileManager.readByteArray(applicationContext, file)
-                    file.writeBytes(bytes)
-                    migratedCount++
-                    Logger.i(LOG_TAG_PROXY, "migrate: converted encrypted config ${entry.id} to plaintext")
-                } catch (e: EncryptionException) {
-                    failedCount++
-                    Logger.e(LOG_TAG_PROXY, "migrate: failed to decrypt config ${entry.id}, marking inactive", e)
-                    if (entry.isActive) {
-                        db.disableConfig(entry.id)
-                        VpnController.removeWireGuardProxy(entry.id)
-                    }
-                    // rmv the unreadable encrypted file so further loads will not retry it.
-                    if (file.exists() && !file.delete()) {
-                        Logger.w(LOG_TAG_PROXY, "migrate: could not delete unreadable file ${file.absolutePath}")
-                    }
-                } catch (e: Exception) {
-                    failedCount++
-                    Logger.e(LOG_TAG_PROXY, "migrate: unexpected error for config ${entry.id}, marking inactive", e)
-                    if (entry.isActive) {
-                        db.disableConfig(entry.id)
-                        VpnController.removeWireGuardProxy(entry.id)
-                    }
-                    // rmv the unreadable file so further loads will not retry it.
-                    if (file.exists() && !file.delete()) {
-                        Logger.w(LOG_TAG_PROXY, "migrate: could not delete unreadable file ${file.absolutePath}")
-                    }
-                }
-            }
-
-            persistentState.wireguardPlainFileMigrationDone = true
-            Logger.i(LOG_TAG_PROXY, "migrate: wg config migration complete: migrated=$migratedCount, failed=$failedCount")
-        }
-    }
-
-    /**
-     * Ensures the file at [path] is a plaintext WireGuard config.
-     *
-     * If the file exists but is not plaintext (e.g., created by an older app version after a
-     * downgrade/upgrade cycle), it is decrypted in place using [EncryptedFileManager].
-     *
-     * @return true if the file exists and is plaintext (either originally or after decryption),
-     *         false if the file is missing or could not be decrypted.
-     */
-    private suspend fun ensurePlaintextConfigFile(path: String): Boolean {
-        val file = File(path)
-        if (!file.exists()) return false
-        if (WireguardConfigFileManager.isPlaintextConfig(file)) return true
-
-        return try {
-            Logger.i(LOG_TAG_PROXY, "found encrypted wg config at $path, decrypting in place")
-            val bytes = EncryptedFileManager.readByteArray(applicationContext, file)
-            file.writeBytes(bytes)
-            Logger.i(LOG_TAG_PROXY, "decrypted wg config in place: $path")
-            true
-        } catch (e: EncryptionException) {
-            Logger.e(LOG_TAG_PROXY, "failed to decrypt wg config at $path", e)
-            false
-        } catch (e: Exception) {
-            Logger.e(LOG_TAG_PROXY, "unexpected error decrypting wg config at $path", e)
-            false
-        }
     }
 
     // remove this post v055o,  sometimes the db update does not delete the entry, so adding this
@@ -726,7 +616,6 @@ object WireguardManager : KoinComponent {
     }
 
     fun isWgProxyId(pid: String): Boolean {
-        if (pid.startsWith(ID_RPN_WIN, ignoreCase = true)) return false
         if (!pid.startsWith(ID_WG_BASE, ignoreCase = true)) return false
         val suffix = pid.removePrefix(ID_WG_BASE)
         return suffix.isNotEmpty() && suffix.toIntOrNull() != null
@@ -1254,7 +1143,6 @@ object WireguardManager : KoinComponent {
     }
 
     private suspend fun writeConfigAndUpdateDb(cfg: Config, serverResponse: String = "") {
-        // write the contents to a plain text file
         val parsedCfg = cfg.toWgQuickString()
         val fileName = getConfigFileName(cfg.getId())
         try {
@@ -1441,44 +1329,15 @@ object WireguardManager : KoinComponent {
                     db.deleteConfig(c.id)
                     return@forEach
                 }
-                // read the contents of the temp file and write it to the wireguard directory as a plain file
+                // read the contents of the temp file and write it to the wireguard directory
                 val bytes = file.readBytes()
                 Logger.i(LOG_TAG_PROXY, "performRestore: read ${bytes.size} bytes from ${file.name}")
                 // Rebase configPath into the current app's files/wireguard/ directory so restores
                 // across Android user IDs, work profiles, or package variants succeed cleanly.
                 val targetFileName = File(c.configPath).name.ifBlank { "${c.id}.conf" }
                 val targetFile = File(getConfigFilePath(), targetFileName)
-                val parentDir = targetFile.parentFile
-                if (parentDir == null) {
-                    Logger.e(LOG_TAG_PROXY, "performRestore: wg restore failed, invalid path: ${targetFile.absolutePath}")
-                    db.deleteConfig(c.id)
-                    return@forEach
-                }
-                val created = runCatching {
-                    if (!targetFile.exists()) {
-                        parentDir.mkdirs()
-                        targetFile.createNewFile()
-                    } else {
-                        true
-                    }
-                }.getOrElse { ex ->
-                    Logger.w(
-                        LOG_TAG_PROXY,
-                        "performRestore: wg restore failed, unable to create file: ${targetFile.absolutePath}, err: ${ex.message}"
-                    )
-                    db.deleteConfig(c.id)
-                    return@forEach
-                }
-                if (!created) {
-                    Logger.e(
-                        LOG_TAG_PROXY,
-                        "performRestore: wg restore failed, createNewFile returned false: ${targetFile.absolutePath}"
-                    )
-                    db.deleteConfig(c.id)
-                    return@forEach
-                }
                 try {
-                    targetFile.writeBytes(bytes)
+                    WireguardConfigFileManager.write(targetFile, bytes)
                     if (c.configPath != targetFile.absolutePath) {
                         c.configPath = targetFile.absolutePath
                         db.update(c)

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2022 RethinkDNS and its authors
  *
@@ -29,33 +30,29 @@ import com.celzero.bravedns.ui.compose.dnssettings.*
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import androidx.work.WorkManager
 import com.celzero.bravedns.R
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.database.EventSource
 import com.celzero.bravedns.database.EventType
 import com.celzero.bravedns.database.Severity
-import com.celzero.bravedns.scheduler.WorkScheduler
-import com.celzero.bravedns.scheduler.WorkScheduler.Companion.BLOCKLIST_UPDATE_CHECK_JOB_TAG
+import com.celzero.bravedns.service.Blocklists
 import com.celzero.bravedns.service.BraveVPNService
 import com.celzero.bravedns.service.EventLogger
+import com.celzero.bravedns.service.HomeDns
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.service.WireguardManager
-import com.celzero.bravedns.ui.activity.ConfigureRethinkBasicActivity
+import com.celzero.bravedns.ui.activity.BlocklistsActivity
+import com.celzero.bravedns.ui.activity.HomeDnsActivity
 import com.celzero.bravedns.ui.activity.DnsListActivity
 import com.celzero.bravedns.ui.activity.PauseActivity
 import com.celzero.bravedns.ui.activity.SmartDnsListActivity
 import com.celzero.bravedns.ui.bottomsheet.BlockFreeDnsModeBottomSheet
 import com.celzero.bravedns.ui.bottomsheet.DnsRecordTypesBottomSheet
-import com.celzero.bravedns.ui.bottomsheet.LocalBlocklistsBottomSheet
-import com.celzero.bravedns.util.Logger
-import com.celzero.bravedns.util.SnackbarHelper
 import com.celzero.bravedns.util.UIUtils
 import com.celzero.bravedns.util.UIUtils.fetchColor
 import com.celzero.bravedns.util.Utilities
 import com.celzero.bravedns.util.Utilities.isAtleastR
-import com.celzero.bravedns.util.Utilities.isPlayStoreFlavour
 import com.celzero.firestack.backend.Backend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -64,8 +61,7 @@ import org.koin.android.ext.android.get
 import org.koin.android.ext.android.inject
 import java.util.concurrent.TimeUnit
 
-class DnsSettingsFragment : Fragment(),
-    LocalBlocklistsBottomSheet.OnBottomSheetDialogFragmentDismiss {
+class DnsSettingsFragment : Fragment() {
     private var b = DnsSettingsState()
 
     private val persistentState by inject<PersistentState>()
@@ -150,6 +146,7 @@ class DnsSettingsFragment : Fragment(),
         updateSelectedDns()
         // update local blocklist ui
         updateLocalBlocklistUi()
+        updateHomeDnsUi()
         // update allowed record types ui
         updateAllowedRecordTypesUi()
         // update block-free dns ui
@@ -200,14 +197,8 @@ class DnsSettingsFragment : Fragment(),
 
 
     private fun initView() {
-        // display fav icon in dns logs
-        b.dcFaviconSwitch.isChecked = persistentState.fetchFavIcon
         // enable per-app domain rules (dns alg)
         b.dcAlgSwitch.isChecked = persistentState.enableDnsAlg
-        // periodically check for blocklist update
-        b.dcCheckUpdateSwitch.isChecked = persistentState.periodicallyCheckBlocklistUpdate
-        // use custom download manager
-        b.dcDownloaderSwitch.isChecked = persistentState.useCustomDownloadManager
         // enable dns caching in tunnel
         b.dcEnableCacheSwitch.isChecked = persistentState.enableDnsCache
         // use system dns for undelegated domains
@@ -293,25 +284,26 @@ class DnsSettingsFragment : Fragment(),
     }
 
     private fun updateLocalBlocklistUi() {
-        if (isPlayStoreFlavour()) {
-            b.dcLocalBlocklistRl.visible = false
-            b.dividerLocalBlocklist.visible = false
-            return
+        io {
+            val on = Blocklists.enabledCount()
+            uiCtx {
+                b.dcLocalBlocklistCount.text =
+                    if (on > 0) getString(R.string.dc_local_block_enabled) else getString(R.string.lbl_disabled)
+                b.dcLocalBlocklistCount.color =
+                    fetchColor(requireContext(), if (on > 0) R.attr.secondaryTextColor else R.attr.accentBad)
+                b.dcLocalBlocklistDesc.text =
+                    if (on > 0) getString(R.string.settings_local_blocklist_in_use, on.toString())
+                    else getString(R.string.bl_settings_desc)
+            }
         }
+    }
 
-        if (persistentState.blocklistEnabled) {
-            b.dcLocalBlocklistCount.text = getString(R.string.dc_local_block_enabled)
-            b.dcLocalBlocklistDesc.text =
-                getString(
-                    R.string.settings_local_blocklist_in_use,
-                    persistentState.numberOfLocalBlocklists.toString()
-                )
-            b.dcLocalBlocklistCount.color = fetchColor(requireContext(), R.attr.secondaryTextColor)
-            return
-        }
-
-        b.dcLocalBlocklistCount.color = fetchColor(requireContext(), R.attr.accentBad)
-        b.dcLocalBlocklistCount.text = getString(R.string.lbl_disabled)
+    private fun updateHomeDnsUi() {
+        val home = HomeDns.read(persistentState)
+        b.dcHomeDnsCount.text = getString(if (home.enabled) R.string.lbl_active else R.string.lbl_disabled)
+        b.dcHomeDnsCount.color = fetchColor(requireContext(), R.attr.secondaryTextColor)
+        b.dcHomeDnsDesc.text =
+            if (home.enabled) getString(R.string.home_dns_row_on, home.server) else getString(R.string.home_dns_row_off)
     }
 
     private fun updateAllowedRecordTypesUi() {
@@ -457,12 +449,6 @@ class DnsSettingsFragment : Fragment(),
                     resources.getString(R.string.configure_dns_connected_dns_proxy_status)
                 b.connectedStatusTitle.text = dns
             }
-            AppConfig.DnsType.RETHINK_REMOTE -> {
-                dnsType = resources.getString(R.string.dc_rethink_dns)
-                b.connectedStatusTitleUrl.text =
-                    resources.getString(R.string.configure_dns_connected_doh_status)
-                b.connectedStatusTitle.text = dns
-            }
             AppConfig.DnsType.SYSTEM_DNS -> {
                 dnsType = resources.getString(R.string.dc_dns_proxy)
                 b.connectedStatusTitleUrl.text =
@@ -491,33 +477,31 @@ class DnsSettingsFragment : Fragment(),
         return appConfig.isSmartDnsEnabled()
     }
 
-    private fun isRethinkDns(): Boolean {
-        return appConfig.isRethinkDnsConnected()
-    }
+    private fun isQuad9(): Boolean = appConfig.isQuad9Selected()
 
     private fun updateSelectedDns() {
         if (isSmartDns()) {
             b.smartDnsRb.isChecked = true
-            b.rethinkPlusDnsRb.isChecked = false
+            b.quad9DnsRb.isChecked = false
             b.customDnsRb.isChecked = false
             b.networkDnsRb.isChecked = false
             b.smartDnsRb.isChecked = true
         } else if (isSystemDns()) {
             b.networkDnsRb.isChecked = true
-            b.rethinkPlusDnsRb.isChecked = false
+            b.quad9DnsRb.isChecked = false
             b.customDnsRb.isChecked = false
             b.smartDnsRb.isChecked = false
             b.networkDnsRb.isChecked = true
-        } else if (isRethinkDns()) {
-            b.rethinkPlusDnsRb.isChecked = true
+        } else if (isQuad9()) {
+            b.quad9DnsRb.isChecked = true
             b.customDnsRb.isChecked = false
             b.networkDnsRb.isChecked = false
             b.smartDnsRb.isChecked = false
-            b.rethinkPlusDnsRb.isChecked = true
+            b.quad9DnsRb.isChecked = true
         } else {
             // connected to custom dns, update the dns details
             b.customDnsRb.isChecked = true
-            b.rethinkPlusDnsRb.isChecked = false
+            b.quad9DnsRb.isChecked = false
             b.networkDnsRb.isChecked = false
             b.smartDnsRb.isChecked = false
             b.customDnsRb.isChecked = true
@@ -526,9 +510,6 @@ class DnsSettingsFragment : Fragment(),
 
     private fun getConnectedDnsType(): String {
         return when (appConfig.getDnsType()) {
-            AppConfig.DnsType.RETHINK_REMOTE -> {
-                getString(R.string.dc_rethink_dns)
-            }
             AppConfig.DnsType.DOH -> {
                 resources.getString(R.string.dc_doh)
             }
@@ -565,39 +546,12 @@ class DnsSettingsFragment : Fragment(),
 
         b.dcLocalBlocklistImg.onClick = { openLocalBlocklist() }
 
-        b.dcCheckUpdateRl.onClick = {
-            b.dcCheckUpdateSwitch.isChecked = !b.dcCheckUpdateSwitch.isChecked
-        }
-
-        b.dcCheckUpdateSwitch.onCheckedChange = change@{ _: DnsControl, enabled: Boolean ->
-            if (isSyncingUi) return@change
-            persistentState.periodicallyCheckBlocklistUpdate = enabled
-            if (enabled) {
-                get<WorkScheduler>().scheduleBlocklistUpdateCheckJob()
-            } else {
-                Logger.i(
-                    Logger.LOG_TAG_SCHEDULER,
-                    "Cancel all the work related to blocklist update check"
-                )
-                WorkManager.getInstance(requireContext().applicationContext)
-                    .cancelAllWorkByTag(BLOCKLIST_UPDATE_CHECK_JOB_TAG)
-            }
-            logEvent(
-                "blocklist update? $enabled",
-                "User changed periodic blocklist update check to $enabled"
-            )
-        }
+        b.dcHomeDnsRl.onClick = { startActivity(Intent(requireContext(), HomeDnsActivity::class.java)) }
 
         b.dcAlgSwitch.onCheckedChange = change@{ _: DnsControl, enabled: Boolean ->
             if (isSyncingUi) return@change
             enableAfterDelay(TimeUnit.SECONDS.toMillis(1), b.dcAlgSwitch)
             persistentState.enableDnsAlg = enabled
-            if (enabled) {
-                // Enable experimental-dependent settings when experimental features are enabled
-                if (persistentState.enableStabilityDependentSettings()) {
-                    SnackbarHelper.showStabilityProgram(requireView(), persistentState)
-                }
-            }
             updateSpiltDns()
             logEvent(
                 "dns alg setting? $enabled",
@@ -606,17 +560,6 @@ class DnsSettingsFragment : Fragment(),
         }
 
         b.dcAlgRl.onClick = { b.dcAlgSwitch.isChecked = !b.dcAlgSwitch.isChecked }
-
-        b.dcFaviconRl.onClick = {
-            b.dcFaviconSwitch.isChecked = !b.dcFaviconSwitch.isChecked
-        }
-
-        b.dcFaviconSwitch.onCheckedChange = change@{ _: DnsControl, enabled: Boolean ->
-            if (isSyncingUi) return@change
-            enableAfterDelay(TimeUnit.SECONDS.toMillis(1), b.dcFaviconSwitch)
-            persistentState.fetchFavIcon = enabled
-            logEvent("fav icon? $enabled", "User changed fav icon setting to $enabled")
-        }
 
         b.dcPreventDnsLeaksRl.onClick = {
             b.dcPreventDnsLeaksSwitch.isChecked = !b.dcPreventDnsLeaksSwitch.isChecked
@@ -633,10 +576,13 @@ class DnsSettingsFragment : Fragment(),
             )
         }
 
-        b.rethinkPlusDnsRb.onCheckedChange = null
-        b.rethinkPlusDnsRb.onClick = {
-            // rethink dns plus
-            invokeRethinkActivity(ConfigureRethinkBasicActivity.FragmentLoader.DB_LIST)
+        b.quad9DnsRb.onCheckedChange = null
+        b.quad9DnsRb.onClick = {
+            io {
+                appConfig.selectQuad9()
+                logEvent("dns changed", "User chose Quad9")
+                uiCtx { updateSelectedDns() }
+            }
         }
 
         b.customDnsRb.onCheckedChange = null
@@ -661,19 +607,6 @@ class DnsSettingsFragment : Fragment(),
         b.smartDnsRb.onCheckedChange = null
         b.smartDnsRb.onClick = {
             showSmartDnsList()
-        }
-
-        b.dcDownloaderRl.onClick = {
-            b.dcDownloaderSwitch.isChecked = !b.dcDownloaderSwitch.isChecked
-        }
-
-        b.dcDownloaderSwitch.onCheckedChange = change@{ _: DnsControl, b: Boolean ->
-            if (isSyncingUi) return@change
-            persistentState.useCustomDownloadManager = b
-            logEvent(
-                "custom download manager? $b",
-                "User changed custom dns download manager setting to $b"
-            )
         }
 
         b.dcEnableCacheRl.onClick = {
@@ -728,10 +661,6 @@ class DnsSettingsFragment : Fragment(),
                 if (!isAtleastR() && !persistentState.enableDnsAlg) {
                     persistentState.enableDnsAlg = true
                     b.dcAlgSwitch.isChecked = true
-                }
-                // Enable experimental-dependent settings when experimental features are enabled
-                if (persistentState.enableStabilityDependentSettings()) {
-                    SnackbarHelper.showStabilityProgram(requireView(), persistentState)
                 }
             }
             updateConnectedStatus(persistentState.connectedDnsName)
@@ -803,16 +732,10 @@ class DnsSettingsFragment : Fragment(),
 
     private fun restoreDefaults() {
         io {
-            // cancel the periodic blocklist update check work if it was scheduled
-            if (persistentState.periodicallyCheckBlocklistUpdate) {
-                Logger.i(Logger.LOG_TAG_SCHEDULER, "Cancel all the work related to blocklist update check")
-                WorkManager.getInstance(requireContext().applicationContext)
-                    .cancelAllWorkByTag(BLOCKLIST_UPDATE_CHECK_JOB_TAG)
-            }
             // restore all dns settings values to their defaults (flavor / android-version aware)
             persistentState.restoreDnsSettingsDefaults()
-            // restore dns selection back to the default (RethinkDNS)
-            appConfig.enableRethinkDnsPlus()
+            // and the dns selection back to the default
+            appConfig.selectQuad9()
             logEvent(
                 "restore defaults",
                 "User restored dns settings to default values"
@@ -870,17 +793,8 @@ class DnsSettingsFragment : Fragment(),
 
 
 
-    // open local blocklist bottom sheet
     private fun openLocalBlocklist() {
-        val bottomSheetFragment = LocalBlocklistsBottomSheet()
-        bottomSheetFragment.setDismissListener(this)
-        bottomSheetFragment.show(parentFragmentManager, bottomSheetFragment.tag)
-    }
-
-    private fun invokeRethinkActivity(type: ConfigureRethinkBasicActivity.FragmentLoader) {
-        val intent = Intent(requireContext(), ConfigureRethinkBasicActivity::class.java)
-        intent.putExtra(ConfigureRethinkBasicActivity.INTENT, type.ordinal)
-        requireContext().startActivity(intent)
+        startActivity(Intent(requireContext(), BlocklistsActivity::class.java))
     }
 
     private fun showCustomDns() {
@@ -953,13 +867,5 @@ class DnsSettingsFragment : Fragment(),
                 f()
             }
         }
-    }
-
-    override fun onBtmSheetDismiss() {
-        if (!isAdded) return
-
-        updateLocalBlocklistUi()
-        // update custom download manager switch
-        b.dcDownloaderSwitch.isChecked = persistentState.useCustomDownloadManager
     }
 }

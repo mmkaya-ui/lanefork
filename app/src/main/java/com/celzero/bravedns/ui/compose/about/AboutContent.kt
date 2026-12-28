@@ -1,9 +1,9 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package com.celzero.bravedns.ui.compose.about
 
 import com.celzero.bravedns.ui.compose.controls.*
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,24 +51,8 @@ fun AboutContent(b: AboutState) {
             item { AboutIntroduction(b) }
             item { AboutQuickActions(b) }
             item { AboutSection(R.string.about_app, groupTop = 10.dp) }
-            item { AboutRow(b.aboutAppUpdate) }
             item { AboutRow(b.aboutAppContributors) }
-            item { AboutRow(b.aboutAppTranslate) }
-            item { Spacer(Modifier.height(15.dp)) }
-            item { AboutSection(R.string.about_web) }
-            item { AboutRow(b.aboutWebsite) }
             item { AboutRow(b.aboutGithub) }
-            item { AboutRow(b.aboutFaq) }
-            item { AboutRow(b.aboutBlog) }
-            item { AboutRow(b.aboutPrivacyPolicy) }
-            item { AboutRow(b.aboutTermsOfService) }
-            item { Spacer(Modifier.height(16.dp)) }
-            item { AboutSection(R.string.about_connect) }
-            item { AboutRow(b.aboutTwitter) }
-            item { AboutRow(b.aboutMail) }
-            item { AboutRow(b.aboutReddit) }
-            item { AboutRow(b.aboutElement) }
-            item { AboutRow(b.aboutMastodon) }
             item { Spacer(Modifier.height(16.dp)) }
             item { AboutSection(R.string.about_settings) }
             item { AboutRow(b.aboutAppInfo) }
@@ -98,7 +82,7 @@ internal fun AboutHeader(b: AboutState) {
                 .padding(horizontal = 7.dp).testTag("about.title"),
             style = utilityTextStyle(appearance = R.style.TextAppearance_Heading_HomeScreen),
             color = themeColor(R.attr.colorOnSurface))
-        Text(stringResource(R.string.about_title_desc), Modifier.alpha(.5f).padding(horizontal = 10.dp),
+        Text(stringResource(R.string.about_multi_tagline), Modifier.alpha(.5f).padding(horizontal = 10.dp),
             style = utilityTextStyle(appearance = R.style.TextAppearance_SubHeading_HomeScreen),
             color = themeColor(R.attr.colorOnSurface))
     }
@@ -109,25 +93,10 @@ internal fun AboutIntroduction(b: AboutState) {
     WgCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), contentPadding = PaddingValues(0.dp)) {
         // Preserve fragment_about's inner wrapper, paragraph margins and 5dp line spacing.
         Column(Modifier.padding(horizontal = 6.dp, vertical = 5.dp)) {
-            AboutDescription(stringResource(R.string.about_bravedns_explantion),
+            AboutDescription(stringResource(R.string.about_multi_intro),
                 Modifier.padding(top = 20.dp, bottom = 20.dp), "about.description.intro")
-            AboutDescription(stringResource(R.string.about_bravedns_whoarewe),
+            AboutDescription(stringResource(R.string.about_multi_credits),
                 Modifier.padding(bottom = 20.dp), "about.description.authors")
-            if (b.sponsorInfoUsage.isVisible) AboutDescription(b.sponsorInfoUsage.text.toString(),
-                Modifier.padding(bottom = 10.dp), "about.description.usage")
-        }
-        AboutFramedAction(b.aboutSponsor, "about.sponsor",
-            Modifier.padding(start = 16.dp, top = 10.dp, end = 16.dp, bottom = 16.dp),
-            startPadding = 18.dp, tint = themeColor(R.attr.secondaryTextColor), iconTint = Color.Unspecified)
-        AboutFramedAction(b.aboutManageRpn, "about.manage-rpn",
-            Modifier.padding(start = 16.dp, top = 10.dp, end = 16.dp, bottom = 16.dp),
-            startPadding = 18.dp, tint = themeColor(R.attr.secondaryTextColor), iconTint = Color.Unspecified)
-        if (b.aboutCommunitySponsor.isVisible) Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(painterResource(R.drawable.ic_sponsor_badge), null, Modifier.size(48.dp).alpha(.7f), tint = MaterialTheme.colorScheme.primary)
-            Text(stringResource(R.string.sponsor_community_sponsor), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-            Text(stringResource(R.string.sponsor_about_thanks), Modifier.padding(top = 8.dp), color = themeColor(R.attr.colorOnSurfaceVariant), textAlign = TextAlign.Center)
-            Text(b.aboutSponsorSince.text.toString(), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = themeColor(R.attr.colorOnSurfaceVariant))
-            OriginalButton("fragment_about:about_sponsor_again", { b.aboutSponsorAgain.performClick() }, Modifier.padding(top = 10.dp)) { Text(b.aboutSponsorAgain.text.toString()) }
         }
     }
 }
@@ -136,10 +105,6 @@ internal fun AboutIntroduction(b: AboutState) {
 internal fun AboutQuickActions(b: AboutState) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 20.dp, bottom = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
-        Column(Modifier.weight(1f).testTag("about.telegram-column")) {
-            AboutFramedAction(b.aboutTelegram, "about.telegram")
-            AboutActionSubtitle(R.string.about_bravedns_toreport_text, "about.telegram-subtitle")
-        }
         Column(Modifier.weight(1f).testTag("about.report-column")) {
             if (b.progressLayout.isVisible) Row(Modifier.align(Alignment.CenterHorizontally)
                 .padding(10.dp).testTag("about.report-progress"), verticalAlignment = Alignment.CenterVertically) {
@@ -148,7 +113,7 @@ internal fun AboutQuickActions(b: AboutState) {
                     style = utilityTextStyle(), color = themeColor(com.google.android.material.R.attr.colorSecondary))
             }
             AboutFramedAction(b.aboutCrashLog, "about.report")
-            AboutActionSubtitle(R.string.about_bug_report_desc, "about.report-subtitle")
+            AboutActionSubtitle(R.string.about_share_logs_desc, "about.report-subtitle")
         }
     }
 }
@@ -218,21 +183,11 @@ private fun AboutRow(node: WgControlState, startMargin: Dp = 16.dp, iconGap: Dp 
 private fun AboutFooter(b: AboutState) {
     Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, themeColor(R.attr.colorSurfaceContainer).copy(alpha = .55f), Color.Transparent)))
         .padding(top = 36.dp, bottom = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(R.string.about_mozilla), Modifier.padding(horizontal = 24.dp).alpha(.6f),
-            style = utilityTextStyle(size = utilityDimensionSp(LocalContext.current, R.dimen.small_font_text_view), lineExtraDp = 3f),
-            color = themeColor(R.attr.primaryLightColorText), textAlign = TextAlign.Center)
-        Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            listOf(b.mozillaImg, b.fossImg, b.flossFundsImg).forEach { node ->
-                Image(painterResource(requireNotNull(node.imageResource)), stringResource(R.string.about_mozilla),
-                    Modifier.size(80.dp, 24.dp).alpha(.75f).clickable { node.performClick() })
-            }
-        }
         SelectionContainer {
             Text(b.aboutAppVersion.text.toString(), Modifier.fillMaxWidth().padding(top = 28.dp, start = 16.dp, end = 16.dp).alpha(.75f),
                 color = themeColor(R.attr.primaryLightColorText),
                 style = utilityTextStyle(size = utilityDimensionSp(LocalContext.current, R.dimen.small_font_text_view), family = "monospace", lineExtraDp = 4f), textAlign = TextAlign.Center)
         }
-        if (b.tokenTextView.isVisible) AboutTokenContent(b)
         Text(b.aboutLicense.text.toString(), Modifier.fillMaxWidth().padding(horizontal = 16.dp).alpha(.75f).clickable { b.aboutLicense.performClick() }.padding(top = 8.dp),
             style = utilityTextStyle(size = utilityDimensionSp(LocalContext.current, R.dimen.small_font_text_view), family = "monospace"), color = themeColor(R.attr.primaryLightColorText), textAlign = TextAlign.Center)
     }

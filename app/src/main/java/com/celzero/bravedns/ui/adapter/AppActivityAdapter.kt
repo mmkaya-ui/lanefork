@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.adapter
 
@@ -42,7 +43,6 @@ data class AppActivityEntry(
  * [onExpandRequested]; collapsing needs no data access.
  */
 class AppActivityAdapter(
-    private val favIconEnabled: Boolean,
     private val showBlockedCount: Boolean = true,
     private val iconResolver: ((Context, Int) -> Drawable?)? = null,
     private val onExpandRequested: (AppActivitySummary) -> Unit
@@ -116,7 +116,7 @@ class AppActivityAdapter(
         presentationRevision
         val row = rows[position]
         AppActivityNativeRow(row, row is AppActivitySummary && row.uid in expandedUids,
-            showBlockedCount, favIconEnabled, ::formatCount, iconResolver ?: ::resolveIconForUid,
+            showBlockedCount, ::formatCount, iconResolver ?: ::resolveIconForUid,
             onGroupClicked = ::onGroupClicked)
     }
 

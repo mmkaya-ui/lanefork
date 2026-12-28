@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -36,7 +37,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import com.celzero.bravedns.R
 import com.celzero.bravedns.adapter.OneWgConfigAdapter.DnsStatusListener
-import com.celzero.bravedns.customdownloader.IpInfoDownloader
 import com.celzero.bravedns.database.EventSource
 import com.celzero.bravedns.database.EventType
 import com.celzero.bravedns.database.Severity
@@ -62,10 +62,8 @@ import com.celzero.firestack.backend.Backend
 import com.celzero.firestack.backend.RouterStats
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.time.Duration.Companion.milliseconds
 import com.celzero.bravedns.service.IpRulesManager
 import com.celzero.bravedns.ui.compose.wireguard.WgAlertDialogBuilder as MaterialAlertDialogBuilder
 
@@ -325,16 +323,15 @@ class WgConfigAdapter(private val context: Context, private val listener: DnsSta
                 return
             }
 
-            val ipInfo = IpInfoDownloader.getIpInfo(ip)
+            val flag = Utilities.getFlagForIp(ip, context)
             uiCtx {
-                if (ipInfo != null && ipInfo.countryCode.isNotEmpty()) {
-                    b.interfaceFlagText.text = Utilities.getFlag(ipInfo.countryCode)
+                if (flag.isNotEmpty()) {
+                    b.interfaceFlagText.text = flag
                     b.interfaceFlagText.visibility = View.VISIBLE
                 } else {
                     b.interfaceFlagText.visibility = View.GONE
                 }
             }
-            Logger.d(LOG_TAG_UI, "$TAG cc: ${ipInfo?.countryCode}, flag? ${b.interfaceFlagText.isVisible}, ipInfo: $ipInfo")
         }
 
         private suspend fun updateStatus(config: WgConfigFiles) {

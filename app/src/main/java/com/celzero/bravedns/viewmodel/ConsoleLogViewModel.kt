@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -25,11 +26,9 @@ import androidx.room.InvalidationTracker
 import com.celzero.bravedns.database.ConsoleLog
 import com.celzero.bravedns.database.ConsoleLogDAO
 import com.celzero.bravedns.database.ConsoleLogDatabase
-import com.celzero.bravedns.database.RpnLog
-import com.celzero.bravedns.database.RpnLogDAO
-import com.celzero.bravedns.database.RpnLogDatabase
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -43,24 +42,10 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 
-/**
- * Presents console logs and RPN logs as one chronologically sorted list.
- *
- * The two sources live in separate in-memory databases, so a single Room PagingSource
- * cannot cover both. Instead the ViewModel loads the newest rows of each table
- * (text/level filtered), merges them sorted by timestamp, and emits the result as
- * [PagingData.from]. The list reloads whenever [queryParams] change or when either
- * table is invalidated by an insert (debounced).
- *
- * RPN rows are mapped to [ConsoleLog] with a negated id so they are unique within the
- * merged list (console ids are positive auto-generated values), keeping the adapter's
- * id-based DiffUtil stable across reloads.
- */
+/** Presents the newest console logs, reloaded (debounced) as new ones are written. */
 class ConsoleLogViewModel(
     private val dao: ConsoleLogDAO,
-    private val rpnDao: RpnLogDAO,
     private val consoleDb: ConsoleLogDatabase,
-    private val rpnDb: RpnLogDatabase,
 ) : ViewModel() {
 
     private data class QueryParams(
@@ -70,7 +55,7 @@ class ConsoleLogViewModel(
     )
 
     companion object {
-        // newest N rows per source; matches the bug-report console log export cap
+        // newest N rows; matches the bug-report console log export cap
         private const val MAX_UI_LOG_ROWS = 10_000
         // batch rapid table invalidations (high-frequency console flushes) into one reload
         private const val RELOAD_DEBOUNCE_MS = 500L
@@ -82,17 +67,17 @@ class ConsoleLogViewModel(
     val logs: LiveData<PagingData<ConsoleLog>> = queryParams
         .flatMapLatest { params ->
             flow {
-                emit(loadMerged(params))
-                // reload whenever a row is written to either log table
+                emit(load(params))
+                // reload whenever a row is written
                 tableInvalidations().collect {
-                    emit(loadMerged(params))
+                    emit(load(params))
                 }
             }
         }
         .cachedIn(viewModelScope)
         .asLiveData()
 
-    /** Emits whenever ConsoleLog or RpnLog changes, coalesced by [RELOAD_DEBOUNCE_MS]. */
+    /** Emits whenever ConsoleLog changes, coalesced by [RELOAD_DEBOUNCE_MS]. */
     @OptIn(FlowPreview::class)
     private fun tableInvalidations(): Flow<Long> = callbackFlow {
         val consoleObserver = object : InvalidationTracker.Observer("ConsoleLog") {
@@ -100,95 +85,33 @@ class ConsoleLogViewModel(
                 trySend(System.currentTimeMillis())
             }
         }
-        val rpnObserver = object : InvalidationTracker.Observer("RpnLog") {
-            override fun onInvalidated(tables: Set<String>) {
-                trySend(System.currentTimeMillis())
-            }
-        }
         consoleDb.invalidationTracker.addObserver(consoleObserver)
-        rpnDb.invalidationTracker.addObserver(rpnObserver)
-        awaitClose {
-            consoleDb.invalidationTracker.removeObserver(consoleObserver)
-            rpnDb.invalidationTracker.removeObserver(rpnObserver)
-        }
+        awaitClose { consoleDb.invalidationTracker.removeObserver(consoleObserver) }
     }.debounce(RELOAD_DEBOUNCE_MS.milliseconds)
 
-    private suspend fun loadMerged(params: QueryParams): PagingData<ConsoleLog> {
+    private suspend fun load(params: QueryParams): PagingData<ConsoleLog> {
         val input = "%${params.filter}%"
-        val console = runCatchingList("console") {
-            dao.getLogsForUi(input, params.minLevel, MAX_UI_LOG_ROWS)
-        }
-        val rpn = runCatchingList("rpn") {
-            rpnDao.getLogsForUi(input, params.minLevel, MAX_UI_LOG_ROWS)
-        }
-
-        val rpnAsConsole = rpn.map { it.toConsoleLog() }
-        val merged = mergeNewestFirst(console, rpnAsConsole)
-        return PagingData.from(merged)
-    }
-
-    private fun mergeNewestFirst(a: List<ConsoleLog>, b: List<ConsoleLog>): List<ConsoleLog> {
-        val merged = ArrayList<ConsoleLog>(a.size + b.size)
-        var i = 0
-        var j = 0
-        while (i < a.size && j < b.size) {
-            val x = a[i]
-            val y = b[j]
-            val takeA = when {
-                x.timestamp != y.timestamp -> x.timestamp > y.timestamp
-                else -> x.id >= y.id
-            }
-            if (takeA) {
-                merged.add(x)
-                i++
-            } else {
-                merged.add(y)
-                j++
-            }
-        }
-        while (i < a.size) {
-            merged.add(a[i])
-            i++
-        }
-        while (j < b.size) {
-            merged.add(b[j])
-            j++
-        }
-        return merged
-    }
-
-    // RPN rows share the screen with console rows; use negated ids to keep them unique
-    // in the merged list (DiffUtil in ConsoleLogAdapter keys on id).
-    private fun RpnLog.toConsoleLog(): ConsoleLog {
-        return ConsoleLog(id = -id, message = message, level = level, timestamp = timestamp)
-    }
-
-    private suspend fun <T> runCatchingList(source: String, query: suspend () -> List<T>): List<T> {
-        return try {
-            withContext(Dispatchers.IO) { query() }
+        val logs = try {
+            withContext(Dispatchers.IO) { dao.getLogsForUi(input, params.minLevel, MAX_UI_LOG_ROWS) }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            Logger.e(LOG_TAG_UI, "err loading $source logs: ${e.message}")
+            Logger.e(LOG_TAG_UI, "err loading console logs: ${e.message}")
             emptyList()
         }
+        return PagingData.from(logs)
     }
 
     /**
-     * Oldest timestamp across both tables (0 = none); drives the "logs since" header.
+     * Oldest timestamp (0 = none); drives the "logs since" header.
      */
     suspend fun sinceTime(): Long {
-        val consoleSince = try {
+        return try {
             withContext(Dispatchers.IO) { dao.sinceTime() }
         } catch (e: Exception) {
             Logger.e(LOG_TAG_UI, "err getting since time: ${e.message}")
             0L
         }
-        val rpnSince = try {
-            withContext(Dispatchers.IO) { rpnDao.sinceTime() }
-        } catch (e: Exception) {
-            Logger.e(LOG_TAG_UI, "err getting rpn since time: ${e.message}")
-            0L
-        }
-        return listOf(consoleSince, rpnSince).filter { it > 0L }.minOrNull() ?: 0L
     }
 
     fun setLogLevel(level: Long) {

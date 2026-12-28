@@ -1,8 +1,10 @@
 ! Title: HaGeZi NSFW Optimized
 ! Description: Only the entries that block something people really look up.
 ! Expires: 7 days
-! License: GPL-3.0
-! Last modified: 2026-12-28 10:30 UTC
+! License: GPL-3.0, credit required, see NOTICE.md
+! Homepage: https://github.com/OWNER/REPO
+! Selection: mmkaya-ui. Entries: HaGeZi, https://github.com/hagezi/dns-blocklists
+! Last modified: 2026-12-28 10:57 UTC
 ! Cut from: https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/nsfw-onlydomains.txt
 ! Number of entries: 30269
 ||0001xhamster.com^

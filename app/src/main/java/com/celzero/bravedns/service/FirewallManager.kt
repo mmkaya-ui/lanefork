@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -28,8 +29,6 @@ import com.celzero.bravedns.database.AppInfo
 import com.celzero.bravedns.database.AppInfoRepository
 import com.celzero.bravedns.service.FirewallManager.GlobalVariable.appInfos
 import com.celzero.bravedns.service.FirewallManager.GlobalVariable.appInfosLiveData
-import com.celzero.bravedns.service.FirewallManager.GlobalVariable.foregroundUids
-import com.celzero.bravedns.util.AndroidUidConfig
 import com.celzero.bravedns.util.Constants.Companion.RETHINK_PACKAGE
 import com.celzero.bravedns.util.OrbotHelper
 import com.google.common.cache.Cache
@@ -57,6 +56,7 @@ object FirewallManager : KoinComponent {
 
     private val db by inject<AppInfoRepository>()
     private val persistentState by inject<PersistentState>()
+    private val context by inject<Context>()
 
     private val mutex = Mutex()
     private data class AppUpdateLock(val mutex: Mutex = Mutex(), var refCount: Int = 0)
@@ -299,19 +299,6 @@ object FirewallManager : KoinComponent {
     object GlobalVariable {
 
         var appInfos: Multimap<Int, AppInfo> = HashMultimap.create()
-
-        // ConcurrentHashMap-backed key set:
-        // - reads (contains) are lock-free volatile reads -> safe on the VPN packet path
-        //   (TunFirewallManager.isAppForeground runs on the Go bridge dispatchers).
-        // - writes (add/clear) are thread-safe, non-blocking and work from both coroutine
-        //   (trackForegroundApp on Dispatchers.IO) and binder (accessibility service) contexts.
-        // - @Volatile is unnecessary: the reference is never reassigned and CHM provides
-        //   its own visibility guarantees for the contents.
-        // A Mutex is the right tool only when both sides are suspendable. Here, one side is a raw
-        // callback thread (accessibility binder) and the other is a non-suspend packet-path
-        // function — a lock-free concurrent collection is the only fit that is both thread-safe
-        // and non-blocking.
-        val foregroundUids: MutableSet<Int> = ConcurrentHashMap.newKeySet()
 
         var appInfosLiveData: MutableLiveData<Collection<AppInfo>> = MutableLiveData()
 
@@ -827,44 +814,13 @@ object FirewallManager : KoinComponent {
         return apps.size
     }
 
-    fun untrackForegroundApps() {
-        Logger.i(
-            LOG_TAG_FIREWALL,
-            "launcher in the foreground, clear foreground uids: $foregroundUids"
-        )
-        foregroundUids.clear()
-    }
-
-    fun trackForegroundApp(uid: Int) {
-        io {
-            mutex.withLock {
-                val appInfo = appInfos[uid]
-
-                if (appInfo.isEmpty()) {
-                    Logger.i(
-                        LOG_TAG_FIREWALL,
-                        "No such app $uid to update 'dis/allow' firewall rule"
-                    )
-                    return@io
-                }
-            }
-            val isAppUid = AndroidUidConfig.isUidAppRange(uid)
-            Logger.d(LOG_TAG_FIREWALL, "app in foreground; uid($uid)? $isAppUid")
-
-            // Only track packages within app uid range.
-            if (!isAppUid) return@io
-
-            foregroundUids.add(uid)
-        }
-    }
-
     fun isAppForeground(uid: Int, keyguardManager: KeyguardManager?): Boolean {
         // isKeyguardLocked check for allow apps in foreground.
         // When the user engages the app and locks the screen, the app is
         // considered to be in background and the connections for those apps
         // should be blocked.
         val locked = keyguardManager?.isKeyguardLocked == true
-        val inForegroundList = foregroundUids.contains(uid)
+        val inForegroundList = ForegroundApps.isShown(context, uid)
         Logger.d(
             LOG_TAG_FIREWALL,
             "is app $uid foreground? ${!locked && inForegroundList}, isLocked? $locked, in foreground list? $inForegroundList"

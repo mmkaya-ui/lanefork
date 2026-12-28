@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.fixture
 
@@ -24,10 +25,8 @@ import com.celzero.bravedns.R
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.data.AppConnection
 import com.celzero.bravedns.data.DataUsageSummary
-import com.celzero.bravedns.service.AppUpdater
 import com.celzero.bravedns.service.BraveVPNService
 import com.celzero.bravedns.service.EventLogger
-import com.celzero.bravedns.service.InAppMessageProvider
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.ui.HomeScreenActivity
@@ -66,7 +65,6 @@ abstract class SafeRootHostTest {
     @get:Rule val compose = createEmptyComposeRule()
     protected lateinit var preferences: PersistentState
     protected lateinit var statistics: SummaryStatisticsViewModel
-    protected lateinit var updater: AppUpdater
     protected var themeId = Themes.LIGHT.id
     protected var timeCategory = SummaryStatisticsViewModel.TimeCategory.ONE_HOUR
     protected val calls = mutableListOf<String>()
@@ -85,25 +83,16 @@ abstract class SafeRootHostTest {
         // The constructor-free strict VM owns no resources. Stub only framework disposal,
         // retaining fail-closed behavior for every unlisted application method.
         every { ViewModel::class.java.getDeclaredMethod("clear\$lifecycle_viewmodel").invoke(statistics) } returns null
-        updater = mockk()
         val config = mockk<AppConfig>()
-        val messages = mockk<InAppMessageProvider>()
         val eventLogger = mockk<EventLogger>()
         every { preferences.theme } answers { themeId }
         every { preferences.theme = any() } answers { themeId = firstArg(); calls += "theme:$themeId" }
         every { preferences.firstTimeLaunch } returns false
         every { preferences.appVersion } returns BuildConfig.BASE_VERSION_CODE
-        every { preferences.checkForAppUpdate } returns false
-        every { preferences.firebaseErrorReportingEnabled } returns false
         every { preferences.appUpdateTimeTs } answers { System.currentTimeMillis() }
         every { preferences.statsViewMode } returns StatsViewMode.LIST.id
-        every { preferences.downloadIpInfo } returns false
         every { preferences.vpnEnabledLiveData } returns MutableLiveData(false)
         every { config.getBraveMode() } returns AppConfig.BraveMode.DNS_FIREWALL
-        every { messages.showMessages(any()) } answers { calls += "messages" }
-        every { updater.unregisterListener(any()) } answers { calls += "unregister-updater" }
-        every { updater.completeUpdate() } answers { calls += "complete-update" }
-        every { preferences.lastAppUpdateCheck = any() } answers { calls += "postpone-update" }
         every { statistics.getTimeCategory() } answers { timeCategory }
         every { statistics.timeCategoryChanged(any()) } answers { timeCategory = firstArg(); calls += "statistics-time:${timeCategory.value}" }
         every { statistics.setLoadMoreClicked(true) } answers { calls += "statistics-prime" }
@@ -123,7 +112,7 @@ abstract class SafeRootHostTest {
         startKoin { modules(module {
             single<Application> { ApplicationProvider.getApplicationContext() }
             single { preferences }; single { config }; single { statistics }
-            single { updater }; single { messages }; single { eventLogger }
+            single { eventLogger }
         }) }
         mockkObject(Logger)
         every { Logger.vv(any(), any()) } just Runs

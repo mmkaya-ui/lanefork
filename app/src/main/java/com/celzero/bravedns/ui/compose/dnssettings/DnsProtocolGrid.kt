@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 package com.celzero.bravedns.ui.compose.dnssettings
 
 import androidx.compose.foundation.background
@@ -37,7 +38,6 @@ private data class ProtocolItem(val key: String, val card: DnsProtocolCard, val 
         ProtocolItem("cardDnscrypt", b.cardDnscrypt, R.string.lbl_dc, R.string.lbl_dc_abbr, b.initialDnscrypt, b.abbrDnscrypt, listOf(R.attr.chipTextNeutral,R.attr.chipTextPositive,R.attr.accentGood)),
         ProtocolItem("cardDnsproxy", b.cardDnsproxy, R.string.lbl_dp, R.string.lbl_dp_abbr, b.initialDnsproxy, b.abbrDnsproxy, listOf(R.attr.chipTextNegative)),
         ProtocolItem("cardOdoh", b.cardOdoh, R.string.lbl_odoh, R.string.lbl_odoh_abbr, b.initialOdoh, b.abbrOdoh, listOf(R.attr.chipTextNeutral,R.attr.chipTextPositive,R.attr.accentGood)),
-        ProtocolItem("cardRethinkDns", b.cardRethinkDns, R.string.lbl_rdns, R.string.dc_rethink_dns_radio, b.initialRethinkDns, b.abbrRethinkDns, listOf(R.attr.chipTextNegative,R.attr.chipTextNeutral,R.attr.chipTextPositive)),
     )
     val columns = if (LocalConfiguration.current.screenWidthDp >= 480) 3 else 2
     Surface(color = themeColor(R.attr.background)) {

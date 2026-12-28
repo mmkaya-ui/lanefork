@@ -1,10 +1,10 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.wireguard
 
 import com.celzero.bravedns.ui.compose.controls.*
 
-import com.celzero.bravedns.ui.compose.fields.OriginalTextField
 import com.celzero.bravedns.ui.compose.fields.OriginalFieldStyle
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -23,6 +23,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.celzero.bravedns.R
+import com.celzero.bravedns.ui.compose.help.HelpIcon
 
 @Composable private fun WgSetting(sourceId: String, row: WgControlState, title: WgControlState, description: String, check: WgControlState) {
     if (!row.isVisible) return
@@ -31,6 +32,10 @@ import com.celzero.bravedns.R
             "lockdown_check" -> "anonymous_56"; "catch_all_check" -> "anonymous_61"
             "use_mobile_check" -> "anonymous_70"; else -> "ssid_desc_tv"
         }) }
+        HelpIcon(when (sourceId) {
+            "lockdown_check" -> R.string.firewall_rule_global_lockdown; "catch_all_check" -> R.string.catch_all_wg_dialog_title
+            "use_mobile_check" -> R.string.wg_setting_use_on_mobile; else -> R.string.wg_setting_ssid_title
+        })
         WgCheck(check, title.text.toString(), switch = true, compoundSource = "activity_wg_detail:$sourceId")
     }
 }

@@ -1,17 +1,7 @@
 /*
- * Copyright 2026 RethinkDNS and its authors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * Copyright 2026 mmkaya-ui
+ * Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
+ * see LICENSE-ADDITIONS.md.
  */
 package com.celzero.bravedns.service
 
@@ -295,6 +285,20 @@ object GuestShare {
     // vpn and mobile data interfaces also have private addresses
     private fun isWan(name: String): Boolean =
         listOf("tun", "rmnet", "ccmni", "v4-", "ppp").any { name.startsWith(it) }
+
+    /** Guests sit on the phone's own hotspot, so nobody outside of a local network may connect. */
+    internal fun isAllowedPeer(ip: String): Boolean {
+        val cleaned = ip.trim().removeSurrounding("[", "]").substringBefore('%')
+        // literals only: a name would cause a dns lookup
+        if (cleaned.isEmpty() || !cleaned.all { it.isDigit() || it in "abcdefABCDEF.:" }) return false
+        val a = runCatching { InetAddress.getByName(cleaned) }.getOrNull() ?: return false
+        if (a.isAnyLocalAddress) return false
+        val b = a.address
+        val b0 = b[0].toInt() and 0xff
+        val sharedV4 = b.size == 4 && b0 == 100 && (b[1].toInt() and 0xc0) == 0x40
+        val uniqueLocalV6 = b.size == 16 && (b0 and 0xfe) == 0xfc
+        return a.isLoopbackAddress || a.isSiteLocalAddress || a.isLinkLocalAddress || sharedV4 || uniqueLocalV6
+    }
 
     private fun random(n: Int): String {
         val r = SecureRandom()

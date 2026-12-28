@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.settings
 
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.celzero.bravedns.R
+import com.celzero.bravedns.ui.compose.help.HelpIcon
 import com.celzero.bravedns.ui.compose.chrome.homeNavigationClearance
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.wireguard.WgControlState
@@ -104,6 +106,7 @@ private fun ConfigureMenuRow(title: String, description: String, icon: Int, onCl
             Text(title, style = MaterialTheme.typography.bodyLarge, color = themeColor(R.attr.colorOnSurface))
             Text(description, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium, color = themeColor(R.attr.colorOnSurfaceVariant))
         }
+        HelpIcon(title)
         Icon(painterResource(R.drawable.ic_right_arrow_white), null, Modifier.size(24.dp),
             tint = themeColor(R.attr.colorOnSurfaceVariant))
     }
@@ -137,6 +140,7 @@ private fun FirewallMenuRow(title: String, description: String, icon: Int, click
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(description, Modifier.padding(top = 3.dp), style = MaterialTheme.typography.bodyMedium, color = themeColor(R.attr.colorOnSurfaceVariant))
         }
+        HelpIcon(title)
         Image(painterResource(R.drawable.ic_right_arrow_white), null, Modifier.padding(horizontal = 20.dp).size(24.dp))
     }
 }

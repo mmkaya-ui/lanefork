@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -17,7 +18,6 @@ package com.celzero.bravedns.ui.fragment
 
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
-import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
@@ -45,9 +45,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.celzero.bravedns.R
@@ -57,26 +55,18 @@ import com.celzero.bravedns.database.EventSource
 import com.celzero.bravedns.database.EventType
 import com.celzero.bravedns.database.Severity
 import com.celzero.bravedns.net.go.GoVpnAdapter
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.scheduler.BugReportZipper
 import com.celzero.bravedns.scheduler.BugReportZipper.getZipFileName
 import com.celzero.bravedns.scheduler.EnhancedBugReport
 import com.celzero.bravedns.scheduler.WorkScheduler
-import com.celzero.bravedns.service.AppUpdater
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.VpnController
-import com.celzero.bravedns.sponsor.provider.SponsorProvider
-import com.celzero.bravedns.sponsor.repository.SponsorRepository
-import com.celzero.bravedns.ui.HomeScreenActivity
 import com.celzero.bravedns.ui.activity.ConsoleLogActivity
 import com.celzero.bravedns.ui.activity.EventsActivity
-import com.celzero.bravedns.ui.activity.FragmentHostActivity
 import com.celzero.bravedns.ui.bottomsheet.BugReportFilesBottomSheet
 import com.celzero.bravedns.util.Constants.Companion.INIT_TIME_MS
 import com.celzero.bravedns.util.Constants.Companion.TIME_FORMAT_4
-import com.celzero.bravedns.util.FirebaseErrorReporting
-import com.celzero.bravedns.util.FirebaseErrorReporting.TOKEN_LENGTH
 import com.celzero.bravedns.util.GoMemoryProfiler
 import com.celzero.bravedns.util.KernelProc
 import com.celzero.bravedns.util.Logger
@@ -89,16 +79,10 @@ import com.celzero.bravedns.util.UIUtils.htmlToSpannedText
 import com.celzero.bravedns.util.UIUtils.openAppInfo
 import com.celzero.bravedns.util.UIUtils.openUrl
 import com.celzero.bravedns.util.UIUtils.openVpnProfile
-import com.celzero.bravedns.util.UIUtils.sendEmailIntent
 import com.celzero.bravedns.util.Utilities
 import com.celzero.bravedns.util.Utilities.getPackageMetadata
-import com.celzero.bravedns.util.Utilities.getRandomString
 import com.celzero.bravedns.util.Utilities.isAtleastO
-import com.celzero.bravedns.util.Utilities.isFdroidFlavour
-import com.celzero.bravedns.util.Utilities.isPlayStoreFlavour
-import com.celzero.bravedns.util.Utilities.isWebsiteDegoogledFlavour
 import com.celzero.bravedns.util.Utilities.showToastUiCentered
-import com.celzero.bravedns.util.disableFrostTemporarily
 import com.celzero.bravedns.util.notifySafely
 import com.celzero.bravedns.util.restoreFrost
 import com.celzero.firestack.intra.Intra
@@ -138,8 +122,6 @@ class AboutFragment : Fragment(), KoinComponent {
     private val appDatabase by inject<AppDatabase>()
     private val persistentState by inject<PersistentState>()
     private val eventLogger by inject<EventLogger>()
-    private val sponsorProvider by inject<SponsorProvider>()
-    private val sponsorRepository by inject<SponsorRepository>()
 
     // Scope that survives fragment destruction so profiling work completes.
     // Canceled in onDestroyView.
@@ -153,20 +135,6 @@ class AboutFragment : Fragment(), KoinComponent {
 
     companion object {
         private const val SCHEME_PACKAGE = "package"
-
-        // Version string constants
-        private const val VERSION_SLICE_END_INDEX = 6
-
-        // Time calculation constants (same as HomeScreenFragment for consistency)
-        private const val MILLISECONDS_PER_SECOND = 1000L
-        private const val SECONDS_PER_MINUTE = 60L
-        private const val MINUTES_PER_HOUR = 60L
-        private const val HOURS_PER_DAY = 24L
-        private const val DAYS_PER_MONTH = 30.0
-
-        // Sponsorship calculation constants
-        private const val BASE_AMOUNT_PER_MONTH = 0.60
-        private const val ADDITIONAL_AMOUNT_PER_MONTH = 0.20
 
         private const val TAP_THRESHOLD_MS = 2000L // reset if too slow
         private const val REQUIRED_TAPS = 7
@@ -229,10 +197,6 @@ class AboutFragment : Fragment(), KoinComponent {
 
     @SuppressLint("ClickableViewAccessibility")
     private fun initView() {
-        if (isFdroidFlavour()) {
-            b.aboutAppUpdate.visibility = View.GONE
-        }
-
         // Show "α" badge next to the app name when running an alpha build so testers
         // can immediately identify they are on a pre-release version.
         if (Utilities.isAlphaBuild()) {
@@ -247,61 +211,26 @@ class AboutFragment : Fragment(), KoinComponent {
         }
 
         updateVersionInfo()
-        updateSponsorInfo()
-        updateTokenUi(persistentState.firebaseUserToken)
         
         b.aboutStats.text = getString(R.string.settings_general_header).replaceFirstChar(Char::titlecase)
 
         b.fhsTitleRethink.setOnClickListener(::onClick)
-        b.aboutSponsor.setOnClickListener(::onClick)
-        b.aboutSponsorAgain.setOnClickListener(::onClick)
-        b.aboutManageRpn.setOnClickListener(::onClick)
-        b.aboutWebsite.setOnClickListener(::onClick)
-        b.aboutTwitter.setOnClickListener(::onClick)
         b.aboutGithub.setOnClickListener(::onClick)
-        b.aboutBlog.setOnClickListener(::onClick)
-        b.aboutPrivacyPolicy.setOnClickListener(::onClick)
-        b.aboutTermsOfService.setOnClickListener(::onClick)
         b.aboutLicense.setOnClickListener(::onClick)
-        b.aboutMail.setOnClickListener(::onClick)
-        b.aboutTelegram.setOnClickListener(::onClick)
-        b.aboutReddit.setOnClickListener(::onClick)
-        b.aboutMastodon.setOnClickListener(::onClick)
-        b.aboutElement.setOnClickListener(::onClick)
-        b.aboutFaq.setOnClickListener(::onClick)
-        b.mozillaImg.setOnClickListener(::onClick)
-        b.fossImg.setOnClickListener(::onClick)
-        b.flossFundsImg.setOnClickListener(::onClick)
-        b.aboutAppUpdate.setOnClickListener(::onClick)
         b.aboutAppInfo.setOnClickListener(::onClick)
         b.aboutAppNotification.setOnClickListener(::onClick)
         b.aboutVpnProfile.setOnClickListener(::onClick)
         b.aboutCrashLog.setOnClickListener(::onClick)
         b.aboutAppVersion.setOnClickListener(::onClick)
         b.aboutAppContributors.setOnClickListener(::onClick)
-        b.aboutAppTranslate.setOnClickListener(::onClick)
         b.aboutStats.setOnClickListener(::onClick)
         b.aboutProc.setOnClickListener(::onClick)
         b.aboutStackTrace.setOnClickListener(::onClick)
         b.aboutMemoryProfile.setOnClickListener(::onClick)
         b.aboutDbStats.setOnClickListener(::onClick)
-        b.tokenTextView.setOnClickListener(::onClick)
         b.aboutConsoleLogs.setOnClickListener(::onClick)
         b.aboutEventLogs.setOnClickListener(::onClick)
 
-        b.tokenSingleTap = singleTap@{
-            val text = persistentState.firebaseUserToken
-            val ctx = context ?: return@singleTap
-            val copied = copyToClipboard("token", text)
-            Toast.makeText(ctx, if (copied) R.string.copied_clipboard else R.string.copy_failed_toast, Toast.LENGTH_SHORT).show()
-        }
-        b.tokenDoubleTap = doubleTap@{
-            if (isFdroidFlavour()) return@doubleTap
-            val newToken = generateNewToken()
-            b.tokenTextView.text = newToken
-            val ctx = context ?: return@doubleTap
-            Toast.makeText(ctx, getString(R.string.config_add_success_toast), Toast.LENGTH_SHORT).show()
-        }
     }
 
     private fun updateVersionInfo() {
@@ -309,7 +238,7 @@ class AboutFragment : Fragment(), KoinComponent {
             val version = getVersionName()
 
             // complete version name along with the source of installation
-            val v = getString(R.string.about_version_install_source, version, getDownloadSource())
+            val v = "v$version"
 
             val build = Intra.build(false)
             val updatedTs = getLastUpdatedTs()
@@ -318,14 +247,6 @@ class AboutFragment : Fragment(), KoinComponent {
         } catch (e: PackageManager.NameNotFoundException) {
             Logger.w(LOG_TAG_UI, "err-version-info; pkg name not found: ${e.message}", e)
         }
-    }
-
-    fun updateTokenUi(token: String) {
-        if (isFdroidFlavour() || !persistentState.firebaseErrorReportingEnabled) {
-            b.tokenTextView.visibility = View.GONE
-            return
-        }
-        b.tokenTextView.text = token
     }
 
     private fun getLastUpdatedTs(): String {
@@ -341,60 +262,6 @@ class AboutFragment : Fragment(), KoinComponent {
         }
     }
 
-    private fun updateSponsorInfo() {
-        if (RpnProxyManager.isRpnEnabled()) {
-            b.aboutSponsor.visibility = View.GONE
-            b.aboutManageRpn.visibility = View.VISIBLE
-            b.sponsorInfoUsage.visibility = View.GONE
-            b.aboutCommunitySponsor.visibility = View.GONE
-            return
-        }
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            // Seed immediately from a one-shot DB read so the sponsor CTA reflects the
-            // persisted sponsorship state before the reactive flow emits. Without this,
-            // the "Sponsor" button (visible by default in the layout) is shown briefly
-            // even for already-sponsored users on the initial launch.
-            applySponsorState(sponsorRepository.isCurrentlySponsored())
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                sponsorRepository.isSponsored.collect { isSponsored ->
-                    applySponsorState(isSponsored)
-                }
-            }
-        }
-    }
-
-    private suspend fun applySponsorState(isSponsored: Boolean) {
-        if (isSponsored) {
-            b.aboutSponsor.visibility = View.GONE
-            b.aboutManageRpn.visibility = View.GONE
-            b.sponsorInfoUsage.visibility = View.GONE
-            b.aboutCommunitySponsor.visibility = View.VISIBLE
-
-            val sponsorSince = sponsorRepository.getSponsorSince()
-            if (sponsorSince != null && sponsorSince > 0) {
-                val dateStr = Utilities.convertLongToTime(sponsorSince, TIME_FORMAT_4)
-                b.aboutSponsorSince.text = getString(R.string.sponsor_about_since, dateStr)
-            }
-        } else {
-            b.aboutSponsor.visibility = View.VISIBLE
-            b.aboutManageRpn.visibility = View.GONE
-            b.sponsorInfoUsage.visibility = View.VISIBLE
-            b.aboutCommunitySponsor.visibility = View.GONE
-            b.sponsorInfoUsage.text = getSponsorInfo()
-        }
-    }
-
-    private fun openRpnDashboardScreen() {
-        startActivity(
-            FragmentHostActivity.createIntent(
-                context = requireContext(),
-                fragmentClass = RethinkPlusDashboardFragment::class.java,
-                args = Bundle()
-            )
-        )
-    }
-
     private fun getVersionName(): String {
         val ctx = context ?: return ""
         val pInfo: PackageInfo? =
@@ -402,47 +269,10 @@ class AboutFragment : Fragment(), KoinComponent {
         return pInfo?.versionName ?: ""
     }
 
-    private fun getSponsorInfo(): String {
-        val ctx = context ?: return ""
-        val installTime = ctx.packageManager.getPackageInfo(
-            ctx.packageName,
-            0
-        ).firstInstallTime
-        val timeDiff = System.currentTimeMillis() - installTime
-        val days = (timeDiff / (MILLISECONDS_PER_SECOND * SECONDS_PER_MINUTE * MINUTES_PER_HOUR * HOURS_PER_DAY)).toDouble()
-        val month = days / DAYS_PER_MONTH
-        val amount = month * (BASE_AMOUNT_PER_MONTH + ADDITIONAL_AMOUNT_PER_MONTH)
-        val msg = getString(
-            R.string.sponser_dialog_usage_msg,
-            days.toInt().toString(),
-            "%.2f".format(amount)
-        )
-        return msg
-    }
-
-    private fun getDownloadSource(): String {
-        if (isWebsiteDegoogledFlavour()) return getString(R.string.build_flavor_website_degoogled)
-
-        if (isFdroidFlavour()) return getString(R.string.build__flavor_fdroid)
-
-        if (isPlayStoreFlavour()) return getString(R.string.build__flavor_play_store)
-
-        return getString(R.string.build__flavor_website)
-    }
-
     private fun onClick(view: WgControlState?) {
         when (view) {
             b.fhsTitleRethink -> {
                 handleTitleClick()
-            }
-            b.aboutTelegram -> {
-                openUrl(requireContext(), getString(R.string.about_telegram_link))
-            }
-            b.aboutBlog -> {
-                openUrl(requireContext(), getString(R.string.about_docs_link))
-            }
-            b.aboutFaq -> {
-                openUrl(requireContext(), getString(R.string.about_faq_link))
             }
             b.aboutGithub -> {
                 openUrl(requireContext(), getString(R.string.about_github_link))
@@ -458,39 +288,6 @@ class AboutFragment : Fragment(), KoinComponent {
                     }
                 }
             }
-            b.aboutMail -> {
-                disableFrostTemporarily()
-                sendEmailIntent(requireContext())
-            }
-            b.aboutTwitter -> {
-                openUrl(requireContext(), getString(R.string.about_twitter_handle))
-            }
-            b.aboutWebsite -> {
-                openUrl(requireContext(), getString(R.string.about_website_link))
-            }
-            b.aboutSponsor -> {
-                sponsorProvider.openSponsor(requireContext())
-            }
-            b.aboutSponsorAgain -> {
-                sponsorProvider.openSponsor(requireContext())
-            }
-            b.aboutManageRpn -> {
-                openRpnDashboardScreen()
-            }
-            b.mozillaImg -> {
-                // no-link, no action
-            }
-            b.fossImg -> {
-                openUrl(requireContext(), getString(R.string.about_foss_link))
-            }
-            b.flossFundsImg -> {
-                openUrl(requireContext(), getString(R.string.about_floss_fund_link))
-            }
-            b.aboutAppUpdate -> {
-                (requireContext() as HomeScreenActivity).checkForUpdate(
-                    AppUpdater.UserPresent.INTERACTIVE
-                )
-            }
             b.aboutAppInfo -> {
                 openAppInfo(requireContext())
             }
@@ -503,26 +300,8 @@ class AboutFragment : Fragment(), KoinComponent {
             b.aboutAppContributors -> {
                 showContributors()
             }
-            b.aboutAppTranslate -> {
-                openUrl(requireContext(), getString(R.string.about_translate_link))
-            }
-            b.aboutPrivacyPolicy -> {
-                openUrl(requireContext(), getString(R.string.about_privacy_policy_link))
-            }
-            b.aboutTermsOfService -> {
-                openUrl(requireContext(), getString(R.string.about_terms_link))
-            }
             b.aboutLicense -> {
                 openUrl(requireContext(), getString(R.string.about_license_link))
-            }
-            b.aboutReddit -> {
-                openUrl(requireContext(), getString(R.string.about_reddit_handle))
-            }
-            b.aboutMastodon -> {
-                openUrl(requireContext(), getString(R.string.about_mastodom_handle))
-            }
-            b.aboutElement -> {
-                openUrl(requireContext(), getString(R.string.about_matrix_handle))
             }
             b.aboutStats -> {
                 openStatsDialog()
@@ -538,9 +317,6 @@ class AboutFragment : Fragment(), KoinComponent {
             }
             b.aboutDbStats -> {
                 openDatabaseDumpDialog()
-            }
-            b.tokenTextView -> {
-                // click is handled in gesture detector
             }
             b.aboutConsoleLogs -> {
                 openConsoleLogs()
@@ -944,24 +720,6 @@ class AboutFragment : Fragment(), KoinComponent {
         startActivity(intent)
     }
 
-    private fun generateNewToken(): String {
-        if (isFdroidFlavour()) return ""
-
-        val newToken = getRandomString(TOKEN_LENGTH)
-        persistentState.firebaseUserToken = newToken
-        persistentState.firebaseUserTokenTimestamp = System.currentTimeMillis()
-        updateTokenUi(newToken)
-        setFirebaseUserId(newToken)
-        logEvent(EventType.SYSTEM_EVENT, "Stability Program Token", "User regenerated new token for stability program")
-        return newToken
-    }
-
-    fun setFirebaseUserId(token: String) {
-        try {
-            FirebaseErrorReporting.setUserId(token)
-        } catch (_: Exception) { }
-    }
-
     private fun openStatsDialog() {
         if (!isAdded) return
         val ctx = requireContext()
@@ -1239,8 +997,7 @@ class AboutFragment : Fragment(), KoinComponent {
             "android_metadata",
             "sqlite_sequence",
             "room_master_table",
-            "TcpProxyEndpoint",
-            "RpnProxy"
+            "TcpProxyEndpoint"
         )
         val tables = mutableListOf<String>()
         cursor.use {
@@ -1420,11 +1177,8 @@ class AboutFragment : Fragment(), KoinComponent {
     private fun showNoLogDialog() {
         val builder = AboutDialogBuilder(requireContext(), R.style.App_Dialog_NoDim)
         builder.setTitle(R.string.about_bug_no_log_dialog_title)
-        builder.setMessage(R.string.about_bug_no_log_dialog_message)
-        builder.setPositiveButton(getString(R.string.about_bug_no_log_dialog_positive_btn)) { _, _ ->
-            sendEmailIntent(requireContext())
-        }
-        builder.setNegativeButton(getString(R.string.lbl_cancel)) { dialog, _ -> dialog.dismiss() }
+        builder.setMessage(R.string.no_crash_logs)
+        builder.setPositiveButton(getString(R.string.about_dialog_positive_button)) { dialog, _ -> dialog.dismiss() }
         builder.create().show()
     }
 
@@ -1450,26 +1204,6 @@ class AboutFragment : Fragment(), KoinComponent {
             )
             Logger.w(LOG_TAG_UI, "activity not found ${e.message}", e)
         }
-    }
-
-    // unused, remove after removing the string
-    private fun showNewFeaturesDialog() {
-        val desc = htmlToSpannedText(getString(R.string.whats_new_version_update))
-        // replace the version name in the title
-        val v = getVersionName().slice(0..6)
-        val title = getString(R.string.about_whats_new, v)
-        AboutDialogBuilder(requireContext(), R.style.App_Dialog_NoDim)
-            .setContent { AboutRichTextContent(desc) }
-            .setTitle(title)
-            .setPositiveButton(getString(R.string.about_dialog_positive_button)) { dialogInterface, _ ->
-                dialogInterface.dismiss()
-            }
-            .setNeutralButton(getString(R.string.about_dialog_neutral_button)) { _: DialogInterface, _: Int ->
-                sendEmailIntent(requireContext())
-            }
-            .setCancelable(true)
-            .create()
-            .show()
     }
 
     private fun showContributors() {

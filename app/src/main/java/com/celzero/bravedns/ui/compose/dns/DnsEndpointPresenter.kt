@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.dns
 
@@ -7,7 +8,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.celzero.bravedns.R
-import com.celzero.bravedns.customdownloader.IpInfoDownloader
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.database.*
 import com.celzero.bravedns.service.FirewallManager
@@ -200,7 +200,7 @@ internal class DnsEndpointPresenter(
         if (selected) ip = VpnController.getDnsIps(Backend.Preferred)?.split(",")?.firstOrNull()?.trim()?.let { IpRulesManager.splitHostPort(it).first }
         if (ip.isNullOrBlank()) ip = if (directIp) address else Utilities.getIpForUrl(context, address)
         if (ip.isNullOrBlank()) return null
-        return IpInfoDownloader.getIpInfo(ip)?.countryCode?.takeIf(String::isNotEmpty)?.let(Utilities::getFlag)
+        return Utilities.getFlagForIp(ip, context).takeIf(String::isNotEmpty)
     }
     private fun cryptMessage(url: String, message: String?) = if (message == null) url else url + "\n\n" + dnsDesc(message)
     private fun dnsDesc(message: String?): String {

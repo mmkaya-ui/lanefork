@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.settings
 
@@ -16,10 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.celzero.bravedns.R
+import com.celzero.bravedns.ui.compose.help.HelpIcon
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.wireguard.WgControlState
 
@@ -50,13 +51,11 @@ class AdvancedSettingsState(context: Context) {
     val settingsAutoDialRl = WgControlState()
     val dvAutoDialSwitch = WgControlState(checkable = true)
     val settingsResetTourRl = WgControlState()
-    val settingsResetRpnTourRl = WgControlState()
     val settingsPtModeRl = WgControlState()
     val settingsGoMaxMemoryLl = WgControlState()
     val settingsClearResidueRl = WgControlState().apply { visibility = View.GONE }
     val settingsPtModeDesc = WgControlState().apply { text = "No override" }
     val settingsResetTourDesc = WgControlState().apply { text = context.getString(R.string.tour_debug_reset_desc) }
-    val settingsResetRpnTourDesc = WgControlState().apply { text = "Show the RPN onboarding tour again on next dashboard visit." }
     val goMaxMemorySeekbar = SettingsSeekBar()
     val goMaxMemoryValueTxt = WgControlState().apply { text = "1024 MB" }
     fun saveChecks(bundle: Bundle) {
@@ -89,6 +88,7 @@ fun SettingsRow(
             Text(title, color = themeColor(R.attr.primaryTextColor), fontSize = 14.sp)
             Text(description, Modifier.padding(top = 5.dp), color = themeColor(R.attr.secondaryTextColor), fontSize = 12.sp)
         }
+        HelpIcon(title)
         trailing?.invoke()
     }
 }
@@ -118,8 +118,6 @@ fun AdvancedSettingsContent(b: AdvancedSettingsState) {
             }
             if (b.settingsResetTourRl.isVisible) SettingsRow(stringResource(R.string.tour_debug_reset_title), b.settingsResetTourDesc.text.toString(),
                 R.drawable.ic_app_info_accent, onClick = { b.settingsResetTourRl.performClick() })
-            if (b.settingsResetRpnTourRl.isVisible) SettingsRow("Reset RPN Onboarding Tour", b.settingsResetRpnTourDesc.text.toString(),
-                R.drawable.ic_app_info_accent, onClick = { b.settingsResetRpnTourRl.performClick() })
         }
     }
 }

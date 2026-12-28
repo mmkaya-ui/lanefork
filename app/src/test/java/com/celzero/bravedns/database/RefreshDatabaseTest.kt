@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 package com.celzero.bravedns.database
 
 import android.content.Context
@@ -5,7 +6,6 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.PermissionInfo
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.DomainRulesManager
 import com.celzero.bravedns.service.FirewallManager
@@ -37,7 +37,6 @@ class RefreshDatabaseTest {
     private val connTrackerRepository = mockk<ConnectionTrackerRepository>(relaxed = true)
     private val dnsLogRepository = mockk<DnsLogRepository>(relaxed = true)
     private val rethinkLogRepository = mockk<RethinkLogRepository>(relaxed = true)
-    private val remoteServiceLogRepository = mockk<RemoteServiceLogRepository>(relaxed = true)
     private val persistentState = mockk<PersistentState>(relaxed = true)
     private val eventLogger = mockk<EventLogger>(relaxed = true)
     private val packageManager = mockk<PackageManager>(relaxed = true)
@@ -64,7 +63,6 @@ class RefreshDatabaseTest {
         mockkObject(DomainRulesManager)
         mockkObject(WireguardManager)
         mockkObject(WgHopManager)
-        mockkObject(RpnProxyManager)
         mockkObject(Utilities)
         every { context.packageManager } returns packageManager
         every { context.packageName } returns "com.celzero.bravedns"
@@ -87,13 +85,11 @@ class RefreshDatabaseTest {
         coEvery { WireguardManager.load(any()) } returns 0
         coEvery { WireguardManager.restoreProcessRetrieveWireGuardConfigs() } just Runs
         coEvery { WgHopManager.load(any()) } returns 0
-        coEvery { RpnProxyManager.load() } returns 0
         refreshDatabase = RefreshDatabase(
             context,
             connTrackerRepository,
             dnsLogRepository,
             rethinkLogRepository,
-            remoteServiceLogRepository,
             persistentState,
             eventLogger
         )

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -21,10 +22,8 @@ import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.net.VpnService
-import android.text.TextUtils
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -45,9 +44,6 @@ import com.celzero.bravedns.util.UIUtils.getRelativeTimeSpan
 import com.celzero.bravedns.util.Utilities.getActivityPendingIntent
 import com.celzero.bravedns.util.Utilities.getBroadcastPendingIntent
 import com.celzero.bravedns.util.Utilities.isAtleastO
-import com.celzero.bravedns.util.Utilities.isAtleastT
-import com.celzero.bravedns.util.Utilities.isFdroidFlavour
-import com.celzero.bravedns.util.Utilities.isPlayStoreFlavour
 import com.celzero.bravedns.util.Utilities.isValidPort
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -212,44 +208,10 @@ class OrbotHelper(
     }
 
     fun getIntentForDownload(): Intent? {
-        if (isPlayStoreFlavour()) { // For play store
-            val intent = Intent(Intent.ACTION_VIEW)
-            intent.data = ORBOT_MARKET_URI.toUri()
-
-            val pm = context.packageManager
-            val resInfos =
-                if (isAtleastT()) {
-                    pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
-                } else {
-                    pm.queryIntentActivities(intent, 0)
-                }
-
-            var foundPackageName: String? = null
-            for (r in resInfos) {
-                if (TextUtils.equals(r.activityInfo.packageName, PLAY_PACKAGE_NAME)) {
-                    foundPackageName = r.activityInfo.packageName
-                    break
-                }
-            }
-            if (foundPackageName == null) {
-                return null
-            }
-
-            intent.setPackage(foundPackageName)
-            return intent
-        } else if (isFdroidFlavour()) { // For fdroid
-            // Orbot is not available in fDroid for now, So taking the user to website download
-            // link.
-            return Intent(
-                Intent.ACTION_VIEW,
-                context.resources.getString(R.string.orbot_download_link_website).toUri()
-            )
-        } else {
-            return Intent(
-                Intent.ACTION_VIEW,
-                context.resources.getString(R.string.orbot_download_link_website).toUri()
-            )
-        }
+        return Intent(
+            Intent.ACTION_VIEW,
+            context.resources.getString(R.string.orbot_download_link_website).toUri()
+        )
     }
 
     /**

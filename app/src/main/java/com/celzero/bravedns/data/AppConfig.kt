@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -40,8 +41,6 @@ import com.celzero.bravedns.database.ODoHEndpoint
 import com.celzero.bravedns.database.ODoHEndpointRepository
 import com.celzero.bravedns.database.ProxyEndpoint
 import com.celzero.bravedns.database.ProxyEndpointRepository
-import com.celzero.bravedns.database.RethinkDnsEndpoint
-import com.celzero.bravedns.database.RethinkDnsEndpointRepository
 import com.celzero.bravedns.database.RethinkLogRepository
 import com.celzero.bravedns.database.Severity
 import com.celzero.bravedns.database.SmartDnsEndpoint
@@ -49,12 +48,10 @@ import com.celzero.bravedns.database.SmartDnsEndpointRepository
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.ProxyManager
-import com.celzero.bravedns.service.TcpProxyHelper
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.service.WireguardManager
 import com.celzero.bravedns.ui.bottomsheet.BlockFreeDnsModeBottomSheet
 import com.celzero.bravedns.util.Constants
-import com.celzero.bravedns.util.Constants.Companion.MAX_ENDPOINT
 import com.celzero.bravedns.util.InternetProtocol
 import com.celzero.bravedns.util.InternetProtocol.Companion.getInternetProtocol
 import com.celzero.bravedns.util.OrbotHelper
@@ -66,7 +63,6 @@ import com.celzero.firestack.settings.Settings
 class AppConfig
 internal constructor(
     private val context: Context,
-    private val rethinkDnsEndpointRepository: RethinkDnsEndpointRepository,
     private val dnsProxyEndpointRepository: DnsProxyEndpointRepository,
     private val doHEndpointRepository: DoHEndpointRepository,
     private val dnsCryptEndpointRepository: DnsCryptEndpointRepository,
@@ -187,11 +183,10 @@ internal constructor(
     }
 
     enum class DnsType(val type: Int) {
-        // fixme: remove the type RETHINK_REMOTE and merge it with type DOH
+        // 4 was Rethink's own servers, see PersistentState#replaceRethinkServers
         DOH(1),
         DNSCRYPT(2),
         DNS_PROXY(3),
-        RETHINK_REMOTE(4),
         SYSTEM_DNS(5),
         DOT(6),
         ODOH(7),
@@ -199,10 +194,6 @@ internal constructor(
 
         fun isDnsProxy(): Boolean {
             return this == DNS_PROXY
-        }
-
-        fun isRethinkRemote(): Boolean {
-            return this == RETHINK_REMOTE
         }
 
         fun isSystemDns(): Boolean {
@@ -217,7 +208,6 @@ internal constructor(
             return this == DOH ||
                 this == DNSCRYPT ||
                 this == DNS_PROXY ||
-                this == RETHINK_REMOTE ||
                 this == SYSTEM_DNS ||
                 this == DOT ||
                 this == ODOH ||
@@ -230,7 +220,6 @@ internal constructor(
                     DOH.type -> DOH
                     DNSCRYPT.type -> DNSCRYPT
                     DNS_PROXY.type -> DNS_PROXY
-                    RETHINK_REMOTE.type -> RETHINK_REMOTE
                     SYSTEM_DNS.type -> SYSTEM_DNS
                     DOT.type -> DOT
                     ODOH.type -> ODOH
@@ -434,7 +423,6 @@ internal constructor(
             DnsType.DOH.type -> DnsType.DOH
             DnsType.DNSCRYPT.type -> DnsType.DNSCRYPT
             DnsType.DNS_PROXY.type -> DnsType.DNS_PROXY
-            DnsType.RETHINK_REMOTE.type -> DnsType.RETHINK_REMOTE
             DnsType.SYSTEM_DNS.type -> DnsType.SYSTEM_DNS
             DnsType.DOT.type -> DnsType.DOT
             DnsType.ODOH.type -> DnsType.ODOH
@@ -541,10 +529,6 @@ internal constructor(
         return proxyEndpointRepository.getOrbotHttpEndpoint()
     }
 
-    fun isTcpProxyEnabled(): Boolean {
-        return TcpProxyHelper.getActiveTcpProxy() != null
-    }
-
     fun isWireGuardEnabled(): Boolean {
         return persistentState.wireguardEnabled ||
             WireguardManager.isAnyWgActive() ||
@@ -586,12 +570,6 @@ internal constructor(
                 val url = ip + ":" + endpoint.proxyPort
                 postConnectedDnsName(endpoint.proxyName, url)
             }
-            DnsType.RETHINK_REMOTE -> {
-                val endpoint = getRemoteRethinkEndpoint() ?: return
-
-                persistentState.setRemoteBlocklistCount(endpoint.blocklistCount)
-                postConnectedDnsName(endpoint.name, endpoint.url)
-            }
             DnsType.SYSTEM_DNS -> {
                 postConnectedDnsName(context.getString(R.string.network_dns))
             }
@@ -618,35 +596,10 @@ internal constructor(
         return (dt == DnsType.DOH ||
             dt == DnsType.DNSCRYPT ||
             dt == DnsType.DNS_PROXY ||
-            dt == DnsType.RETHINK_REMOTE ||
             dt == DnsType.SYSTEM_DNS ||
             dt == DnsType.DOT ||
             dt == DnsType.ODOH ||
             dt == DnsType.SMART_DNS)
-    }
-
-    suspend fun switchRethinkDnsToMax() {
-        rethinkDnsEndpointRepository.switchToMax()
-        if (isRethinkDnsConnected()) {
-            onDnsChange(DnsType.RETHINK_REMOTE)
-        }
-        logEvent(
-            EventType.DNS_SERVER_CHANGE,
-            "RethinkDNS switched to MAX",
-            "RethinkDNS endpoint switched to MAX, prev: ${persistentState.connectedDnsName}"
-        )
-    }
-
-    suspend fun switchRethinkDnsToSky() {
-        rethinkDnsEndpointRepository.switchToSky()
-        if (isRethinkDnsConnected()) {
-            onDnsChange(DnsType.RETHINK_REMOTE)
-        }
-        logEvent(
-            EventType.DNS_SERVER_CHANGE,
-            "RethinkDNS switched to SKY",
-            "RethinkDNS endpoint switched to SKY, prev: ${persistentState.connectedDnsName}"
-        )
     }
 
     fun changeBraveMode(braveMode: Int) {
@@ -754,10 +707,6 @@ internal constructor(
         return smartDnsEndpointRepository.getById(id)
     }
 
-    suspend fun getGlobalRethinkEndpoints(): List<RethinkDnsEndpoint> {
-        return rethinkDnsEndpointRepository.getGlobalRethinkEndpoints()
-    }
-
     suspend fun handleDoHChanges(
         doHEndpoint: DoHEndpoint,
         source: EventSource = EventSource.UI,
@@ -777,6 +726,22 @@ internal constructor(
             buildDnsChangeDetails("DoH endpoint changed to ${doHEndpoint.dohName}, prev: $prev", callerDetails),
             source
         )
+    }
+
+    /** Selects Quad9 as the dns; false if its endpoint is missing from the database. */
+    suspend fun selectQuad9(source: EventSource = EventSource.UI): Boolean {
+        val quad9 = getAllDefaultDoHEndpoints().firstOrNull { it.dohURL == Constants.QUAD9_DOH } ?: return false
+        quad9.isSelected = true
+        handleDoHChanges(quad9, source)
+        return true
+    }
+
+    fun isQuad9Selected(): Boolean =
+        getDnsType() == DnsType.DOH && persistentState.connectedDnsName.endsWith(Constants.QUAD9_DOH)
+
+    /** Quad9 is used unless something else is chosen; make the chosen server show it. */
+    suspend fun ensureDnsIsSelected() {
+        if (getDnsType() == DnsType.DOH && getDOHDetails() == null) selectQuad9()
     }
 
     private fun buildDnsChangeDetails(base: String, callerDetails: String?): String {
@@ -830,27 +795,6 @@ internal constructor(
             EventType.DNS_SERVER_CHANGE,
             "ODoH endpoint changed",
             buildDnsChangeDetails("ODoH endpoint changed to ${oDoHEndpoint.name}, prev: $prev", callerDetails),
-            source
-        )
-    }
-
-    suspend fun handleRethinkChanges(
-        rethinkDnsEndpoint: RethinkDnsEndpoint,
-        source: EventSource = EventSource.UI,
-        callerDetails: String? = null
-    ) {
-        // if previous connection was rethink, then remove the connection from database
-        if (getDnsType() != DnsType.RETHINK_REMOTE) {
-            removeConnectionStatus()
-        }
-
-        val prev = persistentState.connectedDnsName
-        rethinkDnsEndpointRepository.update(rethinkDnsEndpoint)
-        onDnsChange(DnsType.RETHINK_REMOTE)
-        logEvent(
-            EventType.DNS_SERVER_CHANGE,
-            "RethinkDNS endpoint changed",
-            buildDnsChangeDetails("RethinkDNS endpoint changed to ${rethinkDnsEndpoint.name}, prev: $prev", callerDetails),
             source
         )
     }
@@ -928,50 +872,6 @@ internal constructor(
         return persistentState.defaultDnsUrl
     }
 
-    suspend fun getRemoteRethinkEndpoint(): RethinkDnsEndpoint? {
-        return rethinkDnsEndpointRepository.getConnectedEndpoint()
-    }
-
-    suspend fun getRethinkDefaultEndpoint(): RethinkDnsEndpoint? {
-        return rethinkDnsEndpointRepository.getDefaultRethinkEndpoint()
-    }
-
-    suspend fun getBlockFreeRethinkEndpoint(): String {
-        // decide which blockfree endpoint to use
-        return if (getRemoteRethinkEndpoint()?.url?.contains(MAX_ENDPOINT) == true) {
-            Constants.BLOCK_FREE_DNS_MAX
-        } else {
-            Constants.BLOCK_FREE_DNS_SKY
-        }
-    }
-
-    suspend fun getRethinkPlusEndpoint(): RethinkDnsEndpoint? {
-        return rethinkDnsEndpointRepository.getRethinkPlusEndpoint()
-    }
-
-    suspend fun enableRethinkDnsPlus() {
-        if (getDnsType() != DnsType.RETHINK_REMOTE) {
-            removeConnectionStatus()
-        }
-
-        val prev = persistentState.connectedDnsName
-        rethinkDnsEndpointRepository.setRethinkPlus()
-        onDnsChange(DnsType.RETHINK_REMOTE)
-        logEvent(
-            EventType.DNS_SERVER_CHANGE,
-            "RethinkDNS Plus enabled",
-            "RethinkDNS Plus enabled, prev: $prev"
-        )
-    }
-
-    fun isRethinkDnsConnected(): Boolean {
-        return getDnsType() == DnsType.RETHINK_REMOTE
-    }
-
-    suspend fun isRethinkDnsPlusConnected(): Boolean {
-        return isRethinkDnsConnected() && getRethinkPlusEndpoint()?.isActive == true
-    }
-
     suspend fun enableSystemDns(
         source: EventSource = EventSource.UI,
         callerDetails: String? = null
@@ -1027,10 +927,6 @@ internal constructor(
         return dnsCryptEndpointRepository.getConnectedCount() >= 1
     }
 
-    suspend fun isAppWiseDnsEnabled(uid: Int): Boolean {
-        return rethinkDnsEndpointRepository.isAppWiseDnsEnabled(uid)
-    }
-
     private suspend fun removeConnectionStatus() {
         when (getDnsType()) {
             DnsType.DOH -> {
@@ -1049,9 +945,6 @@ internal constructor(
             DnsType.DNS_PROXY -> {
                 dnsProxyEndpointRepository.removeConnectionStatus()
             }
-            DnsType.RETHINK_REMOTE -> {
-                rethinkDnsEndpointRepository.removeConnectionStatus()
-            }
             DnsType.SYSTEM_DNS -> {
                 // no-op, no need to remove connection status
             }
@@ -1059,10 +952,6 @@ internal constructor(
                 smartDnsEndpointRepository.removeConnectionStatus()
             }
         }
-    }
-
-    suspend fun removeAppWiseDns(uid: Int) {
-        rethinkDnsEndpointRepository.removeAppWiseDns(uid)
     }
 
     suspend fun insertDnscryptRelayEndpoint(endpoint: DnsCryptRelayEndpoint) {
@@ -1083,32 +972,6 @@ internal constructor(
 
     suspend fun insertODoHEndpoint(endpoint: ODoHEndpoint) {
         oDoHEndpointRepository.insertAsync(endpoint)
-    }
-
-    suspend fun insertReplaceEndpoint(endpoint: RethinkDnsEndpoint) {
-        rethinkDnsEndpointRepository.insertWithReplace(endpoint)
-    }
-
-    suspend fun updateRethinkEndpoint(name: String, url: String, count: Int) {
-        rethinkDnsEndpointRepository.updateEndpoint(name, url, count)
-    }
-
-    suspend fun deleteRethinkEndpoint(endpoint: RethinkDnsEndpoint) {
-        rethinkDnsEndpointRepository.delete(endpoint)
-    }
-
-    /**
-     * Edits a custom RDNS endpoint and re-activates it when it is the
-     * connected one, so the tunnel picks up the new URL through the
-     * same handleRethinkChanges path the picker uses.
-     */
-    suspend fun editRethinkEndpoint(name: String, url: String, count: Int) {
-        rethinkDnsEndpointRepository.updateEndpoint(name, url, count)
-        val updated = rethinkDnsEndpointRepository.getGlobalRethinkEndpoints()
-            .firstOrNull { it.name == name && it.url == url }
-        if (updated != null && updated.isActive) {
-            handleRethinkChanges(updated)
-        }
     }
 
     suspend fun insertDnsproxyEndpoint(endpoint: DnsProxyEndpoint): Long {
@@ -1791,9 +1654,6 @@ internal constructor(
         sb.append("   preferred: ${persistentState.connectedDnsName}\n")
         sb.append("   alg: ${persistentState.enableDnsAlg}\n")
         sb.append("   split: ${persistentState.splitDns}\n")
-        sb.append("   local blocklist enabled: ${persistentState.blocklistEnabled}\n")
-        sb.append("   local blocklist stamp: ${persistentState.localBlocklistStamp}\n")
-        sb.append("   show icons: ${persistentState.fetchFavIcon}\n")
         sb.append("   dns booster: ${persistentState.enableDnsCache}\n")
         sb.append("   never proxy dns: ${!persistentState.proxyDns}\n")
         sb.append("   prevent dns leaks: ${persistentState.preventDnsLeaks}\n")

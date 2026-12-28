@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -18,18 +19,9 @@ package com.celzero.bravedns
 import android.content.ContentResolver
 import com.celzero.bravedns.data.DataModule
 import com.celzero.bravedns.database.DatabaseModule
-import com.celzero.bravedns.download.AppDownloadManager
-import com.celzero.bravedns.iab.BillingModule
-import com.celzero.bravedns.sponsor.SponsorModule
-import com.celzero.bravedns.rpnproxy.StateMachineDatabaseSyncService
-import com.celzero.bravedns.rpnproxy.SubscriptionStateMachineV2
 import com.celzero.bravedns.scheduler.ScheduleManager
 import com.celzero.bravedns.scheduler.WorkScheduler
-import com.celzero.bravedns.service.AppUpdater
-import com.celzero.bravedns.service.InAppMessageProvider
-import com.celzero.bravedns.service.NoOpInAppMessageProvider
 import com.celzero.bravedns.service.ServiceModule
-import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.OrbotHelper
 import com.celzero.bravedns.viewmodel.ViewModelModule
 import kotlinx.coroutines.CoroutineScope
@@ -44,31 +36,11 @@ private val rootModule =
         single<ContentResolver> { androidContext().contentResolver }
         single<CoroutineScope> { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
     }
-private val updaterModule = module {
-    single { NonStoreAppUpdater(Constants.RETHINK_APP_UPDATE_CHECK, get()) }
-    single<AppUpdater> { get<NonStoreAppUpdater>() }
-    // Default no-op provider; the play flavor overrides this with PlayInAppMessageProvider.
-    single<InAppMessageProvider> { NoOpInAppMessageProvider() }
-}
-
-private val updaterModules = listOf(updaterModule)
-
 private val orbotHelperModule = module { single { OrbotHelper(androidContext(), get(), get()) } }
-
-private val appDownloadManagerModule = module {
-    single { AppDownloadManager(androidContext(), get()) }
-}
 
 private val workerModule = module { single { WorkScheduler(androidContext(), get()) } }
 
 private val schedulerModule = module { single { ScheduleManager(androidContext()) } }
-
-private val stateMachine = module {
-    single { SubscriptionStateMachineV2() }
-    single { StateMachineDatabaseSyncService() }
-}
-
-private val stateMachineModules = listOf(stateMachine)
 
 val AppModules: List<Module> by lazy {
     mutableListOf<Module>().apply {
@@ -77,13 +49,8 @@ val AppModules: List<Module> by lazy {
         addAll(ViewModelModule.modules)
         addAll(DataModule.modules)
         addAll(ServiceModule.modules)
-        addAll(stateMachineModules)
-        addAll(updaterModules)
         add(schedulerModule)
         add(workerModule)
         add(orbotHelperModule)
-        add(appDownloadManagerModule)
-        add(BillingModule.billingModules)
-        addAll(SponsorModule.modules)
     }
 }

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -50,8 +51,7 @@ class FirewallAssistDesignContractTest {
     fun `neutral tonal drawables use colorSurfaceVariant and avoid amber chipBgColorNeutral`() {
         val drawables = listOf(
             "drawable/bg_tonal_tile.xml",
-            "drawable/bg_assist_icon_tile.xml",
-            "drawable/bg_assist_pill_count.xml"
+            "drawable/bg_assist_icon_tile.xml"
         )
         for (path in drawables) {
             val content = readResFile(path)
@@ -108,6 +108,7 @@ class FirewallAssistDesignContractTest {
 
         val expectedRules = listOf(
             "R.string.univ_firewall_rule_1",
+            "R.string.univ_firewall_rule_2",
             "R.string.univ_firewall_rule_3",
             "R.string.univ_firewall_rule_4",
             "R.string.univ_firewall_rule_5",
@@ -119,10 +120,6 @@ class FirewallAssistDesignContractTest {
         for (rule in expectedRules) {
             assertTrue("Expected UniversalFirewallSettingsActivity rule $rule", source.contains(rule))
         }
-        assertFalse(
-            "The background app rule needs an accessibility service, which this build leaves out",
-            source.contains("R.string.univ_firewall_rule_2")
-        )
 
         val forbiddenNonUniversalOptions = listOf(
             "bubble_fix_ip_version",

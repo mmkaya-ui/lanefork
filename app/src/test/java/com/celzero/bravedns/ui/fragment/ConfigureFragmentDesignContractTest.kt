@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.fragment
 
@@ -38,9 +39,9 @@ class ConfigureFragmentDesignContractTest {
                 R.string.fs_configure_category_apps_activity, R.string.fs_configure_category_system)) {
                 compose.onNodeWithText(activity.getString(id)).assertExists()
             }
-            compose.onAllNodes(hasClickAction()).assertCountEquals(9)
+            compose.onAllNodes(hasClickAction() and !hasTestTag("help")).assertCountEquals(9)
             compose.runOnIdle { state.fsAdvancedCard.visibility = View.GONE }
-            compose.onAllNodes(hasClickAction()).assertCountEquals(8)
+            compose.onAllNodes(hasClickAction() and !hasTestTag("help")).assertCountEquals(8)
             compose.onNodeWithText(state.fsOthersTv.text.toString()).performScrollTo().performClick()
             compose.runOnIdle { assertTrue(clicked) }
         } finally {

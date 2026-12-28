@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -125,6 +126,7 @@ class FirewallManagerTest : KoinTest {
             modules(module {
                 single<AppInfoRepository> { mockDb }
                 single<PersistentState> { mockPersistentState }
+                single<android.content.Context> { mockk(relaxed = true) }
             })
         }
 
@@ -272,7 +274,6 @@ class FirewallManagerTest : KoinTest {
             // If reflection fails, try direct access
             try {
                 FirewallManager.GlobalVariable.appInfos.clear()
-                FirewallManager.GlobalVariable.foregroundUids.clear()
             } catch (_: Exception) {
                 // Ignore cleanup errors
             }
@@ -532,21 +533,6 @@ class FirewallManagerTest : KoinTest {
         assertNull(FirewallManager.getAppInfoByUidAndPackage(user0Uid, "com.other.pkg"))
     }
 
-    // Test trackForegroundApp edge cases
-    @Test
-    fun testTrackForegroundApp_nonExistentApp() = runBlocking {
-        clearFirewallManagerState()
-        FirewallManager.load()
-
-        val nonExistentUid = 99999
-        FirewallManager.trackForegroundApp(nonExistentUid)
-
-        // Wait for async operations to complete
-        delay(200)
-
-        // Should not add non-existent app to foreground list
-        assertFalse(FirewallManager.GlobalVariable.foregroundUids.contains(nonExistentUid))
-    }
 
     // Test isAppForeground with null KeyguardManager
     @Test
@@ -555,46 +541,9 @@ class FirewallManagerTest : KoinTest {
         assertFalse(FirewallManager.isAppForeground(testUid1, null))
     }
 
-    @Test
-    fun testTrackForegroundApp_systemUid() = runBlocking {
-        every { AndroidUidConfig.isUidAppRange(systemUid) } returns false
 
-        FirewallManager.trackForegroundApp(systemUid)
 
-        // Wait for async operations to complete
-        delay(200)
 
-        assertFalse(FirewallManager.GlobalVariable.foregroundUids.contains(systemUid))
-    }
-
-    @Test
-    fun testUntrackForegroundApps() {
-        FirewallManager.GlobalVariable.foregroundUids.add(testUid1)
-        FirewallManager.GlobalVariable.foregroundUids.add(testUid2)
-
-        FirewallManager.untrackForegroundApps()
-
-        assertTrue(FirewallManager.GlobalVariable.foregroundUids.isEmpty())
-    }
-
-    @Test
-    fun testIsAppForeground() {
-        FirewallManager.GlobalVariable.foregroundUids.add(testUid1)
-
-        every { mockKeyguardManager.isKeyguardLocked } returns false
-        assertTrue(FirewallManager.isAppForeground(testUid1, mockKeyguardManager))
-
-        every { mockKeyguardManager.isKeyguardLocked } returns true
-        assertFalse(FirewallManager.isAppForeground(testUid1, mockKeyguardManager))
-
-        assertFalse(FirewallManager.isAppForeground(testUid2, mockKeyguardManager))
-    }
-
-    @Test
-    fun testIsAppForeground_nullKeyguardManager() {
-        FirewallManager.GlobalVariable.foregroundUids.add(testUid1)
-        assertTrue(FirewallManager.isAppForeground(testUid1, null))
-    }
 
     @Test
     fun testUpdateFirewallStatus_logic() = runBlocking {

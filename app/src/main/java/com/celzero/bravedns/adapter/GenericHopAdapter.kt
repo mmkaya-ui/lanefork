@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -44,7 +45,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Generic adapter for hopping between different proxy types
- * Supports both WireGuard configs and RPN proxies through HopItem sealed class
+ * Shows the WireGuard configs a VPN can be sent through
  */
 class GenericHopAdapter(
     private val context: Context,
@@ -90,7 +91,6 @@ class GenericHopAdapter(
         fun update(item: HopItem) {
             when (item) {
                 is HopItem.WireGuardHop -> updateWireGuardHop(item)
-                is HopItem.RpnProxyHop -> updateRpnProxyHop(item)
             }
         }
 
@@ -105,17 +105,6 @@ class GenericHopAdapter(
             showWgChips(item)
             updateWgStatusUi(item)
             setupWgClickListeners(item)
-        }
-
-        private fun updateRpnProxyHop(item: HopItem.RpnProxyHop) {
-            val countryConfig = item.countryConfig
-
-            b.wgHopListNameTv.text = countryConfig.cc
-            b.wgHopListCheckbox.isChecked = countryConfig.cc.hashCode() == selectedId
-            setCardStroke(countryConfig.cc.hashCode() == selectedId, item.active)
-            showRpnChips(item)
-            updateRpnStatusUi(item)
-            setupRpnClickListeners(item)
         }
 
         private fun showWgChips(item: HopItem.WireGuardHop) {
@@ -135,22 +124,6 @@ class GenericHopAdapter(
                     updateSplitTunnelChip(isSplitTunnel)
                     updateHopSrcChip(config)
                     updateHoppingChip(config)
-                }
-            }
-        }
-
-        private fun showRpnChips(item: HopItem.RpnProxyHop) {
-            io {
-                val countryConfig = item.countryConfig
-                uiCtx {
-                    updateRpnPropertiesChip(countryConfig)
-                    // Hide WG-specific chips
-                    b.chipAmnezia.visibility = View.GONE
-                    b.chipIpv4.visibility = View.GONE
-                    b.chipIpv6.visibility = View.GONE
-                    b.chipSplitTunnel.visibility = View.GONE
-                    b.chipHopSrc.visibility = View.GONE
-                    b.chipHopping.visibility = View.GONE
                 }
             }
         }
@@ -175,46 +148,6 @@ class GenericHopAdapter(
                 )
             }
             if (mapping.ssidEnabled) {
-                b.chipProperties.visibility = View.VISIBLE
-                b.chipProperties.text = context.getString(
-                    R.string.two_argument_space,
-                    b.chipProperties.text.toString(),
-                    context.getString(R.string.symbol_id)
-                )
-            }
-
-            val visible = if (b.chipProperties.text.isNotEmpty()) View.VISIBLE else View.GONE
-            b.chipProperties.visibility = visible
-        }
-
-        private fun updateRpnPropertiesChip(countryConfig: com.celzero.bravedns.database.CountryConfig) {
-            // Use the countryConfig directly since it already has all the properties
-            if (!countryConfig.catchAll && !countryConfig.lockdown && !countryConfig.mobileOnly && !countryConfig.ssidBased) {
-                b.chipProperties.visibility = View.GONE
-                return
-            }
-            b.chipProperties.text = ""
-            if (countryConfig.catchAll) {
-                b.chipProperties.visibility = View.VISIBLE
-                b.chipProperties.text = context.getString(R.string.symbol_lightening)
-            }
-            if (countryConfig.lockdown) {
-                b.chipProperties.visibility = View.VISIBLE
-                b.chipProperties.text = context.getString(
-                    R.string.two_argument_space,
-                    b.chipProperties.text.toString(),
-                    context.getString(R.string.symbol_lockdown)
-                )
-            }
-            if (countryConfig.mobileOnly) {
-                b.chipProperties.visibility = View.VISIBLE
-                b.chipProperties.text = context.getString(
-                    R.string.two_argument_space,
-                    b.chipProperties.text.toString(),
-                    context.getString(R.string.symbol_mobile)
-                )
-            }
-            if (countryConfig.ssidBased) {
                 b.chipProperties.visibility = View.VISIBLE
                 b.chipProperties.text = context.getString(
                     R.string.two_argument_space,
@@ -340,18 +273,6 @@ class GenericHopAdapter(
             }
         }
 
-        private fun updateRpnStatusUi(item: HopItem.RpnProxyHop) {
-            io {
-                uiCtx {
-                    if (item.active) {
-                        b.wgHopListDescTv.text = context.getString(R.string.lbl_active)
-                    } else {
-                        b.wgHopListDescTv.text = context.getString(R.string.lbl_inactive)
-                    }
-                }
-            }
-        }
-
         private fun setupWgClickListeners(item: HopItem.WireGuardHop) {
             b.wgHopListCard.setOnClickListener {
                 io { handleWgHop(item, !b.wgHopListCheckbox.isChecked) }
@@ -359,16 +280,6 @@ class GenericHopAdapter(
 
             b.wgHopListCheckbox.setOnClickListener {
                 io { handleWgHop(item, b.wgHopListCheckbox.isChecked) }
-            }
-        }
-
-        private fun setupRpnClickListeners(item: HopItem.RpnProxyHop) {
-            b.wgHopListCard.setOnClickListener {
-                io { handleRpnHop(item, !b.wgHopListCheckbox.isChecked) }
-            }
-
-            b.wgHopListCheckbox.setOnClickListener {
-                io { handleRpnHop(item, b.wgHopListCheckbox.isChecked) }
             }
         }
 
@@ -459,29 +370,6 @@ class GenericHopAdapter(
                     onHopChanged?.invoke(config.getId())
                 }
                 notifyDataSetChanged()
-            }
-        }
-
-        private suspend fun handleRpnHop(item: HopItem.RpnProxyHop, isChecked: Boolean) {
-            val countryConfig = item.countryConfig
-            uiCtx {
-                showProgressIndicator()
-            }
-            Logger.d(LOG_TAG_UI, "$TAG; RPN hop: ${countryConfig.cc}, isChecked? $isChecked")
-
-            // TODO: Implement RPN hop logic when hop manager is ready
-            delay(1000)
-
-            uiCtx {
-                if (!isAttached) return@uiCtx
-
-                dismissProgressIndicator()
-                Utilities.showToastUiCentered(
-                    context,
-                    "RPN hopping not yet implemented",
-                    Toast.LENGTH_SHORT
-                )
-                b.wgHopListCheckbox.isChecked = false
             }
         }
 

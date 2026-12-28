@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.settings
 
@@ -24,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.celzero.bravedns.R
+import com.celzero.bravedns.ui.compose.help.HelpIcon
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.wireguard.WgControlState
 
@@ -96,6 +98,7 @@ fun UniversalFirewallContent(b: UniversalFirewallState) {
             Text(stringResource(R.string.universal_firewall_explanation), Modifier.padding(horizontal = 2.dp).padding(10.dp).alpha(.7f),
                 color = themeColor(R.attr.primaryLightColorText), fontSize = 12.sp)
             UniversalRuleRow("firewall_all_apps_check", stringResource(R.string.univ_firewall_rule_1), R.drawable.ic_device_lock, b.firewallAllAppsTxt, b.firewallAllAppsCheck, b.firewallDeviceLockedRl, b.firewallDeviceLockedStats, b.deviceLockedProgress, b.firewallDeviceLockedShimmerLayout)
+            UniversalRuleRow("firewall_background_mode_check", stringResource(R.string.univ_firewall_rule_2), R.drawable.ic_foreground, b.firewallBackgroundModeTxt, b.firewallBackgroundModeCheck, b.firewallNotInUseRl, b.firewallNotInUseStats, b.notInUseProgress, b.firewallNotInUseShimmerLayout)
             UniversalRuleRow("firewall_unknown_connection_mode_check", stringResource(R.string.univ_firewall_rule_3), R.drawable.ic_unknown_app, b.firewallUnknownConnectionModeTxt, b.firewallUnknownConnectionModeCheck, b.firewallUnknownRl, b.firewallUnknownStats, b.unknownProgress, b.firewallUnknownShimmerLayout)
             UniversalRuleRow("firewall_udp_connection_mode_check", stringResource(R.string.univ_firewall_rule_4), R.drawable.ic_udp, b.firewallUdpConnectionModeTxt, b.firewallUdpConnectionModeCheck, b.firewallUdpRl, b.firewallUdpStats, b.udpProgress, b.firewallUdpShimmerLayout)
             UniversalRuleRow("firewall_disallow_dns_bypass_mode_check", stringResource(R.string.univ_firewall_rule_5), R.drawable.ic_prevent_dns_leaks, b.firewallDisallowDnsBypassModeTxt, b.firewallDisallowDnsBypassModeCheck, b.firewallDnsBypassRl, b.firewallDnsBypassStats, b.dnsBypassProgress, b.firewallDnsBypassShimmerLayout)
@@ -113,7 +116,8 @@ private fun UniversalRuleRow(sourceId: String, title: String, icon: Int, titleCo
     Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp).padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).clickable { titleControl.performClick() }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Image(painterResource(icon), null, Modifier.size(24.dp))
-            Text(title, Modifier.padding(start = 10.dp), color = themeColor(R.attr.primaryTextColor), fontSize = 14.sp)
+            Text(title, Modifier.weight(1f).padding(start = 10.dp), color = themeColor(R.attr.primaryTextColor), fontSize = 14.sp)
+            HelpIcon(title)
         }
         OriginalSwitch("activity_universal_firewall_settings:$sourceId", checked.isChecked, { checked.performClick() })
     }

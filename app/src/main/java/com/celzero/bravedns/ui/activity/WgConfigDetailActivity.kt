@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -37,7 +38,6 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.celzero.bravedns.R
 import com.celzero.bravedns.adapter.WgPeersAdapter
-import com.celzero.bravedns.customdownloader.IpInfoDownloader
 import com.celzero.bravedns.data.SsidItem
 import com.celzero.bravedns.database.EventSource
 import com.celzero.bravedns.database.EventType
@@ -62,7 +62,6 @@ import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_PROXY
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
-import com.celzero.bravedns.util.SnackbarHelper
 import com.celzero.bravedns.util.SsidPermissionManager
 import com.celzero.bravedns.util.Themes
 import com.celzero.bravedns.util.UIUtils
@@ -336,13 +335,9 @@ class WgConfigDetailActivity : BaseActivity() {
         io { updateFlag(configId) }
         prefillConfig(config)
         refreshHopStatus()
-        if (persistentState.downloadIpInfo && mapping?.isActive == true) {
-            resolveClientIps(configId)
-        } else {
-            b.shimmerClientInfo.stopShimmer()
-            b.shimmerClientInfo.visibility = View.GONE
-            b.rowClientInfo.visibility = View.GONE
-        }
+        b.shimmerClientInfo.stopShimmer()
+        b.shimmerClientInfo.visibility = View.GONE
+        if (mapping?.isActive == true) offerAddressCheck() else b.rowClientInfo.visibility = View.GONE
         applyTaskerAutomationState()
     }
 
@@ -454,6 +449,16 @@ class WgConfigDetailActivity : BaseActivity() {
      * Resolves client tunnel IPs (and all [IPMetadata]) on IO and applies them on the main thread.
      * Runs independently of stats polling so the table renders fast.
      */
+    /** Asks a server on the internet which address it sees, so only when the user wants that. */
+    private fun offerAddressCheck() {
+        b.valueIpv4.visibility = View.VISIBLE
+        b.valueIpv4.text = getString(R.string.wg_check_address)
+        b.valueIpv4.setOnClickListener {
+            b.valueIpv4.setOnClickListener(null)
+            resolveClientIps(configId)
+        }
+    }
+
     private fun resolveClientIps(id: Int) {
         showClientIpShimmer()
         io {
@@ -501,10 +506,10 @@ class WgConfigDetailActivity : BaseActivity() {
             return
         }
 
-        val ipInfo = IpInfoDownloader.getIpInfo(ip)
+        val flag = Utilities.getFlagForIp(ip, this@WgConfigDetailActivity)
         uiCtx {
-            if (ipInfo != null && ipInfo.countryCode.isNotEmpty()) {
-                b.interfaceFlagText.text = Utilities.getFlag(ipInfo.countryCode)
+            if (flag.isNotEmpty()) {
+                b.interfaceFlagText.text = flag
                 b.interfaceFlagText.visibility = View.VISIBLE
             } else {
                 b.interfaceFlagText.visibility = View.INVISIBLE
@@ -857,9 +862,6 @@ class WgConfigDetailActivity : BaseActivity() {
             updateUseOnMobileNetwork(b.useMobileCheck.isChecked)
             if (b.useMobileCheck.isChecked) {
                 // Enable experimental-dependent settings when experimental features are enabled
-                if (persistentState.enableStabilityDependentSettings()) {
-                    SnackbarHelper.showStabilityProgram(window.decorView, persistentState)
-                }
             }
         }
 
@@ -1276,9 +1278,6 @@ class WgConfigDetailActivity : BaseActivity() {
 
             if (isChecked) {
                 // Enable experimental-dependent settings when experimental features are enabled
-                if (persistentState.enableStabilityDependentSettings()) {
-                    SnackbarHelper.showStabilityProgram(window.decorView, persistentState)
-                }
 
                 // An empty saved list means all SSIDs and needs no location access.
                 io {

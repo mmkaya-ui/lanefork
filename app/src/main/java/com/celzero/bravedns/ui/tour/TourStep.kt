@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -28,7 +29,6 @@ import androidx.annotation.StringRes
  *                      [TooltipSide.AUTO] lets [TourOverlayController] decide based on
  *                      available vertical space at runtime.
  * @param spotlightShape Shape of the spotlight cutout drawn around the target view.
- * @param isPremium     When `true`, the tooltip card shows a golden "Premium Feature" badge.
  * @param index         0-based index of this step within its parent flow.
  * @param total         Total number of steps in the flow.
  */
@@ -38,7 +38,6 @@ data class TourStep(
     @param:StringRes val descRes: Int,
     val tooltipSide: TooltipSide = TooltipSide.AUTO,
     val spotlightShape: SpotlightShape = SpotlightShape.ROUNDED_RECT,
-    val isPremium: Boolean = false,
     val index: Int = 0,
     val total: Int = 1,
 ) {
@@ -59,7 +58,7 @@ enum class TooltipSide {
     AUTO,
 }
 
-/** Shape of the cutout drawn by [SpotlightOverlayView] around the target. */
+/** Shape of the cutout drawn by the overlay around the target. */
 enum class SpotlightShape {
     /** Rounded rectangle: best for cards and buttons. */
     ROUNDED_RECT,

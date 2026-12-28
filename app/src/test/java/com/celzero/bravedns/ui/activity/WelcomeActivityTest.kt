@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2025 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.activity
 
@@ -485,13 +486,6 @@ class WelcomeActivityTest {
         assertTrue(WelcomeActivity.shouldShowOptionalSection(showInstalledApps = true))
     }
 
-    @Test
-    fun testShouldShowComingSoonForRpn_FlavorAndAlphaRules() {
-        assertFalse(WelcomeActivity.shouldShowComingSoonForRpn(isFdroid = false, isAlpha = false))
-        assertTrue(WelcomeActivity.shouldShowComingSoonForRpn(isFdroid = true, isAlpha = false))
-        assertTrue(WelcomeActivity.shouldShowComingSoonForRpn(isFdroid = false, isAlpha = true))
-        assertTrue(WelcomeActivity.shouldShowComingSoonForRpn(isFdroid = true, isAlpha = true))
-    }
 
     @Test
     fun testBuildHomeScreenIntent_AutoStartAndSkipFlags() {

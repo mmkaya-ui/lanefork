@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
 <resources>
     <string name="title_about" translatable="true">Par lietotni</string>
     <string name="title_settings" translatable="true">Iestatījumi</string>
     <string name="title_statistics" translatable="true">Statistika</string>
     <string name="skip" translatable="true">Izlaist</string>
-    <string name="finish" translatable="true">Pabeigt</string>
     <string name="lbl_cancel" translatable="true">Atcelt</string>
     <string name="lbl_dismiss" translatable="true">Noraidīt</string>
     <string name="lbl_allowed" translatable="true">Atļauts</string>
@@ -50,7 +50,6 @@
     <string name="lbl_dns_servers" translatable="true">DNS serveri</string>
     <string name="lbl_ip_rules" translatable="true">IP noteikumi</string>
     <string name="lbl_domain_rules" translatable="true">Domēna noteikumi</string>
-    <string name="firewall_rules" translatable="true">Tīkla noteikumi</string>
     <string name="conn_track_clear_rule_logs_title" translatable="true">Vai tiešām dzēst šī noteikuma žurnālus?</string>
     <string name="univ_firewall_dialog_title" translatable="true">Vai tiešām dzēst IP noteikumu?</string>
 </resources>

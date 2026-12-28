@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -28,12 +29,7 @@ import androidx.work.workDataOf
 import com.celzero.bravedns.database.AppDatabase
 import com.celzero.bravedns.database.AppInfo
 import com.celzero.bravedns.database.LogDatabase
-import com.celzero.bravedns.database.RpnProxy
-import com.celzero.bravedns.database.SubscriptionStateHistory
-import com.celzero.bravedns.database.SubscriptionStatus
 import com.celzero.bravedns.data.AppConfig
-import com.celzero.bravedns.iab.InAppBillingHandler
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.service.WireguardManager
@@ -679,151 +675,7 @@ class BackupRestoreTest {
         assertSentinelPrefsIntact()
     }
 
-    @Test
-    fun `restore forces USE_RPN disabled and preserves local rpn migration version`() = runBlocking {
-        val baseArchive = createValidBackupArchive(includeLogs = false)
-        val prefsBytes = ByteArrayOutputStream().use { bos ->
-            ObjectOutputStream(bos).use { oos ->
-                oos.writeObject(
-                    HashMap<String, Any?>(
-                        mapOf(
-                            PersistentState.APP_VERSION to 123,
-                            PersistentState.USE_RPN to RpnProxyManager.RpnState.ENABLED.id,
-                            "rpn_internal_storage_migration_version" to 42
-                        )
-                    )
-                )
-            }
-            bos.toByteArray()
-        }
-        val craftedPrefsFile = File(testWorkDir, "crafted_prefs.txt").apply { writeBytes(prefsBytes) }
-        val craftedArchive = replaceZipEntry(
-            baseArchive,
-            "crafted_rpn_prefs.rbk",
-            BackupHelper.SHARED_PREFS_BACKUP_FILE_NAME,
-            craftedPrefsFile
-        )
 
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit()
-            .putInt(PersistentState.USE_RPN, RpnProxyManager.RpnState.ENABLED.id)
-            .putInt("rpn_internal_storage_migration_version", 9)
-            .commit()
-
-        appDatabase.close()
-        logDatabase.close()
-        cleanupDatabases()
-
-        val result = runRestore(craftedArchive)
-
-        assertTrue(result is ListenableWorker.Result.Success)
-        val restoredPrefs = PreferenceManager.getDefaultSharedPreferences(context)
-        assertEquals(
-            RpnProxyManager.RpnState.DISABLED.id,
-            restoredPrefs.getInt(PersistentState.USE_RPN, -1)
-        )
-        assertEquals(9, restoredPrefs.getInt("rpn_internal_storage_migration_version", -1))
-    }
-
-    @Test
-    fun `backup strips RpnProxy, SUBS rows, session secrets, and remote service passwords`() =
-        runBlocking {
-            seedSampleAppData()
-            appDatabase.rpnProxyDao().insert(
-                RpnProxy(
-                    id = 0,
-                    name = "WIN-US",
-                    configPath = "/tmp/win.conf",
-                    serverResPath = "/tmp/win.json",
-                    isActive = true,
-                    isLockdown = false,
-                    createdTs = 100L,
-                    modifiedTs = 100L,
-                    misc = "secret-misc",
-                    tunId = "rpnwin0",
-                    latency = 20,
-                    lastRefreshTime = 100L
-                )
-            )
-            val subsRow = SubscriptionStatus().apply {
-                productId = InAppBillingHandler.STD_PRODUCT_ID
-                planId = "monthly"
-                purchaseToken = "tok-subs"
-                sessionToken = "secret-subs-session"
-                developerPayload = "{\"ws\":{\"sessiontoken\":\"secret-subs\"}}"
-                status = SubscriptionStatus.SubscriptionState.STATE_ACTIVE.id
-            }
-            val inappRow = SubscriptionStatus().apply {
-                productId = InAppBillingHandler.ONE_TIME_PRODUCT_ID
-                planId = InAppBillingHandler.ONE_TIME_PRODUCT_ID
-                purchaseToken = "tok-inapp"
-                sessionToken = "secret-inapp-session"
-                developerPayload = "{\"ws\":{\"sessiontoken\":\"secret-inapp\"}}"
-                status = SubscriptionStatus.SubscriptionState.STATE_ACTIVE.id
-            }
-            val subsId = appDatabase.subscriptionStatusDao().insert(subsRow).toInt()
-            val inappId = appDatabase.subscriptionStatusDao().insert(inappRow).toInt()
-            appDatabase.subscriptionStateHistoryDao().insert(
-                SubscriptionStateHistory(subscriptionId = subsId, fromState = 0, toState = 1, reason = "subs")
-            )
-            appDatabase.subscriptionStateHistoryDao().insert(
-                SubscriptionStateHistory(subscriptionId = inappId, fromState = 0, toState = 1, reason = "inapp")
-            )
-
-            PreferenceManager.getDefaultSharedPreferences(context)
-                .edit()
-                .putString("remote_svc_socks5_password", "super-secret-s5")
-                .putString("remote_svc_http_password", "super-secret-http")
-                .putLong("pcap_start_time", 999L)
-                .commit()
-
-            val archive = File(testWorkDir, "sanitized_backup.rbk")
-            val backupWorker =
-                TestListenableWorkerBuilder<BackupAgent>(context)
-                    .setInputData(workDataOf(BackupHelper.DATA_BUILDER_BACKUP_PATH to archive.absolutePath))
-                    .build()
-            assertTrue(backupWorker.doWork() is ListenableWorker.Result.Success)
-
-            val extractDir = File(testWorkDir, "extracted_sanitized").apply { mkdirs() }
-            FileInputStream(archive).use { assertTrue(BackupHelper.unzip(it, extractDir.absolutePath)) }
-
-            val exportedDb = File(extractDir, AppDatabase.DATABASE_NAME)
-            SQLiteDatabase.openDatabase(exportedDb.absolutePath, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-                val rpnCount = db.rawQuery("SELECT COUNT(*) FROM RpnProxy", null).use {
-                    assertTrue(it.moveToFirst())
-                    it.getInt(0)
-                }
-                assertEquals(0, rpnCount)
-
-                val subTokens = mutableListOf<String>()
-                db.rawQuery(
-                    "SELECT purchaseToken, sessionToken, developerPayload FROM SubscriptionStatus",
-                    null
-                ).use { c ->
-                    while (c.moveToNext()) {
-                        subTokens.add(c.getString(0))
-                        assertEquals("", c.getString(1))
-                        assertEquals("", c.getString(2))
-                    }
-                }
-                assertEquals(listOf("tok-inapp"), subTokens)
-
-                val historySubIds = mutableListOf<Int>()
-                db.rawQuery("SELECT subscriptionId FROM SubscriptionStateHistory", null).use { c ->
-                    while (c.moveToNext()) historySubIds.add(c.getInt(0))
-                }
-                assertEquals(listOf(inappId), historySubIds)
-            }
-
-            val parsedPrefs =
-                TestListenableWorkerBuilder<RestoreAgent>(context)
-                    .build()
-                    .readAndValidateSharedPreferences(extractDir)
-            assertNotNull(parsedPrefs)
-            assertFalse(parsedPrefs!!.containsKey("remote_svc_socks5_password"))
-            assertFalse(parsedPrefs.containsKey("remote_svc_http_password"))
-            assertFalse(parsedPrefs.containsKey("pcap_start_time"))
-        }
 
     // --- Test helpers ---
 

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.networksettings
 
@@ -15,13 +16,7 @@ class MiscSettingsState(context: Context) {
     val settingsHeading = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.settings_general_header); textColor = UIUtils.fetchColor(context, androidx.appcompat.R.attr.colorPrimary) }
     val node3 = WgControlState(context, checkable = false)
     val node4 = WgControlState(context, checkable = false)
-    val settingsActivityCheckUpdateRl = WgControlState(context, checkable = false)
-    val settingsActivityCheckUpdateIcon = WgControlState(context, checkable = false) .apply { imageResource = R.drawable.ic_update }
     val node7 = WgControlState(context, checkable = false)
-    val genSettingsCheckUpdateTxt = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.settings_check_update_heading) }
-    val node9 = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.settings_check_update_desc); textColor = UIUtils.fetchColor(context, R.attr.colorOnSurfaceVariant) }
-    val settingsActivityCheckUpdateSwitch = WgControlState(context, checkable = true) .apply { switchThemeOverlay = R.style.CustomCompoundButtonSwitch }
-    val dividerCheckUpdate = WgControlState(context, checkable = false)
     val settingsActivityImportExportRl = WgControlState(context, checkable = false)
     val settingsActivityImportExportIcon = WgControlState(context, checkable = false) .apply { imageResource = R.drawable.ic_backup_restore }
     val node14 = WgControlState(context, checkable = false)
@@ -43,12 +38,7 @@ class MiscSettingsState(context: Context) {
     val settingsFirewallBubbleDesc = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.firewall_bubble_desc); textColor = UIUtils.fetchColor(context, R.attr.colorOnSurfaceVariant) }
     val settingsFirewallBubbleSwitch = WgControlState(context, checkable = true) .apply { switchThemeOverlay = R.style.CustomCompoundButtonSwitch }
     val dividerFirewallBubble = WgControlState(context, checkable = false)
-    val settingsIpInfoRl = WgControlState(context, checkable = false)
-    val settingsIpInfoIcon = WgControlState(context, checkable = false) .apply { alpha = 0.5f; imageResource = R.drawable.ic_ip_info }
     val node35 = WgControlState(context, checkable = false)
-    val genSettingsIpInfoTxt = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.download_ip_info_title) }
-    val genSettingsIpInfoDesc = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.download_ip_info_desc); textColor = UIUtils.fetchColor(context, R.attr.colorOnSurfaceVariant) }
-    val dvIpInfoSwitch = WgControlState(context, checkable = true) .apply { switchThemeOverlay = R.style.CustomCompoundButtonSwitch }
     val settingsHeadingLogs = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.lbl_logs); textColor = UIUtils.fetchColor(context, androidx.appcompat.R.attr.colorPrimary) }
     val node40 = WgControlState(context, checkable = false)
     val node41 = WgControlState(context, checkable = false)
@@ -159,27 +149,11 @@ class MiscSettingsState(context: Context) {
     val genSettingsAutoStartTxt = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.settings_autostart_bootup_heading) }
     val node134 = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.settings_autostart_bootup_desc); textColor = UIUtils.fetchColor(context, R.attr.colorOnSurfaceVariant) }
     val settingsActivityAutoStartSwitch = WgControlState(context, checkable = true) .apply { switchThemeOverlay = R.style.CustomCompoundButtonSwitch }
-    val dividerAutoStart = WgControlState(context, checkable = false)
-    val settingsFirebaseErrorReportingRl = WgControlState(context, checkable = false)
-    val settingsFirebaseErrorReportingIcon = WgControlState(context, checkable = false) .apply { alpha = 0.5f; imageResource = R.drawable.ic_stability_improvement }
-    val settingsFirebaseErrorReportingTexts = WgControlState(context, checkable = false)
-    val genSettingsFirebaseErrorReportingTxt = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.settings_firebase_error_reporting_heading) }
-    val genSettingsFirebaseErrorReportingDesc = WgControlState(context, checkable = false) .apply { text = context.getText(R.string.settings_firebase_error_reporting_desc); textColor = UIUtils.fetchColor(context, R.attr.colorOnSurfaceVariant) }
-    val settingsFirebaseErrorReportingSwitch = WgControlState(context, checkable = true) .apply { switchThemeOverlay = R.style.CustomCompoundButtonSwitch }
     val layout = NetworkNode(NetworkKind.SCROLL, control = node0, fillWidth = true, children = listOf(
         NetworkNode(NetworkKind.COLUMN, control = node1, fillWidth = true, children = listOf(
             NetworkNode(NetworkKind.TEXT, control = settingsHeading, key = "network.settings_heading", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(55f, 10f, 0f, 5f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
             NetworkNode(NetworkKind.CARD, control = node3, margin = NetworkInsets(4f, 4f, 4f, 4f), fillWidth = true, cornerRadius = 8f, children = listOf(
                 NetworkNode(NetworkKind.COLUMN, control = node4, padding = NetworkInsets(0f, 5f, 0f, 5f), fillWidth = true, children = listOf(
-                    NetworkNode(NetworkKind.ROW, control = settingsActivityCheckUpdateRl, key = "network.settings_activity_check_update_rl", padding = NetworkInsets(0f, 15f, 0f, 15f), children = listOf(
-                        NetworkNode(NetworkKind.ICON, control = settingsActivityCheckUpdateIcon, key = "network.settings_activity_check_update_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),
-                        NetworkNode(NetworkKind.COLUMN, control = node7, flexible = true, children = listOf(
-                            NetworkNode(NetworkKind.TEXT, control = genSettingsCheckUpdateTxt, key = "network.gen_settings_check_update_txt", appearance = R.style.TextAppearance_Material3_BodyLarge_Emphasized),
-                            NetworkNode(NetworkKind.TEXT, control = node9, appearance = R.style.TextAppearance_Material3_BodyMedium, padding = NetworkInsets(0f, 3f, 0f, 0f))
-                        )),
-                        NetworkNode(NetworkKind.SWITCH, control = settingsActivityCheckUpdateSwitch, key = "network.settings_activity_check_update_switch", padding = NetworkInsets(10f, 10f, 10f, 10f), trailing = true)
-                    )),
-                    NetworkNode(NetworkKind.DIVIDER, control = dividerCheckUpdate, key = "network.divider_check_update", margin = NetworkInsets(56f, 5f, 16f, 5f), fillWidth = true),
                     NetworkNode(NetworkKind.ROW, control = settingsActivityImportExportRl, key = "network.settings_activity_import_export_rl", padding = NetworkInsets(0f, 15f, 0f, 15f), children = listOf(
                         NetworkNode(NetworkKind.ICON, control = settingsActivityImportExportIcon, key = "network.settings_activity_import_export_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),
                         NetworkNode(NetworkKind.COLUMN, control = node14, flexible = true, children = listOf(
@@ -206,15 +180,7 @@ class MiscSettingsState(context: Context) {
                         )),
                         NetworkNode(NetworkKind.SWITCH, control = settingsFirewallBubbleSwitch, key = "network.settings_firewall_bubble_switch", padding = NetworkInsets(10f, 10f, 10f, 10f), trailing = true)
                     )),
-                    NetworkNode(NetworkKind.DIVIDER, control = dividerFirewallBubble, key = "network.divider_firewall_bubble", margin = NetworkInsets(56f, 5f, 16f, 5f), fillWidth = true),
-                    NetworkNode(NetworkKind.ROW, control = settingsIpInfoRl, key = "network.settings_ip_info_rl", padding = NetworkInsets(0f, 15f, 0f, 15f), children = listOf(
-                        NetworkNode(NetworkKind.ICON, control = settingsIpInfoIcon, key = "network.settings_ip_info_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),
-                        NetworkNode(NetworkKind.COLUMN, control = node35, flexible = true, children = listOf(
-                            NetworkNode(NetworkKind.TEXT, control = genSettingsIpInfoTxt, key = "network.gen_settings_ip_info_txt", appearance = R.style.TextAppearance_Material3_BodyLarge_Emphasized),
-                            NetworkNode(NetworkKind.TEXT, control = genSettingsIpInfoDesc, key = "network.gen_settings_ip_info_desc", appearance = R.style.TextAppearance_Material3_BodyMedium, padding = NetworkInsets(0f, 3f, 0f, 0f))
-                        )),
-                        NetworkNode(NetworkKind.SWITCH, control = dvIpInfoSwitch, key = "network.dv_ip_info_switch", padding = NetworkInsets(10f, 10f, 10f, 10f), trailing = true)
-                    ))
+                    NetworkNode(NetworkKind.DIVIDER, control = dividerFirewallBubble, key = "network.divider_firewall_bubble", margin = NetworkInsets(56f, 5f, 16f, 5f), fillWidth = true)
                 ))
             )),
             NetworkNode(NetworkKind.TEXT, control = settingsHeadingLogs, key = "network.settings_heading_logs", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(55f, 10f, 0f, 5f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
@@ -360,40 +326,25 @@ class MiscSettingsState(context: Context) {
                             NetworkNode(NetworkKind.TEXT, control = node134, appearance = R.style.TextAppearance_Material3_BodyMedium, padding = NetworkInsets(0f, 3f, 0f, 0f))
                         )),
                         NetworkNode(NetworkKind.SWITCH, control = settingsActivityAutoStartSwitch, key = "network.settings_activity_auto_start_switch", padding = NetworkInsets(10f, 10f, 10f, 10f), trailing = true)
-                    )),
-                    NetworkNode(NetworkKind.DIVIDER, control = dividerAutoStart, key = "network.divider_auto_start", margin = NetworkInsets(56f, 5f, 16f, 5f), fillWidth = true),
-                    NetworkNode(NetworkKind.ROW, control = settingsFirebaseErrorReportingRl, key = "network.settings_firebase_error_reporting_rl", padding = NetworkInsets(0f, 15f, 0f, 15f), children = listOf(
-                        NetworkNode(NetworkKind.ICON, control = settingsFirebaseErrorReportingIcon, key = "network.settings_firebase_error_reporting_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),
-                        NetworkNode(NetworkKind.COLUMN, control = settingsFirebaseErrorReportingTexts, key = "network.settings_firebase_error_reporting_texts", margin = NetworkInsets(0f, 0f, 0f, 5f), flexible = true, children = listOf(
-                            NetworkNode(NetworkKind.TEXT, control = genSettingsFirebaseErrorReportingTxt, key = "network.gen_settings_firebase_error_reporting_txt", appearance = R.style.TextAppearance_Material3_BodyLarge_Emphasized),
-                            NetworkNode(NetworkKind.TEXT, control = genSettingsFirebaseErrorReportingDesc, key = "network.gen_settings_firebase_error_reporting_desc", appearance = R.style.TextAppearance_Material3_BodyMedium, padding = NetworkInsets(0f, 3f, 0f, 0f))
-                        )),
-                        NetworkNode(NetworkKind.SWITCH, control = settingsFirebaseErrorReportingSwitch, key = "network.settings_firebase_error_reporting_switch", padding = NetworkInsets(10f, 10f, 10f, 10f), trailing = true)
                     ))
                 ))
             ))
         ))
     ))
     fun saveChecks(bundle: Bundle) {
-        bundle.putBoolean("compose.MiscSettingsState.settingsActivityCheckUpdateSwitch", settingsActivityCheckUpdateSwitch.isChecked)
         bundle.putBoolean("compose.MiscSettingsState.tombstoneAppSwitch", tombstoneAppSwitch.isChecked)
         bundle.putBoolean("compose.MiscSettingsState.settingsFirewallBubbleSwitch", settingsFirewallBubbleSwitch.isChecked)
-        bundle.putBoolean("compose.MiscSettingsState.dvIpInfoSwitch", dvIpInfoSwitch.isChecked)
         bundle.putBoolean("compose.MiscSettingsState.settingsActivityEnableLogsSwitch", settingsActivityEnableLogsSwitch.isChecked)
         bundle.putBoolean("compose.MiscSettingsState.settingsActivityAppNotificationSwitch", settingsActivityAppNotificationSwitch.isChecked)
         bundle.putBoolean("compose.MiscSettingsState.settingsActivityAppNotificationPersistentSwitch", settingsActivityAppNotificationPersistentSwitch.isChecked)
         bundle.putBoolean("compose.MiscSettingsState.settingsActivityAutoStartSwitch", settingsActivityAutoStartSwitch.isChecked)
-        bundle.putBoolean("compose.MiscSettingsState.settingsFirebaseErrorReportingSwitch", settingsFirebaseErrorReportingSwitch.isChecked)
     }
     fun restoreChecks(bundle: Bundle) {
-        if (bundle.containsKey("compose.MiscSettingsState.settingsActivityCheckUpdateSwitch")) settingsActivityCheckUpdateSwitch.isChecked = bundle.getBoolean("compose.MiscSettingsState.settingsActivityCheckUpdateSwitch")
         if (bundle.containsKey("compose.MiscSettingsState.tombstoneAppSwitch")) tombstoneAppSwitch.isChecked = bundle.getBoolean("compose.MiscSettingsState.tombstoneAppSwitch")
         if (bundle.containsKey("compose.MiscSettingsState.settingsFirewallBubbleSwitch")) settingsFirewallBubbleSwitch.isChecked = bundle.getBoolean("compose.MiscSettingsState.settingsFirewallBubbleSwitch")
-        if (bundle.containsKey("compose.MiscSettingsState.dvIpInfoSwitch")) dvIpInfoSwitch.isChecked = bundle.getBoolean("compose.MiscSettingsState.dvIpInfoSwitch")
         if (bundle.containsKey("compose.MiscSettingsState.settingsActivityEnableLogsSwitch")) settingsActivityEnableLogsSwitch.isChecked = bundle.getBoolean("compose.MiscSettingsState.settingsActivityEnableLogsSwitch")
         if (bundle.containsKey("compose.MiscSettingsState.settingsActivityAppNotificationSwitch")) settingsActivityAppNotificationSwitch.isChecked = bundle.getBoolean("compose.MiscSettingsState.settingsActivityAppNotificationSwitch")
         if (bundle.containsKey("compose.MiscSettingsState.settingsActivityAppNotificationPersistentSwitch")) settingsActivityAppNotificationPersistentSwitch.isChecked = bundle.getBoolean("compose.MiscSettingsState.settingsActivityAppNotificationPersistentSwitch")
         if (bundle.containsKey("compose.MiscSettingsState.settingsActivityAutoStartSwitch")) settingsActivityAutoStartSwitch.isChecked = bundle.getBoolean("compose.MiscSettingsState.settingsActivityAutoStartSwitch")
-        if (bundle.containsKey("compose.MiscSettingsState.settingsFirebaseErrorReportingSwitch")) settingsFirebaseErrorReportingSwitch.isChecked = bundle.getBoolean("compose.MiscSettingsState.settingsFirebaseErrorReportingSwitch")
     }
 }

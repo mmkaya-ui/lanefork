@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -38,6 +39,8 @@ class DnsLogRepository(private val dnsLogDAO: DnsLogDAO) {
     fun logsCount(): LiveData<Long> {
         return dnsLogDAO.logsCount()
     }
+
+    fun namesSince(time: Long): List<String> = dnsLogDAO.namesSince(time)
 
     fun getLeastLoggedTime(): Long {
         return dnsLogDAO.getLeastLoggedTime()

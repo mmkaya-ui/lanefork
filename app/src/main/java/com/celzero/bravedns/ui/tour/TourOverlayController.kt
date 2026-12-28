@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2024 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.tour
 
@@ -29,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect as ComposeRect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.*
@@ -51,7 +51,6 @@ import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.home.HomeTourAnchors
 import com.celzero.bravedns.util.Logger
 import kotlinx.coroutines.*
-import java.util.Locale
 
 /** Native Compose spotlight/tooltip; the DecorView is only a platform host. */
 class TourOverlayController(
@@ -208,22 +207,14 @@ class TourOverlayController(
                     } else addRoundRect(RoundRect(rect, CornerRadius(16.dp.toPx())))
                 }
                 clipPath(spotlight, ClipOp.Difference) { drawRect(overlay) }
-                if (step.isPremium) {
-                    drawPath(spotlight, gold.copy(alpha = 40 / 255f), style = Stroke(6.dp.toPx()))
-                    drawPath(spotlight, gold.copy(alpha = 150 / 255f), style = Stroke(2.dp.toPx()))
-                }
                 drawPath(spotlight, stroke, style = Stroke(1.5.dp.toPx()))
             }
             val tooltipMaxHeight = with(density) { (screenHeight - top.toInt()).coerceAtLeast(48).toDp() }
             Column(Modifier.align(Alignment.TopCenter).offset { IntOffset(0, top.toInt()) }.widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = 20.dp).heightIn(max = tooltipMaxHeight)
                 .onSizeChanged { tooltipHeight = it.height }.alpha(if (closing) 1f else fade.value)
                 .clip(RoundedCornerShape(16.dp)).background(themeColor(R.attr.tourTooltipBackground))
-                .border(if (step.isPremium) 1.5.dp else .5.dp, if (step.isPremium) gold else themeColor(R.attr.border), RoundedCornerShape(16.dp))
+                .border(.5.dp, themeColor(R.attr.border), RoundedCornerShape(16.dp))
                 .verticalScroll(rememberScrollState()).padding(start = 20.dp, top = 18.dp, end = 20.dp, bottom = 16.dp)) {
-                if (step.isPremium) Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(6.dp)).background(gold.copy(alpha = .12f)).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.ic_rethink_plus_sparkle), null, Modifier.size(14.dp), tint = gold)
-                    Text(stringResource(R.string.tour_premium_badge_label).uppercase(LocalLocale.current.platformLocale), Modifier.padding(start = 6.dp), color = gold, fontSize = 10.sp, fontWeight = FontWeight.Medium)
-                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.tour_step_counter, step.position, step.total).uppercase(LocalLocale.current.platformLocale), Modifier.weight(1f), color = themeColor(R.attr.primaryTextColor).copy(alpha = .55f), fontSize = 11.sp)
                     IconButton(onClick = ::skipTour, modifier = Modifier.size(32.dp)) { Icon(painterResource(R.drawable.ic_cross), stringResource(R.string.tour_btn_skip), Modifier.size(24.dp), tint = themeColor(R.attr.primaryLightColorText)) }

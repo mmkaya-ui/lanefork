@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
 <resources>
     <string name="title_about" translatable="true">Пра нас</string>
     <string name="title_settings" translatable="true">Налады</string>
@@ -6,10 +7,8 @@
     <string name="pause_title_desc" translatable="true">драмлю…</string>
     <string name="about_title_desc" translatable="true">Выяўленне і блакіроўка пагроз сеткавай бяспекі</string>
     <string name="txt_home" translatable="true">Галоўная</string>
-    <string name="accessibility_service_description" translatable="true">Rethink выкарыстоўвае службу спецыяльных магчымасцей для выяўлення фонавых праграм і брандмаўэра. Rethink не збірае і не прадае ніякай інфармацыі.</string>
     <string name="next" translatable="true">Далей</string>
     <string name="skip" translatable="true">Прапусціць</string>
-    <string name="finish" translatable="true">Завяршыць</string>
     <string name="lbl_cancel" translatable="true">Скасаваць</string>
     <string name="lbl_apply" translatable="true">Прымяніць</string>
     <string name="lbl_dismiss" translatable="true">Адхіліць</string>
@@ -50,8 +49,6 @@
     <string name="lbl_http" translatable="true">HTTP</string>
     <string name="lbl_http_socks5" translatable="true">HTTPS &amp; SOCKS5</string>
     <string name="lbl_fast" translatable="true">хутка</string>
-    <string name="lbl_slow" translatable="true">павольна</string>
-    <string name="lbl_very" translatable="true">вельмі</string>
     <string name="lbl_add" translatable="true">дадаць</string>
     <string name="lbl_sec" translatable="true">c</string>
     <string name="lbl_min" translatable="true">хв</string>

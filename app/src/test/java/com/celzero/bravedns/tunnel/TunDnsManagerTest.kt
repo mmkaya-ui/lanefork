@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -21,7 +22,6 @@ import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.data.ConnTrackerMetaData
 import com.celzero.bravedns.database.ConnectionTracker
 import com.celzero.bravedns.database.RefreshDatabase
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.ConnectionMonitor
 import com.celzero.bravedns.service.DomainRulesManager
 import com.celzero.bravedns.service.FirewallManager
@@ -113,6 +113,8 @@ class TunDnsManagerTest {
         // returns a safe object whose getters yield "" (matching the assertEquals("", ...) asserts).
         TunDnsManager.setDnsOptsFactoryForTest { mockk(relaxed = true) }
         TunDnsManager.clearTrackedDnsFilterReasons()
+        com.celzero.bravedns.service.Blocklists.useForTest()
+        com.celzero.bravedns.service.HomeDns.setNearby(emptySet())
         TunFirewallManager.setRethinkUidForTest(rethinkUid)
         mockkObject(FirewallManager)
         mockkObject(IpRulesManager)
@@ -121,7 +123,6 @@ class TunDnsManagerTest {
         mockkObject(Utilities)
         mockkObject(DomainRulesManager)
         mockkObject(WireguardManager)
-        mockkObject(RpnProxyManager)
         mockkObject(com.celzero.bravedns.service.ProxyManager)
 
         mockkObject(com.celzero.bravedns.service.AddressRoutes)
@@ -134,7 +135,6 @@ class TunDnsManagerTest {
         every { DomainRulesManager.getAggregatedDomainRule(any(), any()) } returns Pair(DomainRulesManager.Status.NONE, "")
         every { DomainRulesManager.isDomainTrusted(any()) } returns false
         every { WireguardManager.getOneWireGuardProxyId() } returns null
-        every { RpnProxyManager.isRpnActive() } returns false
         every { com.celzero.bravedns.service.ProxyManager.getProxyIdsForApp(any()) } returns emptySet()
         every { com.celzero.bravedns.service.ProxyManager.isAppRoutedViaSocks5(any()) } returns false
         every { com.celzero.bravedns.service.ProxyManager.isAppRoutedViaHttp(any()) } returns false
@@ -158,7 +158,6 @@ class TunDnsManagerTest {
         unmockkObject(Utilities)
         unmockkObject(DomainRulesManager)
         unmockkObject(WireguardManager)
-        unmockkObject(RpnProxyManager)
         unmockkObject(com.celzero.bravedns.service.ProxyManager)
     }
 
@@ -861,7 +860,7 @@ class TunDnsManagerTest {
             isLockdown = true,
             isDeviceLocked = true,
             underlyingNetworks = underlyingNetworks,
-            accessibilityServiceFunctional = true
+            usageAccessGranted = true
         )
         coEvery { IpRulesManager.isPortRuleSetForIp(any(), any()) } returns false
 
@@ -874,7 +873,7 @@ class TunDnsManagerTest {
         assertTrue(fp.isLockdown)
         assertTrue(fp.isDeviceLocked)
         assertEquals(underlyingNetworks, fp.underlyingNetworks)
-        assertTrue(fp.accessibilityServiceFunctional)
+        assertTrue(fp.usageAccessGranted)
         assertTrue(fp.isAppPaused)
         assertEquals(keyguardManager, fp.keyguardManager)
         assertEquals(connectivityManager, fp.connectivityManager)
@@ -1220,41 +1219,6 @@ class TunDnsManagerTest {
         assertEquals("Preferred:wg1:S5:wg2:HTTP:Base", opts.tidcsv)
     }
 
-    @Test
-    fun `repro log 9f63995bcee65e88 - bypass dns-firewall app blocked by RPN lockdown records RULE17 blockedReason`() = runTest {
-        TunDnsManager.setDnsOptsFactoryForTest(::DNSOpts)
-        stubDfModeDefaults()
-        every { persistentState.splitDns } returns true
-        every { persistentState.wgGlobalLockdown } returns false
-        every { persistentState.proxyDns } returns true
-        every { persistentState.enableDnsCache } returns false
-        every { RpnProxyManager.isRpnActive() } returns true
-        coEvery {
-            RpnProxyManager.getAllPossibleConfigIdsForApp(10238, any(), any(), any(), any(), any(), any(), any())
-        } returns listOf(Backend.Block)
-        coEvery {
-            WireguardManager.getAllPossibleConfigIdsForApp(10238, any(), any(), any(), any(), any(), any(), any(), any())
-        } returns emptyList()
-        val status = mockk<FirewallManager.FirewallStatus>(relaxed = true)
-        every { status.bypassDnsFirewall() } returns true
-        coEvery { FirewallManager.appStatus(10238) } returns status
-
-        val opts = TunDnsManager.handleOnQuery(
-            createQueryParams(
-                isCaptivePortal = false,
-                uidStr = "10238",
-                origin = "tunnel",
-                fqdn = "b67f7794189c.edge.sdk.awswaf.com",
-                isIfaceCellular = true,
-                fid = "9f63995bcee65e88",
-                isWifiActive = false,
-                hasActiveNetwork = true
-            )
-        )
-
-        assertTrue(opts.tidcsv.contains(Backend.BlockAll))
-        assertEquals(FirewallRuleset.RULE17.id, TunDnsManager.consumeDnsFilterReason("9f63995bcee65e88"))
-    }
 
     @Test
     fun `repro Issue 1 - global proxy lockdown in onQuery records RULE17 blockedReason`() = runTest {
@@ -1263,7 +1227,6 @@ class TunDnsManagerTest {
         every { persistentState.splitDns } returns true
         every { persistentState.wgGlobalLockdown } returns true
         every { persistentState.enableDnsCache } returns false
-        every { RpnProxyManager.isRpnActive() } returns false
         coEvery {
             WireguardManager.getAllPossibleConfigIdsForApp(any(), any(), any(), any(), any(), any(), any(), any(), any())
         } returns emptyList()
@@ -1357,7 +1320,6 @@ class TunDnsManagerTest {
         every { appConfig.isCustomSocks5Enabled() } returns false
         every { appConfig.isCustomHttpProxyEnabled() } returns false
         every { appConfig.isOrbotProxyEnabled() } returns false
-        every { RpnProxyManager.isRpnActive() } returns false
         coEvery {
             WireguardManager.getAllPossibleConfigIdsForApp(any(), any(), any(), any(), any(), any(), any(), any(), any())
         } returns emptyList()
@@ -1432,12 +1394,12 @@ class TunDnsManagerTest {
         underlyingNetworks: ConnectionMonitor.UnderlyingNetworks? = null,
         keyguardManager: KeyguardManager? = null,
         cm: ConnectivityManager = connectivityManager,
-        accessibilityServiceFunctional: Boolean = false,
+        usageAccessGranted: Boolean = false,
         isSpecialApp: suspend (Int) -> Boolean = { false },
         isConnectionMetered: (String) -> Boolean = { false },
         determineProxyDetails: suspend (ConnTrackerMetaData, Boolean, Boolean) -> Mark = { _, _, _ -> mockk(relaxed = true) },
         onDeviceLocked: (() -> Unit)? = null,
-        onAccessibilityFailure: (() -> Unit)? = null,
+        onUsageAccessLost: (() -> Unit)? = null,
         isCaptivePortal: Boolean = false,
         fid: String = ""
     ): TunDnsManager.UpstreamAnswerParams {
@@ -1452,12 +1414,12 @@ class TunDnsManagerTest {
             underlyingNetworks = underlyingNetworks,
             keyguardManager = keyguardManager ?: this.keyguardManager,
             connectivityManager = cm,
-            accessibilityServiceFunctional = accessibilityServiceFunctional,
+            usageAccessGranted = usageAccessGranted,
             isSpecialApp = isSpecialApp,
             isConnectionMetered = isConnectionMetered,
             determineProxyDetails = determineProxyDetails,
             onDeviceLocked = onDeviceLocked,
-            onAccessibilityFailure = onAccessibilityFailure,
+            onUsageAccessLost = onUsageAccessLost,
             isCaptivePortal = isCaptivePortal,
             fid = fid
         )

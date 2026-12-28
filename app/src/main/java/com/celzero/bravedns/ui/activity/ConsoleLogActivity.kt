@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -25,10 +26,6 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
-import android.view.inputmethod.InputMethodManager
-import android.widget.ArrayAdapter
-import android.widget.LinearLayout
-import android.widget.ListView
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.core.view.WindowInsetsControllerCompat
@@ -41,7 +38,6 @@ import com.celzero.bravedns.R
 import com.celzero.bravedns.RethinkDnsApplication.Companion.DEBUG
 import com.celzero.bravedns.adapter.ConsoleLogAdapter
 import com.celzero.bravedns.database.ConsoleLog
-import com.celzero.bravedns.database.RpnLogRepository
 import com.celzero.bravedns.database.ConsoleLogRepository
 import com.celzero.bravedns.net.go.GoVpnAdapter
 import com.celzero.bravedns.scheduler.BugReportZipper
@@ -81,7 +77,6 @@ class ConsoleLogActivity : BaseActivity() {
 
     private val viewModel by inject<ConsoleLogViewModel>()
     private val consoleLogRepository by inject<ConsoleLogRepository>()
-    private val rpnLogRepository by inject<RpnLogRepository>()
     private val workScheduler by inject<WorkScheduler>()
 
     companion object {
@@ -290,8 +285,6 @@ class ConsoleLogActivity : BaseActivity() {
             io {
                 Logger.i(LOG_TAG_BUG_REPORT, "deleting all console logs")
                 consoleLogRepository.deleteAllLogs()
-                // the screen shows console + rpn logs, so clear both tables
-                rpnLogRepository.deleteAllLogs()
                 uiCtx {
                     showToastUiCentered(
                         this,
@@ -512,29 +505,27 @@ class ConsoleLogActivity : BaseActivity() {
             val intent = if (traceUri == null) {
                 Intent(Intent.ACTION_SEND).apply {
                     type = "application/zip"
-                    putExtra(Intent.EXTRA_SUBJECT, getString(R.string.about_mail_bugreport_subject))
+                    putExtra(Intent.EXTRA_SUBJECT, getString(R.string.share_report_subject))
                     putExtra(Intent.EXTRA_TEXT, "Crash/Issue Report (Logs Attached)")
                     putExtra(Intent.EXTRA_STREAM, uri)
-                    putExtra(Intent.EXTRA_EMAIL, arrayOf(getString(R.string.about_mail_to)))
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
             } else {
                 Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-                    type = "message/rfc822"
-                    putExtra(Intent.EXTRA_SUBJECT, getString(R.string.about_mail_bugreport_subject))
+                    type = "*/*"
+                    putExtra(Intent.EXTRA_SUBJECT, getString(R.string.share_report_subject))
                     putExtra(Intent.EXTRA_TEXT, "Crash/Issue Report (Logs Attached)")
                     putParcelableArrayListExtra(
                         Intent.EXTRA_STREAM,
                         arrayListOf<Uri>(uri, traceUri)
                     )
-                    putExtra(Intent.EXTRA_EMAIL, arrayOf(getString(R.string.about_mail_to)))
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
             }
 
             // start the email app
             try {
-                startActivity(Intent.createChooser(intent, "Send email..."))
+                startActivity(Intent.createChooser(intent, getString(R.string.share_with)))
             } catch (e: Exception) {
                 Logger.e(LOG_TAG_BUG_REPORT, "err(shareZip) starting share intent: ${e.message}", e)
                 showToastUiCentered(

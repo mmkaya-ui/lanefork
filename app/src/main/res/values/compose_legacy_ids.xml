@@ -1,4 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
+<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
 <resources>
     <!-- Resource identities preserved from the 186 retired XML layouts at baseline 23cb6dd98805445174bd83b7237ad5f5d2c24ac9. These id declarations create no Views or layout resources. -->
     <item name="aad_aap_firewall_new_card" type="id" />
@@ -242,7 +243,6 @@
     <item name="bfd_chip_doh" type="id" />
     <item name="bfd_chip_dot" type="id" />
     <item name="bfd_chip_odoh" type="id" />
-    <item name="bfd_chip_rethink" type="id" />
     <item name="bfd_desc" type="id" />
     <item name="bfd_empty_txt" type="id" />
     <item name="bfd_filter_chip_group" type="id" />
@@ -2515,4 +2515,5 @@
     <item name="wg_refresh" type="id" />
     <item name="wg_refresh_list" type="id" />
     <item name="wg_wireguard_disclaimer" type="id" />
+    <item name="vpnServers" type="id" />
 </resources>

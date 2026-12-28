@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.activity
 
@@ -67,9 +68,7 @@ class NetworkLogsActivityTest {
         every { preferences.theme } returns Themes.LIGHT.id
         every { preferences.routeRethinkInRethink } returns false
         every { preferences.logsEnabled } returns true
-        every { preferences.fetchFavIcon } returns false
         every { config.getBraveMode() } answers { mode }
-        every { config.isRethinkDnsConnected() } returns false
         every { network.connectionTrackerListMerged } returns networkData
         every { network.setFilter(any(), any(), any()) } answers { calls += "network:${arg<String>(0)}:${arg<Set<String>>(1).sorted()}:${arg<ConnectionTrackerViewModel.TopLevelFilter>(2)}" }
         every { network.setProxyFilter(any()) } answers { calls += "network-proxy:" + firstArg<String>() }

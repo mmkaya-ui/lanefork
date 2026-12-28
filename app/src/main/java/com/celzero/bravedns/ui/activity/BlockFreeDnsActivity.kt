@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -86,7 +87,6 @@ class BlockFreeDnsActivity : BaseActivity() {
     private fun setupFilterChips() {
         b.bfdFilterChipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
             val filter = when {
-                checkedIds.contains(R.id.bfd_chip_rethink) -> BlockFreeDnsType.RETHINK
                 checkedIds.contains(R.id.bfd_chip_doh) -> BlockFreeDnsType.DOH
                 checkedIds.contains(R.id.bfd_chip_dot) -> BlockFreeDnsType.DOT
                 checkedIds.contains(R.id.bfd_chip_dnscrypt) -> BlockFreeDnsType.DNSCRYPT

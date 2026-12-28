@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -34,10 +35,6 @@ class WgHopMapRepository(private val dao: WgHopMapDao) {
 
     suspend fun getAllWgs(): List<WgHopMap> {
         return dao.getAllWgs()
-    }
-
-    suspend fun getAllRpn(): List<WgHopMap> {
-        return dao.getAllRpn()
     }
 
     suspend fun getBySrc(src: String): WgHopMap? {

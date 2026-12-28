@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -20,7 +21,6 @@ import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.database.EventSource
 import com.celzero.bravedns.database.EventType
 import com.celzero.bravedns.database.Severity
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.ProxyManager.ID_HTTP_BASE
 import com.celzero.bravedns.service.ProxyManager.ID_ORBOT_BASE
 import com.celzero.bravedns.service.ProxyManager.ID_ORBOT_HTTP
@@ -28,7 +28,6 @@ import com.celzero.bravedns.service.ProxyManager.ID_S5_BASE
 import com.celzero.bravedns.service.ProxyManager.ID_WG_BASE
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_PROXY
-import com.celzero.firestack.backend.Backend
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,21 +43,18 @@ import kotlin.time.Duration.Companion.milliseconds
 /**
  * Global proxy handler that keeps the proxies added to the tunnel healthy.
  *
- * Every proxy add to the tunnel (WireGuard from [WireguardManager], RPN win/country
- * servers from [RpnProxyManager], and the default S5/HTTP/Orbot adds from
+ * Every proxy add to the tunnel (WireGuard from [WireguardManager], and the default S5/HTTP/Orbot adds from
  * [com.celzero.bravedns.net.go.GoVpnAdapter.initResolverProxiesPcap]) is recorded
  * here with the add-time ([SystemClock.elapsedRealtime]) via [track]. A periodic
  * checker (every [INTERVAL_MS]) verifies that each tracked proxy is still present
- * in the tunnel (using [VpnController.hasProxy] / [VpnController.hasRpnProxy], with
- * the AUTO special-case resolving to [Backend.RpnWin]) and re-adds the missing ones.
+ * in the tunnel (using [VpnController.hasProxy]) and re-adds the missing ones.
  *
  * Re-add policy:
  *  1. If the proxy was added less than [GRACE_MS] ago, wait for the next iteration.
  *  2. A proxy is re-added at most [MAX_ATTEMPTS] times, with an exponential backoff
  *     of [BACKOFF_BASE_MS] * 2^(attempt-1) between attempts (1, 2, 4, 8, 16 min).
  *
- * The handler is a process-wide singleton so that [WireguardManager] (full source
- * set), [RpnProxyManager] and [GoVpnAdapter] can all record adds/removals. Lifecycle
+ * The handler is a process-wide singleton so that [WireguardManager] and [GoVpnAdapter] can all record adds/removals. Lifecycle
  * (start/stop) is owned by [BraveVPNService].
  */
 object GlobalProxyHandler : KoinComponent {
@@ -126,17 +122,6 @@ object GlobalProxyHandler : KoinComponent {
         proxies.remove(id)?.let {
             Logger.v(LOG_TAG_PROXY, "$TAG untrack $id, total: ${proxies.size}")
         }
-    }
-
-    /**
-     * Remove the RPN win proxy (AUTO) and all forked country servers. Called when the
-     * win is unregistered from the tunnel.
-     */
-    fun untrackRpn() {
-        proxies.keys.removeAll {
-            it == Backend.RpnWin || it.startsWith(Backend.RpnWin)
-        }
-        Logger.v(LOG_TAG_PROXY, "$TAG untracked rpn proxies, total: ${proxies.size}")
     }
 
     /**
@@ -256,23 +241,11 @@ object GlobalProxyHandler : KoinComponent {
         return isOrbotId(id)
     }
 
-    private suspend fun isProxyPresent(id: String): Boolean {
-        return when {
-            // spl-case: AUTO resolves to the main win proxy
-            id == Backend.RpnWin -> VpnController.hasRpnProxy(Backend.RpnWin)
-            id.startsWith(Backend.RpnWin) -> VpnController.hasRpnProxy(id)
-            else -> VpnController.hasProxy(id)
-        }
-    }
+    private suspend fun isProxyPresent(id: String): Boolean = VpnController.hasProxy(id)
 
     private suspend fun isProxyStillWanted(id: String): Boolean {
         val appConfig = getKoin().getOrNull<AppConfig>()
         return when {
-            id == Backend.RpnWin -> RpnProxyManager.isRpnActive()
-            id.startsWith(Backend.RpnWin) -> {
-                val key = id.removePrefix(Backend.RpnWin)
-                RpnProxyManager.isRpnActive() && RpnProxyManager.getEnabledConfigs().any { it.key == key }
-            }
             id.startsWith(ID_WG_BASE) -> {
                 val proxyId = id.substring(ID_WG_BASE.length).toIntOrNull()
                 proxyId != null &&
@@ -294,17 +267,6 @@ object GlobalProxyHandler : KoinComponent {
 
     private suspend fun readdProxy(id: String) {
         when {
-            id == Backend.RpnWin -> {
-                if (RpnProxyManager.isRpnActive()) {
-                    VpnController.handleRpnProxies()
-                } else {
-                    proxies.remove(id)
-                    Logger.w(LOG_TAG_PROXY, "$TAG rpn inactive, skip re-add: $id")
-                }
-            }
-            id.startsWith(Backend.RpnWin) -> {
-                VpnController.addNewWinServer(id.removePrefix(Backend.RpnWin))
-            }
             id.startsWith(ID_WG_BASE) -> {
                 VpnController.addWireGuardProxy(id, force = true)
             }

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -19,9 +20,6 @@ import androidx.lifecycle.LiveData
 import com.celzero.bravedns.data.ConnectionSummary
 import com.celzero.bravedns.data.DataUsage
 import com.celzero.bravedns.data.RecentRoutedAppRow
-import com.celzero.bravedns.service.PersistentState
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 class ConnectionTrackerRepository(private val connectionTrackerDAO: ConnectionTrackerDAO) {
 
@@ -101,19 +99,8 @@ class ConnectionTrackerRepository(private val connectionTrackerDAO: ConnectionTr
             .associate { it.blockedByRule to it.count }
     }
 
-    suspend fun getRecentRoutedAppsForProxy(proxyId: String, limit: Int = 3): List<ConnectionTracker> {
-        val seen = mutableSetOf<String>()
-        return connectionTrackerDAO.getRecentRoutedConnectionsForProxy(proxyId)
-            .filter { seen.add(it.appName) }
-            .take(limit)
-    }
-
     suspend fun getRecentRoutedAppsWithCount(proxyId: String, limit: Int = 10): List<RecentRoutedAppRow> {
         return connectionTrackerDAO.getRecentRoutedAppsWithCount(proxyId, limit)
-    }
-
-    suspend fun getRecentConnectionsByProxyPrefix(prefix: String, limit: Int = 4): List<ConnectionTracker> {
-        return connectionTrackerDAO.getRecentConnectionsByProxyPrefix(prefix, limit)
     }
 
     suspend fun closeConnections( connIds: List<String>, reason: String) {
@@ -164,69 +151,6 @@ class ConnectionTrackerRepository(private val connectionTrackerDAO: ConnectionTr
         limit: Int
     ): List<DomainActivityRow> {
         return connectionTrackerDAO.getDomainActivityForUid(start, end, uid, limit)
-    }
-
-    suspend fun getRpnActivityBuckets(
-        proxyIdFilter: String,
-        rangeStart: Long,
-        rangeEnd: Long,
-        bucketMs: Long
-    ): List<ActivityBucketRow> {
-        return connectionTrackerDAO.getRpnActivityBuckets(
-            proxyIdFilter,
-            rangeStart,
-            rangeEnd,
-            bucketMs
-        )
-    }
-
-    suspend fun getRpnWindowCounts(
-        proxyIdFilter: String,
-        start: Long,
-        end: Long
-    ): WindowCountRow {
-        return connectionTrackerDAO.getRpnWindowCounts(proxyIdFilter, start, end)
-    }
-
-    suspend fun getRpnAppActivity(
-        proxyIdFilter: String,
-        start: Long,
-        end: Long,
-        limit: Int
-    ): List<AppActivityRow> {
-        return connectionTrackerDAO.getRpnAppActivity(proxyIdFilter, start, end, limit)
-    }
-
-    suspend fun getRpnConnectionsInWindowForUid(
-        proxyIdFilter: String,
-        start: Long,
-        end: Long,
-        uid: Int,
-        limit: Int
-    ): List<ConnectionTracker> {
-        return connectionTrackerDAO.getRpnConnectionsInWindowForUid(
-            proxyIdFilter,
-            start,
-            end,
-            uid,
-            limit
-        )
-    }
-
-    suspend fun getRpnDomainActivityForUid(
-        proxyIdFilter: String,
-        start: Long,
-        end: Long,
-        uid: Int,
-        limit: Int
-    ): List<DomainActivityRow> {
-        return connectionTrackerDAO.getRpnDomainActivityForUid(
-            proxyIdFilter,
-            start,
-            end,
-            uid,
-            limit
-        )
     }
 
     private val BLOCKED_WINDOW_MS = 5 * 60 * 1000L // 5 minutes

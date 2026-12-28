@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -23,7 +24,6 @@ import android.app.NotificationManager
 import android.app.NotificationChannel
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import android.system.ErrnoException
 import android.system.Os
 import androidx.core.app.NotificationCompat
@@ -33,8 +33,6 @@ import com.celzero.bravedns.database.ConsoleLog
 import com.celzero.bravedns.database.ConsoleLogRepository
 import com.celzero.bravedns.database.EventSource
 import com.celzero.bravedns.database.EventType
-import com.celzero.bravedns.database.RpnLog
-import com.celzero.bravedns.database.RpnLogRepository
 import com.celzero.bravedns.database.Severity
 import com.celzero.bravedns.service.BraveVPNService.Companion.NW_ENGINE_NOTIFICATION_ID
 import com.celzero.bravedns.util.Daemons
@@ -78,7 +76,6 @@ class GoMemLogConsumer(private val appContext: Context, private val scope: Corou
     // Go logs already pre-batched per [drain] call and the batcher's ~2.5s flush delay +
     // per-line coroutine launches only add latency and dropping logs.
     private val consoleLogRepository by inject<ConsoleLogRepository>()
-    private val rpnLogRepository by inject<RpnLogRepository>()
 
     // Single-thread background dispatcher; all buffer processing is serialized here so
     // prevLogLevel needs no additional synchronization.
@@ -238,14 +235,12 @@ class GoMemLogConsumer(private val appContext: Context, private val scope: Corou
      */
     private suspend fun processBuffer(buffer: ByteArray, bytesRead: Int) {
         val consoleBatch = ArrayList<ConsoleLog>(bytesRead / slotSize)
-        val rpnBatch = ArrayList<RpnLog>(bytesRead / slotSize)
         var slotOffset = 0
         while (slotOffset + slotSize <= bytesRead) {
-            processSlot(buffer, slotOffset, consoleBatch, rpnBatch)
+            processSlot(buffer, slotOffset, consoleBatch)
             slotOffset += slotSize
         }
         if (consoleBatch.isNotEmpty()) flushBatch(consoleBatch)
-        if (rpnBatch.isNotEmpty()) flushRpnBatch(rpnBatch)
     }
 
     /**
@@ -257,16 +252,14 @@ class GoMemLogConsumer(private val appContext: Context, private val scope: Corou
      *   buffer[NL .. offset+799]   → garbage padding (ignored)
      * ```
      *
-     * Normal-level rows are appended to [consoleBatch] or [rpnBatch] depending on whether the
-     * payload is RPN-related; stacktrace slots are dropped (crash traces persist via the
+     * Normal-level rows are appended to [consoleBatch]; stacktrace slots are dropped (crash traces persist via the
      * Console channel) and user-level slots trigger a notification + VPN stop. Neither
      * appends anything.
      */
     private fun processSlot(
         buffer: ByteArray,
         offset: Int,
-        consoleBatch: MutableList<ConsoleLog>,
-        rpnBatch: MutableList<RpnLog>
+        consoleBatch: MutableList<ConsoleLog>
     ) {
         // Byte 0: Go level character.
         val levelChar = (buffer[offset].toInt() and 0xFF).toChar()
@@ -320,20 +313,11 @@ class GoMemLogConsumer(private val appContext: Context, private val scope: Corou
                 return
             }
             else -> {
-                val isRpn = Logger.isRpnPayload(buffer, payloadStart, newlinePos)
                 // String created here, on the processor thread, never inside drain().
                 val payload = if (payloadLength > 0)
                     String(buffer, payloadStart, payloadLength, Charsets.UTF_8)
                 else ""
-                // Build the DB row (centralized formatting + uiLogLevel gate live in
-                // Logger.makeGoConsoleLog / Logger.makeGoRpnLog); RPN-related rows are
-                // collected separately and bulk-inserted into their own database, all
-                // other rows go to the console log database as one batch.
-                if (isRpn) {
-                    Logger.makeGoRpnLog(payload, level, true)?.let { rpnBatch.add(it) }
-                } else {
-                    Logger.makeGoConsoleLog(payload, level, false)?.let { consoleBatch.add(it) }
-                }
+                Logger.makeGoConsoleLog(payload, level)?.let { consoleBatch.add(it) }
             }
         }
     }
@@ -354,24 +338,6 @@ class GoMemLogConsumer(private val appContext: Context, private val scope: Corou
             Logger.e(
                 LOG_TAG_BUG_REPORT,
                 "$TAG flushBatch: insertBatch failed (size=${batch.size}): ${e.message}",
-                e
-            )
-        }
-    }
-
-    /**
-     * Bulk-inserts a batch of RPN-related Go log rows into the RpnLog DB.
-     * Same rationale as [flushBatch]: Go logs arrive already grouped per [drain] call.
-     */
-    private suspend fun flushRpnBatch(batch: List<RpnLog>) {
-        try {
-            rpnLogRepository.insertBatch(batch)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Logger.e(
-                LOG_TAG_BUG_REPORT,
-                "$TAG flushRpnBatch: insertBatch failed (size=${batch.size}): ${e.message}",
                 e
             )
         }

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -27,7 +28,6 @@ import com.celzero.bravedns.data.AppConnection
 import com.celzero.bravedns.data.BlockedRuleCount
 import com.celzero.bravedns.data.DataUsage
 import com.celzero.bravedns.data.DataUsageSummary
-import com.celzero.bravedns.data.RpnConnStatsSummary
 import com.celzero.bravedns.data.RecentRoutedAppRow
 private const val CT_COLUMNS =
     "id, 'ct' as source, appName, uid, packageName, usrId, ipAddress, port, protocol, isBlocked, blockedByRule, blocklists, proxyDetails, flag, dnsQuery, timeStamp, connId, downloadBytes, uploadBytes, duration, synack, rpid, message, connType"
@@ -452,24 +452,9 @@ interface ConnectionTrackerDAO {
     @Query("SELECT uid AS uid, '' AS ipAddress, 0 AS port, COUNT(id) AS count, flag AS flag, 0 AS blocked, appName AS appOrDnsName, SUM(downloadBytes) AS downloadBytes, SUM(uploadBytes) AS uploadBytes, SUM(uploadBytes + downloadBytes) AS totalBytes FROM ConnectionTracker WHERE proxyDetails like :wgId AND timeStamp > :to GROUP BY appName ORDER BY totalBytes DESC")
     fun getWgAppNetworkActivity(wgId: String, to: Long): PagingSource<Int, AppConnection>
 
-    // last app routed through a proxy (RPN/WG). proxyDetails holds the proxy id
-    // (e.g. Backend.RpnWin + configKey); the wildcard match mirrors the filter used
-    // by ConnectionTrackerFragment when navigated from the RPN detail screen.
-    @Query("select * from ConnectionTracker where proxyDetails like '%' || :proxyId || '%' and isBlocked = 0 and appName not like '%Unknown%' order by timeStamp desc limit 1")
-    suspend fun getLastRoutedConnectionForProxy(proxyId: String): ConnectionTracker?
-
-    @Query("select * from ConnectionTracker where proxyDetails like '%' || :proxyId || '%' and isBlocked = 0 and appName not like '%Unknown%' order by timeStamp desc limit 24")
-    suspend fun getRecentRoutedConnectionsForProxy(proxyId: String): List<ConnectionTracker>
-
     // most recently routed apps for a single rpn proxy with connection count
     @Query("select uid as uid, appName as appName, packageName as packageName, count(*) as count from ConnectionTracker where proxyDetails like '%' || :proxyId || '%' and isBlocked = 0 and appName not like '%Unknown%' group by uid order by max(timeStamp) desc limit :limit")
     suspend fun getRecentRoutedAppsWithCount(proxyId: String, limit: Int): List<RecentRoutedAppRow>
-
-    // Cumulative recent activity across every RPN proxy: [prefix] is matched as a
-    // prefix of proxyDetails (all win-proxy ids share the Backend.RpnWin prefix).
-    // Blocked rows are kept so the feed's status dot can distinguish them.
-    @Query("select * from ConnectionTracker where proxyDetails like :prefix || '%' and appName not like '%Unknown%' order by timeStamp desc limit :limit")
-    suspend fun getRecentConnectionsByProxyPrefix(prefix: String, limit: Int): List<ConnectionTracker>
 
     // Time-windowed aggregates for the network-pulse summary. Counting/summing
     // over the window (instead of over a capped sample) keeps the numbers real
@@ -495,65 +480,8 @@ interface ConnectionTrackerDAO {
 
     // Aggregate stats for connections routed through an RPN proxy within a time
     // window. proxyDetails is matched with wildcards (mirrors getLastRoutedConnectionForProxy).
-    @Query(
-        "select count(id) as connectionsCount, coalesce(sum(downloadBytes), 0) as totalDownload, coalesce(sum(uploadBytes), 0) as totalUpload, coalesce(sum(isBlocked), 0) as blockedCount, count(distinct appName) as appCount from ConnectionTracker where proxyDetails like '%' || :proxyId || '%' and timeStamp > :to"
-    )
-    suspend fun getRpnConnStats(proxyId: String, to: Long): RpnConnStatsSummary
-
     // Top apps (by total bytes) with connections routed through an RPN proxy.
-    @Query(
-        "select uid as uid, '' as ipAddress, 0 as port, count(id) as count, '' as flag, 0 as blocked, appName as appOrDnsName, sum(downloadBytes) as downloadBytes, sum(uploadBytes) as uploadBytes, sum(downloadBytes + uploadBytes) as totalBytes from ConnectionTracker where proxyDetails like '%' || :proxyId || '%' and isBlocked = 0 and timeStamp > :to group by uid, appName order by totalBytes desc limit :limit"
-    )
-    suspend fun getRpnTopAppsForProxy(proxyId: String, to: Long, limit: Int): List<AppConnection>
-
     // bucketed activity counts for connections routed through RPN proxies only.
-    @Query(
-        "select cast((timeStamp - :rangeStart)/:bucketMs as integer) as bucketIndex, isBlocked as blocked, count(id) as total from ConnectionTracker where timeStamp >= :rangeStart and timeStamp < :rangeEnd and proxyDetails like :proxyIdFilter group by bucketIndex, blocked"
-    )
-    suspend fun getRpnActivityBuckets(
-        proxyIdFilter: String,
-        rangeStart: Long,
-        rangeEnd: Long,
-        bucketMs: Long
-    ): List<ActivityBucketRow>
-
-    @Query(
-        "select coalesce(sum(case when isBlocked then 1 else 0 end), 0) as blocked, count(*) as total from ConnectionTracker where timeStamp >= :start and timeStamp < :end and proxyDetails like :proxyIdFilter"
-    )
-    suspend fun getRpnWindowCounts(proxyIdFilter: String, start: Long, end: Long): WindowCountRow
-
-    @Query(
-        "select uid as uid, appName as appName, count(id) as total, sum(case when isBlocked then 1 else 0 end) as blocked from ConnectionTracker where timeStamp >= :start and timeStamp < :end and proxyDetails like :proxyIdFilter group by uid, appName order by total desc limit :limit"
-    )
-    suspend fun getRpnAppActivity(
-        proxyIdFilter: String,
-        start: Long,
-        end: Long,
-        limit: Int
-    ): List<AppActivityRow>
-
-    @Query(
-        "select * from ConnectionTracker where timeStamp >= :start and timeStamp < :end and uid = :uid and proxyDetails like :proxyIdFilter order by id desc limit :limit"
-    )
-    suspend fun getRpnConnectionsInWindowForUid(
-        proxyIdFilter: String,
-        start: Long,
-        end: Long,
-        uid: Int,
-        limit: Int
-    ): List<ConnectionTracker>
-
-    @Query(
-        "select coalesce(nullif(dnsQuery, ''), ipAddress) as label, count(id) as total, sum(case when isBlocked then 1 else 0 end) as blocked, max(timeStamp) as lastSeen, substr(max(printf('%016d', timeStamp) || flag), 17) as flag from ConnectionTracker where timeStamp >= :start and timeStamp < :end and uid = :uid and proxyDetails like :proxyIdFilter group by label order by total desc limit :limit"
-    )
-    suspend fun getRpnDomainActivityForUid(
-        proxyIdFilter: String,
-        start: Long,
-        end: Long,
-        uid: Int,
-        limit: Int
-    ): List<DomainActivityRow>
-
     @Query("update ConnectionTracker set message = :reason, duration = 0 where connId in (:connIds) and message = '' and uploadBytes = 0 and downloadBytes = 0 and synack = 0")
     fun closeConnections(connIds: List<String>, reason: String)
 

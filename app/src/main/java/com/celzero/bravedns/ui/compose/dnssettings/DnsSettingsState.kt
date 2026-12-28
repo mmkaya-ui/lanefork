@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.dnssettings
 
@@ -43,14 +44,11 @@ class DnsSettingsState {
     val dcBlockFreeDnsRl = DnsControl()
     val dcBlockHeadingRl = DnsControl()
     val dcBlockUnknownSwitch = DnsControl()
-    val dcCheckUpdateRl = DnsControl()
-    val dcCheckUpdateSwitch = DnsControl()
-    val dcDownloaderRl = DnsControl()
-    val dcDownloaderSwitch = DnsControl()
     val dcEnableCacheRl = DnsControl()
     val dcEnableCacheSwitch = DnsControl()
-    val dcFaviconRl = DnsControl()
-    val dcFaviconSwitch = DnsControl()
+    val dcHomeDnsCount = DnsControl()
+    val dcHomeDnsDesc = DnsControl()
+    val dcHomeDnsRl = DnsControl()
     val dcLocalBlocklistCount = DnsControl()
     val dcLocalBlocklistDesc = DnsControl()
     val dcLocalBlocklistImg = DnsControl()
@@ -73,15 +71,14 @@ class DnsSettingsState {
     val dcCaptivePortalSwitch = DnsControl()
     val dcUndelegatedDomainsRl = DnsControl()
     val dcUndelegatedDomainsSwitch = DnsControl()
-    val dividerLocalBlocklist = DnsControl()
     val dividerSplitDns = DnsControl()
     val networkDnsInfo = DnsControl()
     val networkDnsRb = DnsControl()
-    val rethinkPlusDnsRb = DnsControl()
+    val quad9DnsRb = DnsControl()
     val smartDnsRb = DnsControl()
     // Stable widgets restore in XML hierarchy order, after listeners are attached.
-    val restoreOrder get() = listOf(networkDnsRb, customDnsRb, rethinkPlusDnsRb, smartDnsRb,
-        dcDownloaderSwitch, dcCheckUpdateSwitch, dcAlgSwitch, dcSplitDnsSwitch, dcFaviconSwitch,
+    val restoreOrder get() = listOf(networkDnsRb, customDnsRb, quad9DnsRb, smartDnsRb,
+        dcAlgSwitch, dcSplitDnsSwitch, 
         dcEnableCacheSwitch, dcProxyDnsSwitch, dcPreventDnsLeaksSwitch, dcBlockUnknownSwitch,
         dcUndelegatedDomainsSwitch, dcCaptivePortalSwitch)
 }

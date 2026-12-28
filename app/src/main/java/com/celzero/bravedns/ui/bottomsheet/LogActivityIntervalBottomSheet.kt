@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -163,7 +164,7 @@ class LogActivityIntervalBottomSheet : BaseBottomSheetDialogFragment() {
 
         setupRangeChips()
 
-        adapter = AppActivityAdapter(persistentState.fetchFavIcon) { summary ->
+        adapter = AppActivityAdapter { summary ->
             viewLifecycleOwner.lifecycleScope.launch { onAppExpandRequested(summary) }
         }
         b.bsLaiRecycler.adapter = adapter

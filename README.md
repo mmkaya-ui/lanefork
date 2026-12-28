@@ -1,29 +1,89 @@
 # Rethink Multi
 
-A private build of [Rethink DNS + Firewall + VPN](https://github.com/celzero/rethink-app) for Android, with more
-control over what goes through which WireGuard VPN. Based on Rethink v059, commit `26c9c49`.
+An Android firewall, DNS filter and multi-VPN app. It is built on
+[Rethink DNS + Firewall + VPN](https://github.com/celzero/rethink-app) (v059, commit `26c9c49`), an excellent open source app,
+and goes on from there: **no paid features, no servers of its own, more control over what goes where, and an explanation
+behind every setting.**
 
-It has its own app id, `com.celzero.bravedns.multivpn`, so it installs next to the original. Android runs only one VPN
-app at a time, so only one of the two can be on.
+It has its own app id, `com.celzero.bravedns.multivpn`, so it installs next to the original. Android runs only one VPN app at a
+time, so only one of the two can be on.
 
-## What Rethink already does
+## What is different from Rethink, and why
 
-Several WireGuard VPNs at once, a VPN per app, a kill switch per VPN and one for everything, VPNs only on mobile data or
-on chosen Wi-Fi networks, one VPN inside another, import by QR code and file, block and trust rules, logs.
+### More private
 
-## What this build adds
+| | Rethink v059 | Rethink Multi | Why |
+| --- | --- | --- | --- |
+| DNS server at the start | Rethink's own | **Quad9**: a non-profit in Switzerland that blocks harmful sites | No company behind the app sees your lookups |
+| The app's own servers | Rethink DNS, blocklist downloads, update checks, address information, RPN | **None** | What does not exist cannot be logged, sold or switched off |
+| Paid features | Rethink Plus / RPN, with accounts, purchases and server lists | **Removed**, from the app and from the engine | Less code, nothing to buy |
+| Crash reports | Sent to the developers in the Play Store version | Stay on the phone. You can share them as a file | |
+| Looking up how popular a name is | The engine can ask Rethink's server | Removed | It would tell someone what you open |
+| Public IP address | Shown by asking Rethink's service | Asked only when you tap, at Mullvad's public checker | |
+| VPN configs on the phone | Plain text in the app's storage | **Encrypted** with a key in Android's keystore | They hold your private keys |
+| Accessibility service | Used for "Block when the app is not in use" | Not needed. The rule uses Android's "Usage access" | An accessibility service can read the whole screen, and Play Protect stops such apps from being installed |
 
-| Feature | Where |
+### More control
+
+| | Where |
 | --- | --- |
-| **A VPN per address.** A domain, `*.wildcard`, IP address or subnet can go only through chosen VPNs, always outside them, or never through chosen ones, for one app or all apps. Its DNS lookups follow the same path. | Details of a domain or IP rule; "VPN…" when adding one; the IP and domain sheets in an app's details |
-| **Kill switch per address.** An address set to a VPN is blocked while that VPN cannot be used, also after the VPN is deleted. Can be turned off per address. | Same place |
-| **Kill switch per app.** | App details, "Only through VPN" |
-| **Paste a config.** | VPN list, + |
-| **Ignore keepalive in configs.** On by default, so idle VPNs send nothing and the radio can sleep. | Network settings |
-| **Share a VPN without root.** A local-only hotspot without internet, plus an HTTP and SOCKS5 proxy that lead only into the chosen VPN. | VPN list, + , "Share a VPN" |
+| **A VPN per address.** A domain, `*.wildcard`, IP address or subnet goes only through chosen VPNs, always outside them, or never through chosen ones; for one app or all apps. Its DNS lookups follow the same path. Rethink can do this only per app | Details of a domain or IP rule; "VPN…" when adding one; the IP and domain sheets in an app's details |
+| **Kill switch per address and per app.** Both stay blocked while their VPN cannot be used, also after it is deleted. Rethink has it per VPN and for everything, and so does this app | Same place; app details, "Only through VPN" |
+| **Home DNS.** Your own router (AdGuard Home on a Flint 2, Pi-hole, …) answers at home and, through a WireGuard VPN, on the go. If it is silent, the usual server takes over | DNS, "Home DNS" |
+| **Share a VPN without root.** A local hotspot whose guests reach only the chosen VPN | VPNs, + , "Share a VPN" |
+| **Paste a WireGuard config**, besides QR code and file | VPNs, + |
+| **VPNs in the bottom bar** | |
 
-Which rule wins: this app + domain, this app + IP, all apps + domain, all apps + IP. Exact names beat wildcards and
-narrow wildcards beat wide ones.
+Which rule wins: this app + domain, this app + IP, all apps + domain, all apps + IP. Exact names beat wildcards and narrow
+wildcards beat wide ones.
+
+### Blocklists that are yours
+
+Rethink's lists come through its servers. Here the phone gets them straight from the people who make them, and compares names
+itself, so nobody learns what you open. Pick from more than 40 lists, or add your own address.
+
+Most lists have an **Optimized** version: only the entries that block something people really look up. Measured with popularity
+rankings of DNS lookups and website visits that were not used to pick the entries:
+
+| List | Full | Optimized | Lookups caught | Visits caught |
+| --- | --: | --: | --: | --: |
+| HaGeZi Pro (recommended) | 240,229 | 25,668 | 99.5% | 99.1% |
+| HaGeZi Pro++ | 280,041 | 33,291 | 99.5% | 99.1% |
+| OISD Big | 219,372 | 11,225 | 99.8% | 98.8% |
+| AdGuard | 209,610 | 11,142 | 99.5% | 99.8% |
+| HaGeZi NSFW | 314,143 | 25,968 | 95.1% | 98.3% |
+
+"Caught" is the share of what the full list would block, weighted by popularity. **Rarely visited sites can get through**, so use the
+full version of adult and security lists if that matters to you. Once a day, an Optimized list also learns from the DNS log on
+the phone: what the full list would have blocked is added.
+
+Lists update by themselves, weekly unless you change it, only while charging on Wi-Fi, and only if they changed.
+The makers and their licences are shown under the lists: HaGeZi, OISD, Steven Black, 1Hosts, AdGuard, NoCoin.
+
+For routers there is a separate set, see [scripts/router-lists](scripts/router-lists).
+
+### Easier
+
+- A **"?"** next to the settings explains them in plain words. Icons say what they do when held down or hovered over. English and Turkish.
+- The first blocklist is one tap away, and "Is it blocked?" tells which list blocks a name.
+
+### Easier on the battery
+
+- The keepalive in VPN configs is ignored, so an idle VPN sends nothing and the radio can sleep. Can be turned off.
+- No update checks, no server lists to refresh, no usage reports, no accessibility service that wakes with every window.
+- Blocklists are compact hashes that are searched without unpacking; downloads wait for the charger.
+- The usage log is read only when a rule has to judge a connection.
+
+How much this saves on a real phone has not been measured.
+
+### Bugs of the original that are fixed
+
+- A VPN inside another VPN (hop) was forgotten after a restart.
+- "Cloudflare Family" over TLS had the addresses of the unfiltered server.
+- VPN configs were written in place, so a crash in between could destroy them. They are now replaced in one step.
+- When no proxy was usable, the engine reported the wrong error for a DNS query.
+- Android's "expanded dark theme" inverted the highlights of selected elements.
+- Texts and screens that nothing used are gone.
 
 ## Limits
 
@@ -34,8 +94,9 @@ narrow wildcards beat wide ones.
   side while idle.
 - Set the app as Always-on VPN with "Block connections without VPN" in Android's settings, so that nothing leaks while
   the app itself is not running.
-- Rethink's rule "Block when the app is not in use" is left out. It needs an accessibility service, and Google Play
-  Protect refuses to install apps from outside a store that have one.
+- A backup file holds the VPN keys in plain text, so that it can be restored on another phone. Keep it in a safe place.
+- The ranking behind Optimized lists comes with the app and is only as new as the app.
+- There is no Play Store version and no automatic update of the app.
 
 ## Build
 
@@ -54,8 +115,16 @@ keyPassword=...
 
 Raise `VERSION_CODE` in `gradle.properties` for each update. Updates install only when signed with the same key.
 
-## License
+The network engine is in [engine](engine), with the script and the patch to build it yourself. The ranking for Optimized lists is
+built by [scripts/blocklists/build_popular.py](scripts/blocklists/build_popular.py).
 
-Apache License 2.0, as the original; see [LICENSE](LICENSE). Rethink is made by [celzero](https://github.com/celzero);
-this build is not affiliated with them. Its network engine, [firestack](https://github.com/celzero/firestack), is
-unchanged and licensed under MPL 2.0.
+## Licence
+
+Three licences apply, see [NOTICE](NOTICE):
+
+- **What Rethink Multi adds: all rights reserved.** Ask before you copy any of it, and name the source in any case. See
+  [LICENSE-ADDITIONS.md](LICENSE-ADDITIONS.md).
+- What comes from Rethink: [Apache License 2.0](LICENSE).
+- The network engine: Mozilla Public License 2.0.
+
+Rethink is made by [celzero](https://github.com/celzero) and many volunteers. Thank you! This app is not affiliated with them.

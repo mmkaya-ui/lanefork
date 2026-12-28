@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -21,7 +22,6 @@ import com.celzero.bravedns.R
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.database.EventSource
 import com.celzero.bravedns.database.EventType
-import com.celzero.bravedns.database.RethinkDnsEndpoint
 import com.celzero.bravedns.database.Severity
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.PersistentState
@@ -110,7 +110,6 @@ class DnsCommands(
                 "odoh" -> AppConfig.DnsType.ODOH
                 "dnscrypt" -> AppConfig.DnsType.DNSCRYPT
                 "dnsproxy", "proxy" -> AppConfig.DnsType.DNS_PROXY
-                "rdns", "rethink" -> AppConfig.DnsType.RETHINK_REMOTE
                 "smart" -> AppConfig.DnsType.SMART_DNS
                 "system", "network" -> AppConfig.DnsType.SYSTEM_DNS
                 else -> null
@@ -249,14 +248,6 @@ class DnsCommands(
             AppConfig.DnsType.SMART_DNS -> {
                 val ep = appConfig.getSmartDnsEndpointById(id) ?: return DnsCommandError.ENDPOINT_NOT_FOUND
                 appConfig.enableSmartDns(ep.id, EventSource.AUTOMATION, callerDetails)
-                null
-            }
-            AppConfig.DnsType.RETHINK_REMOTE -> {
-                val allGlobal = appConfig.getGlobalRethinkEndpoints()
-                val ep = RethinkDnsEndpoint.findByAutomationId(id, allGlobal)
-                    ?: return DnsCommandError.ENDPOINT_NOT_FOUND
-                ep.isActive = true
-                appConfig.handleRethinkChanges(ep, EventSource.AUTOMATION, callerDetails)
                 null
             }
             AppConfig.DnsType.SYSTEM_DNS -> null

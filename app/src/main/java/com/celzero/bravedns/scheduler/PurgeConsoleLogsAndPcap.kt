@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -21,7 +22,6 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.celzero.bravedns.database.ConsoleLogRepository
-import com.celzero.bravedns.database.RpnLogRepository
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.net.go.GoVpnAdapter
 import com.celzero.bravedns.service.PersistentState
@@ -34,7 +34,6 @@ class PurgeConsoleLogsAndPcap(val context: Context, workerParameters: WorkerPara
     CoroutineWorker(context, workerParameters), KoinComponent {
 
     private val consoleLogRepository by inject<ConsoleLogRepository>()
-    private val rpnLogRepository by inject<RpnLogRepository>()
     private val persistentState by inject<PersistentState>()
     private val appConfig by inject<AppConfig>()
     companion object {
@@ -48,7 +47,6 @@ class PurgeConsoleLogsAndPcap(val context: Context, workerParameters: WorkerPara
 
         consoleLogRepository.deleteOldLogs(time)
         // rpn logs share the same retention policy as console logs
-        rpnLogRepository.deleteOldLogs(time)
         val startTime = consoleLogRepository.consoleLogStartTimestamp
         val lapsedTime = currTime - startTime
         // stop the console log if it exceeds max time and set the log level to ERROR

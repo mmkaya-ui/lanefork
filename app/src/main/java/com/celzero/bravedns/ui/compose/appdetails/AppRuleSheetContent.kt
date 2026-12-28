@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 package com.celzero.bravedns.ui.compose.appdetails
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState

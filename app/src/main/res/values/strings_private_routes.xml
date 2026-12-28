@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 mmkaya-ui
+     Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
+     see LICENSE-ADDITIONS.md. -->
 <!-- Strings of the features this build adds on top of Rethink. -->
 <resources>
     <string name="app_label" translatable="false">Rethink Multi</string>
@@ -63,4 +66,5 @@
     <string name="guest_err_wifi" translatable="false">Android could not start the Wi-Fi network. Turn off the normal hotspot and turn on location, then try again.</string>
     <string name="guest_err_proxy" translatable="false">The proxy could not start.</string>
     <string name="guest_err_stopped" translatable="false">Sharing stopped.</string>
+    <string name="default_dns_quad9" translatable="false">Quad9</string>
 </resources>

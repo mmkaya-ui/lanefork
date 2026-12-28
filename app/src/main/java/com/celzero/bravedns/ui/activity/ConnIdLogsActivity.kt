@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -42,7 +43,6 @@ import com.celzero.bravedns.database.ConsoleLogRepository
 import com.celzero.bravedns.database.DnsLog
 import com.celzero.bravedns.database.DnsLogRepository
 import com.celzero.bravedns.database.RethinkLogRepository
-import com.celzero.bravedns.scheduler.BugReportZipper
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.ui.BaseActivity
@@ -52,7 +52,8 @@ import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
 import com.celzero.bravedns.util.Protocol
 import com.celzero.bravedns.util.SnackbarHelper.capitalizeWords
-import com.celzero.bravedns.util.SupportDiagnostics
+import com.celzero.bravedns.scheduler.BugReportZipper
+import androidx.core.content.FileProvider
 import com.celzero.bravedns.util.Themes
 import com.celzero.bravedns.util.Utilities.isAtleastQ
 import com.celzero.bravedns.util.Utilities.showToastUiCentered
@@ -385,7 +386,7 @@ class ConnIdLogsActivity : BaseActivity() {
         val dbLogs = loadedDbLogs
         if (cid.isEmpty() || (goLines.isEmpty() && dbLogs.isEmpty())) return
 
-        val appVersion = SupportDiagnostics.appVersionName(this)
+        val appVersion = persistentState.appVersion.toString()
         val exportCacheDir = cacheDir
         isExportInProgress = true
 
@@ -395,7 +396,7 @@ class ConnIdLogsActivity : BaseActivity() {
                     val header = fetchMetadataHeader(cid)
                     val content = buildExportContent(header, goLines, dbLogs, appVersion)
                     val out = writeExportFile(exportCacheDir, buildExportFileName(cid), content)
-                    Triple(header, out, SupportDiagnostics.getFileUri(this@ConnIdLogsActivity, out))
+                    Triple(header, out, FileProvider.getUriForFile(this@ConnIdLogsActivity, BugReportZipper.FILE_PROVIDER_NAME, out))
                 }
                 if (isFinishing || isDestroyed) return@launch
                 if (uri == null) {
@@ -408,15 +409,14 @@ class ConnIdLogsActivity : BaseActivity() {
                 }
 
                 disableFrostTemporarily()
-                val emailIntent = Intent(Intent.ACTION_SEND).apply {
-                    type = "message/rfc822"
-                    putExtra(Intent.EXTRA_EMAIL, arrayOf(getString(R.string.about_mail_to)))
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
                     putExtra(
                         Intent.EXTRA_SUBJECT,
                         buildEmailSubject(
-                            getString(R.string.about_mail_subject),
+                            getString(R.string.app_name),
                             cid,
-                            getString(R.string.support_category_connectivity),
+                            getString(R.string.lbl_logs),
                         ),
                     )
                     putExtra(Intent.EXTRA_TEXT, metadataHeader)
@@ -427,8 +427,8 @@ class ConnIdLogsActivity : BaseActivity() {
                 try {
                     startActivity(
                         Intent.createChooser(
-                            emailIntent,
-                            getString(R.string.about_mail_bugreport_share_title),
+                            shareIntent,
+                            getString(R.string.share_with),
                         ),
                     )
                 } catch (e: Exception) {
@@ -436,7 +436,7 @@ class ConnIdLogsActivity : BaseActivity() {
                     Logger.e(LOG_TAG_UI, "err starting conn-id email chooser: ${e.message}", e)
                     showToastUiCentered(
                         this@ConnIdLogsActivity,
-                        getString(R.string.support_error_email),
+                        getString(R.string.share_failed),
                         Toast.LENGTH_LONG,
                     )
                 }

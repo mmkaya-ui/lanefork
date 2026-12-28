@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
 Copyright 2020 RethinkDNS and its authors
 
@@ -27,9 +28,6 @@ import com.celzero.bravedns.util.Constants.Companion.INVALID_UID
 import com.celzero.bravedns.util.Constants.Companion.TIME_FORMAT_1
 import com.celzero.bravedns.util.Constants.Companion.TIME_FORMAT_5
 import com.celzero.bravedns.util.Utilities
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Entity(
     tableName = "DnsLogs",
@@ -110,7 +108,7 @@ class DnsLog {
     }
 
     fun isAnonymized(): Boolean {
-        return this.relayIP.isNotEmpty() || ( this.proxyId.isNotEmpty() && ProxyManager.isNotLocalAndRpnProxy(this.proxyId))
+        return this.relayIP.isNotEmpty() || ( this.proxyId.isNotEmpty() && ProxyManager.isRemoteProxy(this.proxyId))
     }
 
     fun isLocallyAnswered(): Boolean {

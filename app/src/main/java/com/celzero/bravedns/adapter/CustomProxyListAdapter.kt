@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -30,7 +31,6 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.celzero.bravedns.R
-import com.celzero.bravedns.customdownloader.IpInfoDownloader
 import com.celzero.bravedns.database.ProxyEndpoint
 import com.celzero.bravedns.databinding.ListItemCustomProxyBinding
 import com.celzero.bravedns.service.VpnController
@@ -43,7 +43,6 @@ import com.celzero.bravedns.util.UIUtils
 import com.celzero.bravedns.util.UIUtils.fetchColor
 import com.celzero.bravedns.util.Utilities
 import com.celzero.firestack.backend.RouterStats
-import inet.ipaddr.HostName
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -290,12 +289,7 @@ class CustomProxyListAdapter(
             }
             b.proxyItemFlag.visibility = View.GONE
             lifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
-                val isIp = runCatching { HostName(host).asAddress() != null }.getOrDefault(false)
-                if (!isIp) return@launch
-                val ipInfo = runCatching { IpInfoDownloader.getIpInfo(host) }.getOrNull()
-                val cc = ipInfo?.countryCode.orEmpty()
-                if (cc.isEmpty()) return@launch
-                val flag = Utilities.getFlag(cc)
+                val flag = Utilities.getFlagForIp(host, context)
                 if (flag.isNotEmpty()) {
                     flagCache[host] = flag
                 }

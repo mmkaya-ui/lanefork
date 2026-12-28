@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 package com.celzero.bravedns.service
 
 import android.app.NotificationManager
@@ -21,8 +22,6 @@ import com.celzero.bravedns.database.RefreshDatabase
 import com.celzero.bravedns.database.WgConfigFilesImmutable
 import com.celzero.bravedns.net.go.GoVpnAdapter
 import com.celzero.bravedns.net.go.RemoteServiceConfig
-import com.celzero.bravedns.net.go.RemoteServiceStartResult
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.shadows.LenientResourcesShadow
 import com.celzero.bravedns.shadows.ShadowBackend
 import com.celzero.bravedns.shadows.ShadowDNSOpts
@@ -162,7 +161,6 @@ class BraveVPNServiceLifecycleTest : KoinTest {
         unmockkObject(IpRulesManager)
         unmockkObject(VpnController)
         VpnController.onVpnDestroyed()
-        unmockkObject(RpnProxyManager)
         unmockkObject(WireguardManager)
     }
 
@@ -487,558 +485,11 @@ class BraveVPNServiceLifecycleTest : KoinTest {
         )
     }
 
-    @Test
-    fun `remote service start requires wifi and posts running notification then posts error on wifi loss`() =
-        runBlocking {
-            val service = serviceController.create().get()
-            mockkObject(RpnProxyManager)
-            every { RpnProxyManager.isRpnActive() } returns true
 
-            val adapter = mockk<GoVpnAdapter>(relaxed = true)
-            every { adapter.hasTunnel() } returns true
-            val startedInfo = GoVpnAdapter.RemoteServiceInfo(
-                type = GoVpnAdapter.RemoteServiceType.SOCKS5,
-                id = "exit",
-                addr = "0.0.0.0:1080",
-                port = "1080"
-            )
-            coEvery { adapter.startRemoteService(any(), any(), any(), any()) } returns startedInfo
-            coEvery { adapter.remoteServiceStatus(GoVpnAdapter.RemoteServiceType.SOCKS5) } returns GoVpnAdapter.SVC_OK
-            coEvery { adapter.remoteServiceStatus(GoVpnAdapter.RemoteServiceType.HTTP) } returns null
-            every { adapter.remoteServiceInfo(GoVpnAdapter.RemoteServiceType.SOCKS5) } returns startedInfo
 
-            val vpnAdapterField = BraveVPNService::class.java.getDeclaredField("vpnAdapter")
-            vpnAdapterField.isAccessible = true
-            vpnAdapterField.set(service, adapter)
 
-            val mockCm = mockk<ConnectivityManager>(relaxed = true)
-            val cmField = BraveVPNService::class.java.getDeclaredField("cm")
-            cmField.isAccessible = true
-            cmField.set(service, mockCm)
 
-            // 1. Only cellular active -> NoWifi, adapter not started
-            val cell = netProp(101L, hasWifi = false, lp = linkPropsFor("10.0.0.5"))
-            every { mockCm.activeNetwork } returns cell.network
-            every { mockCm.getNetworkCapabilities(cell.network) } returns cell.capabilities
-            service.underlyingNetworks = underlyingNetworks(v4 = listOf(cell), useActive = true)
 
-            val noWifiRes = service.startRemoteService(
-                GoVpnAdapter.RemoteServiceType.SOCKS5,
-                RemoteServiceConfig(port = 1080)
-            )
-            assertEquals(RemoteServiceStartResult.NoWifi, noWifiRes)
-            coVerify(exactly = 0) { adapter.startRemoteService(any(), any(), any(), any()) }
-
-            // 2. Wi-Fi active -> Started, running notification posted
-            val wifi = netProp(202L, hasWifi = true, lp = linkPropsFor("192.168.1.42"))
-            every { mockCm.activeNetwork } returns wifi.network
-            every { mockCm.getNetworkCapabilities(wifi.network) } returns wifi.capabilities
-            service.underlyingNetworks = underlyingNetworks(v4 = listOf(wifi), useActive = true)
-
-            val startedRes = service.startRemoteService(
-                GoVpnAdapter.RemoteServiceType.SOCKS5,
-                RemoteServiceConfig(port = 1080)
-            )
-            assertTrue(startedRes is RemoteServiceStartResult.Started)
-            assertEquals("192.168.1.42", (startedRes as RemoteServiceStartResult.Started).lanIp)
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-
-            val nm = service.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val shadowNm = Shadows.shadowOf(nm)
-            assertNotNull(shadowNm.getNotification(BraveVPNService.REMOTE_SERVICE_NOTIFICATION_ID))
-            assertNull(shadowNm.getNotification(BraveVPNService.REMOTE_SERVICE_ERROR_NOTIFICATION_ID))
-
-            // 3. Wi-Fi IP changes -> rebinds active listeners to new Wi-Fi IP and updates notification
-            val wifi2 = netProp(202L, hasWifi = true, lp = linkPropsFor("192.168.1.99"))
-            every { mockCm.activeNetwork } returns wifi2.network
-            every { mockCm.getNetworkCapabilities(wifi2.network) } returns wifi2.capabilities
-            service.underlyingNetworks = underlyingNetworks(v4 = listOf(wifi2), useActive = true)
-            service.reconcileRemoteServiceWithNetwork()
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-
-            assertEquals("192.168.1.99", service.getRemoteServiceLanIp())
-            coVerify(exactly = 1) {
-                adapter.startRemoteService(
-                    GoVpnAdapter.RemoteServiceType.SOCKS5,
-                    any(),
-                    RemoteServiceConfig.AUTO_KEY,
-                    "192.168.1.99"
-                )
-            }
-            coVerify(exactly = 0) { adapter.stopAllRemoteServices() }
-            assertNotNull(shadowNm.getNotification(BraveVPNService.REMOTE_SERVICE_NOTIFICATION_ID))
-
-            // 4. Network changes to Cellular only -> stops service, cancels running notif, posts error notif
-            service.underlyingNetworks = underlyingNetworks(v4 = listOf(cell), useActive = true)
-            every { mockCm.activeNetwork } returns cell.network
-            every { mockCm.getNetworkCapabilities(cell.network) } returns cell.capabilities
-            service.reconcileRemoteServiceWithNetwork()
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-
-            coVerify(exactly = 1) { adapter.stopAllRemoteServices() }
-            assertNull(shadowNm.getNotification(BraveVPNService.REMOTE_SERVICE_NOTIFICATION_ID))
-            assertNotNull(shadowNm.getNotification(BraveVPNService.REMOTE_SERVICE_ERROR_NOTIFICATION_ID))
-
-            // 5. Failed WIN re-registration stops orphaned remote service and clears notification
-            every { mockCm.activeNetwork } returns wifi.network
-            every { mockCm.getNetworkCapabilities(wifi.network) } returns wifi.capabilities
-            service.underlyingNetworks = underlyingNetworks(v4 = listOf(wifi), useActive = true)
-            service.startRemoteService(
-                GoVpnAdapter.RemoteServiceType.SOCKS5,
-                RemoteServiceConfig(port = 1080)
-            )
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-            assertNotNull(shadowNm.getNotification(BraveVPNService.REMOTE_SERVICE_NOTIFICATION_ID))
-
-            coEvery { adapter.registerAndFetchWinIfNeeded(any(), any(), any()) } returns null
-            coEvery { adapter.isWinRegistered() } returns false
-            service.registerAndFetchWinIfNeeded(null, null, "dev-1")
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-            coVerify(exactly = 2) { adapter.stopAllRemoteServices() }
-            assertNull(shadowNm.getNotification(BraveVPNService.REMOTE_SERVICE_NOTIFICATION_ID))
-
-            // 6. Explicit stop cancels running notification cleanly without posting error notification
-            service.startRemoteService(
-                GoVpnAdapter.RemoteServiceType.SOCKS5,
-                RemoteServiceConfig(port = 1080)
-            )
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-            assertNotNull(shadowNm.getNotification(BraveVPNService.REMOTE_SERVICE_NOTIFICATION_ID))
-
-            service.stopAllRemoteServices()
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-            assertNull(shadowNm.getNotification(BraveVPNService.REMOTE_SERVICE_NOTIFICATION_ID))
-            assertNull(shadowNm.getNotification(BraveVPNService.REMOTE_SERVICE_ERROR_NOTIFICATION_ID))
-        }
-
-    @Test
-    fun `starting both socks5 and http updates combined notification and partial stop keeps remaining`() =
-        runBlocking {
-            val service = serviceController.create().get()
-            mockkObject(RpnProxyManager)
-            every { RpnProxyManager.isRpnActive() } returns true
-
-            val adapter = mockk<GoVpnAdapter>(relaxed = true)
-            every { adapter.hasTunnel() } returns true
-            val socksInfo = GoVpnAdapter.RemoteServiceInfo(
-                type = GoVpnAdapter.RemoteServiceType.SOCKS5,
-                id = "svcsocks5",
-                addr = "0.0.0.0:1080",
-                port = "1080"
-            )
-            val httpInfo = GoVpnAdapter.RemoteServiceInfo(
-                type = GoVpnAdapter.RemoteServiceType.HTTP,
-                id = "svchttp",
-                addr = "0.0.0.0:8080",
-                port = "8080"
-            )
-            val activeStatuses = mutableMapOf<GoVpnAdapter.RemoteServiceType, Int>()
-            coEvery { adapter.startRemoteService(GoVpnAdapter.RemoteServiceType.SOCKS5, any(), any(), any()) } answers {
-                activeStatuses[GoVpnAdapter.RemoteServiceType.SOCKS5] = GoVpnAdapter.SVC_OK
-                socksInfo
-            }
-            coEvery { adapter.startRemoteService(GoVpnAdapter.RemoteServiceType.HTTP, any(), any(), any()) } answers {
-                activeStatuses[GoVpnAdapter.RemoteServiceType.HTTP] = GoVpnAdapter.SVC_OK
-                httpInfo
-            }
-            coEvery { adapter.stopRemoteService(any()) } answers {
-                activeStatuses.remove(firstArg())
-            }
-            coEvery { adapter.stopAllRemoteServices() } answers {
-                activeStatuses.clear()
-            }
-            coEvery { adapter.remoteServiceStatus(any()) } answers { activeStatuses[firstArg()] }
-            every { adapter.remoteServiceInfo(GoVpnAdapter.RemoteServiceType.SOCKS5) } answers {
-                if (GoVpnAdapter.RemoteServiceType.SOCKS5 in activeStatuses) socksInfo else null
-            }
-            every { adapter.remoteServiceInfo(GoVpnAdapter.RemoteServiceType.HTTP) } answers {
-                if (GoVpnAdapter.RemoteServiceType.HTTP in activeStatuses) httpInfo else null
-            }
-
-            val vpnAdapterField = BraveVPNService::class.java.getDeclaredField("vpnAdapter")
-            vpnAdapterField.isAccessible = true
-            vpnAdapterField.set(service, adapter)
-
-            val mockCm = mockk<ConnectivityManager>(relaxed = true)
-            val cmField = BraveVPNService::class.java.getDeclaredField("cm")
-            cmField.isAccessible = true
-            cmField.set(service, mockCm)
-
-            val wifi = netProp(202L, hasWifi = true, lp = linkPropsFor("192.168.1.42"))
-            val cell = netProp(101L, hasWifi = false, lp = linkPropsFor("10.0.0.5"))
-            every { mockCm.activeNetwork } returns wifi.network
-            every { mockCm.getNetworkCapabilities(wifi.network) } returns wifi.capabilities
-            service.underlyingNetworks = underlyingNetworks(v4 = listOf(wifi), useActive = true)
-
-            assertTrue(
-                service.startRemoteService(
-                    GoVpnAdapter.RemoteServiceType.SOCKS5,
-                    RemoteServiceConfig(port = 1080)
-                ) is RemoteServiceStartResult.Started
-            )
-            assertTrue(
-                service.startRemoteService(
-                    GoVpnAdapter.RemoteServiceType.HTTP,
-                    RemoteServiceConfig(port = 8080)
-                ) is RemoteServiceStartResult.Started
-            )
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-
-            val activeServicesField = BraveVPNService::class.java.getDeclaredField("activeRemoteServices")
-            activeServicesField.isAccessible = true
-            @Suppress("UNCHECKED_CAST")
-            val activeServices = activeServicesField.get(service) as Map<GoVpnAdapter.RemoteServiceKey, *>
-            val autoSocksKey =
-                GoVpnAdapter.RemoteServiceKey.of(RpnProxyManager.AUTO_SERVER_ID, GoVpnAdapter.RemoteServiceType.SOCKS5)
-            val autoHttpKey =
-                GoVpnAdapter.RemoteServiceKey.of(RpnProxyManager.AUTO_SERVER_ID, GoVpnAdapter.RemoteServiceType.HTTP)
-            assertEquals(setOf(autoSocksKey, autoHttpKey), activeServices.keys)
-
-            val nm = service.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val shadowNm = Shadows.shadowOf(nm)
-            val bothNotif = shadowNm.getNotification(BraveVPNService.REMOTE_SERVICE_NOTIFICATION_ID)
-            assertNotNull(bothNotif)
-            val bothBigText = bothNotif!!.extras.getCharSequence(android.app.Notification.EXTRA_BIG_TEXT)?.toString()
-            val bothSummary = bothNotif.extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString().orEmpty()
-            assertNotNull(bothBigText)
-            assertTrue(bothBigText!!.contains("\n"))
-            assertTrue(bothSummary.contains(" · "))
-
-            service.stopRemoteService(GoVpnAdapter.RemoteServiceType.SOCKS5)
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-            assertEquals(setOf(autoHttpKey), activeServices.keys)
-            val httpOnlyNotif = shadowNm.getNotification(BraveVPNService.REMOTE_SERVICE_NOTIFICATION_ID)
-            assertNotNull(httpOnlyNotif)
-            assertNull(httpOnlyNotif!!.extras.getCharSequence(android.app.Notification.EXTRA_BIG_TEXT))
-            val httpOnlySummary = httpOnlyNotif.extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString().orEmpty()
-            assertTrue(!httpOnlySummary.contains(" · "))
-
-            service.underlyingNetworks = underlyingNetworks(v4 = listOf(cell), useActive = true)
-            every { mockCm.activeNetwork } returns cell.network
-            every { mockCm.getNetworkCapabilities(cell.network) } returns cell.capabilities
-            service.reconcileRemoteServiceWithNetwork()
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-
-            coVerify(exactly = 1) { adapter.stopAllRemoteServices() }
-            assertTrue(activeServices.isEmpty())
-            assertNull(shadowNm.getNotification(BraveVPNService.REMOTE_SERVICE_NOTIFICATION_ID))
-            assertNotNull(shadowNm.getNotification(BraveVPNService.REMOTE_SERVICE_ERROR_NOTIFICATION_ID))
-        }
-
-    @Test
-    fun `multi-server remote services stop removed child server and preserve remaining`() =
-        runBlocking {
-            val service = serviceController.create().get()
-            mockkObject(RpnProxyManager)
-            every { RpnProxyManager.isRpnActive() } returns true
-            coEvery { RpnProxyManager.getCountryConfigByKey("us-nyc") } returns null
-            coEvery { RpnProxyManager.getCountryConfigByKey("de-fra") } returns null
-
-            val adapter = mockk<GoVpnAdapter>(relaxed = true)
-            every { adapter.hasTunnel() } returns true
-            coEvery { adapter.getWinByKey(any()) } returns null
-            coEvery { adapter.getWinByKey("us-nyc") } returns mockk(relaxed = true)
-            coEvery { adapter.getWinByKey("de-fra") } returns mockk(relaxed = true)
-            coEvery { adapter.removeWinServer(any()) } returns Pair(true, "ok")
-
-            val activeStatuses = mutableMapOf<GoVpnAdapter.RemoteServiceKey, Int>()
-            val activeInfos = mutableMapOf<GoVpnAdapter.RemoteServiceKey, GoVpnAdapter.RemoteServiceInfo>()
-            coEvery { adapter.startRemoteService(any(), any(), any(), any()) } answers {
-                val type = firstArg<GoVpnAdapter.RemoteServiceType>()
-                val cfg = secondArg<RemoteServiceConfig>()
-                val srvKey = RemoteServiceConfig.normalizeServerKey(thirdArg())
-                val key = GoVpnAdapter.RemoteServiceKey.of(srvKey, type)
-                val info = GoVpnAdapter.RemoteServiceInfo(
-                    type = type,
-                    id = if (srvKey == RemoteServiceConfig.AUTO_KEY) type.label else "${type.label}:$srvKey",
-                    addr = "0.0.0.0:${cfg.port}",
-                    port = cfg.port.toString(),
-                    serverKey = srvKey
-                )
-                activeStatuses[key] = GoVpnAdapter.SVC_OK
-                activeInfos[key] = info
-                info
-            }
-            coEvery { adapter.stopRemoteServicesForServer(any()) } answers {
-                val srvKey = RemoteServiceConfig.normalizeServerKey(firstArg())
-                GoVpnAdapter.RemoteServiceType.entries.forEach { t ->
-                    val k = GoVpnAdapter.RemoteServiceKey.of(srvKey, t)
-                    activeStatuses.remove(k)
-                    activeInfos.remove(k)
-                }
-            }
-            coEvery { adapter.stopAllRemoteServices() } answers {
-                activeStatuses.clear()
-                activeInfos.clear()
-            }
-            every { adapter.trackedRemoteServiceKeys() } answers { activeStatuses.keys.toSet() }
-            coEvery { adapter.remoteServiceStatus(any(), any()) } answers {
-                val type = firstArg<GoVpnAdapter.RemoteServiceType>()
-                val srvKey = secondArg<String>()
-                activeStatuses[GoVpnAdapter.RemoteServiceKey.of(srvKey, type)]
-            }
-            every { adapter.remoteServiceInfo(any(), any()) } answers {
-                val type = firstArg<GoVpnAdapter.RemoteServiceType>()
-                val srvKey = secondArg<String>()
-                activeInfos[GoVpnAdapter.RemoteServiceKey.of(srvKey, type)]
-            }
-
-            val vpnAdapterField = BraveVPNService::class.java.getDeclaredField("vpnAdapter")
-            vpnAdapterField.isAccessible = true
-            vpnAdapterField.set(service, adapter)
-
-            val mockCm = mockk<ConnectivityManager>(relaxed = true)
-            val cmField = BraveVPNService::class.java.getDeclaredField("cm")
-            cmField.isAccessible = true
-            cmField.set(service, mockCm)
-
-            val wifi = netProp(202L, hasWifi = true, lp = linkPropsFor("192.168.1.42"))
-            every { mockCm.activeNetwork } returns wifi.network
-            every { mockCm.getNetworkCapabilities(wifi.network) } returns wifi.capabilities
-            service.underlyingNetworks = underlyingNetworks(v4 = listOf(wifi), useActive = true)
-
-            // Missing child proxy returns ServerUnavailable without starting
-            val unavailable = service.startRemoteService(
-                GoVpnAdapter.RemoteServiceType.SOCKS5,
-                RemoteServiceConfig(port = 1090),
-                serverKey = "missing"
-            )
-            assertEquals(RemoteServiceStartResult.ServerUnavailable, unavailable)
-
-            assertTrue(
-                service.startRemoteService(
-                    GoVpnAdapter.RemoteServiceType.SOCKS5,
-                    RemoteServiceConfig(port = 1080),
-                    serverKey = RpnProxyManager.AUTO_SERVER_ID
-                ) is RemoteServiceStartResult.Started
-            )
-            assertTrue(
-                service.startRemoteService(
-                    GoVpnAdapter.RemoteServiceType.SOCKS5,
-                    RemoteServiceConfig(port = 1081),
-                    serverKey = "us-nyc"
-                ) is RemoteServiceStartResult.Started
-            )
-            assertTrue(
-                service.startRemoteService(
-                    GoVpnAdapter.RemoteServiceType.HTTP,
-                    RemoteServiceConfig(port = 8082),
-                    serverKey = "de-fra"
-                ) is RemoteServiceStartResult.Started
-            )
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-
-            assertEquals(3, service.getActiveRemoteServices().size)
-
-            // Removing child server us-nyc stops only its listeners and keeps AUTO + de-fra active
-            val removed = service.removeWinServer("us-nyc")
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-            assertTrue(removed.first)
-            coVerify(exactly = 1) { adapter.stopRemoteServicesForServer("us-nyc") }
-
-            val remainingKeys = service.getActiveRemoteServices().keys
-            assertEquals(
-                setOf(
-                    GoVpnAdapter.RemoteServiceKey.of(RpnProxyManager.AUTO_SERVER_ID, GoVpnAdapter.RemoteServiceType.SOCKS5),
-                    GoVpnAdapter.RemoteServiceKey.of("de-fra", GoVpnAdapter.RemoteServiceType.HTTP)
-                ),
-                remainingKeys
-            )
-
-            // AUTO / blank removal must never stop AUTO remote listeners via prefix match
-            service.removeWinServer(RpnProxyManager.AUTO_SERVER_ID)
-            service.removeWinServer("")
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-            coVerify(exactly = 0) { adapter.stopRemoteServicesForServer(RpnProxyManager.AUTO_SERVER_ID) }
-            coVerify(exactly = 0) { adapter.stopRemoteServicesForServer("") }
-            assertEquals(remainingKeys, service.getActiveRemoteServices().keys)
-        }
-
-    @Test
-    fun `debug mode falls back to loopback when wifi is absent`() = runBlocking {
-        val service = serviceController.create().get()
-        mockkObject(RpnProxyManager)
-        every { RpnProxyManager.isRpnActive() } returns true
-
-        val adapter = mockk<GoVpnAdapter>(relaxed = true)
-        every { persistentState.getVpnEnabled() } returns true
-        every { adapter.hasTunnel() } returns true
-        coEvery { adapter.updateTun(any(), any()) } returns true
-        val startedInfo = GoVpnAdapter.RemoteServiceInfo(
-            type = GoVpnAdapter.RemoteServiceType.SOCKS5,
-            id = "svcsocks5",
-            addr = "0.0.0.0:1080",
-            port = "1080"
-        )
-        coEvery { adapter.startRemoteService(any(), any()) } returns startedInfo
-        coEvery { adapter.remoteServiceStatus(GoVpnAdapter.RemoteServiceType.SOCKS5) } returns GoVpnAdapter.SVC_OK
-        coEvery { adapter.remoteServiceStatus(GoVpnAdapter.RemoteServiceType.HTTP) } returns null
-        every { adapter.remoteServiceInfo(GoVpnAdapter.RemoteServiceType.SOCKS5) } returns startedInfo
-
-        val vpnAdapterField = BraveVPNService::class.java.getDeclaredField("vpnAdapter")
-        vpnAdapterField.isAccessible = true
-        vpnAdapterField.set(service, adapter)
-
-        val mockCm = mockk<ConnectivityManager>(relaxed = true)
-        val cmField = BraveVPNService::class.java.getDeclaredField("cm")
-        cmField.isAccessible = true
-        cmField.set(service, mockCm)
-
-        val cell = netProp(101L, hasWifi = false, lp = linkPropsFor("10.0.0.5"))
-        every { mockCm.activeNetwork } returns cell.network
-        every { mockCm.getNetworkCapabilities(cell.network) } returns cell.capabilities
-        service.underlyingNetworks = underlyingNetworks(v4 = listOf(cell), useActive = true)
-
-        val oldDebug = com.celzero.bravedns.RethinkDnsApplication.DEBUG
-        com.celzero.bravedns.RethinkDnsApplication.DEBUG = true
-        try {
-            val res = service.startRemoteService(
-                GoVpnAdapter.RemoteServiceType.SOCKS5,
-                RemoteServiceConfig(port = 1080)
-            )
-            assertTrue(res is RemoteServiceStartResult.Started)
-            assertEquals("127.0.0.1", (res as RemoteServiceStartResult.Started).lanIp)
-            assertEquals("127.0.0.1", service.getRemoteServiceLanIp())
-        } finally {
-            com.celzero.bravedns.RethinkDnsApplication.DEBUG = oldDebug
-        }
-    }
-
-    @Test
-    fun `unregisterWin stops remote services even when isRpnActive is true`() = runBlocking {
-        val service = serviceController.create().get()
-        mockkObject(RpnProxyManager)
-        every { RpnProxyManager.isRpnActive() } returns true
-
-        val adapter = mockk<GoVpnAdapter>(relaxed = true)
-        coEvery { adapter.unregisterWin() } returns true
-
-        val vpnAdapterField = BraveVPNService::class.java.getDeclaredField("vpnAdapter")
-        vpnAdapterField.isAccessible = true
-        vpnAdapterField.set(service, adapter)
-
-        assertTrue(service.unregisterWin())
-        coVerify(exactly = 1) { adapter.stopAllRemoteServices() }
-        coVerify(exactly = 1) { adapter.unregisterWin() }
-    }
-
-    @Test
-    fun `onProxyRemoved stops child server case-insensitively and stops all when main WIN removed`() =
-        runBlocking {
-            val service = serviceController.create().get()
-            mockkObject(RpnProxyManager)
-            every { RpnProxyManager.isRpnActive() } returns true
-            coEvery { RpnProxyManager.getCountryConfigByKey(any()) } returns null
-
-            val adapter = mockk<GoVpnAdapter>(relaxed = true)
-            every { adapter.hasTunnel() } returns true
-            coEvery { adapter.isWinRegistered() } returns true
-            coEvery { adapter.getWinByKey(any()) } returns null
-            coEvery { adapter.getWinByKey("us-nyc") } returns mockk(relaxed = true)
-
-            val activeStatuses = mutableMapOf<GoVpnAdapter.RemoteServiceKey, Int>()
-            val activeInfos = mutableMapOf<GoVpnAdapter.RemoteServiceKey, GoVpnAdapter.RemoteServiceInfo>()
-            coEvery { adapter.startRemoteService(any(), any(), any(), any()) } answers {
-                val type = firstArg<GoVpnAdapter.RemoteServiceType>()
-                val cfg = secondArg<RemoteServiceConfig>()
-                val srvKey = RemoteServiceConfig.normalizeServerKey(thirdArg())
-                val key = GoVpnAdapter.RemoteServiceKey.of(srvKey, type)
-                val info = GoVpnAdapter.RemoteServiceInfo(
-                    type = type,
-                    id = if (srvKey == RemoteServiceConfig.AUTO_KEY) type.label else "${type.label}:$srvKey",
-                    addr = "0.0.0.0:${cfg.port}",
-                    port = cfg.port.toString(),
-                    serverKey = srvKey
-                )
-                activeStatuses[key] = GoVpnAdapter.SVC_OK
-                activeInfos[key] = info
-                info
-            }
-            coEvery { adapter.stopRemoteServicesForServer(any()) } answers {
-                val norm = RemoteServiceConfig.normalizeServerKey(firstArg())
-                activeStatuses.keys
-                    .filter { it.serverKey.equals(norm, ignoreCase = true) }
-                    .toList()
-                    .forEach { k ->
-                        activeStatuses.remove(k)
-                        activeInfos.remove(k)
-                    }
-            }
-            coEvery { adapter.stopAllRemoteServices() } answers {
-                activeStatuses.clear()
-                activeInfos.clear()
-            }
-            every { adapter.trackedRemoteServiceKeys() } answers { activeStatuses.keys.toSet() }
-            coEvery { adapter.remoteServiceStatus(any(), any()) } answers {
-                val type = firstArg<GoVpnAdapter.RemoteServiceType>()
-                val srvKey = secondArg<String>()
-                activeStatuses[GoVpnAdapter.RemoteServiceKey.of(srvKey, type)]
-            }
-            every { adapter.remoteServiceInfo(any(), any()) } answers {
-                val type = firstArg<GoVpnAdapter.RemoteServiceType>()
-                val srvKey = secondArg<String>()
-                activeInfos[GoVpnAdapter.RemoteServiceKey.of(srvKey, type)]
-            }
-
-            val vpnAdapterField = BraveVPNService::class.java.getDeclaredField("vpnAdapter")
-            vpnAdapterField.isAccessible = true
-            vpnAdapterField.set(service, adapter)
-
-            val mockCm = mockk<ConnectivityManager>(relaxed = true)
-            val cmField = BraveVPNService::class.java.getDeclaredField("cm")
-            cmField.isAccessible = true
-            cmField.set(service, mockCm)
-
-            val wifi = netProp(202L, hasWifi = true, lp = linkPropsFor("192.168.1.42"))
-            every { mockCm.activeNetwork } returns wifi.network
-            every { mockCm.getNetworkCapabilities(wifi.network) } returns wifi.capabilities
-            service.underlyingNetworks = underlyingNetworks(v4 = listOf(wifi), useActive = true)
-
-            assertTrue(
-                service.startRemoteService(
-                    GoVpnAdapter.RemoteServiceType.SOCKS5,
-                    RemoteServiceConfig(port = 1080),
-                    serverKey = RpnProxyManager.AUTO_SERVER_ID
-                ) is RemoteServiceStartResult.Started
-            )
-            assertTrue(
-                service.startRemoteService(
-                    GoVpnAdapter.RemoteServiceType.SOCKS5,
-                    RemoteServiceConfig(port = 1081),
-                    serverKey = "us-nyc"
-                ) is RemoteServiceStartResult.Started
-            )
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-            assertEquals(2, service.getActiveRemoteServices().size)
-
-            // Firestack removes child proxy with uppercased CC ("wgyrpnUS-NYC")
-            coEvery { adapter.getWinByKey("us-nyc") } returns null
-            service.onProxyRemoved(Backend.RpnWin + "US-NYC", "h1")
-            val firstDeadline = System.currentTimeMillis() + 3_000L
-            while (service.getActiveRemoteServices().size > 1 && System.currentTimeMillis() < firstDeadline) {
-                Shadows.shadowOf(Looper.getMainLooper()).idle()
-                Thread.sleep(10)
-            }
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-
-            assertEquals(
-                setOf(GoVpnAdapter.RemoteServiceKey.of(RpnProxyManager.AUTO_SERVER_ID, GoVpnAdapter.RemoteServiceType.SOCKS5)),
-                service.getActiveRemoteServices().keys
-            )
-
-            // Main WIN removed -> stops all remaining remote services
-            coEvery { adapter.isWinRegistered() } returns false
-            service.onProxyRemoved(Backend.RpnWin + "**", "h2")
-            val secondDeadline = System.currentTimeMillis() + 3_000L
-            while (service.getActiveRemoteServices().isNotEmpty() && System.currentTimeMillis() < secondDeadline) {
-                Shadows.shadowOf(Looper.getMainLooper()).idle()
-                Thread.sleep(10)
-            }
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-
-            coVerify(atLeast = 1) { adapter.stopAllRemoteServices() }
-            assertTrue(service.getActiveRemoteServices().isEmpty())
-        }
 
     @Test
     fun `onStartCommand coalesces duplicate starts while database refresh is pending`() {
@@ -1526,9 +977,6 @@ class BraveVPNServiceLifecycleTest : KoinTest {
         oneWireGuard: Boolean = false
     ) {
         mockkObject(WireguardManager)
-        mockkObject(RpnProxyManager)
-        every { RpnProxyManager.isRpnActive() } returns false
-        coEvery { RpnProxyManager.getEnabledConfigs() } returns emptySet()
 
         val wgCfg = mockk<WgConfig>()
         every { wgCfg.getId() } returns id
@@ -1617,13 +1065,13 @@ class BraveVPNServiceLifecycleTest : KoinTest {
 
         val invocations = CopyOnWriteArrayList<PauseResumeInvocation>()
         coEvery {
-            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any(), any())
+            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any())
         } coAnswers {
             invocations +=
                 PauseResumeInvocation(
-                    isMobileActive = thirdArg(),
-                    isWifiActive = arg(3),
-                    ssid = arg(4)
+                    isMobileActive = secondArg(),
+                    isWifiActive = thirdArg(),
+                    ssid = arg(3)
                 )
         }
 
@@ -1657,9 +1105,6 @@ class BraveVPNServiceLifecycleTest : KoinTest {
     fun `onNetworkDisconnected serializes disconnect pauses under proxyPauseResumeMutex including oneWireGuard`() {
         val harness = createProxyTestHarness()
         mockkObject(WireguardManager)
-        mockkObject(RpnProxyManager)
-        every { RpnProxyManager.isRpnActive() } returns true
-        coEvery { RpnProxyManager.getEnabledConfigs() } returns emptySet()
 
         val oneWgCfg = mockk<WgConfig>()
         every { oneWgCfg.getId() } returns 1
@@ -1707,7 +1152,7 @@ class BraveVPNServiceLifecycleTest : KoinTest {
         val observerInLock = CompletableDeferred<Unit>()
         val observerGate = CompletableDeferred<Unit>()
         coEvery {
-            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any(), any())
+            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any())
         } coAnswers {
             observerInLock.complete(Unit)
             observerGate.await()
@@ -1717,13 +1162,9 @@ class BraveVPNServiceLifecycleTest : KoinTest {
         awaitCondition { observerInLock.isCompleted }
 
         val pausedIds = CopyOnWriteArrayList<String>()
-        val rpnPaused = AtomicBoolean(false)
         coEvery { harness.adapter.pauseWireguard(any()) } coAnswers {
             pausedIds.add(firstArg())
             true
-        }
-        coEvery { harness.adapter.pauseMobileOrSsidRpnOnNoNw() } answers {
-            rpnPaused.set(true)
         }
 
         runOnSerializer(harness) {
@@ -1732,13 +1173,11 @@ class BraveVPNServiceLifecycleTest : KoinTest {
         Thread.sleep(50)
         Shadows.shadowOf(Looper.getMainLooper()).idle()
         assertTrue("disconnect pauses must wait for proxyPauseResumeMutex", pausedIds.isEmpty())
-        assertFalse(rpnPaused.get())
 
         observerGate.complete(Unit)
         awaitCondition {
             pausedIds.contains("${ProxyManager.ID_WG_BASE}1") &&
-                pausedIds.contains("${ProxyManager.ID_WG_BASE}2") &&
-                rpnPaused.get()
+                pausedIds.contains("${ProxyManager.ID_WG_BASE}2")
         }
 
         serviceController.destroy()
@@ -1758,7 +1197,7 @@ class BraveVPNServiceLifecycleTest : KoinTest {
             true
         }
         coEvery {
-            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any(), any())
+            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any())
         } coAnswers {
             resumeSeen.complete(Unit).let {}
         }
@@ -1810,14 +1249,14 @@ class BraveVPNServiceLifecycleTest : KoinTest {
         val firstCallGate = CompletableDeferred<Unit>()
         val invocations = CopyOnWriteArrayList<PauseResumeInvocation>()
         coEvery {
-            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any(), any())
+            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any())
         } coAnswers {
             val idx = invocations.size
             invocations +=
                 PauseResumeInvocation(
-                    isMobileActive = thirdArg(),
-                    isWifiActive = arg(3),
-                    ssid = arg(4)
+                    isMobileActive = secondArg(),
+                    isWifiActive = thirdArg(),
+                    ssid = arg(3)
                 )
             if (idx == 0) {
                 firstCallStarted.complete(Unit)
@@ -2442,41 +1881,6 @@ class BraveVPNServiceLifecycleTest : KoinTest {
         }
     }
 
-    @Test
-    fun `refreshResolvers, refreshRpnProxy, and refreshOrPauseOrResumeOrReAddProxies forward cause to GoVpnAdapter`() {
-        val harness = createProxyTestHarness()
-        stubSingleSsidWgConfig(id = 1, ssidEnabled = true)
-        val refreshDone = CompletableDeferred<Unit>()
-        val postRefreshPauseDone = CompletableDeferred<Unit>()
-        coEvery { harness.adapter.refreshAndReAddProxies(any()) } coAnswers {
-            refreshDone.complete(Unit)
-        }
-        coEvery { harness.adapter.refreshRpnProxy(any(), any()) } returns true
-        coEvery {
-            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any(), any())
-        } coAnswers {
-            if (refreshDone.isCompleted) {
-                postRefreshPauseDone.complete(Unit)
-            }
-        }
-
-        try {
-            runBlocking {
-                harness.service.refreshResolvers("ui:dnsSettings")
-                assertTrue(harness.service.refreshRpnProxy(Backend.RpnWin, "ui:proxySettings"))
-                harness.service.refreshOrPauseOrResumeOrReAddProxies("nwChange")
-            }
-
-            awaitCondition { refreshDone.isCompleted && postRefreshPauseDone.isCompleted }
-
-            coVerify(exactly = 1) { harness.adapter.refreshResolvers("ui:dnsSettings") }
-            coVerify(exactly = 1) { harness.adapter.refreshRpnProxy(Backend.RpnWin, "ui:proxySettings") }
-            coVerify(exactly = 1) { harness.adapter.refreshAndReAddProxies("nwChange") }
-        } finally {
-            serviceController.destroy()
-            Shadows.shadowOf(Looper.getMainLooper()).idle()
-        }
-    }
 
     @Test
     fun `onNetworkEvent ignores non-internet carrier cellular events and avoids pausing wifi proxies`() {
@@ -2492,13 +1896,13 @@ class BraveVPNServiceLifecycleTest : KoinTest {
 
         val invocations = CopyOnWriteArrayList<PauseResumeInvocation>()
         coEvery {
-            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any(), any())
+            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any())
         } coAnswers {
             invocations +=
                 PauseResumeInvocation(
-                    isMobileActive = thirdArg(),
-                    isWifiActive = arg(3),
-                    ssid = arg(4)
+                    isMobileActive = secondArg(),
+                    isWifiActive = thirdArg(),
+                    ssid = arg(3)
                 )
         }
 
@@ -2674,13 +2078,13 @@ class BraveVPNServiceLifecycleTest : KoinTest {
 
         val reconciled = CompletableDeferred<PauseResumeInvocation>()
         coEvery {
-            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any(), any())
+            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any())
         } coAnswers {
             reconciled.complete(
                 PauseResumeInvocation(
-                    isMobileActive = thirdArg(),
-                    isWifiActive = arg(3),
-                    ssid = arg(4)
+                    isMobileActive = secondArg(),
+                    isWifiActive = thirdArg(),
+                    ssid = arg(3)
                 )
             )
         }
@@ -2748,13 +2152,13 @@ class BraveVPNServiceLifecycleTest : KoinTest {
 
         val invocations = CopyOnWriteArrayList<PauseResumeInvocation>()
         coEvery {
-            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any(), any())
+            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any())
         } coAnswers {
             invocations +=
                 PauseResumeInvocation(
-                    isMobileActive = thirdArg(),
-                    isWifiActive = arg(3),
-                    ssid = arg(4)
+                    isMobileActive = secondArg(),
+                    isWifiActive = thirdArg(),
+                    ssid = arg(3)
                 )
         }
 
@@ -2811,13 +2215,13 @@ class BraveVPNServiceLifecycleTest : KoinTest {
 
         val invocations = CopyOnWriteArrayList<PauseResumeInvocation>()
         coEvery {
-            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any(), any())
+            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any())
         } coAnswers {
             invocations +=
                 PauseResumeInvocation(
-                    isMobileActive = thirdArg(),
-                    isWifiActive = arg(3),
-                    ssid = arg(4)
+                    isMobileActive = secondArg(),
+                    isWifiActive = thirdArg(),
+                    ssid = arg(3)
                 )
         }
 
@@ -2880,13 +2284,13 @@ class BraveVPNServiceLifecycleTest : KoinTest {
 
         val invocations = CopyOnWriteArrayList<PauseResumeInvocation>()
         coEvery {
-            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any(), any())
+            harness.adapter.pauseAndResumeProxies(any(), any(), any(), any(), any())
         } coAnswers {
             invocations +=
                 PauseResumeInvocation(
-                    isMobileActive = thirdArg(),
-                    isWifiActive = arg(3),
-                    ssid = arg(4)
+                    isMobileActive = secondArg(),
+                    isWifiActive = thirdArg(),
+                    ssid = arg(3)
                 )
         }
 

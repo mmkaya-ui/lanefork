@@ -1,10 +1,11 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 package com.celzero.bravedns.ui.compose.firewallapps
 import android.view.animation.Animation
 import androidx.compose.runtime.*
-import com.celzero.bravedns.ui.compose.rpn.RpnControlState
+import com.celzero.bravedns.ui.compose.controls.ControlState
 import com.celzero.bravedns.ui.compose.appdetails.AppSearchState
 import com.celzero.bravedns.adapter.FirewallAppListAdapter
-class AppListControlState : RpnControlState() {
+class AppListControlState : ControlState() {
     var tag:Any="0"
     var animation:Animation?=null
     var spinning by mutableStateOf(false)

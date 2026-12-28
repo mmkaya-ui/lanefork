@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -22,7 +23,6 @@ import com.celzero.bravedns.ui.compose.wireguard.WgControlState
 
 import android.content.Context
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -37,7 +37,6 @@ import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.database.EventSource
 import com.celzero.bravedns.database.EventType
 import com.celzero.bravedns.database.Severity
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.FirewallManager
 import com.celzero.bravedns.service.PersistentState
@@ -52,7 +51,6 @@ import com.celzero.bravedns.util.InternetProtocol
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
 import com.celzero.bravedns.util.NewSettingsManager
-import com.celzero.bravedns.util.SnackbarHelper
 import com.celzero.bravedns.util.Themes
 import com.celzero.bravedns.util.UIUtils
 import com.celzero.bravedns.util.Utilities
@@ -842,12 +840,6 @@ class TunnelSettingsActivity : BaseActivity() {
             .setTitle(getString(R.string.vpn_policy_title))
             .setAdapter(adapter) { _, which ->
                 currentSelection = which
-                if (currentSelection == POLICY_FIXED) {
-                    // enable experimental settings prompt
-                    if (persistentState.enableStabilityDependentSettings()) {
-                        SnackbarHelper.showStabilityProgram(window.decorView, persistentState)
-                    }
-                }
                 saveNetworkPolicy(which)
                 adapter.notifyDataSetChanged()
             }
@@ -1049,13 +1041,6 @@ class TunnelSettingsActivity : BaseActivity() {
 
             val protocolType = InternetProtocol.getInternetProtocol(selectedItem)
             persistentState.internetProtocolType = protocolType.id
-
-            // enable experimental-dependent settings for ALWAYSv46 (experimental)
-            if (protocolType.id == InternetProtocol.ALWAYSv46.id) {
-                if (persistentState.enableStabilityDependentSettings()) {
-                    SnackbarHelper.showStabilityProgram(window.decorView, persistentState)
-                }
-            }
 
             displayInternetProtocolUi()
             logEvent(
@@ -1353,8 +1338,7 @@ class TunnelSettingsActivity : BaseActivity() {
         }
 
         // 8. No proxy enabled check
-        val anyProxyEnabled = appConfig.isProxyEnabled() ||
-            RpnProxyManager.isRpnEnabled()
+        val anyProxyEnabled = appConfig.isProxyEnabled()
         if (!anyProxyEnabled) {
             checks.add(
                 LockdownCheckItem(
@@ -1387,14 +1371,14 @@ class TunnelSettingsActivity : BaseActivity() {
                 if (!check.hasConflict) continue
                 when (check.type) {
                     CheckType.SYSTEM_DNS -> {
-                        appConfig.enableRethinkDnsPlus()
+                        appConfig.selectQuad9()
                     }
                     CheckType.BOOTSTRAP_DNS -> {
-                        // set rethink as the bootstrap dns
-                        persistentState.defaultDnsUrl = Constants.DEFAULT_DNS_LIST[1].url
+                        // Quad9 as the bootstrap dns
+                        persistentState.defaultDnsUrl = Constants.QUAD9_DOH
                     }
                     CheckType.DNS_PROXY -> {
-                        appConfig.enableRethinkDnsPlus()
+                        appConfig.selectQuad9()
                     }
                     CheckType.ORBOT -> {
                         appConfig.removeProxy(AppConfig.ProxyType.NONE, AppConfig.ProxyProvider.ORBOT)

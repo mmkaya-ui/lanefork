@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.chrome
 
@@ -37,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.NoDimDialogWindow
+import com.celzero.bravedns.ui.compose.help.HelpOnHold
+import com.celzero.bravedns.ui.compose.help.helpTexts
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.home.HomeTourAnchors
 import com.celzero.bravedns.ui.compose.home.homeTourAnchor
@@ -47,7 +50,7 @@ internal data class RootNavigationItem(val id: Int, val icon: Int, val label: In
 internal val rootNavigationItems = listOf(
     RootNavigationItem(R.id.homeScreenFragment, R.drawable.ic_home_black_24dp, R.string.txt_home),
     RootNavigationItem(R.id.summaryStatisticsFragment, R.drawable.ic_statistics, R.string.title_statistics),
-    RootNavigationItem(R.id.rethinkPlus, R.drawable.ic_rethink_plus_sparkle, R.string.rpn_title),
+    RootNavigationItem(R.id.vpnServers, R.drawable.ic_vpn, R.string.nav_vpns),
     RootNavigationItem(R.id.configureFragment, R.drawable.ic_settings, R.string.lbl_configure),
     RootNavigationItem(R.id.aboutFragment, R.drawable.ic_about, R.string.title_about),
 )
@@ -74,7 +77,11 @@ fun HomeBottomNavigation(
             NavigationBarItem(
                 selected = selectedItem == item.id,
                 onClick = { onSelect(item.id) },
-                icon = { Icon(painterResource(item.icon), null, Modifier.size(24.dp)) },
+                icon = {
+                    HelpOnHold(helpTexts[item.label]?.let { stringResource(it) }) {
+                        Icon(painterResource(item.icon), null, Modifier.size(24.dp))
+                    }
+                },
                 label = {
                     Text(stringResource(item.label), maxLines = 1,
                         style = rootNavigationLabelStyle(selectedItem == item.id))

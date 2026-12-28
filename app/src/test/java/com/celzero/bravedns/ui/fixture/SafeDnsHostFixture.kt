@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.fixture
 
@@ -43,12 +44,12 @@ abstract class SafeDnsHostTest {
         val store = org.robolectric.RuntimeEnvironment.getApplication().getSharedPreferences("dns-test", 0)
         every { preferences.sharedPreferences } returns store
         every { preferences.dnsTaskerAutomationEnabled } returns false
+        every { preferences.homeDns } returns ""
+        every { preferences.blocklistsOn } returns true
+        every { preferences.blocklistChoices } returns ""
         every { preferences.connectedDnsName } returns "Network"
         every { preferences.theme } returns Themes.LIGHT.id
-        every { preferences.fetchFavIcon } returns false
         every { preferences.enableDnsAlg } returns false
-        every { preferences.periodicallyCheckBlocklistUpdate } returns false
-        every { preferences.useCustomDownloadManager } returns false
         every { preferences.enableDnsCache } returns false
         every { preferences.useSystemDnsForUndelegatedDomains } returns false
         every { preferences.useSystemDnsOnCaptivePortal } returns false
@@ -57,12 +58,10 @@ abstract class SafeDnsHostTest {
         every { preferences.splitDns } returns false
         every { preferences.dnsRecordTypesAutoMode } returns true
         every { preferences.proxyDns } returns true
-        every { preferences.blocklistEnabled } returns false
         every { config.getDnsType() } returns AppConfig.DnsType.SYSTEM_DNS
         every { config.isDnsProxyActive() } returns false
         every { config.isSmartDnsEnabled() } returns false
         every { config.isSystemDns() } returns true
-        every { config.isRethinkDnsConnected() } returns false
         every { config.getConnectedDnsObservable() } returns MutableLiveData<String>()
         startKoin { modules(module { single { preferences }; single { config }; single { events } }) }
         // Inspected initializer: scalars + lazy DI + LiveData, no native/manager hydration.

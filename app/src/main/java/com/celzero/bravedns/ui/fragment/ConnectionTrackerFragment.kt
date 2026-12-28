@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.fragment
 import android.os.Bundle
@@ -16,15 +17,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.LoadState
-import com.bumptech.glide.Glide
 import com.celzero.bravedns.R
 import com.celzero.bravedns.adapter.*
-import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.database.*
 import com.celzero.bravedns.service.*
 import com.celzero.bravedns.ui.activity.NetworkLogsActivity
 import com.celzero.bravedns.ui.activity.NetworkLogsActivity.Companion.RULES_SEARCH_ID_WIREGUARD
-import com.celzero.bravedns.ui.activity.NetworkLogsActivity.Companion.RULES_SEARCH_ID_RPN
 import com.celzero.bravedns.ui.activity.UniversalFirewallSettingsActivity
 import com.celzero.bravedns.ui.compose.RethinkTheme
 import com.celzero.bravedns.ui.compose.themeColor
@@ -52,9 +50,8 @@ class ConnectionTrackerFragment : Fragment() {
     private val persistentState by inject<PersistentState>()
     private val logActivityAggregator by inject<LogActivityAggregator>()
     private var fromWireGuardScreen = false
-    private var fromRpnScreen = false
     private var fromProxyScreen = false
-    private val scoped get() = fromUniversalFirewallScreen || fromWireGuardScreen || fromRpnScreen || fromProxyScreen
+    private val scoped get() = fromUniversalFirewallScreen || fromWireGuardScreen || fromProxyScreen
     private var fromUniversalFirewallScreen = false
     private lateinit var state: LogScreenState
     private var parentChip by mutableIntStateOf(TopLevelFilter.ALL.id)
@@ -96,7 +93,6 @@ class ConnectionTrackerFragment : Fragment() {
             val query = arguments?.getString(Constants.SEARCH_QUERY) ?: ""
             fromUniversalFirewallScreen = query.contains(UniversalFirewallSettingsActivity.RULES_SEARCH_ID)
             fromWireGuardScreen = query.contains(NetworkLogsActivity.RULES_SEARCH_ID_WIREGUARD)
-            fromRpnScreen = query.contains(NetworkLogsActivity.RULES_SEARCH_ID_RPN)
             fromProxyScreen = query.contains(NetworkLogsActivity.RULES_SEARCH_ID_PROXY)
             if (fromUniversalFirewallScreen) {
                 val rule = query.split(UniversalFirewallSettingsActivity.RULES_SEARCH_ID)[1]
@@ -106,12 +102,6 @@ class ConnectionTrackerFragment : Fragment() {
                 hideSearchLayout()
             } else if (fromWireGuardScreen) {
                 val rule = query.split(NetworkLogsActivity.RULES_SEARCH_ID_WIREGUARD)[1]
-                filterQuery = rule
-                filterType = TopLevelFilter.ALL
-                viewModel.setFilter(filterQuery, filterCategories, filterType)
-                hideSearchLayout()
-            } else if (fromRpnScreen) {
-                val rule = query.split(NetworkLogsActivity.RULES_SEARCH_ID_RPN)[1]
                 filterQuery = rule
                 filterType = TopLevelFilter.ALL
                 viewModel.setFilter(filterQuery, filterCategories, filterType)

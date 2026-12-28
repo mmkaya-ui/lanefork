@@ -1,0 +1,12 @@
+Rethink Multi
+Copyright 2026 mmkaya-ui
+
+Based on Rethink DNS + Firewall + VPN, https://github.com/celzero/rethink-app
+Version v059, commit 26c9c49. Copyright its authors, Apache License 2.0 (see LICENSE).
+Files that were changed for Rethink Multi say so at the top.
+The changes and the new files are under LICENSE-ADDITIONS.md: ask before you use them, and name the source.
+
+Contains Firestack, https://github.com/celzero/firestack, Mozilla Public License 2.0.
+Source code of the version used here: engine/build.sh and engine/firestack.patch.
+
+Rethink Multi is not affiliated with Celzero or the Rethink Open Source Project.

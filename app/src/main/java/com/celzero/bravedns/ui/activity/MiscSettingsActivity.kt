@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -67,9 +68,6 @@ import com.celzero.bravedns.ui.bottomsheet.BackupRestoreBottomSheet
 import com.celzero.bravedns.ui.bottomsheet.PcapFilesBottomSheet
 import com.celzero.bravedns.util.BubbleHelper
 import com.celzero.bravedns.util.Constants
-import com.celzero.bravedns.util.FirebaseErrorReporting
-import com.celzero.bravedns.util.FirebaseErrorReporting.TOKEN_LENGTH
-import com.celzero.bravedns.util.FirebaseErrorReporting.TOKEN_REGENERATION_PERIOD_DAYS
 import com.celzero.bravedns.util.LogLifespan
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
@@ -78,18 +76,13 @@ import com.celzero.bravedns.util.Logger.updateConfigLevel
 import com.celzero.bravedns.util.NewSettingsManager
 import com.celzero.bravedns.util.NotificationActionType
 import com.celzero.bravedns.util.PcapMode
-import com.celzero.bravedns.util.SnackbarHelper
 import com.celzero.bravedns.util.Themes
 import com.celzero.bravedns.util.Themes.Companion.getCurrentTheme
-import com.celzero.bravedns.util.UIUtils.openUrl
 import com.celzero.bravedns.util.Utilities
 import com.celzero.bravedns.util.Utilities.delay
-import com.celzero.bravedns.util.Utilities.getRandomString
 import com.celzero.bravedns.util.Utilities.isAtleastQ
 import com.celzero.bravedns.util.Utilities.isAtleastS
 import com.celzero.bravedns.util.Utilities.isAtleastT
-import com.celzero.bravedns.util.Utilities.isFdroidFlavour
-import com.celzero.bravedns.util.Utilities.isPlayStoreFlavour
 import com.celzero.bravedns.util.Utilities.showToastUiCentered
 import com.celzero.bravedns.util.handleFrostEffectIfNeeded
 import com.celzero.bravedns.ui.compose.networksettings.NetworkAlertDialogBuilder as MaterialAlertDialogBuilder
@@ -212,31 +205,6 @@ class MiscSettingsActivity : BaseActivity(), PcapFilesBottomSheet.PcapModeSelect
             b.dividerConnectionCheck.visibility = View.GONE
         }
 
-        // Firebase error reporting is available in the play flavour only.
-        if (isPlayStoreFlavour()) {
-            b.settingsFirebaseErrorReportingRl.visibility = View.VISIBLE
-            b.dividerAutoStart.visibility = View.VISIBLE
-            b.settingsFirebaseErrorReportingSwitch.isChecked = persistentState.firebaseErrorReportingEnabled
-        } else {
-            // Hide Firebase error reporting for website and F-Droid variants
-            b.settingsFirebaseErrorReportingRl.visibility = View.GONE
-            b.dividerAutoStart.visibility = View.GONE
-        }
-
-        if (isFdroidFlavour()) {
-            b.settingsActivityCheckUpdateRl.visibility = View.GONE
-            b.dividerCheckUpdate.visibility = View.GONE
-        } else {
-            b.settingsActivityCheckUpdateRl.visibility = View.VISIBLE
-            b.dividerCheckUpdate.visibility = View.VISIBLE
-            // check for app updates
-            b.settingsActivityCheckUpdateSwitch.isChecked = persistentState.checkForAppUpdate
-        }
-
-        // add ipInfo inc to the desc
-        b.genSettingsIpInfoDesc.text =
-            getString(R.string.download_ip_info_desc, getString(R.string.lbl_ipinfo_inc))
-
         // enable logs
         b.settingsActivityEnableLogsSwitch.isChecked = persistentState.logsEnabled
         // set log level name in the  description; usr is never shown, it is
@@ -330,7 +298,6 @@ class MiscSettingsActivity : BaseActivity(), PcapFilesBottomSheet.PcapModeSelect
 
         // Auto start app after reboot
         b.settingsActivityAutoStartSwitch.isChecked = persistentState.prefAutoStartBootUp
-        b.dvIpInfoSwitch.isChecked = persistentState.downloadIpInfo
 
         b.tombstoneAppSwitch.isChecked = persistentState.tombstoneApps
 
@@ -341,7 +308,6 @@ class MiscSettingsActivity : BaseActivity(), PcapFilesBottomSheet.PcapModeSelect
         displayPcapUi()
         displayAppThemeUi()
         displayNotificationActionUi()
-        setupTokenUi()
     }
 
     private fun displayNotificationActionUi() {
@@ -594,17 +560,6 @@ class MiscSettingsActivity : BaseActivity(), PcapFilesBottomSheet.PcapModeSelect
             logEvent("Logs enabled set to $b")
         }
 
-        b.settingsActivityCheckUpdateRl.setOnClickListener {
-            b.settingsActivityCheckUpdateSwitch.isChecked =
-                !b.settingsActivityCheckUpdateSwitch.isChecked
-        }
-
-        b.settingsActivityCheckUpdateSwitch.setOnCheckedChangeListener { _: CompoundButton,
-                                                                         b: Boolean ->
-            persistentState.checkForAppUpdate = b
-            logEvent("Check for app update set to $b")
-        }
-
         b.settingsLogLifespanRl.setOnClickListener {
             enableAfterDelay(CLICK_DELAY_SHORT_MS, b.settingsLogLifespanRl)
             showLogLifespanDialog()
@@ -698,12 +653,6 @@ class MiscSettingsActivity : BaseActivity(), PcapFilesBottomSheet.PcapModeSelect
         b.settingsActivityAutoStartSwitch.setOnCheckedChangeListener { _: CompoundButton, isChecked: Boolean
             ->
             persistentState.prefAutoStartBootUp = isChecked
-            if (isChecked) {
-                // Enable experimental-dependent settings when experimental features are enabled
-                if (persistentState.enableStabilityDependentSettings()) {
-                    SnackbarHelper.showStabilityProgram(window.decorView, persistentState)
-                }
-            }
             logEvent("Auto start on boot set to $b")
         }
 
@@ -711,25 +660,6 @@ class MiscSettingsActivity : BaseActivity(), PcapFilesBottomSheet.PcapModeSelect
             NewSettingsManager.markSettingSeen(NewSettingsManager.DNS_AUTOMATION_SETTING)
             b.genSettingsTaskerTxt.setBadgeDotVisible(false)
             openAutomationActivity()
-        }
-
-        b.settingsIpInfoRl.setOnClickListener {
-            b.dvIpInfoSwitch.isChecked = !b.dvIpInfoSwitch.isChecked
-        }
-
-        b.dvIpInfoSwitch.setOnCheckedChangeListener { _, isChecked ->
-            persistentState.downloadIpInfo = isChecked
-            logEvent("Download ipinfo inc set to $isChecked")
-        }
-
-        // Firebase error reporting toggle
-        b.settingsFirebaseErrorReportingRl.setOnClickListener {
-            b.settingsFirebaseErrorReportingSwitch.isChecked =
-                !b.settingsFirebaseErrorReportingSwitch.isChecked
-        }
-
-        b.settingsFirebaseErrorReportingSwitch.setOnCheckedChangeListener { _: CompoundButton, isChecked: Boolean ->
-            handleFirebaseErrorReportingToggle(isChecked)
         }
 
         b.tombstoneAppRl.setOnClickListener {
@@ -753,22 +683,6 @@ class MiscSettingsActivity : BaseActivity(), PcapFilesBottomSheet.PcapModeSelect
             }
         }
 
-    }
-
-    private fun handleFirebaseErrorReportingToggle(isChecked: Boolean) {
-        if (isChecked) {
-            // enable firebase error reporting
-            FirebaseErrorReporting.setEnabled(true)
-            b.settingsFirebaseErrorReportingSwitch.isChecked = true
-            persistentState.firebaseErrorReportingEnabled = true
-            setFirebaseUserId(persistentState.firebaseUserToken)
-        } else {
-            // disable firebase error reporting
-            FirebaseErrorReporting.setEnabled(false)
-            b.settingsFirebaseErrorReportingSwitch.isChecked = false
-            persistentState.firebaseErrorReportingEnabled = false
-        }
-        logEvent("Firebase error reporting enabled set to $isChecked")
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
@@ -994,10 +908,6 @@ class MiscSettingsActivity : BaseActivity(), PcapFilesBottomSheet.PcapModeSelect
             }
             logEvent("App locale changed to $tag")
         }
-        alertBuilder.setNeutralButton(getString(R.string.settings_locale_dialog_neutral)) { dialog, _ ->
-            dialog.dismiss()
-            openUrl(this, getString(R.string.about_translate_link))
-        }
         alertBuilder.create().show()
     }
 
@@ -1214,27 +1124,6 @@ class MiscSettingsActivity : BaseActivity(), PcapFilesBottomSheet.PcapModeSelect
             logEvent("Notification action type set to ${NotificationActionType.getNotificationActionType(which)}")
         }
         alertBuilder.create().show()
-    }
-
-    fun setFirebaseUserId(token: String) {
-        try {
-            FirebaseErrorReporting.setUserId(token)
-        } catch (_: Exception) {
-        }
-    }
-
-    private fun setupTokenUi() {
-        val now = System.currentTimeMillis()
-        val fortyFiveDaysMs = TimeUnit.DAYS.toMillis(TOKEN_REGENERATION_PERIOD_DAYS)
-
-        var token = persistentState.firebaseUserToken
-        var ts = persistentState.firebaseUserTokenTimestamp
-        if (token.isBlank() || now - ts > fortyFiveDaysMs) {
-            token = getRandomString(TOKEN_LENGTH)
-            ts = now
-            persistentState.firebaseUserToken = token
-            persistentState.firebaseUserTokenTimestamp = ts
-        }
     }
 
     override fun onResume() {

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2025 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.activity
 
@@ -19,7 +20,6 @@ import com.celzero.bravedns.R
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.data.AppConnection
 import com.celzero.bravedns.database.*
-import com.celzero.bravedns.glide.FavIconDownloader
 import com.celzero.bravedns.service.AppKillSwitch
 import com.celzero.bravedns.service.*
 import com.celzero.bravedns.ui.compose.appdetails.AppDetailsState
@@ -122,7 +122,6 @@ class AppInfoActivityTest {
         every { persistent.theme } returns 0
         every { persistent.statsViewMode } answers { statsMode }
         every { persistent.statsViewMode = any() } answers { statsMode = firstArg() }
-        every { persistent.downloadIpInfo } returns true
         every { config.getBraveMode() } returns AppConfig.BraveMode.DNS_FIREWALL
         every { events.log(EventType.FW_RULE_MODIFIED, Severity.LOW, any(), EventSource.UI, true, any()) } just Runs
         // These two and only these two repository reads are safe during singleton initialization.
@@ -159,7 +158,7 @@ class AppInfoActivityTest {
         mockkObject(AppKillSwitch)
         coEvery { AppKillSwitch.isOn(any()) } answers { vpnOnly }
         coEvery { AppKillSwitch.set(any(), any()) } answers { vpnOnly = secondArg() }
-        mockkObject(FirewallManager, ProxyManager, VpnController, DomainRulesManager, IpRulesManager, Utilities, UIUtils, FavIconDownloader.Companion)
+        mockkObject(FirewallManager, ProxyManager, VpnController, DomainRulesManager, IpRulesManager, Utilities, UIUtils)
         listOf(TEST_UID, 0, 1000, Int.MAX_VALUE).forEach { apps[it] = syntheticApp(it) }
         coEvery { FirewallManager.getAppInfoByUid(any()) } answers { if (missing) null else apps[firstArg()] }
         coEvery { FirewallManager.getAppInfoByUidAndPackage(any(), any()) } answers { if (missing) null else apps[firstArg()] }
@@ -188,7 +187,6 @@ class AppInfoActivityTest {
             androidInfoPackages.add(secondArg()); Unit
         }
         // A failed-cache hit renders the flag and never constructs a Glide request/cache target.
-        every { FavIconDownloader.isUrlAvailableInFailedCache(any()) } returns true
         ShadowDialog.reset()
     }
 
@@ -222,7 +220,7 @@ class AppInfoActivityTest {
         verify(exactly = 0) { VpnController.start(any(), any()) }
         verify(exactly = 0) { VpnController.stop(any(), any(), any()) }
         unmockkObject(AppKillSwitch)
-        unmockkObject(FirewallManager, ProxyManager, VpnController, DomainRulesManager, IpRulesManager, Utilities, UIUtils, FavIconDownloader.Companion)
+        unmockkObject(FirewallManager, ProxyManager, VpnController, DomainRulesManager, IpRulesManager, Utilities, UIUtils)
         unmockkObject(Logger)
         stopKoin(); ShadowDialog.reset(); ShadowProcess.reset()
     }
@@ -276,7 +274,7 @@ class AppInfoActivityTest {
         assertTrue(firewallCommands.isEmpty())
     }
     private fun showAllSections() {
-        listOf(R.string.top_active_conns, R.string.most_contacted_asn, R.string.ssv_most_contacted_domain_heading,
+        listOf(R.string.top_active_conns, R.string.ssv_most_contacted_domain_heading,
             R.string.ssv_most_contacted_ips_heading, R.string.ssv_most_contacted_countries_heading).forEach {
             compose.waitUntil(5000) { compose.onAllNodesWithText(host().getString(it)).fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithText(host().getString(it)).performScrollTo().assertIsDisplayed()
@@ -351,7 +349,7 @@ class AppInfoActivityTest {
     @Test fun testRecyclerViewsAreInitialized() {
         // The original list obligation is now real Paging presenters and native populated sections.
         launch(); ready(); showAllSections()
-        listOf(state().aadActiveConnsRv, state().aadAsnRv, state().aadMostContactedDomainRv, state().aadMostContactedIpsRv).forEach {
+        listOf(state().aadActiveConnsRv, state().aadMostContactedDomainRv, state().aadMostContactedIpsRv).forEach {
             assertEquals(1, requireNotNull(it.adapter).itemCount)
         }
         compose.onNode(hasText(DOMAIN, substring = true)).performScrollTo().assertIsDisplayed()

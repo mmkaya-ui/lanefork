@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.fragment
 
@@ -47,6 +48,9 @@ class DnsSettingsFragmentTest : SafeDnsHostTest() {
     @Test fun automationChangeUpdatesWarningWhileVisible() {
         compose.onNodeWithTag("dns-automation").assertDoesNotExist()
         every { preferences.dnsTaskerAutomationEnabled } returns true
+        every { preferences.homeDns } returns ""
+        every { preferences.blocklistsOn } returns true
+        every { preferences.blocklistChoices } returns ""
         every { preferences.appTriggerPackages } returns ""
         compose.runOnIdle {
             preferences.sharedPreferences.edit()

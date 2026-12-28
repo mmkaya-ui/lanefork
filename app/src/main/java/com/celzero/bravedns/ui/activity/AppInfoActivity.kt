@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2021 RethinkDNS and its authors
  *
@@ -24,40 +25,21 @@ import com.celzero.bravedns.ui.compose.wireguard.WgAlertDialogBuilder
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.Process
-import android.text.Editable
-import android.text.InputFilter
-import android.text.InputType
-import android.text.TextWatcher
 import android.text.format.DateUtils
-import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.widget.EditText
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.widget.TooltipCompat
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.PagingData
-import androidx.paging.PagingDataAdapter
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
 import com.celzero.bravedns.R
 import com.celzero.bravedns.adapter.AppWiseCountriesAdapter
 import com.celzero.bravedns.adapter.AppWiseDomainsAdapter
@@ -69,7 +51,6 @@ import com.celzero.bravedns.database.AppInfo
 import com.celzero.bravedns.database.EventSource
 import com.celzero.bravedns.database.EventType
 import com.celzero.bravedns.database.Severity
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.AppKillSwitch
 import com.celzero.bravedns.service.DomainRulesManager
 import com.celzero.bravedns.service.EventLogger
@@ -82,8 +63,6 @@ import com.celzero.bravedns.service.ProxyManager.ID_NONE
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.ui.BaseActivity
 import com.celzero.bravedns.ui.fragment.SummaryStatisticsFragment
-import com.celzero.bravedns.ui.stats.CountryInsightsMapper
-import com.celzero.bravedns.ui.stats.StatsInsightsMath
 import com.celzero.bravedns.ui.stats.StatsViewMode
 import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.Constants.Companion.INVALID_UID
@@ -93,8 +72,6 @@ import com.celzero.bravedns.util.Constants.Companion.VIEW_PAGER_SCREEN_TO_LOAD
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
 import com.celzero.bravedns.util.Themes
-import com.celzero.bravedns.util.UIUtils
-import com.celzero.bravedns.util.UIUtils.getCountryNameFromFlag
 import com.celzero.bravedns.util.UIUtils.htmlToSpannedText
 import com.celzero.bravedns.util.UIUtils.openAndroidAppInfo
 import com.celzero.bravedns.util.Utilities
@@ -106,9 +83,6 @@ import com.celzero.bravedns.viewmodel.AppInfoViewModel
 import com.celzero.bravedns.viewmodel.CustomDomainViewModel
 import com.celzero.bravedns.viewmodel.CustomIpViewModel
 import com.celzero.bravedns.viewmodel.SummaryStatisticsViewModel
-import com.celzero.firestack.backend.Backend
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.button.MaterialButtonToggleGroup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -389,9 +363,6 @@ class AppInfoActivity : BaseActivity() {
                 } else {
                     updateFirewallStatusUi(appStatus, connStatus)
                     setActiveConnsAdapter(false)
-                    if (persistentState.downloadIpInfo) {
-                        setASNAdapter()
-                    }
                     setDomainsAdapter()
                     setIpAdapter()
                     setCountriesAdapter()
@@ -419,7 +390,7 @@ class AppInfoActivity : BaseActivity() {
     private fun displayProxyStatus() {
         io {
             val proxy = ProxyManager.getProxyIdForApp(uid)
-            val proxyNames = fetchProxyNames(proxy)
+            val proxyNames = proxy
             uiCtx {
                 if (proxyNames.isEmpty() || (proxyNames.size == 1 && proxyNames[0] == ID_NONE)) {
                     b.aadProxyDetails.visibility = View.GONE
@@ -432,26 +403,6 @@ class AppInfoActivity : BaseActivity() {
                         proxyNames.filter { it != ID_NONE })
             }
         }
-    }
-
-    private suspend fun fetchProxyNames(proxy: List<String>): List<String> {
-        val names: MutableList<String> = mutableListOf()
-        // in case of RPN show the name else return the same
-        proxy.forEach {
-            if (it.startsWith(Backend.RpnWin)) {
-                val k = it.substring(Backend.RpnWin.length)
-                var name = RpnProxyManager.getCountryConfigByKey(k)?.name ?: it
-                if (name == RpnProxyManager.AUTO_SERVER_ID) {
-                    name = getString(R.string.rpn_title) + " " + getString(R.string.server_settings_config_mode_auto)
-                } else {
-                    name = getString(R.string.rpn_title) + " " + name
-                }
-                names.add(name)
-            } else {
-                names.add(it)
-            }
-        }
-        return names
     }
 
     private fun openCustomIpScreen() {
@@ -1093,35 +1044,6 @@ class AppInfoActivity : BaseActivity() {
                     b.aadActiveConnsRl.visibility = View.VISIBLE
                 } else {
                     b.aadActiveConnsRl.visibility = View.GONE
-                }
-                refreshLogToggleVisibility()
-            }
-        }
-    }
-
-    private fun setASNAdapter() {
-        val adapter = AppWiseIpsAdapter(this, this, uid,  isAsn = true)
-        hookInsightsSnapshot(AppInsightsSection.ASN, adapter)
-        // blocked providers: same list+insights wiring as the allowed section,
-        // rendered ASN-style (no per-IP bottom sheet)
-        setupBlockedSection(
-            b.aadBlockedAsnRl,
-            b.aadBlockedAsnRv,
-            AppInsightsSection.BLOCKED_ASN,
-            networkLogsViewModel.getBlockedAsnLogsLimited(uid),
-            AppWiseIpsAdapter(this, this, uid, isAsn = true)
-        )
-        networkLogsViewModel.getAsnLogsLimited(uid).observe(this) {
-            adapter.submitData(this.lifecycle, it)
-        }
-        b.aadAsnRv.adapter = adapter
-
-        adapter.addLoadStateListener {
-            if (it.append.endOfPaginationReached) {
-                if (adapter.itemCount >= 1) {
-                    b.aadAsnRl.visibility = View.VISIBLE
-                } else {
-                    b.aadAsnRl.visibility = View.GONE
                 }
                 refreshLogToggleVisibility()
             }

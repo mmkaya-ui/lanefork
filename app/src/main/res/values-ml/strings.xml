@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
 <resources>
     <string name="next">അടുത്തത്</string>
-    <string name="finish">തീര്ക്കുക</string>
     <string name="slide_2_title">സ്വാഗതം</string>
-    <string name="slide_1_title">സ്വതന്ത്രവും കാണാൻ കഴിയുന്നതുമായ ഉറവിടം</string>
     <string name="always_on_dialog_neutral">ക്രമീകരണങ്ങള്‍</string>
     <string name="settings_theme_heading">രൂപം</string>
     <string name="title_settings">ക്രമീകരണങ്ങൾ</string>
@@ -24,7 +23,6 @@
     <string name="lbl_blocked" translatable="true">തടഞ്ഞു</string>
     <string name="lbl_disabled" translatable="true">അപ്രാപ്തമാക്കി</string>
     <string name="lbl_action_required" translatable="true">നടപടി ആവശ്യമാണ്</string>
-    <string name="lbbs_enabled" translatable="true">പ്രവർത്തനക്ഷമമാക്കി</string>
     <string name="notification_action_stop_vpn" translatable="true">നിർത്തുക</string>
     <string name="always_on_dialog_positive_btn" translatable="true">ക്രമീകരണങ്ങളിലേക്ക് പോകുക</string>
     <string name="always_on_dialog_positive" translatable="true">നിർത്തുക</string>
@@ -38,7 +36,6 @@
     <string name="title_statistics" translatable="true">സ്ഥിതിവിവരക്കണക്കുകൾ</string>
     <string name="notification_action_pause_vpn" translatable="true">താൽക്കാലികമായി നിർത്തുക</string>
     <string name="rt_list_simple_btn_txt" translatable="true">ലളിതമായ</string>
-    <string name="rt_dialog_neutral" translatable="true">തുടരുക</string>
     <string name="rt_edit_dialog_positive" translatable="true">തിരുത്തുക</string>
     <string name="rt_filter_parent_selected" translatable="true">തിരഞ്ഞെടുത്തത്</string>
     <string name="ssv_see_more" translatable="true">എല്ലാം കാണിക്കുക</string>

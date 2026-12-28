@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -37,10 +38,8 @@ class DnsLogViewModel(private val dnsLogDAO: DnsLogDAO) : ViewModel() {
     private var filterType = DnsLogFragment.DnsLogFilter.ALL
     private val pagingConfig: PagingConfig
     private var isWireGuardLogs = false
-    private var isRpnLogs = false
     private var isProxyLogs = false
     private var wgDnsId: String = ""
-    private var rpnDnsId: String = ""
     private var proxyDnsId: String = ""
 
     init {
@@ -62,8 +61,6 @@ class DnsLogViewModel(private val dnsLogDAO: DnsLogDAO) : ViewModel() {
         if (isWireGuardLogs) {
             // WireGuard DNS logs are not handled currently
             return getWgDnsLogs(wgDnsId)
-        } else if (isRpnLogs) {
-            return getRpnDnsLogs(rpnDnsId)
         } else if (isProxyLogs) {
             return getProxyDnsLogs(proxyDnsId)
         }
@@ -104,14 +101,6 @@ class DnsLogViewModel(private val dnsLogDAO: DnsLogDAO) : ViewModel() {
         }
         .liveData
         .cachedIn(viewModelScope)
-    }
-
-    private fun getRpnDnsLogs(rpnId: String): LiveData<PagingData<DnsLog>> {
-        return Pager(pagingConfig) {
-            dnsLogDAO.getDnsLogsForRpn(rpnId)
-        }
-            .liveData
-            .cachedIn(viewModelScope)
     }
 
     private fun getProxyDnsLogs(proxyId: String): LiveData<PagingData<DnsLog>> {
@@ -181,12 +170,6 @@ class DnsLogViewModel(private val dnsLogDAO: DnsLogDAO) : ViewModel() {
     fun setIsWireGuardLogs(isWgLogs: Boolean, wgId: String) {
         isWireGuardLogs = isWgLogs
         wgDnsId = "%$wgId%"
-        filteredList.value = filteredList.value
-    }
-
-    fun setIsRpnLogs(isRLogs: Boolean, rpnId: String) {
-        isRpnLogs = isRLogs
-        rpnDnsId = "%$rpnId%"
         filteredList.value = filteredList.value
     }
 

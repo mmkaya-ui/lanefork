@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -15,7 +16,6 @@
  */
 package com.celzero.bravedns.scheduler
 
-import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_BUG_REPORT
 import android.content.Context
 import android.os.Build
@@ -24,8 +24,6 @@ import androidx.annotation.RequiresApi
 import com.celzero.bravedns.scheduler.EnhancedBugReport.MAX_TOTAL_FILES
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.util.Constants
-import com.celzero.bravedns.util.ExceptionParser
-import com.celzero.bravedns.util.FirebaseErrorReporting
 import com.celzero.bravedns.util.Utilities
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -189,229 +187,6 @@ object EnhancedBugReport : KoinComponent {
         }
     }
 
-    //
-    // Called once from RethinkDnsApplication.onCreate() (after FirebaseErrorReporting.initialize()).
-    // Scans the tombstone folder for files not yet reported to Firebase and uploads them as
-    // non-fatal exceptions.  Tracks the last reported file name in PersistentState so we never
-    // re-upload the same file on the next restart.
-    //
-    // Rules:
-    //   • Firebase enabled → report unreported files, delete each after a successful send.
-    //   • Firebase disabled → do NOT report, do NOT delete (user may enable later).
-    //   • Empty files → always delete, regardless of Firebase state.
-    //   • File count > MAX_TOTAL_FILES (Firebase off) → delete oldest to stay at limit.
-    //   • Files in activeSessionFiles → skip entirely; they are owned by a running reader
-    //     (GoLogFileDescriptorReader / GoCrashFileDescriptorReader) in this process and are
-    //     still being written to.  This guard is race-free: files are registered in
-    //     activeSessionFiles the moment they are created, before any reader touches them.
-    //
-    fun reportTombstonesToFirebaseOnStartup(context: Context) {
-        if (Utilities.isFdroidFlavour()) return
-
-        val folder = tombstoneFolder(context.filesDir) ?: return
-        val allFiles = folder.listFiles { f -> f.isFile } ?: return
-
-        // delete all the empty files (but never touch active-session files even if empty)
-        allFiles
-            .filter { it.length() == 0L && !activeSessionFileNames.contains(it.name) }
-            .forEach { empty ->
-                val deleted = empty.delete()
-                Log.d(LOG_TAG_BUG_REPORT, "deleted empty tombstone: ${empty.name}, ok=$deleted")
-            }
-
-        val nonEmptyFiles = folder.listFiles { f -> f.isFile && f.length() > 0 }
-            ?.sortedBy { it.lastModified() }   // oldest first
-            ?: return
-
-        if (nonEmptyFiles.isEmpty()) return
-
-        // Exclude files that are actively being written in this session.
-        // activeSessionFiles is populated the instant a file is created (in newTombstoneFile),
-        // so this exclusion is safe even when the reporter and the readers run concurrently.
-        val snapshot = activeSessionFileNames.toSet()
-        var previousSessionFiles = nonEmptyFiles.filter { f ->
-            !snapshot.contains(f.name)
-        }
-
-        // Drop crashes captured by an older release; they cannot be reported anymore and
-        // would otherwise evict newer files from the MAX_TOTAL_FILES cap.
-        previousSessionFiles = purgeStaleTombstones(context, previousSessionFiles)
-
-        Log.d(LOG_TAG_BUG_REPORT,
-            "tombstone startup: total=${nonEmptyFiles.size}, active=${snapshot.size}, candidates=${previousSessionFiles.size}")
-
-        if (previousSessionFiles.isEmpty()) return
-
-        val firebaseEnabled = persistentState.firebaseErrorReportingEnabled
-
-        if (firebaseEnabled) {
-            reportFilesToFirebase(previousSessionFiles)
-        } else {
-            // Firebase is currently disabled.
-            val lastReportedName = persistentState.lastReportedTombstoneFile
-            if (lastReportedName.isNotEmpty()) {
-                val lastReportedTs = extractTimestampFromName(lastReportedName)
-                // If no file in the current list has timestamp <= lastReportedTs, the referenced
-                // file has been deleted. Reset so future comparisons start from scratch.
-                val stillExists = previousSessionFiles.any { extractTimestampFromName(it.name) == lastReportedTs }
-                if (!stillExists) {
-                    Log.d(LOG_TAG_BUG_REPORT,
-                        "tombstone: lastReported='$lastReportedName' no longer on disk, resetting")
-                    persistentState.lastReportedTombstoneFile = ""
-                }
-            }
-            enforceFileCountCap(previousSessionFiles, justWritten = null)
-        }
-    }
-
-    /**
-     * Deletes tombstone files created before the current install's last update; crashes from
-     * an older release are never reported. Files with an unparsable timestamp are kept.
-     */
-    private fun purgeStaleTombstones(context: Context, files: List<File>): List<File> {
-        val updatedTs = Utilities.getSelfLastUpdateTime(context)
-        if (updatedTs <= 0L) return files
-
-        val (stale, fresh) = files.partition { f ->
-            val ts = extractTimestampFromName(f.name)
-            ts in 1 until updatedTs
-        }
-        stale.forEach { f ->
-            val deleted = f.delete()
-            Log.i(LOG_TAG_BUG_REPORT, "tombstone stale (pre-update), deleted: ${f.name}, ok=$deleted")
-        }
-        return fresh
-    }
-
-    /**
-     * Reports each file in [files] (sorted oldest-first) to Firebase Crashlytics as a non-fatal
-     * exception. After a successful send the file is deleted and [lastReportedTombstoneFile] is
-     * updated so we skip it on the next restart.
-     *
-     */
-    private fun reportFilesToFirebase(files: List<File>) {
-        val lastReportedName = persistentState.lastReportedTombstoneFile
-        // Extract the timestamp from the stored filename so we can compare by value, not by
-        // list position. Returns 0 when no file has been reported yet → all files are new.
-        val lastReportedTs = extractTimestampFromName(lastReportedName)
-        Log.d(LOG_TAG_BUG_REPORT,
-            "tombstone report: lastReported='$lastReportedName' ts=$lastReportedTs, candidates=${files.size}")
-
-        for (file in files) {
-            val fileTs = extractTimestampFromName(file.name)
-
-            if (fileTs in 1..lastReportedTs) {
-                // This file was already reported in a previous session (or IS the last reported
-                // file). Delete it now that we know it has been sent.
-                val deleted = file.delete()
-                Log.d(LOG_TAG_BUG_REPORT,
-                    "tombstone already-reported, deleting: ${file.name} ts=$fileTs, ok=$deleted")
-                continue
-            }
-
-            // fileTs == 0 means we couldn't parse the timestamp (unexpected filename).
-            // Treat it as unreported so it gets sent rather than silently dropped.
-            val sent = sendFileToFirebase(file)
-            if (sent) {
-                persistentState.lastReportedTombstoneFile = file.name
-                val deleted = file.delete()
-                Log.i(LOG_TAG_BUG_REPORT,
-                    "tombstone reported+deleted: ${file.name} ts=$fileTs, ok=$deleted")
-            } else {
-                // send failed; leave the file on disk for retry on next startup.
-                // maybe consider deleting it if failed for a while?
-                Log.w(LOG_TAG_BUG_REPORT,
-                    "tombstone send failed, will retry: ${file.name}")
-            }
-        }
-    }
-
-    /**
-     * Extracts the Unix-millisecond timestamp embedded in a tombstone filename.
-     *
-     * All three file types follow the pattern `<prefix><ts>.txt` where `<ts>` is the raw
-     * [System.currentTimeMillis] value at file-creation time.  We strip the known prefix and
-     * the `.txt` suffix to isolate the numeric string.
-     *
-     * Returns 0 if the name does not match any known prefix or the numeric part cannot be parsed.
-     * Callers treat 0 as "unknown assume unreported" so the file gets sent rather than skipped.
-     */
-    private fun extractTimestampFromName(name: String): Long {
-        if (name.isEmpty()) return 0L
-        val prefix = when {
-            name.startsWith(PREFIX_GO_CRASH) -> PREFIX_GO_CRASH
-            name.startsWith(PREFIX_GO_LOG)   -> PREFIX_GO_LOG
-            name.startsWith(PREFIX_KOTLIN)   -> PREFIX_KOTLIN
-            else                             -> return 0L
-        }
-        // strip prefix and .txt suffix to get the numeric timestamp string.
-        val tsStr = name.removePrefix(prefix).removeSuffix(FILE_EXTENSION)
-        return tsStr.toLongOrNull() ?: 0L
-    }
-
-    /**
-     * Reads [file] content and reports it to Firebase Crashlytics as a non-fatal event.
-     *
-     * The file content is parsed by [ExceptionParser]; when Go/JVM stack frames are found,
-     * a synthetic imported exception carrying the *captured* frames is recorded via
-     * [FirebaseErrorReporting.recordException] so Crashlytics shows the real crash origin
-     * instead of this reporting method. The complete raw content is additionally shipped
-     * via [FirebaseErrorReporting.log] so information not representable as
-     * [StackTraceElement]s (Caused by / Suppressed / goroutine headers / corrupt lines)
-     * is still available in the Crashlytics log tab.
-     *
-     * When nothing could be parsed (e.g. golog_ files or unrecognised content), falls back
-     * to the legacy behaviour: a synthetic [RuntimeException] with a 2 KB message preview
-     * plus the full content in 8 KB log chunks.
-     *
-     * Returns true if the record call did not throw.
-     */
-    private fun sendFileToFirebase(file: File): Boolean {
-        return try {
-            // read the complete original content; never truncate before parsing.
-            val content = file.readText()
-            val type = when {
-                file.name.startsWith(PREFIX_GO_CRASH) -> "GoCrash"
-                file.name.startsWith(PREFIX_GO_LOG) -> "GoLog"
-                file.name.startsWith(PREFIX_KOTLIN) -> "KotlinCrash"
-                else -> "CrashLog"
-            }
-            Logger.d(LOG_TAG_BUG_REPORT, "err-rpting: sending $type ${file.name} (${content.length} chars)")
-
-            val parsed = ExceptionParser.parse(content)
-            if (parsed.frames.isEmpty()) {
-                // nothing parsable as a stack trace: report class + message only, without
-                // the reporter call-site stack.
-                val messagePreview = content.take(2 * 1024)
-                val ex = RuntimeException("[$type] ${file.name}\n$messagePreview")
-                ex.stackTrace = emptyArray()
-
-                // log rest content in 8 KB chunks so nothing is lost.
-                content.chunked(8 * 1024).forEachIndexed { idx, chunk ->
-                    FirebaseErrorReporting.log("[$type][${file.name}][$idx] $chunk")
-                }
-                // note: call the log before exception and then record exception
-                FirebaseErrorReporting.recordException(ex)
-            } else {
-                // log the captured type + full raw trace first, then record the reconstructed
-                // exception so the log lines appear right above it in the Crashlytics log tab.
-                // (Crashlytics log is a 64 KB ring buffer; chunk to keep each entry intact.)
-                FirebaseErrorReporting.log("== captured ${parsed.type.name.lowercase()} ==")
-                content.chunked(LOG_CHUNK_CHARS).forEachIndexed { idx, chunk ->
-                    FirebaseErrorReporting.log("[$type][${file.name}][$idx] $chunk")
-                }
-                FirebaseErrorReporting.recordException(
-                    parsed.toThrowable(context = "$type ${file.name}")
-                )
-            }
-            Log.d(LOG_TAG_BUG_REPORT, "err-rpting: sent $type ${file.name} (${content.length} chars)")
-            true
-        } catch (e: Exception) {
-            Log.e(LOG_TAG_BUG_REPORT, "err-rpting: failed to send ${file.name}: ${e.message}")
-            false
-        }
-    }
-
     /**
      * Deletes the oldest files until the total count is ≤ [MAX_TOTAL_FILES].
      * [justWritten] is never deleted (it is the file being actively written by a reader).
@@ -454,8 +229,6 @@ object EnhancedBugReport : KoinComponent {
         val file = File(folder, "$prefix${System.currentTimeMillis()}$FILE_EXTENSION")
         return try {
             if (file.createNewFile()) {
-                // Register golog_ / gocrash_ files immediately so reportTombstonesToFirebaseOnStartup
-                // never touches them, regardless of when it runs relative to file creation.
                 if (prefix == PREFIX_GO_LOG || prefix == PREFIX_GO_CRASH) {
                     markFileAsActive(file.name)
                 }

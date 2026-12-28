@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.activity
 
@@ -46,9 +47,12 @@ class AppListActivityTest {
         // Only framework cleanup is a no-op: this strict, constructor-free VM has no resources.
         every { ViewModel::class.java.getDeclaredMethod("clear\$lifecycle_viewmodel").invoke(vm) } returns null
         refresh = mockk(); events = mockk()
+        every { refresh.isPackageQueryRestricted } returns kotlinx.coroutines.flow.MutableStateFlow(false)
         every { prefs.theme } returns Themes.LIGHT.id
         every { vm.appInfo } returns data
         every { vm.setFilter(any()) } answers { queries += firstArg<AppListActivity.Filters>().searchString }
+        io.mockk.mockkObject(com.celzero.bravedns.service.ProxyManager)
+        io.mockk.coEvery { com.celzero.bravedns.service.ProxyManager.ensureLoaded() } returns Unit
         startKoin { modules(module { single { prefs }; single { vm }; single { refresh }; single { events } }) }
         host = Robolectric.buildActivity(AppListActivity::class.java).setup().visible()
         compose.waitForIdle()
@@ -56,8 +60,10 @@ class AppListActivityTest {
     @After fun tearDown() {
         try {
             if (::host.isInitialized && !host.get().isDestroyed) host.pause().stop().destroy()
-            verify { listOf(refresh, events) wasNot Called }
+            verify(exactly = 0) { events.log(any(), any(), any(), any(), any(), any()) }
+            io.mockk.coVerify(exactly = 0) { refresh.refresh(any(), any()) }
         } finally {
+            io.mockk.unmockkObject(com.celzero.bravedns.service.ProxyManager)
             stopKoin()
         }
     }

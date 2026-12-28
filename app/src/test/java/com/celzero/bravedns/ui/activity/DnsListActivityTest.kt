@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.activity
 
@@ -60,7 +61,7 @@ class DnsListActivityTest {
         }
     }
     @Test fun testDnsOptionsDisplay() {
-        listOf("cardDoh", "cardDnscrypt", "cardDot", "cardOdoh", "cardRethinkDns", "cardDnsproxy").forEach {
+        listOf("cardDoh", "cardDnscrypt", "cardDot", "cardOdoh", "cardDnsproxy").forEach {
             compose.onNodeWithTag("dns-protocol-$it").performScrollTo().assertIsDisplayed().assertHasClickAction()
         }
     }
@@ -76,12 +77,12 @@ class DnsListActivityTest {
         }
     }
     @Test fun nativeGridRemainsMountedAfterActualSavedInstanceRecreation() {
-        compose.onNodeWithTag("dns-protocol-cardRethinkDns").performScrollTo()
+        compose.onNodeWithTag("dns-protocol-cardDot").performScrollTo()
         val saved = Bundle()
         host.saveInstanceState(saved)
         composeOwner?.destroy(); composeOwner = null
         host.stop().destroy()
         launch(saved)
-        compose.onNodeWithTag("dns-protocol-cardRethinkDns").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("dns-protocol-cardDot").performScrollTo().assertIsDisplayed()
     }
 }

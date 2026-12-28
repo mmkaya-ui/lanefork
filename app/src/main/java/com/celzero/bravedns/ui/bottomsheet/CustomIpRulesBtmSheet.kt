@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.bottomsheet
 import android.content.DialogInterface
@@ -13,7 +14,6 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.lifecycleScope
 import com.celzero.bravedns.R
 import com.celzero.bravedns.database.*
-import com.celzero.bravedns.service.DomainRulesManager
 import com.celzero.bravedns.service.IpRulesManager
 import com.celzero.bravedns.service.IpRulesManager.IpRuleStatus
 import com.celzero.bravedns.service.EventLogger
@@ -28,7 +28,7 @@ import com.celzero.bravedns.util.Utilities
 import kotlinx.coroutines.*
 import org.koin.android.ext.android.inject
 
-class CustomIpRulesBtmSheet : BaseBottomSheetDialogFragment(), ProxyCountriesBtmSheet.CountriesDismissListener, WireguardListBtmSheet.WireguardDismissListener {
+class CustomIpRulesBtmSheet : BaseBottomSheetDialogFragment(), WireguardListBtmSheet.WireguardDismissListener {
     private val persistentState by inject<PersistentState>()
     private val eventLogger by inject<EventLogger>()
     private lateinit var ci: CustomIp
@@ -126,7 +126,6 @@ class CustomIpRulesBtmSheet : BaseBottomSheetDialogFragment(), ProxyCountriesBtm
         logEvent("Deleted custom IP rule for ${ci.ipAddress}")
 
     }
-    override fun onDismissCC(obj: Any?) { updateFromPicker(obj) }
     override fun onDismissWg(obj: Any?) { updateFromPicker(obj) }
     private fun updateFromPicker(obj: Any?) {
         try {

@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2022 RethinkDNS and its authors
  *
@@ -68,7 +69,6 @@ import com.celzero.bravedns.ui.compose.RethinkTheme
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.util.Themes
 import com.celzero.bravedns.util.Utilities
-import com.celzero.bravedns.util.Utilities.delay
 import com.celzero.bravedns.ui.compose.wireguard.WgAlertDialogBuilder
 import org.koin.android.ext.android.inject
 import java.io.File
@@ -194,11 +194,7 @@ class BackupRestoreBottomSheet : BaseBottomSheetDialogFragment() {
     }
 
     private fun getDownloadSource(): String {
-        if (Utilities.isWebsiteDegoogledFlavour()) return getString(R.string.build_flavor_website_degoogled)
-
         if (Utilities.isFdroidFlavour()) return getString(R.string.build__flavor_fdroid)
-
-        if (Utilities.isPlayStoreFlavour()) return getString(R.string.build__flavor_play_store)
 
         return getString(R.string.build__flavor_website)
     }

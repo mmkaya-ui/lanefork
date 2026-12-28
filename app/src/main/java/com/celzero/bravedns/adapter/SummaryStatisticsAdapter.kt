@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.adapter
 
@@ -24,7 +25,6 @@ import com.celzero.bravedns.ui.activity.NetworkLogsActivity
 import com.celzero.bravedns.ui.bottomsheet.AppDomainRulesBottomSheet
 import com.celzero.bravedns.ui.fragment.SummaryStatisticsFragment.SummaryStatisticsType
 import com.celzero.bravedns.ui.compose.appdetails.AppConnectionsPresenter
-import com.celzero.bravedns.ui.compose.statistics.statisticsFavIcon
 import com.celzero.bravedns.ui.compose.statistics.StatisticsRow
 import com.celzero.bravedns.ui.compose.statistics.statisticsLabel
 import com.celzero.bravedns.ui.compose.themeColor
@@ -97,8 +97,6 @@ class SummaryStatisticsAdapter(private val context: Context, private val persist
                 info?.appName to (Utilities.getIcon(context, info?.packageName.orEmpty(), info?.appName.orEmpty()) ?: Utilities.getDefaultIcon(context))
             }.also { identities[connection.uid] = it }
         }
-        val isDomain = type == SummaryStatisticsType.MOST_CONTACTED_DOMAINS || type == SummaryStatisticsType.MOST_BLOCKED_DOMAINS
-        val favicon = if (isDomain) statisticsFavIcon(context, connection.appOrDnsName) else null
         val title = if (isApp) identity?.first?.takeIf { it.isNotEmpty() } ?: connection.appOrDnsName?.takeIf { it.isNotEmpty() }
             ?: context.getString(R.string.network_log_app_name_unnamed, connection.uid.toString())
             else if (type == SummaryStatisticsType.MOST_BLOCKED_BLOCKLISTS && (connection.flag.toIntOrNull() ?: 0) > 1)
@@ -118,7 +116,7 @@ class SummaryStatisticsAdapter(private val context: Context, private val persist
         val secondary = if (type == SummaryStatisticsType.MOST_CONNECTED_APPS && usage != null) title else null
         StatisticsRow(primary, secondary, flag, connection.count.toString(), calculatePercentage(connection),
             themeColor(if (connection.blocked) R.attr.accentBad else R.attr.accentGood),
-            if (isApp) identity?.second ?: Utilities.getDefaultIcon(context) else favicon,
+            if (isApp) identity?.second ?: Utilities.getDefaultIcon(context) else null,
             downArrow = type == SummaryStatisticsType.MOST_BLOCKED_DOMAINS && uid != Constants.INVALID_UID,
             tag = "summary_row_${type.tid}_$index") { onRowClick(connection) }
     }

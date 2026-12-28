@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -26,7 +27,6 @@ import com.celzero.bravedns.data.ConnTrackerMetaData
 import com.celzero.bravedns.database.ProxyEndpoint
 import com.celzero.bravedns.database.ProxyEndpoint.Companion.DEFAULT_PROXY_TYPE
 import com.celzero.bravedns.net.manager.ConnectionTracer
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.ui.activity.HttpProxyConfigActivity
 import com.celzero.bravedns.util.Constants
 import com.celzero.firestack.backend.Backend
@@ -123,7 +123,6 @@ class MultiProxyRoutingTest {
         mockkObject(FirewallManager)
         mockkObject(ProxyManager)
         mockkObject(WireguardManager)
-        mockkObject(RpnProxyManager)
 
         mockkObject(AddressRoutes)
         mockkObject(AppKillSwitch)
@@ -132,11 +131,6 @@ class MultiProxyRoutingTest {
         coEvery { FirewallManager.isAppExcludedFromProxy(any()) } returns false
         coEvery { FirewallManager.getPackageNameByUid(any()) } returns "com.example.app"
         every { ProxyManager.getProxyIdsForApp(any()) } returns emptySet()
-        every { RpnProxyManager.isRpnActive() } returns false
-        coEvery { RpnProxyManager.isAnyProxyLockdown(any()) } returns false
-        coEvery {
-            RpnProxyManager.getAllPossibleConfigIdsForApp(any(), any(), any(), any(), any(), any(), any(), any())
-        } returns emptyList()
         every { WireguardManager.oneWireGuardEnabled() } returns false
         every { WireguardManager.getOneWireGuardProxyId() } returns null
         every { WireguardManager.isAnyProxyLockdown(any()) } returns false
@@ -163,7 +157,6 @@ class MultiProxyRoutingTest {
         unmockkObject(FirewallManager)
         unmockkObject(ProxyManager)
         unmockkObject(WireguardManager)
-        unmockkObject(RpnProxyManager)
     }
 
     private fun createFlowContext(
@@ -185,10 +178,10 @@ class MultiProxyRoutingTest {
             scope = CoroutineScope(SupervisorJob()),
             isLockdownEnabled = { false },
             isAppPaused = { false },
-            accessibilityServiceFunctional = { true },
-            onAccessibilityFailure = {},
+            usageAccessGranted = { true },
+            onUsageAccessLost = {},
             onVpnLockdownStateChanged = {},
-            handleWgOrRpnProxiesToPing = {},
+            handleWgProxyToPing = {},
             isIfaceCellular = { false },
             isIfaceMetered = { false },
             isActiveIfaceCellular = { false },
@@ -308,19 +301,6 @@ class MultiProxyRoutingTest {
             }
         }
         if (enableRpn) {
-            every { RpnProxyManager.isRpnActive() } returns true
-            coEvery {
-                RpnProxyManager.getAllPossibleConfigIdsForApp(any(), any(), any(), any(), any(), any(), any(), any())
-            } answers {
-                evaluateDualIds(
-                    ssidProxyId = "${Backend.RpnWin}US",
-                    mobileProxyId = "${Backend.RpnWin}DE",
-                    usesMobileNw = arg(4),
-                    ssid = arg(5),
-                    isWifiActive = arg(6),
-                    hasActiveNetwork = arg(7)
-                )
-            }
         }
     }
 
@@ -489,7 +469,6 @@ class MultiProxyRoutingTest {
             mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true),
-            mockk(relaxed = true),
             realState,
             mockk(relaxed = true),
             mockk(relaxed = true),
@@ -596,7 +575,6 @@ class MultiProxyRoutingTest {
             mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true),
-            mockk(relaxed = true),
             repo,
             realState,
             mockk(relaxed = true),
@@ -668,7 +646,7 @@ class MultiProxyRoutingTest {
         )
 
         assertFalse("Must not block during Wi-Fi->Mobile handoff", meta.isBlocked)
-        assertEquals("${Backend.RpnWin}DE,wg2", mark.pidcsv)
+        assertEquals("wg2", mark.pidcsv)
     }
 
     @Test
@@ -696,7 +674,7 @@ class MultiProxyRoutingTest {
         )
 
         assertFalse(meta.isBlocked)
-        assertEquals("${Backend.RpnWin}DE,wg2", mark.pidcsv)
+        assertEquals("wg2", mark.pidcsv)
     }
 
     @Test
@@ -726,7 +704,7 @@ class MultiProxyRoutingTest {
         )
 
         assertFalse(meta.isBlocked)
-        assertEquals("${Backend.RpnWin}US,wg1", mark.pidcsv)
+        assertEquals("wg1", mark.pidcsv)
     }
 
     @Test
@@ -790,7 +768,7 @@ class MultiProxyRoutingTest {
         )
 
         assertFalse(meta.isBlocked)
-        assertEquals("${Backend.RpnWin}US,wg1", mark.pidcsv)
+        assertEquals("wg1", mark.pidcsv)
     }
 
     @Test

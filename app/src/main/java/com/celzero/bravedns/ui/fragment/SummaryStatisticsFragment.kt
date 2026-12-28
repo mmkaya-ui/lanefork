@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.fragment
 
@@ -90,7 +91,6 @@ class SummaryStatisticsFragment : Fragment() {
     private fun initView() {
         state.alpha = Utilities.isAlphaBuild()
         state.mode = StatsViewMode.fromId(persistentState.statsViewMode)
-        state.providersAvailable = persistentState.downloadIpInfo
         state.dnsActive = appConfig.getBraveMode().isDnsActive()
         state.firewallActive = appConfig.getBraveMode().isFirewallActive()
         state.onMode = { mode ->
@@ -114,10 +114,6 @@ class SummaryStatisticsFragment : Fragment() {
         setupSummary(SummaryStatisticsType.TOP_ACTIVE_CONNS, viewModel.getTopActiveConns)
         setupSummary(SummaryStatisticsType.MOST_CONNECTED_APPS, viewModel.getAllowedAppNetworkActivity)
         setupSummary(SummaryStatisticsType.MOST_BLOCKED_APPS, viewModel.getBlockedAppNetworkActivity)
-        if (persistentState.downloadIpInfo) {
-            setupSummary(SummaryStatisticsType.MOST_CONNECTED_ASN, viewModel.getMostConnectedASN).setTimeCategory(viewModel.getTimeCategory())
-            setupSummary(SummaryStatisticsType.MOST_BLOCKED_ASN, viewModel.getMostBlockedASN).setTimeCategory(viewModel.getTimeCategory())
-        }
         initLazySections()
         if (appConfig.getBraveMode().isDnsActive()) {
             val type = SummaryStatisticsType.MOST_BLOCKED_BLOCKLISTS

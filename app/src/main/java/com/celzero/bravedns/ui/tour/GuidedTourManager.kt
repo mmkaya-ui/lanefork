@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -78,12 +79,11 @@ object GuidedTourManager {
             spotlightShape = SpotlightShape.ROUNDED_RECT,
         ),
         TourStep(
-            targetViewId   = R.id.rethinkPlus,
-            titleRes       = R.string.rpn_title,
-            descRes        = R.string.tour_step_rpn_desc,
+            targetViewId   = R.id.vpnServers,
+            titleRes       = R.string.nav_vpns,
+            descRes        = R.string.tour_step_vpns_desc,
             tooltipSide    = TooltipSide.ABOVE,
             spotlightShape = SpotlightShape.CIRCLE,
-            isPremium      = true,
         ),
     )
 

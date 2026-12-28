@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -802,7 +803,6 @@ class HomeScreenFragmentTest : KoinTest {
         Assert.assertTrue(screenTypes.contains(HomeScreenFragment.ScreenType.RULES))
         Assert.assertTrue(screenTypes.contains(HomeScreenFragment.ScreenType.PROXY))
         Assert.assertTrue(screenTypes.contains(HomeScreenFragment.ScreenType.ALERTS))
-        Assert.assertTrue(screenTypes.contains(HomeScreenFragment.ScreenType.RETHINK))
         Assert.assertTrue(screenTypes.contains(HomeScreenFragment.ScreenType.PROXY_WIREGUARD))
     }
 

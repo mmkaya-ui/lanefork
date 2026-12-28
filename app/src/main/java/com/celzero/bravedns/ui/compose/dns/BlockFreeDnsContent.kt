@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.dns
 
@@ -12,12 +13,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -38,7 +37,7 @@ import com.celzero.bravedns.ui.compose.wireguard.WgControlState
 
 /** Mirrors the XML singleSelection + selectionRequired ChipGroup, in XML child order. */
 internal class BlockFreeChipGroup {
-    val ids = listOf(R.id.bfd_chip_all, R.id.bfd_chip_rethink, R.id.bfd_chip_doh, R.id.bfd_chip_dot,
+    val ids = listOf(R.id.bfd_chip_all, R.id.bfd_chip_doh, R.id.bfd_chip_dot,
         R.id.bfd_chip_dnscrypt, R.id.bfd_chip_odoh, R.id.bfd_chip_dns_proxy)
     var checkedId by mutableIntStateOf(R.id.bfd_chip_all)
         private set

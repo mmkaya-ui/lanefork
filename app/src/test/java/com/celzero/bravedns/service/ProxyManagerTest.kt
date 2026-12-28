@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -19,7 +20,6 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.celzero.bravedns.database.AppInfo
 import com.celzero.bravedns.database.ProxyAppMappingRepository
 import com.celzero.bravedns.database.ProxyApplicationMapping
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.ProxyManagerTest.Companion.mockDb
 import com.celzero.bravedns.service.ProxyManagerTest.Companion.setUpClass
 import com.celzero.bravedns.service.ProxyManagerTest.Companion.tearDownClass
@@ -98,10 +98,10 @@ class ProxyManagerTest : KoinTest {
     private val wgProxyId0   = ProxyManager.ID_WG_BASE + "0"
     private val wgProxyId1   = ProxyManager.ID_WG_BASE + "1"
     private val rpnServerKey = "srv-us-ny-abc123"
-    private val rpnProxyId   = Backend.RpnWin + rpnServerKey
+    private val rpnProxyId   = ProxyManager.ID_WG_BASE + "71"
     private val rpnServerKey2 = "srv-de-fra-xyz789"
-    private val rpnProxyId2  = Backend.RpnWin + rpnServerKey2
-    private val autoProxyId  = Backend.RpnWin + RpnProxyManager.AUTO_SERVER_ID
+    private val rpnProxyId2  = ProxyManager.ID_WG_BASE + "72"
+    private val autoProxyId  = ProxyManager.ID_WG_BASE + "73"
     private val orbotProxyId = ProxyManager.ID_ORBOT_BASE + ":5555"
     private val tcpProxyId   = ProxyManager.ID_TCP_BASE
     private val s5ProxyId    = ProxyManager.ID_S5_BASE + ":1080"
@@ -398,20 +398,6 @@ class ProxyManagerTest : KoinTest {
         coVerify(exactly = 1) { mockDb.insert(match { it.proxyId == wgProxyId0 }) }
     }
 
-    /**
-     * ANOMALY: bare Backend.RpnWin ("wgyrpn") passes isValidProxyPrefix because it starts with
-     * itself. The Go engine treats bare Backend.RpnWin as the AUTO sentinel, so any app
-     * assigned to it gets AUTO routing rather than a specific server.
-     */
-    @Test
-    fun `ANOMALY bare Backend_RpnWin passes isValidProxyPrefix and gets stored`() = runBlocking {
-        loadMappings(pam(uid1, pkg1, ""))
-        ProxyManager.addProxyToApp(uid1, pkg1, Backend.RpnWin, "auto")
-        assertTrue(
-            "ANOMALY: bare '${Backend.RpnWin}' is accepted but Go engine treats it as AUTO",
-            ProxyManager.getProxyIdsForApp(uid1).contains(Backend.RpnWin)
-        )
-    }
 
     // ========================================================================
     // 3. Multi-proxy model
@@ -912,8 +898,6 @@ class ProxyManagerTest : KoinTest {
         val validIds = mapOf(
             wgProxyId0              to "WG",
             "wg99"                  to "WG large id",
-            Backend.RpnWin + "abc"  to "RPN WIN server",
-            Backend.RpnWin + "AUTO" to "RPN WIN AUTO suffix (anomaly)",
             orbotProxyId            to "Orbot",
             tcpProxyId              to "TCP",
             s5ProxyId               to "SOCKS5",
@@ -942,28 +926,12 @@ class ProxyManagerTest : KoinTest {
     // 12. ID_RPN_WIN must equal Backend.RpnWin
     // ========================================================================
 
-    @Test
-    fun `ID_RPN_WIN equals Backend_RpnWin at runtime`() {
-        assertEquals("ID_RPN_WIN must stay in sync with Backend.RpnWin", Backend.RpnWin, ProxyManager.ID_RPN_WIN)
-    }
 
-    @Test
-    fun `RPN proxyId format is Backend_RpnWin + configKey`() {
-        val configKey = "srv-us-ny-abc123"
-        val expected  = Backend.RpnWin + configKey
-        assertTrue(expected.startsWith(Backend.RpnWin))
-        assertEquals(configKey, expected.removePrefix(Backend.RpnWin))
-    }
 
     // ========================================================================
     // 13. AUTO server guard
     // ========================================================================
 
-    @Test
-    fun `AUTO proxyId startsWith Backend_RpnWin and passes prefix validation`() {
-        assertTrue(autoProxyId.startsWith(Backend.RpnWin))
-        assertNotEquals(autoProxyId, Backend.RpnWin)
-    }
 
     @Test
     fun `AUTO proxyId is accepted by addProxyToApp - only UI guard prevents this`() = runBlocking {
@@ -1089,47 +1057,15 @@ class ProxyManagerTest : KoinTest {
     // 19. isRpnProxy - WIN proxyIds are classified as RPN
     // ========================================================================
 
-    @Test
-    fun `isRpnProxy returns true for WIN proxyId`() {
-        // WIN proxyIds are Backend.RpnWin + configKey (e.g. "wgyrpnsrv-us-ny-abc123").
-        // isRpnProxy matches via startsWith(Backend.RpnWin); historically it used
-        // endsWith(Backend.RPN), which caused WIN traffic to miss the RPN badge.
-        assertTrue(
-            "WIN proxyId '$rpnProxyId' should be classified as RPN",
-            ProxyManager.isRpnProxy(rpnProxyId)
-        )
-    }
 
-    @Test
-    fun `isRpnProxy returns true for Backend_Auto`() {
-        assertTrue(ProxyManager.isRpnProxy(Backend.Auto))
-    }
 
-    @Test
-    fun `isRpnProxy returns false for empty string`() {
-        assertFalse(ProxyManager.isRpnProxy(""))
-    }
 
     // ========================================================================
     // 20. isNotLocalAndRpnProxy
     // ========================================================================
 
-    @Test
-    fun `isNotLocalAndRpnProxy returns false for Go engine sentinel values`() {
-        listOf("", Backend.Base, Backend.Block, Backend.Exit, Backend.Auto, Backend.Ingress).forEach {
-            assertFalse("Sentinel '$it' should return false", ProxyManager.isNotLocalAndRpnProxy(it))
-        }
-    }
 
-    @Test
-    fun `isNotLocalAndRpnProxy returns true for a WG proxyId`() {
-        assertTrue(ProxyManager.isNotLocalAndRpnProxy(wgProxyId0))
-    }
 
-    @Test
-    fun `isNotLocalAndRpnProxy returns true for a RPN WIN proxyId`() {
-        assertTrue(ProxyManager.isNotLocalAndRpnProxy(rpnProxyId))
-    }
 
     // ========================================================================
     // 21. ProxyApplicationMapping entity equality anomaly

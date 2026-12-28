@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -401,17 +402,16 @@ class BugReportFilesBottomSheet : BaseBottomSheetDialogFragment() {
                 val currentCtx = context ?: return@launch
 
                 if (attachmentUri != null) {
-                    val emailIntent = Intent(Intent.ACTION_SEND).apply {
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
-                        putExtra(Intent.EXTRA_EMAIL, arrayOf(currentCtx.getString(R.string.about_mail_to)))
-                        putExtra(Intent.EXTRA_SUBJECT, currentCtx.getString(R.string.about_mail_bugreport_subject))
+                        putExtra(Intent.EXTRA_SUBJECT, currentCtx.getString(R.string.share_report_subject))
                         putExtra(Intent.EXTRA_STREAM, attachmentUri)
                         flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
                     }
                     startActivity(
                         Intent.createChooser(
-                            emailIntent,
-                            currentCtx.getString(R.string.about_mail_bugreport_share_title)
+                            shareIntent,
+                            currentCtx.getString(R.string.share_with)
                         )
                     )
                     dismissAllowingStateLoss()

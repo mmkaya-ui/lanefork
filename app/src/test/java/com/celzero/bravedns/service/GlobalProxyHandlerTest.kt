@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -18,9 +19,6 @@ package com.celzero.bravedns.service
 import android.content.Context
 import android.os.SystemClock
 import androidx.test.core.app.ApplicationProvider
-import com.celzero.bravedns.database.CountryConfig
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
-import com.celzero.bravedns.rpnproxy.RpnProxyManager.RpnType
 import com.celzero.firestack.backend.Backend
 import io.mockk.coEvery
 import io.mockk.coJustRun
@@ -77,23 +75,16 @@ class GlobalProxyHandlerTest : KoinTest {
         }
 
         mockkObject(VpnController)
-        mockkObject(RpnProxyManager)
         mockkObject(WireguardManager)
 
         every { VpnController.hasTunnel() } returns true
         coEvery { VpnController.hasProxy(any()) } returns false
-        coEvery { VpnController.hasRpnProxy(any()) } returns false
         coJustRun { VpnController.addWireGuardProxy(any(), any()) }
         coJustRun { VpnController.readdSocks5Proxy() }
         coJustRun { VpnController.readdHttpProxy() }
         coJustRun { VpnController.readdOrbotProxy() }
-        coJustRun { VpnController.handleRpnProxies() }
-        coEvery { VpnController.addNewWinServer(any()) } returns Pair(true, "ok")
         every { WireguardManager.getConfigById(any()) } returns mockk(relaxed = true)
         every { WireguardManager.isConfigActive(any()) } returns true
-        every { RpnProxyManager.isRpnActive() } returns true
-        coEvery { RpnProxyManager.registerProxy(any()) } returns true
-        coEvery { RpnProxyManager.getEnabledConfigs() } returns emptySet()
         every { mockAppConfig.isCustomSocks5Enabled() } returns true
         every { mockAppConfig.isCustomHttpProxyEnabled() } returns true
         every { mockAppConfig.isOrbotProxyEnabled() } returns true
@@ -196,67 +187,10 @@ class GlobalProxyHandlerTest : KoinTest {
         assertNull(proxies["wg1"])
     }
 
-    @Test
-    fun `auto rpn presence check uses hasRpnProxy with Backend RpnWin`() = runTest {
-        GlobalProxyHandler.track(Backend.RpnWin)
-        val entry = proxies[Backend.RpnWin]!!
-        entry.addedAtElapsed = SystemClock.elapsedRealtime() - 3 * 60 * 1000L
-        coEvery { VpnController.hasRpnProxy(Backend.RpnWin) } returns true
 
-        GlobalProxyHandler.checkAndReadd()
 
-        coVerify(exactly = 1) { VpnController.hasRpnProxy(Backend.RpnWin) }
-        coVerify(exactly = 0) { RpnProxyManager.registerProxy(any()) }
-        assertEquals(0, entry.attempts)
-    }
 
-    @Test
-    fun `auto rpn readd restores win and child state via handleRpnProxies when active`() = runTest {
-        proxyMissingAfterGrace(Backend.RpnWin)
 
-        GlobalProxyHandler.checkAndReadd()
-
-        coVerify(exactly = 1) { VpnController.handleRpnProxies() }
-    }
-
-    @Test
-    fun `rpn country readd via addNewWinServer`() = runTest {
-        val id = Backend.RpnWin + "IN"
-        proxyMissingAfterGrace(id)
-        coEvery { RpnProxyManager.getEnabledConfigs() } returns
-            setOf(CountryConfig(id = "IN", cc = "IN", key = "IN", isEnabled = true))
-
-        GlobalProxyHandler.checkAndReadd()
-
-        coVerify(exactly = 1) { VpnController.addNewWinServer("IN") }
-        assertTrue(proxies.containsKey(id))
-    }
-
-    @Test
-    fun `drops rpn country when no longer enabled`() = runTest {
-        val id = Backend.RpnWin + "IN"
-        proxyMissingAfterGrace(id)
-        coEvery { RpnProxyManager.getEnabledConfigs() } returns emptySet()
-
-        GlobalProxyHandler.checkAndReadd()
-
-        coVerify(exactly = 0) { VpnController.addNewWinServer(any()) }
-        assertNull(proxies[id])
-    }
-
-    @Test
-    fun `untrack removes single proxy and untrackRpn removes win family`() {
-        GlobalProxyHandler.track("wg1")
-        GlobalProxyHandler.track(Backend.RpnWin)
-        GlobalProxyHandler.track(Backend.RpnWin + "IN")
-
-        GlobalProxyHandler.untrack("wg1")
-        assertFalse(proxies.containsKey("wg1"))
-
-        GlobalProxyHandler.untrackRpn()
-        assertFalse(proxies.containsKey(Backend.RpnWin))
-        assertFalse(proxies.containsKey(Backend.RpnWin + "IN"))
-    }
 
     @Test
     fun `readds socks5, http, and deduplicates orbot proxies when missing after grace`() = runTest {

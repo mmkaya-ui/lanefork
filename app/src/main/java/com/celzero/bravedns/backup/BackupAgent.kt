@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2022 RethinkDNS and its authors
  *
@@ -55,8 +56,6 @@ import com.celzero.bravedns.backup.BackupHelper.Companion.getTempDir
 import com.celzero.bravedns.backup.BackupHelper.Companion.isStorageFullError
 import com.celzero.bravedns.database.AppDatabase
 import com.celzero.bravedns.database.LogDatabase
-import com.celzero.bravedns.rpnproxy.SubscriptionStateMachineV2
-import com.celzero.bravedns.service.EncryptedFileManager
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.WireguardConfigFileManager
 import com.celzero.bravedns.service.WireguardManager
@@ -204,7 +203,7 @@ class BackupAgent(val context: Context, workerParams: WorkerParameters) :
 
     private suspend fun backupWireGuardConfig(tempDir: File): Boolean {
         // get all the wireguard config from cache or database,
-        // copy plaintext configs (decrypting legacy encrypted configs if needed) into temp dir,
+        // copy the decrypted configs into temp dir,
         // and add them to the zip list
 
         Logger.d(LOG_TAG_BACKUP_RESTORE, "init backup wireguard configs")
@@ -225,18 +224,11 @@ class BackupAgent(val context: Context, workerParams: WorkerParameters) :
                     Logger.w(LOG_TAG_BACKUP_RESTORE, "wg config file missing for $id, $configPath")
                     return@forEach
                 }
-                val content = if (WireguardConfigFileManager.isPlaintextConfig(file)) {
-                    file.readText(Charsets.UTF_8)
-                } else {
-                    try {
-                        EncryptedFileManager.readByteArray(context, file).toString(Charsets.UTF_8)
-                    } catch (e: Exception) {
-                        Logger.w(
-                            LOG_TAG_BACKUP_RESTORE,
-                            "cannot decrypt wg config $id; omitting from backup: ${e.message}"
-                        )
-                        return@forEach
-                    }
+                val content = try {
+                    WireguardConfigFileManager.read(file).toString(Charsets.UTF_8)
+                } catch (e: java.io.IOException) {
+                    Logger.w(LOG_TAG_BACKUP_RESTORE, "cannot read wg config $id; omitting from backup: ${e.message}")
+                    return@forEach
                 }
                 if (content.isNotEmpty()) {
                     val tmpWgFile = File(dir, "$id.conf")
@@ -397,10 +389,6 @@ class BackupAgent(val context: Context, workerParams: WorkerParameters) :
         try {
             db.openHelper.writableDatabase.execSQL("VACUUM INTO ?", arrayOf(dest.path))
             if (dest.exists() && AppDatabase.isValidSQLiteFile(dest)) {
-                if (dbName == AppDatabase.DATABASE_NAME && !sanitizeAppDatabaseSnapshot(dest)) {
-                    deleteResidue(dest)
-                    return false
-                }
                 Logger.i(
                     LOG_TAG_BACKUP_RESTORE,
                     "$dbName snapshotted via VACUUM INTO, size: ${dest.length()}"
@@ -441,9 +429,6 @@ class BackupAgent(val context: Context, workerParams: WorkerParameters) :
                 Logger.w(LOG_TAG_BACKUP_RESTORE, "copied snapshot for $dbName is not valid SQLite")
                 deleteResidue(dest)
                 false
-            } else if (dbName == AppDatabase.DATABASE_NAME && !sanitizeAppDatabaseSnapshot(dest)) {
-                deleteResidue(dest)
-                false
             } else {
                 Logger.i(
                     LOG_TAG_BACKUP_RESTORE,
@@ -475,52 +460,6 @@ class BackupAgent(val context: Context, workerParams: WorkerParameters) :
             }
         } catch (e: Exception) {
             Logger.w(LOG_TAG_BACKUP_RESTORE, "quick_check failed for ${dbFile.name}: ${e.message}")
-            false
-        }
-    }
-
-    private fun sanitizeAppDatabaseSnapshot(snapshotFile: File): Boolean {
-        return try {
-            SQLiteDatabase.openDatabase(
-                snapshotFile.path,
-                null,
-                SQLiteDatabase.OPEN_READWRITE
-            ).use { db ->
-                db.beginTransaction()
-                try {
-                    db.execSQL("DELETE FROM RpnProxy")
-                    val nonInAppIds = mutableListOf<Int>()
-                    db.rawQuery("SELECT id, productId FROM SubscriptionStatus", null).use { cursor ->
-                        while (cursor.moveToNext()) {
-                            val id = cursor.getInt(0)
-                            val productId = cursor.getString(1).orEmpty()
-                            if (!SubscriptionStateMachineV2.isInAppProduct(productId)) {
-                                nonInAppIds.add(id)
-                            }
-                        }
-                    }
-                    nonInAppIds.forEach { id ->
-                        db.execSQL("DELETE FROM SubscriptionStatus WHERE id = ?", arrayOf(id))
-                    }
-                    db.execSQL("UPDATE SubscriptionStatus SET sessionToken = '', developerPayload = ''")
-                    db.execSQL(
-                        "DELETE FROM SubscriptionStateHistory WHERE subscriptionId NOT IN (SELECT id FROM SubscriptionStatus)"
-                    )
-                    db.setTransactionSuccessful()
-                } finally {
-                    db.endTransaction()
-                }
-            }
-            listOf("-wal", "-shm", "-journal").forEach { suffix ->
-                deleteResidue(File(snapshotFile.path + suffix))
-            }
-            true
-        } catch (e: Exception) {
-            Logger.w(
-                LOG_TAG_BACKUP_RESTORE,
-                "failed sanitizing app database snapshot: ${e.message}",
-                e
-            )
             false
         }
     }

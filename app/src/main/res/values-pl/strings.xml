@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
 <resources>
     <string name="app_name" translatable="false">RethinkDNS</string>
     <string name="title_about">O Rethink</string>
@@ -8,41 +9,31 @@
     <string name="status_protected_with_http_private_dns">zabezpieczone przez proxy http &amp; prywatnym dns</string>
     <string name="status_protected_with_http">zabezpieczone przez http proxy</string>
     <string name="status_protected" description="This is a large message in a reassuring color.  It indicates that DNS queries can't be surveilled or modified in transit.">zabezpieczone</string>
-    <string name="status_app_error">błąd aplikacji</string>
     <string name="status_strict" description="This is similar to dns_on, but the protection is being provided by the operating system, not by Rethink.  It is not color-highlighted.">prywatne dns włączone</string>
     <string name="status_exposed" description="This is a large message in a scary color.  It indicates that DNS queries can be surveilled or modified in transit.">brak zabezpieczienia</string>
-    <string name="dns_explanation_dns_connected">Połączone z RethinkDNS</string>
     <string name="status_protected_with_tor_private_dns">zabezpieczone przez tor &amp; prywatnym dns</string>
     <string name="status_protected_with_socks5">zabezpieczone przez socks proxy</string>
     <string name="status_protected_with_proxy">zabezpieczone przez proxy</string>
     <string name="firewall_mode_info_explanation_new">Monitoruj aktywność sieciową i blokuj zaporą dowolną aplikację lub adres IP.</string>
     <string name="dns_explanation_firewall_connected">Połączone z Zaporą</string>
     <string name="apps_info_title">Aplikacje</string>
-    <string name="hybrid_mode_info_title">DNS + Zapora</string>
-    <string name="dns_explanation_connected" description="The message will be shown when the DNS is connected">Połączone z RethinkDNS oraz Zaporą</string>
     <string name="universal_firewall_explanation">Zastosuj reguły zapory do wszystkich aplikacji na podstawie zdarzeń urządzenia, na przykład włączenie zapory, gdy urządzenie jest zablokowane lub gdy dana aplikacja nie jest używana.</string>
     <string name="dns_mode_info_explanation_new">Monitoruj, blokuj i szyfruj żądania DNS.</string>
     <string name="notification_action_resume_vpn">KONTYNUUJ</string>
     <string name="notification_action_pause_vpn">PAUZA</string>
     <string name="notification_action_stop_vpn">ZATRZYMANIE</string>
     <string name="notification_action_dns_firewall_mode">DNS + Zapora</string>
-    <string name="firewall_rules">Reguły Sieci</string>
     <string name="firewall_mode_info_title">Zapora</string>
     <string name="dns_firewall_mode_info_explanation_new">Powyższe + omijanie cenzury Internetu.</string>
     <string name="pause_title_desc">chwila przerwy…</string>
     <string name="settings_title_desc">Wysoce konfigurowalny DNS i Firewall</string>
     <string name="about_title_desc">Wykrywaj i blokuj zagrożenia bezpieczeństwa sieci</string>
-    <string name="accessibility_service_description">RethinkDNS wykorzystuje usługę ułatwień dostępu do wykrywania &amp; blokowania aplikacji działających w tle. RethinkDNS nie zbiera ani nie sprzedaje żadnych informacji.</string>
     <string name="next">Następny krok</string>
     <string name="skip">Pomin</string>
-    <string name="finish">Koniec</string>
-    <string name="slide_1_title">Darmowy i Open Source</string>
-    <string name="slide_1_desc">Rethink to oprogramowanie typu open source, wspierane przez program Mozilla Builders MVP oraz fundację FOSS United.</string>
     <string name="allow">Zezwól</string>
     <string name="block">Blokuj</string>
     <string name="bypass_universal">Uniwersalne obejście</string>
     <string name="exclude">Wyklucz</string>
-    <string name="untracked">Bez śledzenia</string>
     <string name="warning_title" description="Status indicator text shown in a warning notification.">Ostrzeżenie: Rethink został dezaktywowany</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification.">Naciśnij, aby zmienić ustawienia ochrony</string>
     <string name="firewall_mode_notification_title">Chroniony! Połączony z Zaporą.</string>
@@ -57,18 +48,9 @@
     <string name="status_protected_with_private_dns">zabezpieczone prywatnym dns</string>
     <string name="status_protected_with_proxy_private_dns">zabezpieczone przez proxy &amp; prywatnym dns</string>
     <string name="status_protected_with_socks5_private_dns">zabezpieczone przez socks5 &amp; prywatnym dns</string>
-    <string name="bsct_conn_block_desc_device">zablokowane %1$s na urządzeniu</string>
     <string name="bsct_block_ip">Blokowanie, zaufaj &lt;u&gt;temu adresowi IP&lt;/u&gt; dla &lt;u&gt;tej aplikacji&lt;/u&gt;</string>
-    <string name="bsct_block">Blokuj, omijaj, wyklucz, izoluj &lt;u&gt;tę aplikację&lt;/u&gt;</string>
-    <string name="bsct_conn_block_desc">zablokowany %1$s przez %2$s</string>
     <string name="bsct_conn_desc_allowed">dozwolony na %1$s %2$s</string>
     <string name="bsct_conn_desc_blocked">zablokowany na %1$s %2$s</string>
-    <string name="alert_firewall_accessibility_explanation">Rethink korzysta z usługi ułatwień dostępu, aby śledzić, które aplikacje są używane (pierwszy plan), a które nie są używane (w tle). \n \nRethink nie gromadzi żadnych informacji ani nie szpieguje Cię w żaden sposób.</string>
-    <string name="alert_firewall_accessibility_regrant_explanation">Usługa ułatwień dostępu RethinkDNS została zatrzymana lub uległa awarii. <i><b>Przejdź do ustawień i wymuś zatrzymanie</b></i> RethinkDNS i uruchom go ponownie, aby użyć funkcji <i>Zablokuj nieużywane aplikacje</i>. \n \nRethinkDNS korzysta z usługi ułatwień dostępu, aby śledzić, które aplikacje są używane (pierwszy plan), a które nie są używane (w tle).</string>
-    <string name="alert_firewall_accessibility_exception">Błąd podczas otwierania ustawień ułatwień dostępu. Spróbuj ponownie później!</string>
-    <string name="brave_dns_connect_mode_change_firewall">Wybierz Tryb.</string>
-    <string name="brave_dns_connect_mode_change_dns">Wybierz Tryb.</string>
-    <string name="default_dns_name">RDNS Ustawienie Domyślne</string>
     <string name="custom_url_error_invalid_url">Nieprawidłowy URL</string>
     <string name="conn_track_clear_logs_title">Usunąć wszystkie logi sieciowe?</string>
     <string name="conn_track_clear_logs_message">Powoduje to usunięcie tylko dzienników sieciowych, ale nie reguł zapory sieciowej. Ta operacja nie jest odwracalna. Czy chcesz kontynuować?</string>
@@ -94,14 +76,10 @@
     <string name="brbs_restore_no_uri_toast">Przywracanie nie powiodło się; spróbuj ponownie</string>
     <string name="title_statistics">Statystyki</string>
     <string name="slide_2_title">Witaj</string>
-    <string name="rdns_plus" translatable="false">RDNS Plus</string>
     <string name="isolate">Izoluj</string>
-    <string name="alert_permission_accessibility">Pozwolenie - Dostępność</string>
-    <string name="bsct_conn_rule_explanation">&lt;u&gt;#1&lt;/u&gt;: Blokuje aplikację przed połączeniem się z Internetem. \n &lt;u&gt;#2&lt;/u&gt;: Blokuje każdej aplikacji możliwość łączenia się z określonym IP. \n &lt;u&gt;#3&lt;/u&gt;: Blokuje wszystkie połączenia, gdy urządzenie jest zablokowane (Universal Firewall). \n &lt;u&gt;#4&lt;/u&gt;: Blokuje każdą aplikację, która nie jest używana (Universal Firewall). \n &lt;u&gt;#5&lt;/u&gt;: Blokuje połączenia, gdy źródło aplikacji jest nieznane (Universal Firewall). \n &lt;u&gt;#6&lt;/u&gt;: Blokuje cały ruch UDP z wyjątkiem DNS (Universal Firewall). \n &lt;u&gt;#7&lt;/u&gt;: Blokuje połączenia, gdy DNS jest omijany (Universal Firewall).</string>
     <string name="always_on_dialog_neutral">Ustawienia</string>
     <string name="firewall_act_universal_tab">Uniwersalny</string>
     <string name="firewall_act_network_monitor_tab">Logi sieciowe</string>
-    <string name="dns_act_configure_tab">Konfiguruj</string>
     <string name="univ_firewall_dialog_message">Usunięcie tej reguły pozwoli każdej aplikacji na połączenie się z tym IP. Czy chcesz kontynuować?</string>
     <string name="doh_custom_url_remove_dialog_title">Usunąć punkt końcowy DoH?</string>
     <string name="dns_crypt_relay_remove_dialog_title">Usunąć DNSCrypt Relay?</string>
@@ -117,15 +95,12 @@
     <string name="txt_home">Strona główna</string>
     <string name="settings_allow_bypass_heading">Włącz widoczność sieci</string>
     <string name="app_mode_dns_low_battery" translatable="true">DNS (oszczędzanie baterii)</string>
-    <string name="settings_ptrans_desc" translatable="true">Przetłumacz wychodzący ruch IPv6 na IPv4 na urządzeniu. Włącz, jeśli masz połączenie z siecią obsługującą tylko IPv4.</string>
     <string name="settings_allow_bypass_desc" translatable="true">Zezwalaj aplikacjom na dostęp do wszystkich dostępnych sieci. Aplikacje te mogą ominąć tunel VPN Rethink na żądanie. Niektóre aplikacje do konferencji audio/wideo, takie jak Zoom i Meet, mogą wymagać tego do prawidłowego działania.</string>
     <string name="settings_https_heading" translatable="true">Ustawienia HTTP (S) proxy serwera</string>
     <string name="settings_https_desc" translatable="true">Przekazywanie połączeń do punktu końcowego HTTP(S) CONNECT.</string>
     <string name="always_on_dialog" translatable="true">\"Always-On VPN\" jest włączona na tym urządzeniu. Aby rozpocząć Rethink, przejdź do aplikacji Ustawienia i wyłącz \"Always-on VPN\".</string>
     <string name="always_on_dialog_lockdown_stop_message" translatable="true">Rethink uruchamia VPN w trybie <i>blokady</i>. Zatrzymanie go spowodowałoby utratę połączenia z Internetem w tym profilu użytkownika. Czy mimo to chcesz kontynuować?</string>
-    <string name="blocklist_update_check_not_required" translatable="true">Listy zablokowanych są już w najnowszej wersji.</string>
     <string name="configure_dns_connected_dns_proxy_status" translatable="true">DNS serwer proxy</string>
-    <string name="configure_dns_connection_name" translatable="true">Połączony do %1$s</string>
     <string name="app_mode_dns_firewall" translatable="true">DNS i Firewall (domyślnie)</string>
     <string name="app_mode_firewall" translatable="true">Firewall</string>
     <string name="app_mode_choose" translatable="true">Wybierz tryb</string>
@@ -134,39 +109,23 @@
     <string name="lbl_cancel" translatable="true">Anuluj</string>
     <string name="lbl_domain" translatable="true">Domena</string>
     <string name="dns_proxy_remove_success" translatable="true">Usunięto serwer proxy DNS.</string>
-    <string name="local_blocklist_download" translatable="true">Pobierz listy zablokowanych</string>
     <string name="dns_proxy_remove_dialog_title" translatable="true">Usunąć DNS Proxy?</string>
     <string name="dns_proxy_remove_dialog_message" translatable="true">Usuń serwer proxy DNS z zapisanej konfiguracji.</string>
-    <string name="local_blocklist_redownload" translatable="true">Aktualny!</string>
-    <string name="local_blocklist_redownload_desc" translatable="true">Listy blokowania na urządzeniu są już w najnowszej wersji v% 1$s.</string>
     <string name="refresh_complete" translatable="true">Ponowna synchronizacja listy aplikacji zakończona.</string>
-    <string name="local_blocklist_download_desc" translatable="true">Pobierz listy zablokowanych (około 60MB), aby korzystać z tej funkcji?</string>
     <string name="configure_dns_connected_doh_status" translatable="true">DNS przez HTTPS</string>
-    <string name="configure_dns_crypt" translatable="true">DNSCrypt: %1$s resolwery</string>
     <string name="show_logs_disabled_network_message" translatable="true">Rejestrowanie połączeń zostało wyłączone. Aby ponownie włączyć, przejdź do <i>Ustawień</i> i włącz <i>Włącz rejestrowanie na urządzeniu.</i></string>
     <string name="show_logs_disabled_dns_message" translatable="true">Rejestrowanie żądań DNS zostało wyłączone. Aby ponownie włączyć, przejdź do <i>Ustawień</i> i włącz <i>Włącz rejestrowanie na urządzeniu.</i></string>
-    <string name="http_proxy_dialog_heading" translatable="true">Ustawienie HTTP(S) CONNECT Proxy</string>
-    <string name="download_update_dialog_title" translatable="true">Nowa aktualizacja!</string>
-    <string name="download_update_dialog_trylater_message" translatable="true">Aktualizacja nie może zostać wykonana teraz, spróbuj ponownie później.</string>
     <string name="search_universal_ips" translatable="true"><font size="12"> Wyszukiwanie adresów IP</font></string>
     <string name="search_custom_domains" translatable="true"><font size="12">Wyszukaj nazwy domen</font></string>
-    <string name="search_rethinkplus_file_tag" translatable="true">&lt;rozmiar czcionki=\"12\"&gt;Listy blokowania wyszukiwania&lt;/font&gt;</string>
-    <string name="download_update_dialog_message" translatable="true">Nowa wersja aplikacji jest dostępna do pobrania ze strony internetowej. Czy chcesz kontynuować?</string>
-    <string name="download_update_dialog_failure_message" translatable="true">Albo nasze serwery są wyłączone, albo nie można nawiązać połączenia. Spróbuj ponownie za jakiś czas.</string>
     <string name="app_mode_wireguard" translatable="true">VPN</string>
     <string name="info_dialog_copy_toast_msg" translatable="true">Zkopiowano adres IP.</string>
-    <string name="settings_vpn_heading" translatable="true">vpn</string>
     <string name="info_dialog_url_copy_toast_msg" translatable="true">Skopiowano URL</string>
     <string name="blocklist_update_check_failure" translatable="true">Coś poszło nie tak. Spróbuj ponownie później!</string>
     <string name="configure_dns_connected_dns_crypt_status" translatable="true">DNSCrypt</string>
-    <string name="download_update_dialog_message_ok_title" translatable="true">Aktualny!</string>
-    <string name="download_update_dialog_trylater_title" translatable="true">Nie można pobrać aktualizacji</string>
     <string name="download_update_dialog_failure_title" translatable="true">Coś poszło nie tak!</string>
     <string name="search_firewall_all_apps" translatable="true"><font size="12"> Wyszukaj aplikacje według uid, name</font></string>
-    <string name="search_dns_logs" translatable="true"><font size="12">Wyszukaj nazwy domen lub adresy IP</font></string>
     <string name="search_firewall_network_log" translatable="true"><font size="12"> Wyszukaj aplikacje, adresy IP, domeny</font></string>
     <string name="app_mode_dns" translatable="true">DNS</string>
-    <string name="info_dialog_rethink_toast_msg" translatable="true">Skopiowane jako adres URL RDNS+ DNS-over-HTTPS</string>
     <string name="settings_enable_logs_desc" translatable="true">Zapisz log-a DNS i Firewall lokalnie na urządzeniu.</string>
     <string name="orbot_http" translatable="true">HTTP proxy</string>
     <string name="orbot_bs_status_2" translatable="true">Serwer proxy HTTP jest ustawiony.</string>
@@ -185,8 +144,6 @@
     <string name="lbl_action_required" translatable="true">Wymagane działanie</string>
     <string name="lbl_ip_rules" translatable="true">Reguły IP</string>
     <string name="lbl_domain_rules" translatable="true">Reguły Domen</string>
-    <string name="download_update_dialog_message_ok" translatable="true">Jesteś już na najnowszej wersji.</string>
-    <string name="download_update_dialog_message_success" translatable="true">Pobrano listy blokowania.</string>
     <string name="settings_enable_logs" translatable="true">Włącz logowanie na urządzeniu</string>
     <string name="relative_time_yesterday" translatable="true">Wczoraj</string>
     <string name="settings_ip_network_heading" translatable="true">Wybierz wersję IP</string>
@@ -220,32 +177,22 @@
     <string name="orbot_install_dialog_title" translatable="true">Zainstalować Orbot?</string>
     <string name="settings_app_notification_a13_heading" translatable="true">Powiadomienia aplikacji</string>
     <string name="settings_app_notification_a13_desc" translatable="true">Włącz uprawnienie do pokazywania powiadomień</string>
-    <string name="settings_http_proxy_desc" translatable="true">Przekierowuję do: %1$s</string>
-    <string name="settings_http_proxy_dialog_title" translatable="true">Własny adres URL serwera</string>
     <string name="orbot_stop_dialog_message_combo" translatable="false">%1$s \n \n%2$s</string>
     <string name="settings_theme_heading" translatable="true">Wygląd</string>
     <string name="settings_theme_desc" translatable="true">Ciemny/jasny motyw</string>
     <string name="orbot_explanation" translatable="true">Orbot jest bezpłatną aplikacją proxy, która umożliwia innym aplikacjom korzystanie z Internetu w bardziej &lt;u&gt;bezpieczny sposób&lt;/u&gt;. \nOrbot używa &lt;u&gt;Tora&lt;/u&gt; do szyfrowania ruchu internetowego, co pomaga &lt;u&gt;ominąć cenzurę&lt;/u&gt; i bronić się przed formami &lt;u&gt;inwigilacji&lt;/u&gt;, które zagrażają wolności osobistej i prywatności. \n&lt;u&gt;Proxy TCP&lt;/u&gt;: RethinkDNS przekazuje do Orbota tylko połączenia TCP wszystkich aplikacji poza wykluczonymi. \n&lt;u&gt;Proxy HTTP&lt;/u&gt;: RethinkDNS &lt;i&gt;ustawia&lt;/i&gt; proxy HTTP, ale nie wymusza używania go przez aplikacje. Zwykle używają go przeglądarki takie jak Chrome i Firefox. Aplikacje korzystające z serwera proxy HTTP(S) będą omijać zarówno reguły zapory sieciowej, jak i DNS.</string>
     <string name="settings_import_export_heading" translatable="true">Kopia zapasowa i przywracanie</string>
     <string name="settings_import_export_desc" translatable="true">Ręcznie wykonaj kopię zapasową lub przywróć dane i ustawienia aplikacji.</string>
-    <string name="settings_orbot_disabled_error" translatable="true">Wyłącz proxy HTTP (S) i/lub SOCKS5, aby kontynuować konfigurację Tor-as-a-proxy.</string>
     <string name="settings_orbot_header" translatable="true">Orbot\t❯</string>
     <string name="settings_orbot_install_desc" translatable="true">Kliknij tutaj, aby zainstalować Orbot-a</string>
     <string name="settings_socks5_vpn_disabled_error" translatable="true">Uruchom RethinkDNS, aby kontynuować.</string>
-    <string name="settings_https_disabled_error" translatable="true">Połączony z %1$s. Wyłącz ją, aby kontynuować.</string>
     <string name="settings_orbot_notification_content" translatable="true">Błąd uruchamiania Tor-as-a-Proxy. Otwórz aplikację Orbot, aby uruchomić ją ręcznie.</string>
-    <string name="settings_socks5_disabled_error" translatable="true">Połączony z %1$sem. Wyłącz, aby kontynuować.</string>
-    <string name="settings_ptrans_heading" translatable="true">Wymuś wyjście IPv4</string>
     <string name="settings_network_all_networks_desc" translatable="true">Po włączeniu Rethink używa wszystkich dostępnych sieci do łączenia się z Internetem. Jeśli nie, używa dowolnej sieci, która zostanie uznana za <i>aktywną</i> przez Androida.</string>
     <string name="settings_autostart_bootup_desc" translatable="true">Po włączeniu urządzenia uruchom Rethink, jeśli był uruchomiony przed zamknięciem.</string>
     <string name="settings_network_all_networks" translatable="true">Użyj wszystkich dostępnych sieci</string>
-    <string name="settings_check_update_heading" translatable="true">Sprawdzanie dostępności aktualizacji aplikacji</string>
-    <string name="settings_custom_downloader_heading" translatable="true">Korzystanie z narzędzia do pobierania w aplikacji</string>
     <string name="settings_orbot_notification_action" translatable="true">Otwórz Orbot-a</string>
     <string name="settings_general_header" translatable="true">Ogólne</string>
     <string name="settings_autostart_bootup_heading" translatable="true">Automatyczne uruchamianie po włączeniu (eksperymentalne)</string>
-    <string name="settings_check_update_desc" translatable="true">Automatycznie sprawdzaj dostępność aktualizacji aplikacji raz w tygodniu.</string>
-    <string name="settings_custom_downloader_desc" translatable="true">Jeśli ta opcja jest wyłączona, używany jest wbudowany <i>menedżer pobierania</i> systemu Android.</string>
     <string name="settings_notification_dialog_option_1" translatable="true">\n\nPauza / Stop (domyślnie):\n\nPokazuje dwa przyciski, aby szybko wstrzymać i zatrzymać RethinkDNS.</string>
     <string name="settings_selected_theme" translatable="true">Obecny motyw: %1$s</string>
     <string name="settings_notification_dialog_option_2" translatable="true">\n\nDNS / DNS + Firewall:\n\nPokazuje dwa przyciski do szybkiego przełączania między oszczędzającym baterię trybem DNS a zwykłym trybem DNS i zapory.</string>
@@ -255,42 +202,23 @@
     <string name="firewall_status_blocked" translatable="true">zablokowany</string>
     <string name="firewall_status_unknown" translatable="true">nieznany</string>
     <string name="ct_bs_app_info_error" translatable="true">Nie znaleziono informacji o aplikacji</string>
-    <string name="apps_card_ips_count" translatable="true">%1$s reguła(y) IP i portów</string>
-    <string name="dns_card_latency_active" translatable="true">%1$sms</string>
     <string name="dns_card_latency_inactive" translatable="true">Włącz tryb DNS.</string>
     <string name="hsf_start_btn_state" translatable="true">rozpocznij</string>
     <string name="hsf_vpn_dialog_header" translatable="true">Uwaga!</string>
     <string name="hsf_downtime" translatable="true">(nieaktywny od %1$s)</string>
     <string name="hsf_vpn_dialog_message" translatable="true">Rethink potrzebuje pozwolenia na skonfigurowanie lokalnej sieci VPN w celu szyfrowania żądań DNS urządzenia, wdrożenia monitora sieci i egzekwowania reguł zapory. \n \nRethink nie zbiera żadnych informacji ani nie szpieguje użytkownika w żaden sposób.</string>
     <string name="hsf_start_dialog_message" translatable="true">Jesteś o krok od bezpiecznego systemu Android: natychmiast zobacz aktywność sieciową, blokuj strony internetowe, IP i źle zachowujące się aplikacje.</string>
-    <string name="hsf_proxy_chip_text" translatable="true">Proxy aktywne</string>
-    <string name="hsf_blocklist_chip_text_no_data" translatable="true">Włącz RethinkDNS+</string>
     <string name="hsf_exclude_error" translatable="true">Wykluczenie nie jest możliwe w trybie blokady VPN</string>
-    <string name="hsf_chip_appearance" translatable="true">Temat: %1$s</string>
-    <string name="about_docs" translatable="true">Przeczytaj dokumenty</string>
-    <string name="about_privacy_policy" translatable="true">Polityka prywatności</string>
-    <string name="about_connect" translatable="true">Kontakt</string>
     <string name="about_email" translatable="true">Napisz do nas</string>
     <string name="about_settings" translatable="true">System</string>
     <string name="about_settings_app_info" translatable="true">Informacje o aplikacji</string>
     <string name="about_settings_vpn_profile" translatable="true">Profil VPN</string>
     <string name="about_settings_notification" translatable="true">Ustawienia powiadomień</string>
-    <string name="about_whats_new" translatable="true">Co nowego w %1$s</string>
-    <string name="about_mozilla" translatable="true">Rethink jest wspierany przez Mozilla Builders, OSOM Products Inc, FOSS United Foundation.</string>
-    <string name="about_app_update_check" translatable="true">Sprawdź aktualizacje aplikacji</string>
     <string name="about_app_contributors" translatable="true">Autorzy</string>
-    <string name="about_app_translate" translatable="true">Przetłumacz</string>
     <string name="about_dialog_positive_button" translatable="true">Let\'s Go</string>
-    <string name="about_mail_to" translatable="true">hello@celzero.com</string>
-    <string name="about_mail_to_string" translatable="true">Napisz do:</string>
-    <string name="about_mail_subject" translatable="true">[Rethink]:</string>
-    <string name="about_mail_bugreport_subject" translatable="true">[Rethink]: Zgłoszenie błędu</string>
-    <string name="about_mail_bugreport_text" translatable="true">Wyślij tę wiadomość do : hello@celzero.com</string>
     <string name="about_mail_bugreport_share_title" translatable="true">Wybierz dostawcę poczty elektronicznej</string>
     <string name="log_file_not_available" translatable="true">Nie znaleziono raportu o awarii</string>
     <string name="intent_launch_error" translatable="true">Licz nie uruchamiaj %1$s</string>
-    <string name="no_browser_error" translatable="true">Nie można otworzyć strony internetowej z przeglądarki.</string>
-    <string name="settings_http_proxy_error_text1" translatable="true">Zakres portów powinien wynosić od 1024 do 65535</string>
     <string name="settings_dns_proxy_dialog_positive_btn" translatable="true">Ustaw</string>
     <string name="settings_socks_forwarding_desc_no_app" translatable="true">Przekierowanie do %1$s:%2$s</string>
     <string name="settings_socks_forwarding_desc" translatable="true">Przekazywanie do %1$s:%2$s, %3$s</string>
@@ -327,13 +255,8 @@
     <string name="settings_biometric_desc" translatable="true">Zabezpiecz tę aplikację za pomocą blokady ekranu</string>
     <string name="settings_default_dns_heading" translatable="true">Wybierz rezerwowy DNS</string>
     <string name="settings_default_dns_desc" translatable="true">Używane tylko podczas uruchamiania w celu znalezienia adresu IP zaszyfrowanego serwera DNS.</string>
-    <string name="firewall_card_universal_rules" translatable="true">%1$s zasada(-y) uniwersalna(-e)</string>
     <string name="firewall_status_excluded" translatable="true">wykluczone z dns i firewalla</string>
     <string name="firewall_status_bypass_dns_firewall" translatable="true">omija reguły DNS i firewalla</string>
-    <string name="rules_card_domain_count" translatable="true">%1$s reguła(y) domeny</string>
-    <string name="dc_other_dns_heading" translatable="true">Typ</string>
-    <string name="dc_check_update_heading" translatable="true">Komunikat o aktualizacji listy bloków</string>
-    <string name="about_version" translatable="false">v%1$s</string>
     <string name="error_loading_log_file" translatable="true">Błąd ładowania pliku dziennika</string>
     <string name="fapps_bypass_dns_firewall_dialog_title" translatable="true">Pomiń aplikacje</string>
     <string name="firewall_rule_isolate" translatable="true">Odizoluj</string>
@@ -347,15 +270,10 @@
     <string name="firewall_rule_bypass_dns_firewall_desc" translatable="true"><![CDATA[Połączenie zostało dopuszczone, ponieważ aplikacja źródłowa <i/> jest ustawiona na <i>obchodzenie reguł dns i zapory</i>.<br/><br/> Aby to zmienić, przejdź do ekranu <i>App-specific Firewall</i>.]]></string>
     <string name="firewall_rule_domain_blocked_univ_desc" translatable="true"><![CDATA[To połączenie zostało zablokowane, ponieważ domena <i/> jest ustawiona jako zablokowana w regułach domeny uniwersalnej.<br/><br/> Aby zmienić to zachowanie przejdź do zakładki <i>Configure DNS</i>.]]></string>
     <string name="ssv_most_contacted_ips_heading" description="This label will appear on the stats screen as a header for most visited ips" translatable="true">Najczęściej kontaktowane adresy IP</string>
-    <string name="cd_custom_doh_dialog_title" translatable="true">Niestandardowy adres URL serwera</string>
     <string name="cd_dns_proxy_mode_internal" translatable="true">Wewnętrzny</string>
     <string name="cd_dns_proxy_mode_external" translatable="true">Zewnętrzny</string>
     <string name="ctbs_app_other_apps" translatable="true">%1$s + %2$s inne aplikacje</string>
     <string name="ctbs_dialog_negative_btn" translatable="true">Wróć</string>
-    <string name="dns_btm_sheet_chip" translatable="true">+%1$s Inne IP</string>
-    <string name="hs_download_positive_play_store" translatable="true">Otwórz Sklep Play</string>
-    <string name="hs_download_positive_website" translatable="true">Odwiedź stronę</string>
-    <string name="univ_accessibility_dialog_negative" translatable="true">Odrzuć</string>
     <string name="dns_info_neutral" translatable="true">Kopiuj</string>
     <string name="dns_info_positive" translatable="true">Ok</string>
     <string name="dns_proxy_dialog_message_no_app" translatable="true">Adres IP: %1$s \n \nNumer portu: %2$s</string>
@@ -364,15 +282,9 @@
     <string name="fapps_firewall_filter_excluded" translatable="true">Wykluczony</string>
     <string name="fapps_unmetered_block_dialog_message" translatable="true">Zablokować połączenia w sieci WiFi dla <i>wymienionych</i> aplikacji?</string>
     <string name="fapps_metered_block_dialog_message" translatable="true">Zablokować połączenia w sieci taryfowej (komórkowej) dla <i>wymienionych</i> aplikacji?</string>
-    <string name="fapps_firewall_filter_hint" translatable="true">Wyświetlam wszystkie aplikacje</string>
     <string name="fapps_firewall_filter_desc" translatable="true"><![CDATA[Wyświetlanie <u>%1$s</u> %2$s aplikacji]]></string>
     <string name="rules_load_failure_desc" translatable="true">Nie znaleziono żadnych reguł firewalla</string>
     <string name="rules_load_failure_reload" translatable="true">przeładuj</string>
-    <string name="dns_proxy_toast_parameter" translatable="true">DNS Proxy</string>
-    <string name="settings_local_blocklist_dialog_positive" translatable="true">Pobierz</string>
-    <string name="settings_local_blocklist_version" translatable="true">Wersja: %1$s</string>
-    <string name="other_dns_list_tab2" translatable="true">Dnscrypt</string>
-    <string name="other_dns_list_tab3" translatable="true">Dns Proxy</string>
     <string name="firewall_rule_block_app_new_install" translatable="true">Nowa aplikacja</string>
     <string name="firewall_rule_bypass_universal_ip" translatable="true">Obejście IP</string>
     <string name="firewall_rule_device_lock" translatable="true">Urządzenie zablokowane</string>
@@ -390,12 +302,9 @@
     <string name="notif_dialog_pause_dialog_message" translatable="true">Aplikacja w stanie wstrzymania, wznów aby kontynuować</string>
     <string name="notif_dialog_pause_dialog_title" translatable="true">Aplikacja wstrzymana!</string>
     <string name="notif_dialog_pause_dialog_neutral" translatable="true">Pokaż</string>
-    <string name="notif_channel_download" translatable="true">Pobierz Alerty</string>
     <string name="notif_channel_proxy_failure" translatable="true">Alerty proxy</string>
     <string name="notif_channel_desc_firewall_alerts" translatable="true">Alert o błędach i anomaliach Firewall</string>
-    <string name="notif_channed_desc_download" translatable="true">Alert o postępie pobierania dla list blokowych w urządzeniach</string>
     <string name="notif_channel_desc_proxy_failure" translatable="true">Alert o błędach i anomaliach proxy</string>
-    <string name="build__flavor_play_store" translatable="true">otwórz</string>
     <string name="build__flavor_fdroid" translatable="true">fdroid</string>
     <string name="build__flavor_website" translatable="true">strona WWW</string>
     <string name="cd_remove_dialog_title" translatable="true">Usunąć domenę?</string>
@@ -415,30 +324,12 @@
     <string name="ci_delete" translatable="true">usuń</string>
     <string name="ada_noapp_dialog_positive" translatable="true">Ok</string>
     <string name="ada_firewall_status" translatable="true"><![CDATA[Ta aplikacja <b><i>%1$s</i> </b> .]]></string>
-    <string name="ada_ip_connection_count_zero" translatable="true">0 Adres IP</string>
-    <string name="ada_ip_connection_count" translatable="true">Połączony z adresem(ami) IP %1$s</string>
-    <string name="bsdl_blocked_desc" translatable="true">zablokowany %1$s przez %2$s</string>
-    <string name="notif_download_cancel_content" translatable="true">Pobieranie anulowane.</string>
-    <string name="notif_download_failure_content" translatable="true">Błąd pobierania. Spróbuj ponownie.</string>
-    <string name="notif_download_content_text" translatable="true">Pobieranie w toku…</string>
-    <string name="notif_download_content_title" translatable="true">Pobieranie listy blokowania</string>
-    <string name="rbl_security" description="The text appears as part of the blocklist setup screen as categories or headlines" translatable="true">Ochrona</string>
-    <string name="rbl_privacy" description="The text appears as part of the blocklist setup screen as categories or headlines" translatable="true">Prywatność</string>
-    <string name="rbl_parental_control" description="The text appears as part of the blocklist setup screen as categories or headlines" translatable="true">Kontrola rodzicielska</string>
-    <string name="notif_download_success_content" translatable="true">Pobieranie zakończone sukcesem.</string>
-    <string name="rt_dialog_neutral" translatable="true">Kontynuuj</string>
     <string name="rt_edit_dialog_positive" translatable="true">Edytuj</string>
     <string name="lbl_advanced" translatable="true">Zaawansowane</string>
     <string name="rt_filter_parent_selected" translatable="true">Wybrano</string>
-    <string name="rt_download_desc" translatable="true">Pobierz listy blokujące (około 60MB), aby korzystać z tej funkcji.</string>
-    <string name="rethink_sky_desc" translatable="true">280+ lokalizacji; wyższy uptime; stub resolver działający na cloudflare.com</string>
-    <string name="rethink_max_desc" translatable="true">50+ lokalizacji; więcej prywatności; resolver rekurencyjny działający na fly.io</string>
-    <string name="bsrf_clear_filter" translatable="true">Wyczyść</string>
     <string name="dc_local_block_enabled" translatable="true">Włączone</string>
     <string name="dc_doh" translatable="false">Dns przez HTTPS</string>
     <string name="dc_dns_proxy" translatable="false">DNS Proxy</string>
-    <string name="lbbs_update_check" translatable="true">Sprawdź aktualizacje</string>
-    <string name="lbbs_search" translatable="true">Wyszukaj domeny na listach blokujących</string>
     <string name="brbs_backup_title" translatable="true">Kopia zapasowa</string>
     <string name="brbs_restore_desc" translatable="true">Przywróć z pliku kopii zapasowej</string>
     <string name="brbs_restore_title" translatable="true">Przywróć</string>
@@ -452,56 +343,32 @@
     <string name="settings_locale_heading" translatable="true">Zmień język</string>
     <string name="settings_locale_desc" translatable="true">Wybierz preferowany język</string>
     <string name="settings_locale_dialog_title" translatable="true">Wybierz preferowany język</string>
-    <string name="settings_locale_dialog_neutral" translatable="true">Pomóż przetłumaczyć tę aplikację</string>
     <string name="firewall_status_isolate" translatable="true">odizolowany</string>
     <string name="firewall_status_whitelisted" translatable="true">omija uniwersalne reguły firewalla</string>
     <string name="firewall_status_block_unmetered" translatable="true">zablokowane w sieciach niezmierzonych (Wi-Fi)</string>
     <string name="firewall_status_block_metered" translatable="true">zablokowane w sieciach taryfowych (mobilnych)</string>
     <string name="hs_biometeric_title" translatable="true">Odblokuj Rethink</string>
     <string name="hs_biometeric_desc" translatable="true">Użyj uwierzytelniania biometrycznego, aby odblokować Rethink</string>
-    <string name="hs_biometeric_feature_not_supported" translatable="true">Uwierzytelnianie biometryczne nie jest obsługiwane lub wyłączone na tym urządzeniu</string>
-    <string name="hs_biometeric_failed" translatable="true">Uwierzytelnianie biometryczne nie powiodło się</string>
-    <string name="hs_biometeric_error" translatable="true">Błąd uwierzytelniania biometrycznego</string>
     <string name="firewall_card_status_active" translatable="true">%1$s aplikacje</string>
     <string name="hsf_vpn_prepare_failure" translatable="true">Albo brakuje uprawnienia VPN, albo inna aplikacja jest w trybie Always-on VPN.</string>
     <string name="hsf_notification_permission_failure" translatable="true">Włącz zezwolenie na powiadomienia z ekranu Ustawienia</string>
     <string name="hsf_start_dialog_header" translatable="true">Start %1$s</string>
     <string name="hsf_proxy_chip_removed_toast" translatable="true">Proxy usunięte</string>
-    <string name="hsf_whats_new_remove_text" translatable="true">Zamykanie…</string>
-    <string name="hsf_blocklist_updating_text" translatable="true">Włączanie…</string>
-    <string name="dc_entries" translatable="true">%1$s wpisy 🔗</string>
-    <string name="dc_local_block_heading" translatable="true">Listy blokowe w urządzeniach</string>
-    <string name="dc_local_block_desc_1" translatable="true">Wybieraj spośród ponad 195 list blokujących. Kliknij tutaj, aby pobrać lub skonfigurować listy blokujące.</string>
     <string name="dc_custom_block_heading" translatable="true">Reguły domen</string>
-    <string name="dc_dns_website_desc" translatable="true">Pobiera ikony stron internetowych z <i>duckduckgo.com</i>. Zużywa do 350 mb miejsca na dysku</string>
-    <string name="dc_check_update_desc" translatable="true">Sprawdzanie aktualizacji list blokujących raz na <i>trzy</i> dni</string>
-    <string name="about_bravedns_whoarewe" translatable="true">Rethink to darmowy i open-source\'owy projekt, prowadzony przez byłych inżynierów z Amazon, IBM i Scientific Games.</string>
-    <string name="about_bravedns_toreport_text" translatable="true">pomoc i opinie</string>
-    <string name="about_bug_report_desc" translatable="true">dzienniki awarii poczty elektronicznej</string>
-    <string name="about_join_telegram" translatable="true">Telegram</string>
     <string name="about_bug_report" translatable="true">Zgłoszenie błędu</string>
-    <string name="about_bug_report_dialog_positive_btn" translatable="true">Wyślij e-mail</string>
     <string name="about_bug_no_log_dialog_title" translatable="true">Zgłoszenie błędu</string>
-    <string name="about_bug_no_log_dialog_message" translatable="true">Nie można pobrać logów awarii (błędów). Czy chcesz ręcznie zgłosić swój błąd?</string>
     <string name="about_bug_no_log_dialog_positive_btn" translatable="true">Wyślij e-mail</string>
-    <string name="about_website" translatable="true">Odwiedź stronę rethinkdns.com</string>
-    <string name="about_twitter" translatable="true">Dołącz do nas na Twitterze</string>
     <string name="about_github" translatable="true">Wesprzyj nas na Github</string>
-    <string name="about_faq" translatable="true">Zobacz FAQs</string>
     <string name="about_version_install_source" translatable="false">v%1$s (%2$s)</string>
-    <string name="about_dialog_neutral_button" translatable="true">Zaproponuj funkcje</string>
     <string name="app_info_error" translatable="true">Nie można uruchomić informacji o aplikacji.</string>
     <string name="vpn_profile_error" translatable="true">Nie można uruchomić profilu VPN.</string>
-    <string name="private_dns_error" translatable="true">Nie można uruchomić prywatnego ekranu DNS.</string>
     <string name="notification_screen_error" translatable="true">Nie można uruchomić ekranu powiadomień aplikacji.</string>
     <string name="cd_custom_doh_url_name" translatable="true">DoH %1$s</string>
     <string name="cd_custom_dns_proxy_name_default" translatable="true">Proxy</string>
     <string name="cd_custom_dns_proxy_name" translatable="true">Proxy %1$s</string>
-    <string name="cd_custom_dns_proxy_title" translatable="true">Niestandardowy serwer proxy DNS</string>
     <string name="cd_dns_proxy_error_text_1" translatable="true">Błędny adres IP</string>
     <string name="cd_dns_proxy_error_text_2" translatable="true">Zakres portów powinien wynosić od 1024 do 65535</string>
     <string name="cd_dns_proxy_error_text_3" translatable="true">Błędny port</string>
-    <string name="cd_dns_crypt_dialog_title" translatable="true">Dodaj DNSCrypt Resolver lub Relay</string>
     <string name="cd_custom_dns_proxy_default_app" translatable="true">Brak</string>
     <string name="cd_dns_crypt_relay_name" translatable="true">DNSRelay %1$s</string>
     <string name="cd_dns_crypt_dialog_heading" translatable="true">Dodaj DNSCrypt Resolver lub Relay</string>
@@ -509,8 +376,6 @@
     <string name="cd_dns_crypt_dialog_stamp" translatable="true">Stamp</string>
     <string name="cd_dns_crypt_resolver_heading" translatable="true">Resolver</string>
     <string name="univ_delete_firewall_dialog_message" translatable="true">Usunięcie tych reguł umożliwiłoby dowolnej aplikacji łączenie się z aktualnie zablokowanymi adresami IP.</string>
-    <string name="dns_connected_no_count" translatable="true">Połączony</string>
-    <string name="dns_btm_resolved_doh" translatable="true">rozwiązany %1$s przez %2$s</string>
     <string name="dns_btm_resolved_doh_no_server" translatable="true">rozwiązany %1$s</string>
     <string name="univ_firewall_rule_2" translatable="true">Zablokuj każdą aplikację, która nie jest używana</string>
     <string name="dns_proxy_name" translatable="true">Nazwa Proxy</string>
@@ -533,11 +398,8 @@
     <string name="fapps_exclude_block_dialog_message" translatable="true">Wykluczyć aplikacje <i>z listy</i> z DNS i Firewall?</string>
     <string name="fapps_isolate_block_dialog_title" translatable="true">Izoluj aplikacje</string>
     <string name="fapps_isolate_block_dialog_message" translatable="true">Izolować aplikacje <i>wymienione</i>\?</string>
-    <string name="coming_soon_toast" translatable="true">już wkrótce</string>
     <string name="pause_text" translatable="true">wstrzymano</string>
     <string name="rules_load_failure_heading" translatable="true">Uwaga</string>
-    <string name="socks5_proxy_toast_parameter" translatable="true">Serwer pośredniczący SOCKS5</string>
-    <string name="accessibility_failure_toast" translatable="true">Usługa dostępności Rethink zatrzymała się lub uległa awarii. Nie blokuje już aplikacji działających w tle.</string>
     <string name="firewall_rule_isolate_desc" translatable="true"><![CDATA[Reguła firewalla ustawiona przez użytkownika zablokowała tę <i>aplikację</i> łączącą się z innymi niż <i>ominięte IP</i>.<br/><br/> Aby to zmienić, przejdź do zakładki <i>All Apps</i>.]]></string>
     <string name="firewall_rule_trusted_ip_desc" translatable="true"><![CDATA[To połączenie zostało dopuszczone, ponieważ docelowe IP <i/> jest ustawione jako Zaufane IP.<br/><br/> Aby to zmienić, przejdź do ekranu <i>App-specific Firewall</i>.]]></string>
     <string name="firewall_rule_unknown_desc" translatable="true"><![CDATA[To połączenie zostało zablokowane, ponieważ nie można było określić aplikacji źródłowej <i/> .<br/><br/> Aby zmienić to zachowanie, przejdź do zakładki <i>Universal</i>.]]></string>
@@ -553,10 +415,7 @@
     <string name="ci_trust_initial" translatable="true">T</string>
     <string name="ci_trust_rule" translatable="true">Zaufane</string>
     <string name="network_dns" translatable="true">System DNS</string>
-    <string name="rt_dialog_message" translatable="true">Czy chcesz zastosować nowo skonfigurowane listy blokad?</string>
-    <string name="lbbs_configure" translatable="true">Skonfiguruj</string>
     <string name="brbs_backup_dialog_positive" translatable="true">Kopia zapasowa</string>
-    <string name="lbbs_redownload" translatable="true">Pobierz ponownie listy blokujące</string>
     <string name="brbs_backup_dialog_message" translatable="true">Wykonuje kopię zapasową ustawień aplikacji, sieci i logów dns do pliku. Spowoduje to ponowne uruchomienie sieci VPN.</string>
     <string name="brbs_restore_dialog_failure_title" translatable="true">Przywracanie nie powiodło się</string>
     <string name="ssv_most_blocked_ips_heading" description="This label will appear on the stats screen as a header for most blocked ips" translatable="true">Większość zablokowanych adresów IP</string>
@@ -564,18 +423,11 @@
     <string name="settings_pcap_dialog_option_2" translatable="true">Wyjście do Logcata</string>
     <string name="settings_pcap_dialog_option_3" translatable="true">Wyjście do folderu Pobrane</string>
     <string name="pcap_failure_toast" translatable="true">Błąd podczas tworzenia pliku pcap, spróbuj ponownie!</string>
-    <string name="logs_card_network_count" translatable="true">%1$s połączenia</string>
-    <string name="logs_card_dns_count" translatable="true">%1$s zapytania</string>
     <string name="lbl_proceed" translatable="true">Kontynuować</string>
     <string name="hsf_start_dialog_positive" translatable="true">Start</string>
-    <string name="hsf_packet_capture_chip_text" translatable="true">Przechwytywanie pakietów aktywne</string>
-    <string name="hsf_packet_capture_chip_disabled_toast" translatable="true">Przechwytywanie pakietów wyłączone</string>
     <string name="hsf_pause_vpn_failure" translatable="true">Nie można wstrzymać: Rethink nie jest aktywny</string>
     <string name="dc_block_heading" translatable="true">Reguły</string>
-    <string name="dc_rethink_dns_radio" translatable="true">RethinkDNS</string>
     <string name="dc_dns_leaks_heading" translatable="true">Zapobieganie wyciekom DNS</string>
-    <string name="about_bravedns_explantion" translatable="true">RethinkD to najprostszy sposób na monitorowanie aktywności aplikacji, obchodzenie cenzury internetowej i zapory aplikacji na urządzeniu z systemem Android.</string>
-    <string name="about_sponsor_link_text" translatable="true">Wesprzyj nas</string>
     <string name="about_app" translatable="true">Aplikacja</string>
     <string name="collecting_logs_progress_text" translatable="true">Przechwytywanie…</string>
     <string name="contributors_dialog_title" translatable="true">Autorzy</string>
@@ -586,11 +438,9 @@
     <string name="cd_dns_alg_heading" translatable="true">Zaawansowane filtrowanie DNS (eksperymentalne)</string>
     <string name="cd_dns_alg_desc" translatable="true">Przypisuj unikalny adres IP do każdego zapytania DNS.</string>
     <string name="dns_log_dialog_positive" translatable="true">Usuń logi</string>
-    <string name="dns_btm_resolved_crypt" translatable="true">"rozwiązano &lt;u&gt;anonimowo&lt;/u&gt; %1$s przez %2$s za  %3$s"</string>
     <string name="univ_firewall_rule_3" translatable="true">Blokuj, gdy aplikacja źródłowa jest nieznana</string>
     <string name="univ_firewall_rule_4" translatable="true">Blokuj UDP z wyjątkiem DNS i NTP</string>
     <string name="univ_firewall_rule_6" translatable="true">Domyślne blokowanie nowo zainstalowanych aplikacji</string>
-    <string name="dns_connected_rethink_plus" translatable="true">Połączony. Używane listy zablokowanych %1$s</string>
     <string name="dns_query_latency" translatable="true">%1$sms</string>
     <string name="dns_proxy_dialog_header_dns" translatable="true">Dodaj serwer proxy DNS</string>
     <string name="fapps_info_isolate_msg" translatable="true">Blokuj wszystkie z wyjątkiem zaufanych adresów IP.</string>
@@ -602,7 +452,6 @@
     <string name="copy_clipboard_label" translatable="true">URL</string>
     <string name="firewall_rule_block_http" translatable="true">Niezabezpieczony HTTP</string>
     <string name="firewall_rule_global_lockdown" translatable="true">Lockdown</string>
-    <string name="update_complete_action_snack" translatable="true">URUCHOM PONOWNIE</string>
     <string name="firewall_rule_block_app" translatable="true">Aplikacja zablokowana</string>
     <string name="firewall_rule_bypass_dns_firewall" translatable="true">Pominięta aplikacja</string>
     <string name="firewall_rule_block_app_exception" translatable="true">Błąd</string>
@@ -625,23 +474,15 @@
     <string name="dc_dns_crypt" translatable="false">DNSCrypt</string>
     <string name="ada_app_bypass_dns_firewall" translatable="true">Obejście DNS i Firewall</string>
     <string name="ada_app_status_bypass_dns_firewall" translatable="true">ominie uniwersalne reguły dns i firewalla</string>
-    <string name="rt_dialog_title" translatable="true">Zapisz zmiany</string>
-    <string name="rt_download" translatable="true">Pobierz listy blokujące</string>
-    <string name="rt_re_download" translatable="true">Ponownie pobierz listy blokujące</string>
     <string name="rt_list_simple_btn_txt" translatable="true">Proste</string>
-    <string name="lbbs_heading" translatable="true">Skonfiguruj 195+ list blokujących</string>
-    <string name="lbbs_download" translatable="true">Zaktualizuj listy blokujące</string>
-    <string name="lbbs_enabled" translatable="true">Włączone</string>
     <string name="dc_refresh_toast" translatable="true">Odświeżanie zakończone</string>
     <string name="dc_setting_dns_cache_desc" translatable="true">Łączenie żądań, buforowanie , obsługa błędów</string>
     <string name="brbs_backup_restore_desc" translatable="true">Nie działa na różnych wersjach aplikacji</string>
     <string name="brbs_backup_desc" translatable="true">Tworzenie kopii zapasowych ustawień aplikacji, logów sieciowych i dns</string>
     <string name="settings_http_proxy_error_text3" translatable="true">Nazwa hosta jest pusta</string>
     <string name="settings_http_proxy_error_text4" translatable="true">Połączenie z hostem nie powiodło się. Spróbuj ponownie.</string>
-    <string name="settings_http_proxy_toast_success" translatable="true">Serwer proxy HTTP jest ustawiony</string>
     <string name="settings_dns_proxy_dialog_app" translatable="true">Aplikacja</string>
     <string name="settings_app_list_default_app" translatable="true">Brak</string>
-    <string name="hsf_whats_new_chip_text" translatable="true">Co nowego?</string>
     <string name="lbl_add" translatable="true">Dodaj</string>
     <string name="cd_doh_dialog_resolver_name" translatable="true">Nazwa resolwera</string>
     <string name="cd_dns_crypt_error_text_1" translatable="true">Pieczęć nie może być pusta</string>
@@ -653,10 +494,7 @@
     <string name="dns_btm_sheet_chip_no_answer" translatable="true">Brak odpowiedzi</string>
     <string name="dns_btm_sheet_dialog_ips" translatable="true"><Data><![CDATA[ %1$s %2$s <br/>]]></Data> \u0020</string>
     <string name="univ_firewall_rule_1" translatable="true">Blokowanie wszystkich aplikacji, gdy urządzenie jest zablokowane</string>
-    <string name="univ_firewall_rule_7" translatable="true">Blokowanie IPv4 w IPv6 (eksperymentalnie)</string>
     <string name="dns_btm_latency_ms" translatable="true">%1$ss</string>
-    <string name="dns_btm_record_type" translatable="true">Typ zapytania: %1$s</string>
-    <string name="hs_download_positive_default" translatable="true">ok</string>
     <string name="univ_ip_delete_dialog_positive" translatable="true">Usuń wszystko</string>
     <string name="univ_ip_delete_toast_success" translatable="true">Usunięto wszystkie reguły IP</string>
     <string name="univ_delete_firewall_dialog_title" translatable="true">Czy usunąć wszystkie reguły IP?</string>
@@ -665,7 +503,6 @@
     <string name="univ_view_blocked_ip" translatable="true">reguły ip i portów</string>
     <string name="univ_view_blocked_ip_desc" translatable="true">Zmodyfikuj reguły zablokowanej lub zaufanej domeny, adresu IP / portu.</string>
     <string name="univ_ip_delete_individual_toast" translatable="true">Usunięto %1$s</string>
-    <string name="univ_accessibility_crash_dialog_positive" translatable="true">Przejdź do ustawień</string>
     <string name="univ_accessibility_dialog_positive" translatable="true">Dotacja</string>
     <string name="dns_connected" translatable="true">Połączony</string>
     <string name="dns_crypt_relay_error_toast" translatable="true">Nie wybrano resolwera</string>
@@ -682,7 +519,6 @@
     <string name="firewall_rule_univ_block_metered" translatable="true">Taryfowa (Uniwersalna)</string>
     <string name="pause_desc" translatable="true">Uwaga: zablokowane aplikacje %1$s będą nadal chronione przez firewalla.</string>
     <string name="firewall_rule_block_univ_ip" translatable="true">IP / Port (uniwersalny)</string>
-    <string name="accessibility_notification_content" translatable="true">Usługa dostępności Rethink zatrzymała się lub uległa awarii. Nie blokuje już aplikacji działających w tle. Stuknij, aby ponownie włączyć.</string>
     <string name="firewall_rule_block_udp_ntp_desc" translatable="true"><![CDATA[Reguła firewalla ustawiona przez użytkownika zablokowała to połączenie <i>UDP</i>.<br/><br/> Aby to zmienić, przejdź do zakładki <i>Universal</i>.]]></string>
     <string name="new_app_notification_action_toast_deny" translatable="true">Odmowa połączenia sieciowego dla aplikacji</string>
     <string name="firewall_rule_block_app_univ_mobile_desc" translatable="true"><![CDATA[Ustawiona przez użytkownika reguła firewalla (uniwersalna) zablokowała tę aplikację <i/> podczas próby połączenia w sieci <i>Komórkowa</i> (Mobile).<br/><br/> Aby to zmienić, przejdź do zakładki <i>Uniwersalna</i>.]]></string>
@@ -699,21 +535,14 @@
     <string name="ada_delete_logs_dialog_title" description="Appears as dialog title to clear the logs in app specific screen" translatable="true">Wyczyść logi</string>
     <string name="ada_app_dns_settings" translatable="true">Ustawienia DNS</string>
     <string name="ada_app_exclude" translatable="true">Wyklucz</string>
-    <string name="rbl_privacy_desc" description="The text appears as blocklists description in configure screen" translatable="true">Blokuj programy typu attentionware, spyware, scareware.</string>
-    <string name="rbl_parental_control_desc" description="The text appears as blocklists description in configure screen" translatable="true">Blokowanie treści dla dorosłych i pirackich, hazardu i randek online oraz mediów społecznościowych.</string>
-    <string name="rbl_security_desc" description="The text appears as blocklists description in configure screen" translatable="true">Blokuj złośliwe oprogramowanie, ransomware, cryptoware, phisherów i inne zagrożenia.</string>
-    <string name="radio_max_btn" translatable="true">Max</string>
-    <string name="rt_filter_desc_subgroups" translatable="true"><![CDATA[Wyświetlanie <u>%1$s</u> list blokujących w grupie: %2$s i podgrupie: %3$s]]></string>
     <string name="settings_dns_proxy_dialog_port_number" translatable="true">Numer portu</string>
     <string name="settings_http_proxy_error_text2" translatable="true">Nieprawidłowy port</string>
     <string name="settings_dns_proxy_dialog_hostname" translatable="true">Nazwa hosta</string>
     <string name="settings_dns_proxy_dialog_username" translatable="true">Nazwa użytkownika</string>
     <string name="settings_dns_proxy_dialog_password" translatable="true">Hasło</string>
-    <string name="firewall_card_text_active" translatable="true">%1$s zablokowane \n%2$ ominięte \n%3$ wykluczone \n%4$s odizolowane</string>
     <string name="dc_custom_dns_radio" translatable="true">Inne DNS</string>
     <string name="fapps_unmetered_block_dialog_title" translatable="true">Blokuj na WiFi</string>
     <string name="ctbs_block_other_apps" translatable="true">Zasady stosowane dla %1$s będą również stosowane dla %2$s innych aplikacji</string>
-    <string name="orbot_toast_parameter" translatable="true">Tor-as-a-proxy</string>
     <string name="settings_local_blocklist_in_use" translatable="true">%1$s obowiązujące listy blokad</string>
     <string name="firewall_rule_exempt_orbot_setup" translatable="true">Konfiguracja Orbot</string>
     <string name="contributors_list" translatable="true"><![CDATA[Projekt <i>Rethink Open Source</i> zawdzięcza swoje istnienie tym wolontariuszom, którzy poświęcają niezliczone godziny na jego rozwój.<br/> <br/>🛡️ Aplikacja na Androida <br/> <a href=https://github .com/BayLee4>BayLee4</a><br/> <a href=https://github.com/Ch4t4r>Ch4t4r</a><br/> <a href=https://github.com/HrBDev >HrBDev</a><br/> <a href=https://github.com/hussainmohd-a>hussainmohd-a</a><br/> <a href=https://github.com/ignoramous >ignorant</a><br/> <a href=https://github.com/markwmuller>markwmuller</a><br/> <a href=https://github.com/Uldiniad>Uldiniad</ a><br/> <a href=https://github.com/Poussinou>Poussinou</a><br/> <a href=https://github.com/pjosingh>pjosingh</a><br /> <br/>🚂 Silnik sieciowy <br/> <a href=https://github.com/alalamav>alalamav</a><br/> <a href=https://github.com/bemasc> bemasc</a><br/> <a href=https://github.com/dmcardle>dmcardle</a><br/> <a href=https://github.com/fortuna>fortuna</a ><br/> <a href=https://github.com/ignoramous>ignorant</a><br/> <a href=https://github.com/PeterDaveHello>PeterDav eHello</a><br/> <a href=https://github.com/santhosh-ponnusamy>santhosh-ponnusamy</a><br/> <a href=https://github.com/SeanBurford> SeanBurford</a><br/> <br/>📚 Resolver <br/> <a href=https://github.com/ahmed-tasaly>ahmed-tasaly</a><br/> <a href= https://github.com/amithm7>amithm7</a><br/> <a href=https://github.com/arfshl>arfshl</a><br/> <a href=https:// github.com/badmojr>badmojr</a><br/> <a href=https://github.com/bongochong>bongochong</a><br/> <a href=https://github.com/ elliotwutingfeng>elliotwutingfeng</a><br/> <a href=https://github.com/georgyo>georgyo</a><br/> <a href=https://github.com/GiddyGoatGaming>GiddyGoatGaming< /a><br/> <a href=https://github.com/Harish-Narayan>Harish-Narayan</a><br/> <a href=https://github.com/ignoramous>ignorant< /a><br/> <a href=https://github.com/JakeChampion>JakeChampion</a><br/> <a href=https://github.com/MasterKia>MasterKia</a>< br/> <a href=https://github.com/mtxadmin>mtxadmin</a><br/> <a href=https://github.com/neneeen>nieeee</a><br/> < a href=https:// github.com/PeterDaveHello>PeterDaveHello</a><br/> <a href=https://github.com/santhosh-ponnusamy>santhosh-ponnusamy</a><br/> <a href=https:// github.com/shruuub>shruuub</a><br/> <a href=https://github.com/shuvashish76>shuvashish76</a><br/> <br/>⚜ Mody społecznościowe <br/> < a href=https://t.me/amithm7>amithm7</a><br/> <a href=https://t.me/ppatra>patra</a><br/> <a href=https ://t.me/InFamous23>InFamous23</a><br/> <a href=https://t.me/TheTr1ckst3r>Tr1ckst3r</a><br/> <a href=https://t .me/Ch4t4r>Ch4t4r</a><br/> <a href=https://t.me/Billi_ance>Billi_ance</a><br/> <a href=https://t.me/kaliangel >kaliangel</a><br/> <a href=https://github.com/PoneyClairDeLune>PoneyClairDeLune</a><br/> <br/>📌 Geo-IP <br/> <a href=https ://db-ip.com>db-ip.com</a><br/> <br/>❇ Tłumaczenia <br/> <a href=https://weblate.org/en/>Weblate</ a><br/> <br/>🦆 Ikony <br/> <a href=https://github.com/celzero/rethink-app/issues/346>Ikony</a><br/> <br/ >📦 Zbuduj serwery <br/> <a href=https://jitpack.io/>JitPack</a><br/> <a href=https:// github.com/>GitHub</a><br/>]]></string>
@@ -735,14 +564,10 @@
     <string name="notif_dialog_pause_dialog_positive" translatable="true">Kontynuuj</string>
     <string name="firewall_rule_trusted_domain_desc" translatable="true"><![CDATA[To połączenie zostało dopuszczone, ponieważ domena <i/> jest ustawiona jako Zaufana domena.<br/><br/> Aby to zmienić, przejdź do ekranu <i>App-specific Firewall</i>.]]></string>
     <string name="notif_channel_firewall_alerts" translatable="true">Alerty firewalla</string>
-    <string name="dc_rethink_dns" translatable="false">Przemyśleć DNS</string>
     <string name="brbs_title" translatable="true">Kopia i przywracanie</string>
-    <string name="bsrf_sub_group_heading" translatable="true">Podgrupa</string>
     <string name="bsac_title_desc" translatable="true">Reguły dotyczą tylko tej aplikacji.</string>
     <string name="ada_app_isolate" translatable="true">Odizolować</string>
     <string name="ada_app_bypass_univ" translatable="true">Uniwersalne obejście</string>
-    <string name="ada_app_firewall" translatable="true">Firewall</string>
-    <string name="ada_network_log_title" translatable="true">log sieciowy dla tej aplikacji</string>
     <string name="ada_app_status_isolate" translatable="true">jest izolowany; tylko zaufane IP są dozwolone</string>
     <string name="ada_app_status_whitelist" translatable="true">ominie uniwersalne reguły firewalla</string>
     <string name="ada_app_status_block_wifi" translatable="true">jest zablokowany w sieciach wifi</string>
@@ -750,18 +575,12 @@
     <string name="ada_app_status_allow" translatable="true">jest dozwolony</string>
     <string name="ada_ip_no_connection" translatable="true">Brak logów sieciowych dla tej aplikacji.</string>
     <string name="ci_bypass_universal" translatable="true">obejście uniwersalne</string>
-    <string name="rt_filter_desc" translatable="true"><![CDATA[Wyświetlanie <u>%1$s</u> list blokujących]]></string>
     <string name="ci_block" translatable="true">zablokuj</string>
-    <string name="radio_sky_btn" translatable="true">Niebo</string>
-    <string name="rt_filter_hint" translatable="true">Wyświetlanie <u>wszystkich</u> list blokujących</string>
     <string name="settings_theme_dialog_themes_1" translatable="true">Ustawiane przez system</string>
-    <string name="about_web" translatable="true">Linki</string>
     <string name="cd_dns_crypt_title" translatable="true">Resolvery</string>
-    <string name="dns_proxy_app" translatable="true">Aplikacja</string>
     <string name="ci_bypass_universal_txt" translatable="true">Obejście uniwersalne</string>
     <string name="ci_no_rules_text" translatable="true">Brak reguł IP lub portów.</string>
     <string name="ci_bypass_universal_initial" translatable="true">BU</string>
-    <string name="lbbs_copy" translatable="true">Skopiuj jako adres URL RDNS+</string>
     <string name="lbl_rules" translatable="true">reguły</string>
     <string name="settings_biometeric_heading" translatable="true">Włącz blokadę aplikacji</string>
     <string name="settings_pcap_dialog_title" translatable="true">PCAP</string>
@@ -769,26 +588,18 @@
     <string name="firewall_status_allow" translatable="true">dozwolony</string>
     <string name="cd_custom_doh_url_name_default" translatable="true">DNS-over-HTTPS (DoH)</string>
     <string name="fapps_info_dialog_message" translatable="true">Zablokuj aplikacjom możliwość łączenia się z Internetem. Ograniczenie dostępu do Internetu pomaga zapobiegać nieuzasadnionemu wykorzystaniu danych, a także oszczędzać baterię.</string>
-    <string name="dns_proxy_connection_failure_lockdown" translatable="true">Wykluczenie witryny %1$s dla witryny %2$s w trybie blokady może spowodować problemy z łącznością z Internetem.</string>
-    <string name="update_complete_snack_message" translatable="true">Pobrano nową wersję.</string>
     <string name="brbs_backup_dialog_failure_message" translatable="true">Nie można wykonać kopii zapasowej. Spróbuj ponownie?</string>
     <string name="brbs_backup_dialog_failure_title" translatable="true">Tworzenie kopii zapasowej nie powiodło się</string>
     <string name="brbs_restore_dialog_title" translatable="true">Przywróć kopię zapasową</string>
     <string name="firewall_rule_new_app_desc" translatable="true"><![CDATA[Ta aplikacja nawiązała połączenie po raz <i>pierwszy</i>.<br/><br/> Aby to zmienić, przejdź do zakładki <i>Universal</i>.]]></string>
     <string name="dc_dns_leaks_desc" translatable="true">Po włączeniu, Rethink przechwytuje wszystkie pakiety na porcie 53 i przekazuje je do ustawionego przez użytkownika punktu końcowego DNS</string>
-    <string name="dc_dns_website_heading" translatable="true">Pokaż ikonę strony w logach DNS</string>
     <string name="univ_firewall_rule_5" translatable="true">Blokuj, gdy DNS jest omijany</string>
     <string name="brbs_backup_dialog_title" translatable="true">Zrób kopię zapasową</string>
-    <string name="hs_download_negative_default" translatable="true">Przypomnij mi później</string>
     <string name="dns_crypt_connection_failure" translatable="true">Błąd połączenia z serwerem DNSCrypt.</string>
     <string name="firewall_rule_block_ip_univ_desc" translatable="true"><![CDATA[</i>Reguła firewalla ustawiona przez użytkownika zablokowała docelowe IP / port <i>.<br/><br/> Aby to zmienić przejdź do zakładki <i>Universal</i>.]]></string>
     <string name="firewall_rule_foreground_desc" translatable="true"><![CDATA[To połączenie zostało zablokowane, ponieważ aplikacja źródłowa <i>nie była na pierwszym planie</i>.<br/><br/> Aby zmienić to zachowanie przejdź do zakładki <i>Universal</i>.]]></string>
-    <string name="whats_new_version_update" translatable="false"><![CDATA[<b>Jason A. Donenfeld</b><br/><br/> 1. <i>Nowa funkcja</i>: obsługa wielu VPN z dowolną liczbą transmisji WireGuard.<br/> 2. <i >Nowa funkcja</i>: Wskaźnik aktywnego (otwartego) połączenia w dziennikach sieciowych.</br> 3. <i>Nowa funkcja</i>: Ogranicz Tor-as-a-proxy (Orbot) do określonych aplikacji.< br/> 4. <i>Nowa funkcja</i>: Interfejs statystyk pokazuje teraz grupowanie w oparciu o geograficzne adresy IP.<br/> 5. <i>Nowa funkcja</i>: Pokaż wykorzystanie danych w dziennikach sieciowych: przesyłanie i pobieranie bajtów na żądanie.<br/> 6. <i>Nowa funkcja</i>: statystyki przesyłania i pobierania aplikacji.<br/> 7. <i>Nowa funkcja</i>: obsługa lokalnego przełączania DNS -Resolwery HTTPS (niepubliczne).<br/> 8. Bardzo szczegółowe raporty o błędach na żądanie dla lepszej diagnostyki.<br/> 9. DNS Booster jest teraz domyślnie włączony.<br/> 10. Ulepszony interfejs użytkownika do zarządzania Reguły adresu IP i domeny dla poszczególnych aplikacji.<br/> 11. Większe kafelki interfejsu użytkownika na ekranie głównym.<br/> 12. Odświeżenie interfejsu zapory sieciowej.<br/> 13. <i>Poprawka błędu</i>: Utwórz serwer proxy HTTP działa dla tuneli CONNECT.<br/> 14. <i>Naprawa błędu</i>: Domeny zaufania (lista dozwolonych) działają teraz z programami rozpoznawania nazw DNS innych firm.<br/><br/> <a href=https:/ /svc.rethinkdns.com/r/translate>Pomóż w tłumaczeniu tej aplikacji</a>]]></string>
     <string name="firewall_rule_block_app_mobile_desc" translatable="true"><![CDATA[Reguła firewalla ustawiona przez użytkownika zablokowała tę aplikację <i/> podczas próby połączenia w sieci <i>Komórkowa</i>.<br/><br/> Aby to zmienić, przejdź do zakładki <i>Wszystkie Aplikacje</i>.]]></string>
     <string name="firewall_rule_exempt_orbot_setup_desc" translatable="true"><![CDATA[To połączenie było dozwolone, ponieważ trwała konfiguracja <i>tor-as-a-proxy jednym kliknięciem</i> przez Orbota.]]></string>
-    <string name="rt_download_start" translatable="true">Pobieranie list blokujących…</string>
-    <string name="rt_chip_update_available" translatable="true">Dostępne uaktualnienie</string>
-    <string name="rt_chip_check_update" translatable="true">Sprawdź aktualizacje</string>
     <string name="lbl_network" translatable="true">Sieć</string>
     <string name="lbl_maybe_blocked" translatable="true">Prawdopodobnie zablokowane</string>
     <string name="bad_config_explanation_pka" translatable="true">: Musi być dodatnia i nie większa niż 65535</string>
@@ -814,13 +625,10 @@
     <string name="lbl_sec" translatable="true">sek</string>
     <string name="parse_error_integer" translatable="true">liczba</string>
     <string name="fapps_info_bypass_dns_firewall_msg" translatable="true">Obejście reguł DNS i zapory sieciowej.</string>
-    <string name="key_length_explanation_binary" translatable="true">: Klucze WireGuard muszą mieć długość 32 bajtów</string>
     <string name="setup_wireguard" translatable="true">Konfiguracja WireGuard</string>
-    <string name="key_length_explanation_hex" translatable="true">: Klucze szesnastkowe WireGuard muszą mieć 64 znaki (32 bajty).</string>
     <string name="crypt_relay_singapore" translatable="true">Anonimowy przekaźnik DNS hostowany w Singapurze.</string>
     <string name="lbl_hour" translatable="true">godzina</string>
     <string name="lbl_persistent_keepalive" translatable="true">Stałe utrzymywanie aktywności</string>
-    <string name="wireguard_enabled_failure">Zatrzymaj inne serwery proxy, aby włączyć WireGuard</string>
     <string name="add_peer" translatable="true">Dodaj element równorzędny</string>
     <string name="cloudflare_family_dns_desc" translatable="true">Blokuje złośliwe oprogramowanie i treści dla dorosłych. Wykorzystuje punkt końcowy DNS Cloudflare 1.1.1.3.</string>
     <string name="crypt_quad9_security_desc" translatable="true">Quad9 (anycast) dnssec/no–log/filter 9.9.9.9 – 149.112.112.9 – 149.112.112.112</string>
@@ -830,9 +638,7 @@
     <string name="settings_go_log_desc" translatable="true">Do celów debugowania</string>
     <string name="cleanbrowsing_family_dns_desc" translatable="true">Filtr rodzinny blokuje dostęp do wszystkich stron dla dorosłych, pornograficznych i erotycznych. Blokuje również domeny proxy i VPN, które mogą być używane do omijania naszych filtrów. Witryny z treściami mieszanymi (takie jak Reddit) są również blokowane. Google, Bing i Youtube są ustawione na tryb bezpieczny.</string>
     <string name="public_key_copy_toast_msg" translatable="true">Klucz publiczny został skopiowany.</string>
-    <string name="logs_disclaimer" translatable="true">Wyświetlanie pierwszych 20 000 znaków</string>
     <string name="import_error" translatable="true">Nie można zaimportować tunelu: %s</string>
-    <string name="new_warp_invalid_config_toast" translatable="true">Nieprawidłowa konfiguracja WARP</string>
     <string name="bad_config_reason_unknown_attribute" translatable="true">Nieznany atrybut</string>
     <string name="settings_allow_lan_heading" translatable="true">Nie kieruj prywatnych adresów IP</string>
     <string name="lbl_delete" translatable="true">Usuń</string>
@@ -846,12 +652,10 @@
     <string name="bad_config_explanation_positive_number" translatable="true">: Musi być pozytywny</string>
     <string name="bad_config_reason_missing_section" translatable="true">Brakująca sekcja</string>
     <string name="wireguard_no_config_msg">Brak VPNów WireGuard. Stwórz jakiś by zacząć.</string>
-    <string name="new_warp_error_toast" translatable="true">Nie można pobrać konfiguracji WARP</string>
     <string name="bad_config_context" translatable="true">%1$s\'s %2$s</string>
     <string name="settings_go_log_heading" translatable="true">Poziom dziennika</string>
     <string name="lbl_auto" translatable="true">(automatycznie)</string>
     <string name="bad_config_explanation_udp_port" translatable="true">: Musi to być prawidłowy numer portu UDP</string>
-    <string name="lbl_slow" translatable="true">wolny</string>
     <string name="google_dns_desc" translatable="true">Nie blokuje żadnych żądań DNS. Używa punktu końcowego DNS Google.</string>
     <string name="settings_allow_lan_desc" translatable="true">Wyklucz trasy LAN, pętlę zwrotną, multiemisję i łącza lokalne z tunelu VPN firmy Rethink.</string>
     <string name="bad_config_reason_invalid_value" translatable="true">Nieprawidłowa wartość</string>
@@ -868,7 +672,6 @@
     <string name="ssv_most_contacted_countries_heading" description="This label will appear on the stats screen as a header for most visited domains by country" translatable="true">Kraje z którymi najczęściej się kontaktowano</string>
     <string name="cloudflare_dns_desc" translatable="true">Nie blokuje żadnych żądań DNS. Używa punktu końcowego DNS Cloudflare 1.1.1.1.</string>
     <string name="settings_app_notification_persistent_desc" translatable="true">Ustawianie powiadomienia jako trwałego</string>
-    <string name="ssv_most_blocked_countries_heading" description="This label will appear on the stats screen as a header for most blocked domains by country" translatable="true">Najczęściej blokowane kraje</string>
     <string name="lbl_app_wise" translatable="true">na aplikację</string>
     <string name="status_protected_with_wg" translatable="true">"chroniony za pomocą  wireguard"</string>
     <string name="lbl_public_key" translatable="true">Klucz publiczny</string>
@@ -886,15 +689,12 @@
     <string name="crypt_relay_netherlands" translatable="true">Anonimowy przekaźnik DNS hostowany w Holandii</string>
     <string name="invalid_file_error" translatable="true">nieprawidłowy plik</string>
     <string name="include_all_app_wg_dialog_desc">Tunelować wszystkie aplikacje przez ten tunel?</string>
-    <string name="key_length_error" translatable="true">Nieprawidłowa długość klucza</string>
     <string name="config_delete_dialog_title">Usuń konfigurację</string>
     <string name="logs_card_duration" translatable="true">od %1$s</string>
-    <string name="lbl_very" translatable="true">bardzo</string>
     <string name="lbl_select_all" translatable="true">Zaznacz wszystko</string>
     <string name="cleanbrowsing_adult_dns_desc" translatable="true">Filtr dla dorosłych blokuje dostęp do wszystkich witryn dla dorosłych, pornograficznych i erotycznych. Nie blokuje proxy ani VPN, ani witryn o mieszanej treści. Witryny takie jak Reddit są dozwolone. Google i Bing są ustawione na tryb bezpieczny.</string>
     <string name="config_delete_dialog_desc">Czy na pewno chcesz usunąć tę konfigurację?</string>
     <string name="parse_error_reason" translatable="true">Nie można przeanalizować %1$s \"%2$s\"</string>
-    <string name="new_warp_config_desc" translatable="true">Pobieranie konfiguracji WARP z serwera</string>
     <string name="parse_error_generic" translatable="true">ciąg</string>
     <string name="generic_error" translatable="true">Nieznany błąd \"%s\"</string>
     <string name="app_ip_domain_rules" translatable="true">Reguły dotyczące adresów IP/domen dla aplikacji</string>
@@ -905,7 +705,6 @@
     <string name="exclude_all_app_wg_dialog_desc">Wykluczyć wszystkie aplikacje z tego tunelu?</string>
     <string name="no_configs_error" translatable="true">Nie znaleziono konfiguracji</string>
     <string name="firewall_rule_proxied" translatable="true">Przesłane przez serwer proxy</string>
-    <string name="http_proxy_dialog_desc" translatable="true">Skonfiguruj adres URL formularza, &lt;protokół&gt;://&lt;nazwa użytkownika&gt;:&lt;hasło&gt;@&lt;domena-lub-ip&gt;:&lt;port&gt;&lt;ścieżka&gt;. Przykład: http://proxy.example.com:8080/</string>
     <string name="status_protected_with_wg_private_dns" translatable="true">chroniony przez wireguard i prywatny dns</string>
     <string name="crypt_adguard_family_desc" translatable="true">Adguard DNS z bezpiecznym wyszukiwaniem i blokowaniem treści dla dorosłych.</string>
     <string name="bad_config_reason_syntax_error" translatable="true">Błąd składni</string>
@@ -932,12 +731,10 @@
     <string name="wireguard_apps_proxy_map_desc" translatable="true">część %1$s</string>
     <string name="orbot_no_app_toast" translatable="true">Dodaj przynajmiej jedną aplikację by włączyć Orbot</string>
     <string name="settings_rinr_desc_enabled" translatable="true">Przekierowywanie własnych połączeń Rethink\'a przez tunel. Jeśli nie wiesz co robisz, wyłącz to.</string>
-    <string name="cd_dialog_edit_title" translatable="true">Edytuj zasadę domeny</string>
     <string name="cd_toast_edit" translatable="true">Edytowane</string>
     <string name="one_wg_apps_added" translatable="true">Przekierowywanie wszystkich aplikacji</string>
     <string name="wireguard_disable_failure" translatable="true">\"Zawsze włączony WireGuard\" nie może być wyłączony</string>
     <string name="wg_apps_dialog_title_include" translatable="true">Zawiera %1$s aplikacji</string>
-    <string name="lbl_remaining_apps" translatable="true">Pozostałe aplikacje</string>
     <string name="dot_custom_url_remove_dialog_title" translatable="true">Usunąć punkt końcowy DoT?</string>
     <string name="settings_connectivity_checks" translatable="true">Wykonaj sprawdzenie połączenia</string>
     <string name="wireguard_disable_title" translatable="true">Zatrzymaj WireGuard</string>
@@ -956,12 +753,9 @@
     <string name="memory_notification_text">Rethink ma mało pamięci. Akcje systemowe mogą być ograniczone.</string>
     <string name="wireguard_disable_message" translatable="true">Zatrzymać aktywne VPNy WireGuard?</string>
     <string name="exclude_apps_from_proxy_failure_toast">Ta apka omija proxy</string>
-    <string name="lbl_expires_on" translatable="true">Ważne do</string>
     <string name="lbl_experimental" translatable="true">funkcja testowa</string>
-    <string name="lbl_paused" translatable="true">Zatrzymany</string>
     <string name="lbl_saving" translatable="true">Zapisywanie…</string>
     <string name="lbl_expired" translatable="true">Wygasło</string>
-    <string name="lbl_cancelled" translatable="true">Anulowane</string>
     <string name="lbl_test" translatable="true">Test</string>
     <string name="lbl_unknown" translatable="true">Nieznany</string>
     <string name="lbl_on" translatable="true">Włączony</string>
@@ -980,15 +774,10 @@
     <string name="ctbs_app_notes_too_long" translatable="true">Notatki mogą mieć maksymalnie 500 znaków</string>
     <string name="ctbs_app_notes_save_failed" translatable="true">Nie udało się zapisać notatek</string>
     <string name="lbl_unselect_all" translatable="true">odznacz wszystko</string>
-    <string name="lbl_plan" translatable="true">Zaplanuj</string>
-    <string name="lbl_grace_period" translatable="true">Okres karencji</string>
     <string name="lbl_service_providers" translatable="true">Dostawcy usług</string>
-    <string name="lbl_default" translatable="true">Domyślne</string>
     <string name="lbl_connect" translatable="true">Połącz</string>
     <string name="ip_mismatch_notification_title" translatable="true">Niezgodność protokołów sieciowych</string>
     <string name="ip_mismatch_notification_content" translatable="true">Wybrany protokół IP nie jest dostępny w bieżącej sieci. Aby utrzymać połączenie przełącz się na tryb „IPv4 i IPv6” lub „Auto”.</string>
-    <string name="wireguard_title" translatable="true">Bezpieczny internet dzięki WireGuard</string>
-    <string name="wireguard_desc" translatable="true">Szyfruj swój ruch internetowy za pomocą WireGuard. Wybieraj różne ścieżki dla poszczególnych aplikacji.</string>
     <string name="firewall_title" translatable="true">Chroń swój system Android za pomocą zapory sieciowej (firewalla)</string>
     <string name="firewall_desc" translatable="true">Kontroluj korzystanie z internetu przez aplikacje; ograniczaj połączenia w oparciu o aktywność danej aplikacji lub sieci.</string>
     <string name="dns_title" translatable="true">Blokuj reklamy i złośliwe oprogramowanie za pomocą DNS</string>
@@ -996,11 +785,7 @@
     <string name="status_no_network" translatable="true">brak sieci</string>
     <string name="conn_track_clear_rule_logs_title" translatable="true">Usunąć dzienniki dla tej reguły?</string>
     <string name="conn_track_clear_rule_logs_message" translatable="true">Spowoduje to usunięcie logów sieciowych wyłącznie dla aktualnie przeglądanej reguły zapory sieciowej. Tej operacji nie można cofnąć. Czy chcesz kontynuować?</string>
-    <string name="bsct_meta_activity" translatable="true">Aktywność</string>
     <string name="bsct_meta_info" translatable="true">Info</string>
-    <string name="rethink_empty_state_title" translatable="true">Nie znaleziono list blokowanych elementów</string>
-    <string name="rethink_empty_state_desc" translatable="true">Aby rozpocząć pobierz lub skonfiguruj listę blokowanych elementów.</string>
-    <string name="download_update_dialog_message_play" translatable="true">W Google Play dostępna jest nowa wersja aplikacji. Czy chcesz ją zaktualizować?</string>
     <string name="settings_connectivity_checks_desc" translatable="true">Wysyłane są testy łączności w celu sprawdzenia osiągalności.</string>
     <string name="settings_mobile_metered_heading" translatable="true">Monitoruj sieci komórkowe</string>
     <string name="settings_mobile_metered_desc" translatable="true">Traktuj sieci komórkowe jako połączenia z limitem danych, pozostałe traktuj jako połączenia bez limitu danych.</string>
@@ -1042,9 +827,6 @@
     <string name="hsf_rules_dom_label" translatable="true">uniwersalne reguły domen</string>
     <string name="hsf_rules_pager_desc" translatable="true">Przesuń aby wyświetlić uniwersalne reguły zapory sieciowej, adresów IP oraz domen</string>
     <string name="logs_card_heatmap_window" translatable="true">Ostatnie 24 godziny</string>
-    <string name="logs_card_apps_hint_allowed" translatable="true">Dane wykorzystane przez Twoje najbardziej aktywne aplikacje · ostatnie 24 godziny</string>
-    <string name="logs_card_apps_hint_blocked" translatable="true">Aplikacje z największą liczbą zablokowanych prób · ostatnie 24 godziny</string>
-    <string name="logs_card_apps_count_label_allowed" translatable="true">wykorzystane dane</string>
     <string name="logs_card_apps_count_label_blocked" translatable="true">zablokowane</string>
     <string name="logs_card_apps_totals" translatable="true">%1$s Wi-Fi · %2$s sieć komórkowa</string>
     <string name="logs_card_apps_empty" translatable="true">Brak elementów do wyświetlenia</string>
@@ -1055,7 +837,6 @@
     <string name="hsf_local_network_permission_dialog_heading" translatable="true">Uprawnienie do korzystania z sieci lokalnej</string>
     <string name="hsf_local_network_permission_dialog_message" translatable="true">%1$s wymaga uprawnienia dostępu do sieci lokalnej aby niektóre funkcje mogły działać. Funkcja VPN została wyłączona. Przyznaj to uprawnienie w ustawieniach aplikacji i spróbuj ponownie.</string>
     <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> może spowodować utratę łączności. Zmień ustawienie aby umożliwić Rethink korzystanie z danych i innych zasobów w tle.</string>
-    <string name="sponser_dialog_usage_msg" translatable="true">Korzystasz z Rethink od <b>%1$s dni</b>, co przekłada się na koszt użytkowania wynoszący <b>%2$s USD</b>. Czy rozważysz wsparcie finansowe aby umożliwić dalszy rozwój projektu?</string>
     <string name="dc_global_heading" translatable="true">Ogólny</string>
     <string name="dc_proxy_dns_desc" translatable="true">Nie przesyłaj zapytań DNS przez Always-on WireGuard, SOCKS5 ani proxy HTTP.</string>
     <string name="dc_block_unknown_heading" translatable="true">Blokuj DNS z nieznanego źródła</string>
@@ -1074,17 +855,13 @@
     <string name="dns_btm_info_via" translatable="true">%1$s przez %2$s</string>
     <string name="dns_btm_info_on_device" translatable="true">na urządzeniu</string>
     <string name="bsdl_meta_query_type" translatable="true">Typ zapytania</string>
-    <string name="univ_firewall_rule_11" translatable="true">Zablokuj wszystkie połączenia z hostem lokalnym</string>
     <string name="univ_delete_domain_dialog_title" translatable="true">Usunąć wszystkie reguły domeny?</string>
     <string name="univ_delete_domain_dialog_message" translatable="true">Usunięcie tych reguł umożliwiłoby każdej aplikacji połączenie się z obecnie zablokowanymi domenami.</string>
     <string name="fapps_filter_sort_heading" translatable="true">Sortuj według</string>
-    <string name="toast_allow_bypass_disabled" translatable="true">%1$s jest wyłączona ponieważ aktywne są proxy</string>
     <string name="firewall_rule_private_dns" translatable="true">Prywatny DNS</string>
     <string name="firewall_rule_bypass_proxy" translatable="true">Omiń proxy</string>
     <string name="firewall_rule_paused_app" translatable="true">Aplikacja wstrzymana</string>
     <string name="bsdl_rule_status_trusted" translatable="true">Zaufany</string>
-    <string name="notif_download_progress_content" translatable="true">Trwa pobieranie… %1$d%%</string>
-    <string name="notif_download_processing_content" translatable="true">Weryfikowanie pobranych plików…</string>
     <string name="dns_list_item_select_cd" translatable="true">Wybierz %1$s</string>
     <string name="dns_list_item_selected_cd" translatable="true">%1$s, zaznaczono</string>
     <string name="brbs_no_file_picker_backup" translatable="true">Brak dostępnego narzędzia do wyboru plików, a folder aplikacji jest bezużyteczny. Kopia zapasowa nie została zapisana.</string>
@@ -1096,8 +873,6 @@
     <string name="brbs_restore_pick_source_browse" translatable="true">Przeglądaj pliki</string>
     <string name="brbs_restore_pick_source_app_folder" translatable="true">Z folderu aplikacji</string>
     <string name="brbs_backup_restore_in_progress" translatable="true">Kopia zapasowa lub przywracanie danych są już w toku</string>
-    <string name="ssv_insights_no_active_conns" description="Shown in the insights view when there are no active connections." translatable="true">Brak aktywnych połączeń</string>
-    <string name="ssv_insights_no_data" description="Shown in the insights view when a stats section has no data for the selected period." translatable="true">Brak danych</string>
     <string name="ssv_blocklists_heading" description="This label will appear on the stats screen as a header for the domains blocked per blocklist." translatable="true">Najczęściej blokowane przez listy blokad</string>
     <string name="ssv_blocklist_summary" description="Shows a blocklist name with the number of its tag sets that blocked domains, e.g. 'ads.example · 3 lists'." translatable="true">%1$s · %2$d list</string>
     <string name="ssv_filter_heading" description="Accessibility label for the stats filter chip row that toggles which sections are shown." translatable="true">Sekcje filtrów</string>
@@ -1106,7 +881,6 @@
     <string name="ssv_filter_domains" description="Filter chip label on the stats screen to show or hide the domain sections." translatable="true">Domeny</string>
     <string name="ssv_filter_blocklist" description="Filter chip label on the stats screen to show or hide the blocklist section." translatable="true">Listy blokowanych elementów</string>
     <string name="ssv_filter_ips" description="Filter chip label on the stats screen to show or hide the IP sections." translatable="true">Adresy IP</string>
-    <string name="ssv_insights_no_country_data" description="Shown in the insights view when there is no country information for the selected period." translatable="true">Brak jeszcze danych dla tego kraju</string>
     <string name="cd_stats_switch_to_insights" description="Content description for the button that switches the stats screen to the insights view." translatable="true">Przełącz na widok analizy</string>
     <string name="cd_stats_switch_to_list" description="Content description for the button that switches the stats screen to the list view." translatable="true">Przełącz na widok listy</string>
     <string name="cd_stats_country_map" description="Content description for the offline world map shown in the insights view." translatable="true">Mapa świata przedstawiająca kraje z którymi nawiązano najwięcej kontaktów</string>
@@ -1125,12 +899,9 @@
     <string name="hop_error_toast_msg_1" translatable="true">Nie można przekazać, już %1$s</string>
     <string name="hop_error_toast_msg_2" translatable="true">Brak dostępnego protokołu WireGuard, prosimy o dodanie kolejnych.</string>
     <string name="mode_change_error_proxy_enabled" translatable="true">Zmiana trybów nie jest możliwa gdy używane jest proxy. Stuknij aby &lt;u&gt;edytować ustawienia proxy&lt;/u&gt;.</string>
-    <string name="blocklist_not_available_toast" translatable="true">Aby zaktualizować listy blokowanych elementów, pobierz najnowszą wersję aplikacji.</string>
-    <string name="lbl_ultra_secure" translatable="true">ultrabezpieczny</string>
     <string name="adv_set_dial_timeout_title" translatable="true">Limit czasu bezczynności</string>
     <string name="no_stats_available" translatable="true">Brak statystyk</string>
     <string name="wg_setting_use_on_mobile_desc" translatable="true">Korzystaj z tej sieci VPN WireGuard za pośrednictwem transmisji danych mobilnych.</string>
-    <string name="about_terms_of_service" translatable="true">Warunki użytkowania</string>
     <string name="bypasses_network_restrictions" translatable="true">Weryfikacje osiągalności (reachability checks) omijają wszelkie ograniczenia sieciowe. W trybie <i>Auto</i> aplikacja Rethink losowo korzysta z adresów IP i nazw hostów z którymi nawiązano wcześniej połączenie.</string>
     <string name="most_contacted_asn" translatable="true">Dostawcy, z który kontaktowano się najczęściej</string>
     <string name="most_blocked_asn" translatable="true">Najczęściej blokowani dostawcy</string>
@@ -1158,7 +929,6 @@
     <string name="ssid_location_error" translatable="true">Włącz usługi lokalizacyjne</string>
     <string name="ssid_permission_error_action" translatable="true">Udziel pozwolenia</string>
     <string name="ssid_location_error_action" translatable="true">Włącz lokalizację</string>
-    <string name="wg_ssid_and_mobile_err" translatable="true">Nie można używać jednocześnie %1$s i %2$s</string>
     <string name="location_disclosure_title" translatable="true">Zezwolenie na lokalizację dla funkcji Wi-Fi</string>
     <string name="location_disclosure_message" translatable="true">Rethink traktuje informacje o sieci Wi-Fi (SSID/BSSID) jako dane o lokalizacji. Lokalizacja w tle pozwala aplikacji automatycznie stosować automatyzację proxy po zmianie sieci Wi-Fi, nawet jeśli aplikacja jest zamknięta. Rethink NIE gromadzi, nie przechowuje ani nie udostępnia Twojej fizycznej lokalizacji GPS.</string>
     <string name="location_disclosure_positive" translatable="true">Kontynuuj</string>
@@ -1169,34 +939,16 @@
     <string name="wg_ssid_type_wildcard" translatable="true">Częściowo pasuje</string>
     <string name="wg_ssid_invalid_error" translatable="true">Identyfikatory Wi-Fi (%1$s) muszą mieć maksymalnie 32 znaki.</string>
     <string name="wg_ssid_delete_confirmation" translatable="true">Usunąć %1$s?</string>
-    <string name="settings_firebase_error_reporting_heading" translatable="true">Program stabilności</string>
-    <string name="settings_firebase_error_reporting_desc" translatable="true">Rejestruj dzienniki (logi) błędów aby poprawić stabilność.</string>
     <string name="tombstone_app_title" translatable="true">Zapamiętaj odinstalowane aplikacje</string>
     <string name="tombstone_app_desc" translatable="true">Po włączeniu reguły aplikacji będą obowiązywać przez 7 dni.</string>
     <string name="settings_locale_dialog_default" translatable="true">Domyślne ustawienie systemu</string>
     <string name="settings_allow_incoming_wg_packets" translatable="true">WireGuard P2P</string>
     <string name="settings_allow_incoming_wg_packets_desc" translatable="true">Po włączeniu zezwala na połączenia przychodzące inicjowane przez WireGuard.</string>
-    <string name="lockdown_download_message" translatable="true">Wbudowany w systemie Android <i>Menedżer pobierania</i> może nie działać, ponieważ VPN jest w trybie <i>Lockdown</i>. Czy chcesz zamiast tego włączyć menedżera pobierania Rethink?</string>
-    <string name="lockdown_download_enable_inapp" translatable="true">Włącz menedżera pobierania</string>
     <string name="settings_jumbo_packets" translatable="true">Wzmocnienie przepustowości</string>
     <string name="settings_jumbo_packets_desc" translatable="true">Wykorzystuje <i>pakiety jumbo</i> w tunelu VPN Rethink.</string>
     <string name="settings_tunnel_metered" translatable="true">Zawsze z pomiarem</string>
     <string name="settings_tunnel_metered_desc" translatable="true">Ustaw tunel VPN aplikacji Rethink jako płatny według zużycia aby zachęcić aplikacje do mniejszej konsumpcji danych. Uwaga: może to spowodować wstrzymanie przez aplikacje procesów przesyłania dużych plików takich jak kopie zapasowe.</string>
-    <string name="stability_program_toast" translatable="true">Zapisano do <i>programu stabilności</i> w celu <i>udziału w funkcjach eksperymentalnych</i>.</string>
-    <string name="stability_program_snackbar_msg" translatable="true">Program stabilności włączony</string>
-    <string name="stability_program_snackbar_disable" translatable="true">Cofnij</string>
     <string name="settings_flood_wg_desc" translatable="true">Po włączeniu wysyła dodatkowe pakiety WireGuard, aby utrudnić identyfikację i blokowanie ruchu tunelowego w sieciach o ograniczonych możliwościach.</string>
-    <plurals name="server_count">
-        <item quantity="one">%1$d lokalizacja</item>
-        <item quantity="few">%1$d lokalizacji</item>
-        <item quantity="many">%1$d lokalizacji</item>
-        <item quantity="other">%1$d locations</item>
-    </plurals>
-    <string name="rpn_desc_one" translatable="true">Nielimitowana przepustowość • Ponad 100 miast</string>
-    <string name="rpn_desc_two" translatable="true">Połącz do 5 miast jednocześnie</string>
-    <string name="rpn_desc_three" translatable="true">Przeglądanie bez reklam</string>
-    <string name="rpn_desc_four" translatable="true">Multi-hop • Podwójne szyfrowanie</string>
-    <string name="rpn_purchased_state" translatable="true">Zakupiono</string>
     <string name="tour_step_counter">%1$d z %2$d</string>
     <string name="tour_btn_finish">Rozumiem</string>
     <string name="tour_btn_skip">Pomiń prezentację</string>
@@ -1206,45 +958,5 @@
     <string name="fs_configure_others_desc" translatable="true">Wygląd, powiadomienia i wiele więcej</string>
     <string name="fs_configure_advanced_desc" translatable="true">Narzędzia programistyczne i diagnostyka</string>
     <string name="fs_configure_logs_desc" translatable="true">Przeglądanie zapytań DNS i dzienników (logów) połączeń</string>
-    <string name="sponsor_continue" translatable="true">Kontynuuj</string>
-    <string name="download_err_network" translatable="true">Problem z połączeniem sieciowym. Sprawdź połączenie internetowe i spróbuj ponownie.</string>
-    <string name="download_err_storage" translatable="true">Za mało miejsca lub błąd pamięci masowej. Sprawdź pamięć urządzenia.</string>
-    <string name="download_err_system_manager" translatable="true">Menedżer pobierania Androida napotkał błąd. Spróbuj przełączyć się na menedżera pobierania Rethink.</string>
-    <string name="download_err_validation" translatable="true">Nie udało się zweryfikować ani przetworzyć listy blokowanych. Może być uszkodzona.</string>
-    <string name="download_err_internal" translatable="true">Wystąpił błąd wewnętrzny. Spróbuj ponownie później.</string>
-    <string name="download_err_flavor_not_supported" translatable="true">Lokalna lista blokowanych jest niedostępna dla tej wersji.</string>
-    <string name="download_switch_to_system" translatable="true">Użyj systemowego programu do pobierania</string>
-    <string name="download_inapp_vpn_toast" translatable="true">VPN jest włączony; do pobrania tego pliku używam wbudowanego w aplikację menedżera pobierania.</string>
-    <string name="qs_relay_automation_dialog_title" translatable="true">Ostrzeżenie dotyczące automatyzacji</string>
-    <string name="qs_relay_automation_dialog_message" translatable="true">Ponieważ wszystkie pozostałe aktywne lokalizacje będą obsługiwane przez system Auto, jego automatyzacja zostanie zastosowana do wszystkich pozostałych lokalizacji. Czy chcesz kontynuować?</string>
-    <string name="rpn_bypass_apps_count" translatable="true">%1$d aplikacji pominięto</string>
-    <string name="rpn_bypass_apps_none" translatable="true">Żadna z aplikacji nie została pominięta</string>
-    <string name="rpn_bypass_all_dialog_title" translatable="true">Pominąć wszystkie aplikacje?</string>
-    <string name="rpn_bypass_all_dialog_desc" translatable="true">Wszystkie wymienione aplikacje będą pomijać serwery proxy.</string>
-    <string name="rpn_bypass_none_dialog_title" translatable="true">Usunąć wszystkie pominięte aplikacje?</string>
-    <string name="rpn_bypass_none_dialog_desc" translatable="true">Wszystkie aplikacje będą ponownie kierowane przez serwery proxy.</string>
-    <string name="rpn_bypass_positive" translatable="true">Pomiń</string>
-    <string name="rpn_bypass_search_hint" translatable="true">Wyszukaj aplikacje</string>
-    <string name="rpn_stats_downloaded" translatable="true">Pobrano</string>
-    <string name="rpn_stats_uploaded" translatable="true">Przesłano</string>
-    <string name="rpn_stats_connections" translatable="true">Połączenia</string>
-    <string name="rpn_stats_top_apps" translatable="true">Najpopularniejsze aplikacje · ostatnie 24 godz.</string>
     <string name="rpn_stats_view_logs" translatable="true">Wyświetl dzienniki (logi) połączeń</string>
-    <string name="rpn_stats_empty" translatable="true">W ciągu ostatnich 24 godzin nie nastąpiło żadne połączenie przez wybrane serwery.</string>
-    <string name="recent_routed_apps_title" translatable="true">Ostatnio kierowane aplikacje</string>
-    <string name="recent_routed_apps_empty" translatable="true">Żadna aplikacja nie została jeszcze przekierowana przez ten serwer.</string>
-    <string name="recent_routed_conn_count" translatable="true">%1$s połączeń</string>
-    <string name="recent_routed_apps_hint" translatable="true">Wykluczone aplikacje omijają wszystkie serwery proxy</string>
-    <string name="recent_routed_app_excluded" translatable="true">Wykluczono %1$s ze wszystkich serwerów proxy</string>
-    <string name="recent_routed_app_included" translatable="true">Ponowne przekierowanie %1$s przez serwery proxy</string>
-    <string name="recent_routed_view_logs" translatable="true">Wyświetl wszystkie dzienniki (logi)</string>
-    <string name="rpn_stats_no_active_proxy" translatable="true">Uruchom Rethink aby zobaczyć statystyki proxy</string>
-    <string name="rpn_stats_conn_count" translatable="true">%1$s połączeń</string>
-    <string name="tv_open_action" translatable="true">Otwórz ›</string>
-    <string name="tv_rpn_stats_title" translatable="true">Statystyki RPN</string>
-    <string name="tv_rpn_stats_subtitle_fmt" translatable="true">Ostatnie %1$dh ruchu przekierowanego przez RPN.</string>
-    <string name="tv_rpn_stats_top_apps_fmt" translatable="true">Najpopularniejsze aplikacje · ostatnie %1$dh</string>
-    <string name="tv_rpn_stats_empty_fmt" translatable="true">W ciągu ostatnich %1$dh nie nawiązano żadnych połączeń przez wybrane serwery.</string>
-    <string name="tv_rpn_stats_logs_subtitle" translatable="true">Sprawdź poszczególne połączenia przekierowane przez RPN.</string>
-    <string name="tv_rpn_stats_window_fmt" translatable="true">%1$dh</string>
 </resources>

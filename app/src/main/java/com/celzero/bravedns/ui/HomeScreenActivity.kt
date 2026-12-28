@@ -1,3 +1,4 @@
+// Changed for Rethink Multi in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -15,12 +16,9 @@
  */
 package com.celzero.bravedns.ui
 
-import android.app.Activity
 import android.app.UiModeManager
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.IntentSender
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
@@ -29,11 +27,8 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.result.IntentSenderRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
-import androidx.core.net.toUri
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavOptions
@@ -47,7 +42,6 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
 import com.celzero.bravedns.BuildConfig
-import com.celzero.bravedns.NonStoreAppUpdater
 import com.celzero.bravedns.R
 import com.celzero.bravedns.backup.BackupHelper
 import com.celzero.bravedns.backup.BackupHelper.Companion.BACKUP_FILE_EXTN
@@ -56,53 +50,34 @@ import com.celzero.bravedns.backup.BackupHelper.Companion.INTENT_RESTART_APP
 import com.celzero.bravedns.backup.BackupHelper.Companion.INTENT_SCHEME
 import com.celzero.bravedns.backup.RestoreAgent
 import com.celzero.bravedns.data.AppConfig
-import com.celzero.bravedns.database.AppDatabase
 import com.celzero.bravedns.database.RefreshDatabase
 import com.celzero.bravedns.database.SmartDnsEndpoint
 import com.celzero.bravedns.database.SmartDnsEndpointRepository
-import com.celzero.bravedns.iab.InAppBillingHandler
-import com.celzero.bravedns.rpnproxy.RpnProxyManager
-import com.celzero.bravedns.service.AppUpdater
 import com.celzero.bravedns.service.BraveVPNService
 import com.celzero.bravedns.service.FirewallManager
-import com.celzero.bravedns.service.InAppMessageProvider
 import com.celzero.bravedns.service.PersistentState
-import com.celzero.bravedns.service.RethinkBlocklistManager
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.service.WireguardManager
 import com.celzero.bravedns.ui.activity.PauseActivity
 import com.celzero.bravedns.ui.activity.WelcomeActivity
+import com.celzero.bravedns.ui.activity.WgMainActivity
 import com.celzero.bravedns.util.AndroidUidConfig
 import com.celzero.bravedns.util.Constants
-import com.celzero.bravedns.util.Constants.Companion.ALPHA_UPDATE_CHECK_URL
-import com.celzero.bravedns.util.Constants.Companion.MAX_ENDPOINT
-import com.celzero.bravedns.util.Constants.Companion.PKG_NAME_PLAY_STORE
-import com.celzero.bravedns.util.FirebaseErrorReporting
-import com.celzero.bravedns.util.FirebaseErrorReporting.TOKEN_LENGTH
-import com.celzero.bravedns.util.FirebaseErrorReporting.TOKEN_REGENERATION_PERIOD_DAYS
 import com.celzero.bravedns.util.Logger
-import com.celzero.bravedns.util.Logger.LOG_TAG_APP_UPDATE
 import com.celzero.bravedns.util.Logger.LOG_TAG_BACKUP_RESTORE
-import com.celzero.bravedns.util.Logger.LOG_TAG_DOWNLOAD
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
 import com.celzero.bravedns.util.NewSettingsManager
-import com.celzero.bravedns.util.RemoteFileTagUtil
 import com.celzero.bravedns.util.Themes
 import com.celzero.bravedns.util.Themes.Companion.getCurrentTheme
-import com.celzero.bravedns.util.UIUtils.openUrl
 import com.celzero.bravedns.util.Utilities
-import com.celzero.bravedns.util.Utilities.getRandomString
 import com.celzero.bravedns.util.Utilities.isAtleastO_MR1
 import com.celzero.bravedns.util.Utilities.isAtleastQ
-import com.celzero.bravedns.util.Utilities.isPlayStoreFlavour
-import com.celzero.bravedns.util.Utilities.isWebsiteFlavour
 import com.celzero.bravedns.util.Utilities.showToastUiCentered
 import com.celzero.bravedns.util.handleFrostEffectIfNeeded
 import com.celzero.bravedns.ui.compose.RethinkTheme
 import com.celzero.bravedns.ui.compose.chrome.HomeChromeLayout
 import com.celzero.bravedns.ui.compose.chrome.HomeChromeDialog
 import com.celzero.bravedns.ui.compose.chrome.HomeChromeDialogContent
-import com.celzero.bravedns.ui.compose.chrome.ComposeSnackbarPresenter
 import com.celzero.bravedns.ui.compose.home.HomeTourAnchors
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -121,7 +96,6 @@ import com.celzero.bravedns.ui.compose.ActivityFragmentContainer
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.Manifest
@@ -131,9 +105,7 @@ import com.celzero.bravedns.util.Utilities.isAtleast37
 import com.celzero.bravedns.util.Utilities.isOtherVpnHasAlwaysOn
 import org.koin.android.ext.android.get
 import org.koin.android.ext.android.inject
-import java.util.Calendar
 import java.util.concurrent.TimeUnit
-import kotlin.time.Duration.Companion.milliseconds
 
 class HomeScreenActivity : BaseActivity() {
     private var selectedNavigationItem by mutableIntStateOf(R.id.homeScreenFragment)
@@ -195,32 +167,9 @@ class HomeScreenActivity : BaseActivity() {
     }
 
     private val persistentState by inject<PersistentState>()
-    private val appUpdateManager by inject<AppUpdater>()
-    private val inAppMessageProvider by inject<InAppMessageProvider>()
     private val rdb by inject<RefreshDatabase>()
     private val appConfig by inject<AppConfig>()
     private val smartDnsEndpointRepository by inject<SmartDnsEndpointRepository>()
-
-    // two launchers encode check interactivity at registration; the framework
-    // redelivers flow results across recreation/process death
-    private val interactiveUpdateFlowLauncher =
-        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                Logger.i(LOG_TAG_APP_UPDATE, "update flow accepted")
-            } else {
-                Logger.w(LOG_TAG_APP_UPDATE, "update flow not completed, opening store page")
-                Utilities.openPlayStorePage(this)
-            }
-        }
-
-    private val silentUpdateFlowLauncher =
-        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                Logger.i(LOG_TAG_APP_UPDATE, "auto update flow accepted")
-            } else {
-                Logger.i(LOG_TAG_APP_UPDATE, "auto update flow not completed, code: ${result.resultCode}")
-            }
-        }
 
     // TODO: see if this can be replaced with a more robust solution
     // keep track of when app went to background
@@ -272,23 +221,11 @@ class HomeScreenActivity : BaseActivity() {
             maybeAutoStartVpnAfterOnboarding(freshInstallSetupJob)
         }
 
-        initUpdateCheck()
-
-        if (!Utilities.isFdroidFlavour()) {
-            io {
-                if (!InAppBillingHandler.isBillingClientSetup()) {
-                    runCatching { InAppBillingHandler.initiate(applicationContext) }
-                }
-            }
-        }
-
         observeAppState()
 
         handleOnBackPressed()
 
         NewSettingsManager.handleNewSettings()
-
-        regenerateFirebaseTokenIfNeeded()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -304,9 +241,6 @@ class HomeScreenActivity : BaseActivity() {
             appInBackground = false
             Logger.d(LOG_TAG_UI, "app restored from background, maintaining activity stack")
         }
-        // Show any pending Play Billing in-app messages (payment recovery, grace-period
-        // notices, etc.).  This is a no-op on non-Play flavors.
-        inAppMessageProvider.showMessages(this)
     }
 
     override fun onPendingRestoreRestart() {
@@ -385,37 +319,6 @@ class HomeScreenActivity : BaseActivity() {
                 // post-restore DB work must run here (fresh Room connections, post
                 // process restart): the restore worker's close()/reopen() cycle
                 // permanently poisons the previous process' RoomDatabase instances
-                if (
-                    !Utilities.hasRemoteBlocklists(
-                        applicationContext,
-                        persistentState.remoteBlocklistTimestamp
-                    )
-                ) {
-                    RemoteFileTagUtil.moveFileToLocalDir(applicationContext, persistentState)
-                } else {
-                    RethinkBlocklistManager.readJson(
-                        applicationContext,
-                        RethinkBlocklistManager.DownloadType.REMOTE,
-                        persistentState.remoteBlocklistTimestamp
-                    )
-                }
-
-                if (
-                    persistentState.localBlocklistTimestamp > Constants.INIT_TIME_MS &&
-                        !Utilities.hasLocalBlocklists(
-                            applicationContext,
-                            persistentState.localBlocklistTimestamp
-                        )
-                ) {
-                    Logger.i(
-                        LOG_TAG_UI,
-                        "Local blocklist files missing after restore (ts=${persistentState.localBlocklistTimestamp}); disabling local blocklist until re-downloaded"
-                    )
-                    persistentState.localBlocklistTimestamp = Constants.INIT_TIME_MS
-                    persistentState.blocklistEnabled = false
-                }
-
-                RestoreAgent.reconcileSubscriptionEntries(get<AppDatabase>())
                 rdb.refresh(RefreshDatabase.ACTION_REFRESH_RESTORE) {
                     PreferenceManager.getDefaultSharedPreferences(applicationContext)
                         .edit(commit = true) {
@@ -457,24 +360,6 @@ class HomeScreenActivity : BaseActivity() {
         }
 
         showRestoreDialog(uri)
-    }
-
-    private fun regenerateFirebaseTokenIfNeeded() {
-        if (Utilities.isFdroidFlavour()) return
-        if (!persistentState.firebaseErrorReportingEnabled) return
-
-        val now = System.currentTimeMillis()
-        val fortyFiveDaysMs = TimeUnit.DAYS.toMillis(TOKEN_REGENERATION_PERIOD_DAYS)
-
-        var token = persistentState.firebaseUserToken
-        var ts = persistentState.firebaseUserTokenTimestamp
-        if (token.isBlank() || now - ts > fortyFiveDaysMs) {
-            token = getRandomString(TOKEN_LENGTH)
-            ts = now
-            persistentState.firebaseUserToken = token
-            persistentState.firebaseUserTokenTimestamp = ts
-            FirebaseErrorReporting.setUserId(token)
-        }
     }
 
     private fun showRestoreDialog(uri: Uri) {
@@ -639,10 +524,6 @@ class HomeScreenActivity : BaseActivity() {
         if (persistentState.defaultDnsUrl.contains("dns.google.com")) {
             persistentState.defaultDnsUrl = Constants.DEFAULT_DNS_LIST[2].url
         }
-        if (!isPostRestorePendingOrRestart(this.intent)) {
-            moveRemoteBlocklistFileFromAsset()
-        }
-
         try {
             io {
                 rdb.addNewApp(AndroidUidConfig.ANDROID.uid)
@@ -657,27 +538,11 @@ class HomeScreenActivity : BaseActivity() {
             Logger.w(LOG_TAG_UI, "err adding new app: ${e.message}", e)
         }
 
-        // reset the local blocklist download from android download manager to custom in v055o
-        persistentState.useCustomDownloadManager = true
-
         // migrate smart dns users to the "No Filter" option, remove this post v057.
         io { migrateSmartDnsSelectionIfNeeded() }
 
         // delete residue wgs from database, remove this post v055o
         io { WireguardManager.deleteResidueWgs() }
-        // reset the plus url to empty if it is set as /rec
-        io {
-            val rpe = appConfig.getRethinkPlusEndpoint()
-            val url = rpe?.url ?: return@io
-            if (url == "https://max.rethinkdns.com/rec" || url == "https://rplus.rethinkdns.com/rec") {
-                val newUrl = if (rpe.url.contains(MAX_ENDPOINT)) {
-                    Constants.RETHINK_BASE_URL_MAX
-                } else {
-                    Constants.RETHINK_BASE_URL_SKY
-                }
-                appConfig.updateRethinkEndpoint(Constants.RETHINK_DNS_PLUS, newUrl, 0)
-            }
-        }
     }
 
     // v057: previously smart dns was a single selection stored only in persistent state
@@ -692,52 +557,12 @@ class HomeScreenActivity : BaseActivity() {
             val target = endpoints.firstOrNull { SmartDnsEndpoint.isPrivacyMode(it.dnsMode) } ?: return
 
             val selected = appConfig.getSelectedSmartDnsEndpoint()
-            if (selected != null &&
-                (!isPlayStoreFlavour() || !SmartDnsEndpoint.isNoFilterMode(selected.dnsMode))
-            ) return
+            if (selected != null) return
 
             Logger.i(LOG_TAG_UI, "migrating smart dns selection (id: ${target.id})")
             appConfig.enableSmartDns(target.id)
         } catch (e: Exception) {
             Logger.w(LOG_TAG_UI, "err migrating smart dns selection: ${e.message}", e)
-        }
-    }
-
-    private suspend fun setDefaultSmartDnsPrivacyForNewInstalls() {
-        try {
-            if (!appConfig.isRethinkDnsConnected()) return
-
-            val privacy = smartDnsEndpointRepository.getSmartDnsEndpoints()
-                .firstOrNull { SmartDnsEndpoint.isPrivacyMode(it.dnsMode) } ?: return
-
-            Logger.i(LOG_TAG_UI, "defaulting new install to smart dns privacy (id: ${privacy.id})")
-            appConfig.enableSmartDns(privacy.id)
-        } catch (e: Exception) {
-            Logger.w(LOG_TAG_UI, "err setting default smart dns: ${e.message}", e)
-        }
-    }
-
-    // fixme: find a cleaner way to implement this, move this to some other place
-    private fun moveRemoteBlocklistFileFromAsset() {
-        io {
-            // already there is a remote blocklist file available
-            if (
-                persistentState.remoteBlocklistTimestamp >
-                Constants.PACKAGED_REMOTE_FILETAG_TIMESTAMP &&
-                Utilities.hasRemoteBlocklists(
-                    this@HomeScreenActivity,
-                    persistentState.remoteBlocklistTimestamp
-                )
-            ) {
-                RethinkBlocklistManager.readJson(
-                    this,
-                    RethinkBlocklistManager.DownloadType.REMOTE,
-                    persistentState.remoteBlocklistTimestamp
-                )
-                return@io
-            }
-
-            RemoteFileTagUtil.moveFileToLocalDir(this.applicationContext, persistentState)
         }
     }
 
@@ -807,14 +632,10 @@ class HomeScreenActivity : BaseActivity() {
 
         val setupJob = if (prevVersion <= 53) {
             val rethinkUid = android.os.Process.myUid()
-            val needsSmartDnsDefault = prevVersion == 0 && isPlayStoreFlavour()
             lifecycleScope.launch(Dispatchers.IO) {
                 // 53-v055u, exempt rethink as the firewall rules is now stricter compared to prev versions.
                 // remove this if we have a proper ui to communicate those to users.
                 FirewallManager.exemptRethinkApp(rethinkUid)
-                if (needsSmartDnsDefault) {
-                    setDefaultSmartDnsPrivacyForNewInstalls()
-                }
             }
         } else {
             null
@@ -836,259 +657,8 @@ class HomeScreenActivity : BaseActivity() {
         return BuildConfig.BASE_VERSION_CODE
     }
 
-    // FIXME - Move it to Android's built-in WorkManager
-    private fun initUpdateCheck() {
-        if (!isUpdateRequired()) return
-
-        val diff = System.currentTimeMillis() - persistentState.lastAppUpdateCheck
-
-        val daysElapsed = TimeUnit.MILLISECONDS.toDays(diff)
-        Logger.i(LOG_TAG_UI, "App update check initiated, number of days: $daysElapsed")
-        if (daysElapsed <= 1L) return
-
-        checkForUpdate()
-    }
-
-    private fun isUpdateRequired(): Boolean {
-        val calendar: Calendar = Calendar.getInstance()
-        val day: Int = calendar.get(Calendar.DAY_OF_WEEK)
-        return (day == Calendar.FRIDAY || day == Calendar.SATURDAY) &&
-                persistentState.checkForAppUpdate
-    }
-
-    fun checkForUpdate(
-        isInteractive: AppUpdater.UserPresent = AppUpdater.UserPresent.NONINTERACTIVE
-    ) {
-        // do not check for debug builds
-        if (BuildConfig.DEBUG) return
-
-        //  alpha testers get updates via direct distribution, take to the url
-        if (Utilities.isAlphaBuild()) {
-            if (isInteractive == AppUpdater.UserPresent.INTERACTIVE) {
-                Logger.i(LOG_TAG_APP_UPDATE, "update check skipped for alpha build")
-                openUrl(this, ALPHA_UPDATE_CHECK_URL)
-                return
-            } else {
-                Logger.i(LOG_TAG_APP_UPDATE, "non interactive update check skipped for alpha build")
-                return
-            }
-        }
-
-        // Check updates only for play store / website version. Not fDroid.
-        if (!isPlayStoreFlavour() && !isWebsiteFlavour()) {
-            Logger.i(LOG_TAG_APP_UPDATE, "update check not for ${BuildConfig.FLAVOR}")
-            return
-        }
-
-        val launcher =
-            if (isInteractive == AppUpdater.UserPresent.INTERACTIVE) interactiveUpdateFlowLauncher
-            else silentUpdateFlowLauncher
-        val startFlow: (IntentSender) -> Unit = { sender ->
-            launcher.launch(IntentSenderRequest.Builder(sender).build())
-        }
-
-        if (isGooglePlayServicesAvailable() && isPlayStoreFlavour()) {
-            try {
-                appUpdateManager.checkForAppUpdate(
-                    isInteractive,
-                    this,
-                    installStateUpdatedListener,
-                    startFlow
-                )
-            } catch (e: Exception) {
-                Logger.crash(LOG_TAG_APP_UPDATE, "err in app update check: ${e.message}", e)
-                runOnUiThread {
-                    showDownloadDialog(UpdateDialogType.CHECK_FAILED)
-                }
-            }
-        } else {
-            try {
-                get<NonStoreAppUpdater>()
-                    .checkForAppUpdate(
-                        isInteractive,
-                        this,
-                        installStateUpdatedListener,
-                        startFlow
-                    ) // Always web updater
-            } catch (e: Exception) {
-                Logger.e(LOG_TAG_APP_UPDATE, "Error in app (web) update check: ${e.message}", e)
-                runOnUiThread {
-                    showDownloadDialog(UpdateDialogType.CHECK_FAILED)
-                }
-            }
-        }
-    }
-
-    private fun isGooglePlayServicesAvailable(): Boolean {
-        // applicationInfo.enabled - When false, indicates that all components within
-        // this application are considered disabled, regardless of their individually set enabled
-        // status.
-        // TODO: prompt dialog to user that Playservice is disabled, so switch to update
-        // check for website
-        return Utilities.getApplicationInfo(this, PKG_NAME_PLAY_STORE)?.enabled == true
-    }
-
-    private val installStateUpdatedListener =
-        object : AppUpdater.InstallStateListener {
-            override fun onStateUpdate(state: AppUpdater.InstallState) {
-                Logger.i(LOG_TAG_APP_UPDATE, "InstallStateUpdatedListener: state: " + state.status)
-                when (state.status) {
-                    AppUpdater.InstallStatus.DOWNLOADED -> {
-                        showUpdateCompleteSnackbar()
-                    }
-                    AppUpdater.InstallStatus.INSTALLED -> {
-                        Logger.i(LOG_TAG_APP_UPDATE, "InstallStateUpdatedListener: Update installed")
-                        appUpdateManager.unregisterListener(this)
-                    }
-                    AppUpdater.InstallStatus.FAILED -> {
-                        Logger.e(LOG_TAG_APP_UPDATE, "InstallStateUpdatedListener: Update failed")
-                        appUpdateManager.unregisterListener(this)
-                    }
-                    AppUpdater.InstallStatus.CANCELED -> {
-                        Logger.i(LOG_TAG_APP_UPDATE, "InstallStateUpdatedListener: Update canceled")
-                        appUpdateManager.unregisterListener(this)
-                    }
-                    AppUpdater.InstallStatus.DOWNLOADING -> {
-                        Logger.i(LOG_TAG_APP_UPDATE, "InstallStateUpdatedListener: Downloading...")
-                    }
-                    AppUpdater.InstallStatus.INSTALLING -> {
-                        Logger.i(LOG_TAG_APP_UPDATE, "InstallStateUpdatedListener: Installing...")
-                    }
-                    AppUpdater.InstallStatus.PENDING -> {
-                        Logger.i(LOG_TAG_APP_UPDATE, "InstallStateUpdatedListener: Pending...")
-                    }
-                    else -> {
-                        Logger.i(LOG_TAG_APP_UPDATE, "InstallStateUpdatedListener: Unknown state: ${state.status}")
-                    }
-                }
-            }
-
-            override fun onUpdateCheckFailed(
-                installSource: AppUpdater.InstallSource,
-                isInteractive: AppUpdater.UserPresent
-            ) {
-                runOnUiThread {
-                    if (isInteractive == AppUpdater.UserPresent.INTERACTIVE) {
-                        showDownloadDialog(UpdateDialogType.CHECK_FAILED)
-                    }
-                }
-            }
-
-            override fun onUpToDate(
-                installSource: AppUpdater.InstallSource,
-                isInteractive: AppUpdater.UserPresent
-            ) {
-                runOnUiThread {
-                    if (isInteractive == AppUpdater.UserPresent.INTERACTIVE) {
-                        showDownloadDialog(UpdateDialogType.UP_TO_DATE)
-                    }
-                }
-            }
-
-            override fun onUpdateAvailable(installSource: AppUpdater.InstallSource) {
-                runOnUiThread {
-                    if (installSource == AppUpdater.InstallSource.STORE) {
-                        showDownloadDialog(UpdateDialogType.UPDATE_AVAILABLE_STORE)
-                    } else {
-                        showDownloadDialog(UpdateDialogType.UPDATE_AVAILABLE_OTHER)
-                    }
-                }
-            }
-
-            override fun onUpdateQuotaExceeded(installSource: AppUpdater.InstallSource) {
-                runOnUiThread {
-                    showDownloadDialog(UpdateDialogType.QUOTA_EXCEEDED)
-                }
-            }
-        }
-
-    private fun showUpdateCompleteSnackbar() {
-        try {
-            val container: View = findViewById(R.id.container)
-            ComposeSnackbarPresenter(
-                view = container,
-                message = getString(R.string.update_complete_snack_message),
-                duration = ComposeSnackbarPresenter.LENGTH_INDEFINITE,
-                actionLabel = getString(R.string.update_complete_action_snack),
-                action = { appUpdateManager.completeUpdate() },
-                appearance = ComposeSnackbarPresenter.Appearance.Material,
-                actionColor = ContextCompat.getColor(this, R.color.primaryLightColorText),
-            ).show()
-        } catch (e: Exception) {
-            Logger.e(LOG_TAG_UI, "err showing update complete snackbar: ${e.message}", e)
-        }
-    }
-
-    internal enum class UpdateDialogType {
-        UPDATE_AVAILABLE_STORE,
-        UPDATE_AVAILABLE_OTHER,
-        UP_TO_DATE,
-        CHECK_FAILED,
-        QUOTA_EXCEEDED
-    }
-
-    internal fun showDownloadDialog(type: UpdateDialogType) {
-        if (!isInForeground()) return
-
-        val store = type == UpdateDialogType.UPDATE_AVAILABLE_STORE
-        val dialog = when (type) {
-            UpdateDialogType.UPDATE_AVAILABLE_STORE, UpdateDialogType.UPDATE_AVAILABLE_OTHER ->
-                HomeChromeDialog(
-                    title = getString(R.string.download_update_dialog_title),
-                    message = getString(if (store) R.string.download_update_dialog_message_play
-                        else R.string.download_update_dialog_message),
-                    positiveLabel = getString(if (store) R.string.hs_download_positive_play_store
-                        else R.string.hs_download_positive_website),
-                    negativeLabel = getString(R.string.hs_download_negative_default),
-                    dismissible = false,
-                    onPositive = { if (store) Utilities.openPlayStorePage(this) else initiateDownload() },
-                    onNegative = { persistentState.lastAppUpdateCheck = System.currentTimeMillis() },
-                )
-            UpdateDialogType.UP_TO_DATE -> HomeChromeDialog(
-                getString(R.string.download_update_dialog_message_ok_title),
-                getString(R.string.download_update_dialog_message_ok),
-                getString(R.string.hs_download_positive_default)
-            )
-            UpdateDialogType.CHECK_FAILED -> HomeChromeDialog(
-                getString(R.string.download_update_dialog_failure_title),
-                getString(R.string.download_update_dialog_failure_message),
-                getString(R.string.hs_download_positive_default)
-            )
-            UpdateDialogType.QUOTA_EXCEEDED -> HomeChromeDialog(
-                getString(R.string.download_update_dialog_trylater_title),
-                getString(R.string.download_update_dialog_trylater_message),
-                getString(R.string.hs_download_positive_default)
-            )
-        }
-        try {
-            chromeDialogs += dialog
-        } catch (e: Exception) {
-            Logger.e(LOG_TAG_UI, "err showing download dialog: ${e.message}", e)
-        }
-    }
-
-    private fun initiateDownload() {
-        try {
-            val url = Constants.RETHINK_APP_DOWNLOAD_LINK
-            val uri = url.toUri()
-            val intent = Intent(Intent.ACTION_VIEW)
-            intent.data = uri
-            intent.addCategory(Intent.CATEGORY_BROWSABLE)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            showToastUiCentered(this, getString(R.string.no_browser_error), Toast.LENGTH_SHORT)
-            Logger.w(Logger.LOG_TAG_VPN, "err opening rethink download link: ${e.message}", e)
-        }
-    }
-
     override fun onStop() {
         super.onStop()
-        try {
-            appUpdateManager.unregisterListener(installStateUpdatedListener)
-        } catch (e: IllegalArgumentException) {
-            Logger.w(LOG_TAG_DOWNLOAD, "Unregister receiver exception")
-        }
         // mark that app is going to background
         appInBackground = true
         Logger.v(LOG_TAG_UI, "home screen activity is stopped, app going to background")
@@ -1125,20 +695,6 @@ class HomeScreenActivity : BaseActivity() {
             .setPopUpTo(popUpTo, inclusive)
             .build()
 
-    /**
-     * Cached subscription state; routes valid and expired non-revoked users to
-     * `R.id.rethinkPlusDashboardFragment` (`ServerSelectionFragment`), where expired users
-     * see the locked recovery/resubscribe dashboard. `NoPurchase` and `Revoked` still route
-     * to `R.id.rethinkPlus` (`RethinkPlusFragment`).
-     */
-    private fun isRpnEntitled(): Boolean =
-        try {
-            RpnProxyManager.hasValidSubscription() || RpnProxyManager.hasExpiredSubscription()
-        } catch (e: Exception) {
-            Logger.w(LOG_TAG_UI, "isRpnEntitled: subscription check failed: ${e.message}", e)
-            false
-        }
-
     private fun setupNavigationItemSelectedListener() {
         navigationSetupRequested = true
         // Composition can attach after onCreate. Install exactly once when the stable NavHost
@@ -1150,68 +706,18 @@ class HomeScreenActivity : BaseActivity() {
 
         val homeId = R.id.homeScreenFragment
 
-        // Keep the rethinkPlus bottom-nav item highlighted whenever the user is on the
-        // dashboard (a child destination of rethinkPlus that is not itself a menu item).
-        navController.addOnDestinationChangedListener { _, destination, _ ->
-            when (destination.id) {
-                R.id.rethinkPlusDashboardFragment -> {
-                    // Dashboard is a child of the rethinkPlus flow keep rethinkPlus checked.
-                    selectedNavigationItem = R.id.rethinkPlus
-                }
-                R.id.rethinkPlus,
-                R.id.homeScreenFragment,
-                R.id.summaryStatisticsFragment,
-                R.id.configureFragment,
-                R.id.aboutFragment -> {
-                    // Direct destination changes intentionally do not synchronize the highlight.
-                    // Only the selection path updates it, preserving the existing behavior.
-                }
-                else -> { /* other destinations: no bottom-nav highlight change */ }
-            }
-        }
-
         selectNavigationItem = selection@ { itemId ->
-            val currentId = navController.currentDestination?.id
-
-            // Prevent re-navigating if we are already on this destination (or its child).
-            // For rethinkPlus this also covers rethinkPlusDashboardFragment.
-            val alreadyThere = when (itemId) {
-                R.id.rethinkPlus ->
-                    currentId == R.id.rethinkPlus || currentId == R.id.rethinkPlusDashboardFragment
-                else -> currentId == itemId
+            if (itemId == R.id.vpnServers) {
+                // the VPN list is a screen of its own, so the highlight stays where it was
+                startActivity(Intent(this, WgMainActivity::class.java))
+                return@selection false
             }
-            if (alreadyThere) return@selection false
+            // Prevent re-navigating if we are already on this destination.
+            if (navController.currentDestination?.id == itemId) return@selection false
 
             // Defer so the selector animation renders before fragment inflation.
             btmNavView.post {
                 when (itemId) {
-                    R.id.rethinkPlus -> {
-                        // RPN is not available in alpha builds; show a "coming soon"
-                        // toast and stay on the current destination.
-                        if (Utilities.isAlphaBuild()) {
-                            showToastUiCentered(
-                                this,
-                                getString(R.string.coming_soon_toast),
-                                Toast.LENGTH_SHORT
-                            )
-                            return@post
-                        }
-                        // Entitled users skip the purchase screen entirely.
-                        if (isRpnEntitled()) {
-                            navController.navigate(
-                                R.id.rethinkPlusDashboardFragment,
-                                null,
-                                bottomNavNavOptions(homeId, false)
-                            )
-                        } else {
-                            navController.navigate(
-                                R.id.rethinkPlus,
-                                null,
-                                bottomNavNavOptions(homeId, false)
-                            )
-                        }
-                    }
-
                     homeId -> {
                         navController.navigate(
                             homeId,
