@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="AppThemeInitial" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:isLightTheme" tools:targetApi="q">false</item>
         <item name="android:windowDisablePreview">true</item>
     </style>
 </resources>

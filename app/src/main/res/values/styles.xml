@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="TextAppearance.Rethink.DisplayLarge" parent="TextAppearance.AppCompat">
         <item name="android:fontFamily">sans-serif</item>
@@ -136,6 +136,10 @@
     </style>
 
     <style name="AppThemeInitial" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Android's expanded dark theme inverts every window whose theme calls itself light, which
+             ruins highlights and selected states. This app has its own themes, so it opts out. The
+             app-level isLightTheme, which Material reads, stays as it is. -->
+        <item name="android:isLightTheme" tools:targetApi="q">false</item>
         <item name="android:windowDisablePreview">true</item>
         <item name="android:textColorLink">@color/accentGood</item>
 
@@ -160,6 +164,7 @@
     </style>
 
     <style name="AppThemeDialog" parent="Theme.Material3.DayNight.Dialog">
+        <item name="android:isLightTheme" tools:targetApi="q">false</item>
         <item name="textAppearanceBodyLarge">@style/TextAppearance.Rethink.BodyLarge</item>
         <item name="textAppearanceBodyMedium">@style/TextAppearance.Rethink.BodyMedium</item>
         <item name="textAppearanceBodySmall">@style/TextAppearance.Rethink.BodySmall</item>
@@ -185,6 +190,7 @@
     </style>
 
     <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:isLightTheme" tools:targetApi="q">false</item>
         <item name="textAppearanceBodyLarge">@style/TextAppearance.Rethink.BodyLarge</item>
         <item name="textAppearanceBodyMedium">@style/TextAppearance.Rethink.BodyMedium</item>
         <item name="textAppearanceBodySmall">@style/TextAppearance.Rethink.BodySmall</item>
@@ -326,6 +332,7 @@
     </style>
 
     <style name="AppThemeWhite" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:isLightTheme" tools:targetApi="q">false</item>
         <item name="textAppearanceBodyLarge">@style/TextAppearance.Rethink.BodyLarge</item>
         <item name="textAppearanceBodyMedium">@style/TextAppearance.Rethink.BodyMedium</item>
         <item name="textAppearanceBodySmall">@style/TextAppearance.Rethink.BodySmall</item>
@@ -467,6 +474,7 @@
     </style>
 
     <style name="AppThemeTrueBlack" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:isLightTheme" tools:targetApi="q">false</item>
         <item name="textAppearanceBodyLarge">@style/TextAppearance.Rethink.BodyLarge</item>
         <item name="textAppearanceBodyMedium">@style/TextAppearance.Rethink.BodyMedium</item>
         <item name="textAppearanceBodySmall">@style/TextAppearance.Rethink.BodySmall</item>
@@ -609,6 +617,7 @@
     </style>
 
     <style name="AppThemeWhitePlus" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:isLightTheme" tools:targetApi="q">false</item>
         <item name="textAppearanceBodyLarge">@style/TextAppearance.Rethink.BodyLarge</item>
         <item name="textAppearanceBodyMedium">@style/TextAppearance.Rethink.BodyMedium</item>
         <item name="textAppearanceBodySmall">@style/TextAppearance.Rethink.BodySmall</item>
@@ -745,6 +754,7 @@
     </style>
 
     <style name="AppThemeTrueBlackPlus" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:isLightTheme" tools:targetApi="q">false</item>
         <item name="textAppearanceBodyLarge">@style/TextAppearance.Rethink.BodyLarge</item>
         <item name="textAppearanceBodyMedium">@style/TextAppearance.Rethink.BodyMedium</item>
         <item name="textAppearanceBodySmall">@style/TextAppearance.Rethink.BodySmall</item>
@@ -886,6 +896,7 @@
     </style>
 
     <style name="AppThemeTrueBlackFrost" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:isLightTheme" tools:targetApi="q">false</item>
         <item name="textAppearanceBodyLarge">@style/TextAppearance.Rethink.BodyLarge</item>
         <item name="textAppearanceBodyMedium">@style/TextAppearance.Rethink.BodyMedium</item>
         <item name="textAppearanceBodySmall">@style/TextAppearance.Rethink.BodySmall</item>
@@ -1090,6 +1101,7 @@
     </style>
 
     <style name="BaseBottomSheetDialog" parent="Theme.Material3.DayNight.BottomSheetDialog">
+        <item name="android:isLightTheme" tools:targetApi="q">false</item>
         <item name="textAppearanceBodyLarge">@style/TextAppearance.Rethink.BodyLarge</item>
         <item name="textAppearanceBodyMedium">@style/TextAppearance.Rethink.BodyMedium</item>
         <item name="textAppearanceBodySmall">@style/TextAppearance.Rethink.BodySmall</item>
