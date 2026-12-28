@@ -115,6 +115,8 @@ android {
 
     buildTypes {
         release {
+            // a note about the git checkout, which differs from one computer to the next
+            vcsInfo.include = false
             // AGP 9.3 DSL: enables both code and resource optimization and
             // includes the default Android keep rules (equivalent to
             // proguard-android-optimize.txt, which the webview removal in #352

@@ -14,7 +14,7 @@ It starts from [Rethink](https://github.com/celzero/rethink-app) v059 by celzero
 one, and which can already run several VPNs side by side and assign apps to them. This page is about what Makas adds. (It used to be
 called Rethink Multi.)
 
-**Status: young.** It has more than 1,700 automated tests, but few hours on real phones so far. If something looks wrong, a
+**Status: young.** It has more than 1,750 automated tests, but few hours on real phones so far. If something looks wrong, a
 screenshot in an [issue](https://github.com/mmkaya-ui/rethink-multi-vpn-extended/issues) is the most useful thing you can send.
 
 | Five choices | Your lines | What was stopped, and why | Leak test |
@@ -194,10 +194,11 @@ keyPassword=...
 ./gradlew :app:assembleFdroidFullRelease
 ```
 
-**Check the published app:** the same source gives the same app. Check out the commit that the release names, build it, and compare:
+**Check the published app:** the same source gives the same app, apart from the signature. Check out the commit
+that the release names, build it without a `keystore.properties`, and compare:
 
 ```bash
-python3 scripts/same_app.py the-published.apk app/build/outputs/apk/fdroidFull/release/app-fdroid-full-arm64-v8a-release.apk
+python3 scripts/same_app.py the-published.apk app/build/outputs/apk/fdroidFull/release/app-fdroid-full-arm64-v8a-release-unsigned.apk
 ```
 
 Raise `VERSION_CODE` in `gradle.properties` for each update. Android only accepts an update signed with the same key. The network
