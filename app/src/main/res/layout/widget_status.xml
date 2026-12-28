@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright 2026 mmkaya-ui
-     Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
-     see LICENSE-ADDITIONS.md. -->
+     Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
+     permission, see LICENSE. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
+<!-- Changed for Lanefork in 2026, see NOTICE. -->
 <resources>
     <string name="title_about" translatable="true">O aplikaci</string>
     <string name="title_settings" translatable="true">Nastavení</string>
@@ -33,7 +33,7 @@
     <string name="lbl_fast" translatable="true">rychlé</string>
     <string name="lbl_add" translatable="true">Přidat</string>
     <string name="lbl_save" translatable="true">Uložit</string>
-    <string name="slide_2_desc" translatable="true">Makas je nejjednodušší způsob, jak monitorovat síťovou aktivitu, obejít internetovou cenzuru a firewallovat aplikace na vašem zařízení Android.</string>
+    <string name="slide_2_desc" translatable="true">Lanefork je nejjednodušší způsob, jak monitorovat síťovou aktivitu, obejít internetovou cenzuru a firewallovat aplikace na vašem zařízení Android.</string>
     <string name="slide_2_title" translatable="true">Vítejte</string>
     <string name="lbl_cache" translatable="true">Cache</string>
     <string name="lbl_status" translatable="true">Stav</string>
@@ -91,7 +91,7 @@
     <string name="notification_action_dns_mode" translatable="true">DNS</string>
     <string name="notification_action_dns_firewall_mode" translatable="true">DNS + Firewall</string>
     <string name="allow" translatable="true">Povolit</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">Upozornění: Makas byl deaktivován</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">Upozornění: Lanefork byl deaktivován</string>
     <string name="isolate" translatable="true">Izolovat</string>
     <string name="lbl_notification" translatable="true">Notifikace</string>
     <string name="status_dns_error" translatable="true">chyba DNS</string>
@@ -110,7 +110,7 @@
     <string name="pause_title_desc" translatable="true">dávám si šlofíka…</string>
     <string name="lbl_mtu" translatable="true">MTU</string>
     <string name="lbl_on_device" translatable="true">v zařízení</string>
-    <string name="memory_notification_text">Makas zaznamenává nízkou dostupnou paměť. Systémové akce mohou být omezeny.</string>
+    <string name="memory_notification_text">Lanefork zaznamenává nízkou dostupnou paměť. Systémové akce mohou být omezeny.</string>
     <string name="bypass_dns_firewall" translatable="true">Obejít DNS &amp; Firewall</string>
     <string name="bypass_universal" translatable="true">Univerzální obcházení</string>
     <string name="hybrid_mode_notification_title" translatable="true">Chráněno! Připojeno k DNS + Firewallu.</string>
@@ -135,7 +135,7 @@
     <string name="bsct_block_ip" translatable="true">Blokovat, důvěřovat &lt;u&gt;tomuto IP&lt;/u&gt; pro &lt;u&gt;tuto app&lt;/u&gt;</string>
     <string name="bsct_block_domain" translatable="true">Blokovat, důvěřovat &lt;u&gt;doméně/doménám&lt;/u&gt; pro &lt;u&gt;tuto app&lt;/u&gt;</string>
     <string name="dns_query_clear_logs_message" translatable="true">Tímto smažete DNS záznamy uložené v zařízení. Tato akce je nevratná. Chcete pokračovat?</string>
-    <string name="always_on_dialog" translatable="true">Funkce „Always-On VPN“ je na tomto zařízení aktivní. Chcete-li spustit Makas, přejděte do Nastavení a vypněte „Always-on VPN“.</string>
+    <string name="always_on_dialog" translatable="true">Funkce „Always-On VPN“ je na tomto zařízení aktivní. Chcete-li spustit Lanefork, přejděte do Nastavení a vypněte „Always-on VPN“.</string>
     <string name="always_on_dialog_heading" translatable="true">Vypnout funkci Always-on VPN</string>
     <string name="conn_track_clear_logs_title" translatable="true">Smazat všechny síťové záznamy?</string>
     <string name="conn_track_clear_logs_message" translatable="true">Tímto smažete pouze síťové záznamy, nikoli firewallová pravidla. Tato akce je nevratná. Chcete pokračovat?</string>
@@ -170,7 +170,7 @@
     <string name="settings_http_proxy_error_text3" translatable="true">Hostname je prázdný</string>
     <string name="fapps_unblock_dialog_title" translatable="true">Povolit aplikace</string>
     <string name="fapps_exclude_block_dialog_message" translatable="true">Vyloučit <i>vybrané</i> aplikace z DNS i Firewallu?</string>
-    <string name="always_on_dialog_stop_message" translatable="true">Always-on VPN je zapnuto pro Makas. Opravdu chcete Makas zastavit?</string>
+    <string name="always_on_dialog_stop_message" translatable="true">Always-on VPN je zapnuto pro Lanefork. Opravdu chcete Lanefork zastavit?</string>
     <string name="firewall_act_network_monitor_tab" translatable="true">Síť</string>
     <string name="dot_custom_url_remove_dialog_message" translatable="true">Smazat DNS over TLS endpoint z uložené konfigurace.</string>
     <string name="blocklist_update_check_failure" translatable="true">Něco se pokazilo. Zkuste to prosím později!</string>
@@ -201,7 +201,7 @@
     <string name="ada_delete_logs_dialog_title" description="Appears as dialog title to clear the logs in app specific screen" translatable="true">Vymazat záznamy</string>
     <string name="always_on_dialog_stop_heading" translatable="true">Always-on VPN</string>
     <string name="private_dns_dialog_heading" translatable="true">Vypnout Private DNS</string>
-    <string name="private_dns_dialog_desc" translatable="true">Nastavení DNS v Makas je přepsáno Androidovým Private DNS.\n\nChcete-li používat DNS z Makas, přejděte do Nastavení systému Android a vypněte Private DNS.</string>
+    <string name="private_dns_dialog_desc" translatable="true">Nastavení DNS v Lanefork je přepsáno Androidovým Private DNS.\n\nChcete-li používat DNS z Lanefork, přejděte do Nastavení systému Android a vypněte Private DNS.</string>
     <string name="firewall_act_universal_tab" translatable="true">Univerzální</string>
     <string name="univ_firewall_dialog_title" translatable="true">Smazat pravidlo IP?</string>
     <string name="univ_firewall_dialog_message" translatable="true">Smazáním tohoto pravidla umožníte libovolné aplikaci připojení k této IP. Chcete pokračovat?</string>
@@ -230,9 +230,9 @@
     <string name="relative_time_today" translatable="true">Dnes</string>
     <string name="settings_ip_network_desc" translatable="true">Zvolte mezi verzemi internetového protokolu.</string>
     <string name="settings_allow_lan_heading" translatable="true">Neroutovat privátní IP (experimentální)</string>
-    <string name="settings_allow_lan_desc" translatable="true">Vynechat LAN, loopback, multicast, link-local z tunelu Makas VPN.</string>
-    <string name="settings_exclude_proxy_apps_desc" translatable="true">Je-li vypnuto, vyjímá proxy (SOCKS5, HTTP, DNS) forwarder aplikace z VPN tunelu Makas.</string>
-    <string name="settings_allow_bypass_desc" translatable="true">Povolit aplikacím, které to vyžadují, přístup ke všem dostupným sítím a možnost obejít tunel Makas VPN na vyžádání. Některé konferenční aplikace (např. Zoom či Meet) to mohou potřebovat pro správnou funkci.</string>
+    <string name="settings_allow_lan_desc" translatable="true">Vynechat LAN, loopback, multicast, link-local z tunelu Lanefork VPN.</string>
+    <string name="settings_exclude_proxy_apps_desc" translatable="true">Je-li vypnuto, vyjímá proxy (SOCKS5, HTTP, DNS) forwarder aplikace z VPN tunelu Lanefork.</string>
+    <string name="settings_allow_bypass_desc" translatable="true">Povolit aplikacím, které to vyžadují, přístup ke všem dostupným sítím a možnost obejít tunel Lanefork VPN na vyžádání. Některé konferenční aplikace (např. Zoom či Meet) to mohou potřebovat pro správnou funkci.</string>
     <string name="settings_lock_down_proxy_desc" translatable="true">Nelze nastavit proxy, pokud VPN běží pouze v režimu DNS.</string>
     <string name="settings_proxy_header" translatable="true">Proxy</string>
     <string name="settings_socks5_heading" translatable="true">Nastavit SOCKS5 Proxy</string>
@@ -252,8 +252,8 @@
     <string name="orbot_app_issue" translatable="true">Nepodařilo se spustit Orbot. Je nainstalován?</string>
     <string name="orbot_bs_status_trying_connect" translatable="true">Nastavuji Orbot…</string>
     <string name="orbot_stop_dialog_title" translatable="true">Je nutný ruční zásah</string>
-    <string name="orbot_stop_dialog_message" translatable="true">Makas přestal přesměrovávat připojení do Orbotu, ale Orbot může dál běžet na pozadí.</string>
-    <string name="orbot_stop_dialog_dns_message" translatable="true">Makas je nastaven k přesměrování DNS dotazů do Orbotu. Změňte to dle potřeby.</string>
+    <string name="orbot_stop_dialog_message" translatable="true">Lanefork přestal přesměrovávat připojení do Orbotu, ale Orbot může dál běžet na pozadí.</string>
+    <string name="orbot_stop_dialog_dns_message" translatable="true">Lanefork je nastaven k přesměrování DNS dotazů do Orbotu. Změňte to dle potřeby.</string>
     <string name="orbot_stop_dialog_negative" translatable="true">Zastavit Orbot</string>
     <string name="orbot_stop_dialog_neutral" translatable="true">Změnit DNS</string>
     <string name="orbot_title" translatable="true">Orbot a Proxy</string>
@@ -265,12 +265,12 @@
     <string name="settings_orbot_header" translatable="true">Orbot\t❯</string>
     <string name="settings_orbot_desc" translatable="true">Orbot v režimu non-vpn s HTTPS/SOCKS5.</string>
     <string name="settings_orbot_install_desc" translatable="true">Klepněte sem pro instalaci Orbotu</string>
-    <string name="settings_socks5_vpn_disabled_error" translatable="true">Spusťte Makas pro pokračování.</string>
+    <string name="settings_socks5_vpn_disabled_error" translatable="true">Spusťte Lanefork pro pokračování.</string>
     <string name="settings_general_customize" translatable="true">Přizpůsobit</string>
     <string name="settings_autostart_bootup_heading" translatable="true">Automatický start po zapnutí (experimentální)</string>
-    <string name="settings_autostart_bootup_desc" translatable="true">Po zapnutí zařízení spustí Makas, pokud běžel před vypnutím.</string>
+    <string name="settings_autostart_bootup_desc" translatable="true">Po zapnutí zařízení spustí Lanefork, pokud běžel před vypnutím.</string>
     <string name="settings_network_all_networks" translatable="true">Využívat všechny dostupné sítě (experimentální)</string>
-    <string name="settings_network_all_networks_desc" translatable="true">Je-li zapnuto, Makas používá všechny dostupné sítě k připojení k internetu. Jinak použije tu, která je označena jako <i>aktivní</i> systémem Android.</string>
+    <string name="settings_network_all_networks_desc" translatable="true">Je-li zapnuto, Lanefork používá všechny dostupné sítě k připojení k internetu. Jinak použije tu, která je označena jako <i>aktivní</i> systémem Android.</string>
     <string name="settings_import_export_heading" translatable="true">Záloha &amp; Obnova</string>
     <string name="settings_import_export_desc" translatable="true">Ruční záloha nebo obnova dat a nastavení aplikace.</string>
     <string name="settings_app_notification_a13_heading" translatable="true">Oznámení aplikace</string>
@@ -278,8 +278,8 @@
     <string name="settings_app_notification_persistent_desc" translatable="true">Udržovat oznámení neustále zobrazené</string>
     <string name="settings_theme_desc" translatable="true">Tmavý/světlý motiv</string>
     <string name="settings_go_log_heading" translatable="true">Úroveň logů</string>
-    <string name="settings_rinr_desc_disabled" translatable="true">Směřovat vlastní provoz Makas (stahování blokovacích seznamů, kontroly připojení, DNS) zpět do tunelu.</string>
-    <string name="settings_rinr_desc_enabled" translatable="true">Makas směřuje vlastní provoz přes tunel. Pokud nevíte, co děláte, raději to vypněte.</string>
+    <string name="settings_rinr_desc_disabled" translatable="true">Směřovat vlastní provoz Lanefork (stahování blokovacích seznamů, kontroly připojení, DNS) zpět do tunelu.</string>
+    <string name="settings_rinr_desc_enabled" translatable="true">Lanefork směřuje vlastní provoz přes tunel. Pokud nevíte, co děláte, raději to vypněte.</string>
     <string name="settings_dns_proxy_dialog_header" translatable="true">Nastavit SOCKS5 Proxy</string>
     <string name="settings_http_proxy_error_text2" translatable="true">Neplatný port</string>
     <string name="settings_dns_proxy_dialog_app" translatable="true">Aplikace</string>
@@ -304,7 +304,7 @@
     <string name="settings_notification_desc1" translatable="true">Pozastavit / Zastavit (výchozí)</string>
     <string name="settings_notification_desc2" translatable="true">DNS / DNS + Firewall</string>
     <string name="settings_notification_dialog_title" translatable="true">Vybrat akci notifikace</string>
-    <string name="settings_notification_dialog_option_1" translatable="true">\nPozastavit / Zastavit (výchozí):\nZobrazí dvě tlačítka pro rychlé pozastavení a zastavení Makasu.</string>
+    <string name="settings_notification_dialog_option_1" translatable="true">\nPozastavit / Zastavit (výchozí):\nZobrazí dvě tlačítka pro rychlé pozastavení a zastavení Laneforku.</string>
     <string name="settings_notification_dialog_option_2" translatable="true">\nDNS / DNS + Firewall:\nZobrazí dvě tlačítka pro rychlé přepínání mezi režimem DNS pro úsporu baterie a běžným DNS + Firewall.</string>
     <string name="settings_notification_dialog_option_3" translatable="true">\nŽádné:\nNezobrazí žádné tlačítko.\n</string>
     <string name="settings_locale_heading" translatable="true">Změnit jazyk</string>
@@ -321,13 +321,13 @@
     <string name="firewall_status_block_metered" translatable="true">blokováno v účtované (mobilní) síti</string>
     <string name="firewall_status_unknown" translatable="true">neznámé</string>
     <string name="ct_bs_app_info_error" translatable="true">Informace o aplikaci nenalezeny</string>
-    <string name="hs_biometeric_title" translatable="true">Odemkněte Makas</string>
+    <string name="hs_biometeric_title" translatable="true">Odemkněte Lanefork</string>
     <string name="settings_pcap_dialog_option_1" translatable="true">Vypnuto (výchozí)</string>
     <string name="firewall_status_allow" translatable="true">povoleno</string>
     <string name="firewall_status_isolate" translatable="true">izolováno</string>
     <string name="firewall_status_whitelisted" translatable="true">obchází univerzální firewallová pravidla</string>
     <string name="firewall_status_bypass_dns_firewall" translatable="true">obchází dns &amp; firewallová pravidla</string>
-    <string name="hs_biometeric_desc" translatable="true">Pro odemknutí Makasu použijte biometrické ověření</string>
+    <string name="hs_biometeric_desc" translatable="true">Pro odemknutí Laneforku použijte biometrické ověření</string>
     <string name="firewall_card_status_active" translatable="true">%1$s aplikací</string>
     <string name="firewall_card_text_inactive" translatable="true">Zapněte firewallový režim.</string>
     <string name="dns_card_latency_inactive" translatable="true">Zapněte režim DNS.</string>
@@ -340,17 +340,17 @@
     <string name="hsf_start_dialog_message" translatable="true">Jste jen krůček od bezpečného a chráněného Androidu: Ihned uvidíte síťovou aktivitu a můžete blokovat weby, IP adresy a problematické aplikace.</string>
     <string name="hsf_exclude_error" translatable="true">Vyloučení není možné v režimu VPN lockdown</string>
     <string name="hsf_proxy_chip_removed_toast" translatable="true">Proxy bylo vypnuto</string>
-    <string name="hsf_pause_vpn_failure" translatable="true">Nelze pozastavit: Makas není aktivní</string>
+    <string name="hsf_pause_vpn_failure" translatable="true">Nelze pozastavit: Lanefork není aktivní</string>
     <string name="lbl_battery_optimization" translatable="true">Optimalizace baterie</string>
     <string name="battery_optimization_dialog_heading" translatable="true">Vypnout %1$s</string>
-    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> může vést ke ztrátě konektivity. Změňte nastavení, abyste Makasu povolili používat data a další prostředky na pozadí.</string>
+    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> může vést ke ztrátě konektivity. Změňte nastavení, abyste Laneforku povolili používat data a další prostředky na pozadí.</string>
     <string name="dc_block_heading" translatable="true">Pravidla</string>
     <string name="dc_custom_dns_radio" translatable="true">Jiné DNS</string>
     <string name="dc_custom_block_heading" translatable="true">Doménová pravidla</string>
     <string name="dc_proxy_dns_heading" translatable="true">Nikdy neproxyovat DNS</string>
     <string name="dc_proxy_dns_desc" translatable="true">Nepoužívat proxy pro DNS při Always-on WireGuard, SOCKS5, HTTP proxyně.</string>
     <string name="dc_dns_leaks_heading" translatable="true">Zamezit únikům DNS</string>
-    <string name="dc_dns_leaks_desc" translatable="true">Je-li zapnuto, Makas zachytává všechny pakety na portu 53 a přesměrovává je na uživatelsky zvolené DNS</string>
+    <string name="dc_dns_leaks_desc" translatable="true">Je-li zapnuto, Lanefork zachytává všechny pakety na portu 53 a přesměrovává je na uživatelsky zvolené DNS</string>
     <string name="about_bug_report" translatable="true">Nahlásit chybu</string>
     <string name="about_bug_no_log_dialog_title" translatable="true">Nahlásit chybu</string>
     <string name="about_bug_no_log_dialog_positive_btn" translatable="true">Poslat email</string>
@@ -475,8 +475,8 @@
     <string name="notif_channel_vpn_failure" translatable="true">Neaktivní VPN</string>
     <string name="notif_channel_firewall_alerts" translatable="true">Upozornění Firewall</string>
     <string name="notif_channel_proxy_failure" translatable="true">Upozornění Proxy</string>
-    <string name="notif_channel_desc_vpn_notification" translatable="true">Informovat, když Makas běží na pozadí</string>
-    <string name="notif_channel_desc_vpn_failure" translatable="true">Informovat, když je Makas ukončen Androidem nebo jinou VPN aplikací</string>
+    <string name="notif_channel_desc_vpn_notification" translatable="true">Informovat, když Lanefork běží na pozadí</string>
+    <string name="notif_channel_desc_vpn_failure" translatable="true">Informovat, když je Lanefork ukončen Androidem nebo jinou VPN aplikací</string>
     <string name="notif_channel_desc_firewall_alerts" translatable="true">Upozorňovat na chyby a anomálie Firewallu</string>
     <string name="notif_channel_desc_proxy_failure" translatable="true">Upozorňovat na chyby a anomálie Proxy</string>
     <string name="category_name_sys_components" translatable="true">Systémové komponenty</string>
@@ -590,7 +590,7 @@
     <string name="settings_go_log_desc" translatable="true">Pro účely ladění</string>
     <string name="firewall_rule_device_lock" translatable="true">Zařízení uzamčeno</string>
     <string name="firewall_rule_foreground" translatable="true">Aplikace není v popředí</string>
-    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Makas spustil VPN v <i>Lockdown</i> režimu. Pokud jej zastavíte, ztratíte připojení k internetu v tomto uživatelském profilu. Opravdu chcete pokračovat?</string>
+    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Lanefork spustil VPN v <i>Lockdown</i> režimu. Pokud jej zastavíte, ztratíte připojení k internetu v tomto uživatelském profilu. Opravdu chcete pokračovat?</string>
     <string name="always_on_dialog_neutral" translatable="true">Nastavení</string>
     <string name="doh_custom_url_remove_dialog_title" translatable="true">Smazat DoH endpoint?</string>
     <string name="doh_custom_url_remove_dialog_message" translatable="true">Smazat DNS over HTTPS endpoint z uložené konfigurace.</string>
@@ -599,20 +599,20 @@
     <string name="relative_time_yesterday" translatable="true">Včera</string>
     <string name="settings_connectivity_checks" translatable="true">Provádět kontroly připojení</string>
     <string name="settings_connectivity_checks_desc" translatable="true">Ke zjištění dosažitelnosti jsou odesílány testy připojení.</string>
-    <string name="orbot_explanation" translatable="true">Orbot je bezplatná proxy aplikace, která umožňuje ostatním aplikacím používat internet více &lt;u&gt;bezpečně&lt;/u&gt;. \nOrbot využívá &lt;u&gt;Tor&lt;/u&gt; k šifrování vašeho internetového provozu, což pomáhá &lt;u&gt;obejít cenzuru&lt;/u&gt; a chránit před formami &lt;u&gt;sledování sítě&lt;/u&gt;, které ohrožují osobní svobodu a soukromí. \n&lt;u&gt;TCP Proxy&lt;/u&gt;: Makas přeposílá pouze TCP spojení &lt;i&gt;zahrnutých&lt;/i&gt; aplikací do Orbotu. \n&lt;u&gt;HTTP Proxy&lt;/u&gt;: Makas &lt;i&gt;vytváří&lt;/i&gt; HTTP CONNECT tunel do Orbotu a přeposílá pouze TCP spojení &lt;i&gt;zahrnutých&lt;/i&gt; aplikací.</string>
+    <string name="orbot_explanation" translatable="true">Orbot je bezplatná proxy aplikace, která umožňuje ostatním aplikacím používat internet více &lt;u&gt;bezpečně&lt;/u&gt;. \nOrbot využívá &lt;u&gt;Tor&lt;/u&gt; k šifrování vašeho internetového provozu, což pomáhá &lt;u&gt;obejít cenzuru&lt;/u&gt; a chránit před formami &lt;u&gt;sledování sítě&lt;/u&gt;, které ohrožují osobní svobodu a soukromí. \n&lt;u&gt;TCP Proxy&lt;/u&gt;: Lanefork přeposílá pouze TCP spojení &lt;i&gt;zahrnutých&lt;/i&gt; aplikací do Orbotu. \n&lt;u&gt;HTTP Proxy&lt;/u&gt;: Lanefork &lt;i&gt;vytváří&lt;/i&gt; HTTP CONNECT tunel do Orbotu a přeposílá pouze TCP spojení &lt;i&gt;zahrnutých&lt;/i&gt; aplikací.</string>
     <string name="settings_orbot_notification_content" translatable="true">Nepodařilo se spustit Tor jako proxy. Otevřete aplikaci Orbot a spusťte ji ručně.</string>
     <string name="settings_ip_dialog_title" translatable="true">Vybrat IP verzi</string>
     <string name="settings_theme_dialog_themes_4" translatable="true">Opravdu černý</string>
     <string name="settings_ip_dialog_ipv4" translatable="true">IPv4 (výchozí)</string>
     <string name="settings_ip_dialog_ipv6" translatable="true">IPv6 (experimentální)</string>
     <string name="settings_ip_text_ipv46" translatable="true">Auto</string>
-    <string name="settings_notification_desc" translatable="true">Tlačítka akce, která se mají zobrazit v oznámení Makas: %1$s</string>
+    <string name="settings_notification_desc" translatable="true">Tlačítka akce, která se mají zobrazit v oznámení Lanefork: %1$s</string>
     <string name="settings_pcap_dialog_option_2" translatable="true">Výstup do Logcat</string>
     <string name="settings_pcap_dialog_option_3" translatable="true">Výstup do složky Stažené soubory</string>
     <string name="apps_icon_content_desc" translatable="true">Ikona aplikace</string>
     <string name="firewall_status_excluded" translatable="true">vyloučeno z dns a firewallu</string>
     <string name="hsf_stop_btn_state" translatable="true">zastavit</string>
-    <string name="hsf_vpn_dialog_message" translatable="true">Makas potřebuje oprávnění k nastavení místní VPN, aby šifroval DNS požadavky zařízení, implementoval monitorování sítě a prosazoval pravidla firewallu.\n\nAutomatizace proxy na základě Wi-Fi vyžaduje oprávnění k poloze pro identifikaci připojené Wi-Fi sítě (SSID). Toto oprávnění je vyžádáno pouze při zapnutí této funkce.\n\nMakas neshromažďuje žádné informace ani vás nijak nesleduje.</string>
+    <string name="hsf_vpn_dialog_message" translatable="true">Lanefork potřebuje oprávnění k nastavení místní VPN, aby šifroval DNS požadavky zařízení, implementoval monitorování sítě a prosazoval pravidla firewallu.\n\nAutomatizace proxy na základě Wi-Fi vyžaduje oprávnění k poloze pro identifikaci připojené Wi-Fi sítě (SSID). Toto oprávnění je vyžádáno pouze při zapnutí této funkce.\n\nLanefork neshromažďuje žádné informace ani vás nijak nesleduje.</string>
     <string name="about_email" translatable="true">Napište nám e-mail</string>
     <string name="about_settings" translatable="true">Systém</string>
     <string name="about_settings_app_info" translatable="true">Info o aplikaci</string>
@@ -641,8 +641,8 @@
     <string name="firewall_rule_domain_trusted_univ" translatable="true">Důvěryhodná doména (Univ)</string>
     <string name="firewall_rule_proxied" translatable="true">Čeština</string>
     <string name="new_app_bulk_notification_title" translatable="true">Pozor</string>
-    <string name="new_app_bulk_notification_content" translatable="true">Makas zablokoval %1$s nových aplikací. Klepněte pro zobrazení nebo úpravu.</string>
-    <string name="new_app_notification_content" translatable="true">Makas zablokoval nedávno nainstalovanou aplikaci, %1$s.</string>
+    <string name="new_app_bulk_notification_content" translatable="true">Lanefork zablokoval %1$s nových aplikací. Klepněte pro zobrazení nebo úpravu.</string>
+    <string name="new_app_notification_content" translatable="true">Lanefork zablokoval nedávno nainstalovanou aplikaci, %1$s.</string>
     <string name="new_app_notification_action_deny" translatable="true">Pokračovat v blokování</string>
     <string name="build__flavor_fdroid" translatable="true">fdroid</string>
     <string name="category_name_installed" translatable="true">Nainstalované aplikace</string>
@@ -690,7 +690,7 @@
     <string name="brbs_restore_dialog_title" translatable="true">Obnovit zálohu</string>
     <string name="brbs_restore_dialog_message" translatable="true">Obnoví nastavení aplikace, síťové a DNS logy ze souboru zálohy. Aplikace se restartuje.</string>
     <string name="rsv_blocklist_count_text" description="This label will appear in rethink configure simple view screen which shows number of blocklists for each category" translatable="true">%1$s blokovacích seznamů</string>
-    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">Spusťte Makas pro pokračování</string>
+    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">Spusťte Lanefork pro pokračování</string>
     <string name="bad_config_reason_invalid_number" translatable="true">Neplatné číslo</string>
     <string name="bad_config_reason_invalid_value" translatable="true">Neplatná hodnota</string>
     <string name="bad_config_reason_missing_attribute" translatable="true">Chybějící atribut</string>
@@ -786,10 +786,10 @@
     <string name="settings_mobile_metered_heading" translatable="true">Označit mobilní sítě jako měřené</string>
     <string name="settings_mobile_metered_desc" translatable="true">Za měřené považovat pouze mobilní sítě, ostatní jako neměřené.</string>
     <string name="settings_rinr_btmsht_title" translatable="true">Loopback (experimentální)</string>
-    <string name="settings_rinr_btmsht_desc" translatable="true">V režimu Loopback může Makas přesměrovávat vlastní síťový provoz. To znamená, že Makas může na svůj vlastní provoz aplikovat IP a doménová pravidla, univerzální pravidla brány firewall a proxy pravidla, jako by šlo o jakoukoli jinou běžnou aplikaci. I když Loopback nabízí větší kontrolu, výsledné chování nemusí být vždy žádoucí.\n\n\nDoporučuje se vyjmout Makas z pravidel brány firewall, DNS a proxy. Tím se neovlivní sledování ani protokolování sítě, pouze samotná pravidla.\n\n\nV režimu Loopback nebude prozatím vynucováno Proxy Lockdown.</string>
-    <string name="settings_rinr_exempt_btn" translatable="true">Vyjmout Makas</string>
+    <string name="settings_rinr_btmsht_desc" translatable="true">V režimu Loopback může Lanefork přesměrovávat vlastní síťový provoz. To znamená, že Lanefork může na svůj vlastní provoz aplikovat IP a doménová pravidla, univerzální pravidla brány firewall a proxy pravidla, jako by šlo o jakoukoli jinou běžnou aplikaci. I když Loopback nabízí větší kontrolu, výsledné chování nemusí být vždy žádoucí.\n\n\nDoporučuje se vyjmout Lanefork z pravidel brány firewall, DNS a proxy. Tím se neovlivní sledování ani protokolování sítě, pouze samotná pravidla.\n\n\nV režimu Loopback nebude prozatím vynucováno Proxy Lockdown.</string>
+    <string name="settings_rinr_exempt_btn" translatable="true">Vyjmout Lanefork</string>
     <string name="app_info_rethink_warning_title" translatable="true">Upozornění</string>
-    <string name="app_info_rethink_warning_desc" translatable="true">Chystáte se změnit pravidla brány firewall pro Makas. Jelikož Makas spravuje VPN tunel, povolení, blokování nebo izolace vlastního provozu může narušit síťové připojení jako celek.</string>
+    <string name="app_info_rethink_warning_desc" translatable="true">Chystáte se změnit pravidla brány firewall pro Lanefork. Jelikož Lanefork spravuje VPN tunel, povolení, blokování nebo izolace vlastního provozu může narušit síťové připojení jako celek.</string>
     <string name="app_info_rethink_warning_proceed" translatable="true">Rozumím</string>
     <string name="rethink_home_screen_warning" translatable="true">může ovlivnit připojení ⚠️</string>
     <string name="settings_theme_dialog_themes_5" translatable="true">Světlý Plus</string>
@@ -861,19 +861,19 @@
     <string name="wg_setting_use_on_mobile" translatable="true">Pouze mobilní data</string>
     <string name="wg_setting_use_on_mobile_desc" translatable="true">Používat tento WireGuard VPN přes mobilní data.</string>
     <string name="hop_add_remove_title" translatable="true">Přidat / Odebrat Relay</string>
-    <string name="bypasses_network_restrictions" translatable="true">Kontroly dostupnosti obcházejí veškerá síťová omezení. V režimu <i>Auto</i> Makas náhodně používá dříve použité IP adresy a hostitele.</string>
+    <string name="bypasses_network_restrictions" translatable="true">Kontroly dostupnosti obcházejí veškerá síťová omezení. V režimu <i>Auto</i> Lanefork náhodně používá dříve použité IP adresy a hostitele.</string>
     <string name="most_contacted_asn" translatable="true">Nejčastěji kontaktovaní poskytovatelé</string>
     <string name="most_blocked_asn" translatable="true">Nejčastěji blokovaní poskytovatelé</string>
-    <string name="adv_tasker_dialog_msg" translatable="true">Zadejte názvy balíčků (oddělené čárkou), které mohou spouštět nebo zastavovat Makas.</string>
+    <string name="adv_tasker_dialog_msg" translatable="true">Zadejte názvy balíčků (oddělené čárkou), které mohou spouštět nebo zastavovat Lanefork.</string>
     <string name="adv_tasker_dialog_instructions" translatable="true">Instrukce:\n Povinné parametry v broadcastu:\n • Klíč: sender\n • Hodnota: název balíčku volající aplikace\n\n Příklad: klíč:sender hodnota:com.termux\n\n Podporované akce:\n • Spustit VPN – com.celzero.bravedns.intent.action.VPN_START\n • Zastavit VPN – com.celzero.bravedns.intent.action.VPN_STOP</string>
     <string name="adv_tasker_dialog_edit_hint" translatable="true">Zadejte název balíčku (příklad: net.dinglisch.android.taskerm)</string>
     <string name="adv_taster_title" translatable="true">Automatizace</string>
-    <string name="adv_taster_desc" translatable="true">Nakonfigurujte aplikace, které mohou spouštět nebo zastavovat Makas.</string>
+    <string name="adv_taster_desc" translatable="true">Nakonfigurujte aplikace, které mohou spouštět nebo zastavovat Lanefork.</string>
     <string name="top_active_conns" translatable="true">Nejaktivnější připojení</string>
     <string name="close_conns_dialog_title" translatable="true">Uzavřít připojení</string>
     <string name="close_conns_dialog_desc" translatable="true">Uzavřít všechna připojení pro %1$s?</string>
     <string name="fail_open_network_title" translatable="true">Zastavit při ztrátě sítě</string>
-    <string name="fail_open_network_desc" translatable="true">Když je povoleno, Makas zastaví veškerý datový přenos, pokud není k dispozici žádné připojení, například v <i>režimu Letadlo</i>.</string>
+    <string name="fail_open_network_desc" translatable="true">Když je povoleno, Lanefork zastaví veškerý datový přenos, pokud není k dispozici žádné připojení, například v <i>režimu Letadlo</i>.</string>
     <string name="about_license" translatable="true">Licencováno pod Apache-2.0</string>
     <string name="close_all" translatable="true">Zavřít vše</string>
     <string name="smart_dns" translatable="true">Chytré DNS</string>
@@ -891,12 +891,12 @@
     <string name="copied_clipboard" translatable="true">Zkopírováno</string>
     <string name="wg_setting_ssid_title" translatable="true">Pouze Wi-Fi</string>
     <string name="wg_setting_ssid_desc" translatable="true">Povolit tento WireGuard VPN pouze při připojení k Wi-Fi nebo k jednomu ze zadaných identifikátorů Wi-Fi (%1$s).</string>
-    <string name="ssid_permission_explanation" translatable="true">Makas potřebuje oprávnění k poloze pro přístup k identifikátorům Wi-Fi (%1$s).</string>
+    <string name="ssid_permission_explanation" translatable="true">Lanefork potřebuje oprávnění k poloze pro přístup k identifikátorům Wi-Fi (%1$s).</string>
     <string name="location_enable_explanation" translatable="true">Pro přístup k identifikátorům Wi-Fi (%1$s) zapněte služby polohy.</string>
     <string name="ssid_location_error" translatable="true">Zapněte služby polohy</string>
     <string name="ssid_location_error_action" translatable="true">Zapněte polohu</string>
     <string name="location_disclosure_title" translatable="true">Oprávnění k poloze pro funkce Wi-Fi</string>
-    <string name="location_disclosure_message" translatable="true">Makas zpracovává informace o Wi-Fi síti (SSID/BSSID) jako údaje o poloze. Oprávnění k poloze na pozadí umožňuje aplikaci automaticky použít automatizaci proxy při změně Wi-Fi, i když aplikace není spuštěná. Makas NESHROMAŽĎUJE, NEUKLÁDÁ ani NESDÍLÍ vaši skutečnou GPS polohu.</string>
+    <string name="location_disclosure_message" translatable="true">Lanefork zpracovává informace o Wi-Fi síti (SSID/BSSID) jako údaje o poloze. Oprávnění k poloze na pozadí umožňuje aplikaci automaticky použít automatizaci proxy při změně Wi-Fi, i když aplikace není spuštěná. Lanefork NESHROMAŽĎUJE, NEUKLÁDÁ ani NESDÍLÍ vaši skutečnou GPS polohu.</string>
     <string name="location_disclosure_positive" translatable="true">Pokračovat</string>
     <string name="location_disclosure_negative" translatable="true">Teď ne</string>
     <string name="wg_ssid_dialog_description" translatable="true">%1$s tento WireGuard VPN, když je <i>aktivní</i> identifikátor Wi-Fi (%2$s) %3$s.</string>
@@ -911,9 +911,9 @@
     <string name="settings_allow_incoming_wg_packets" translatable="true">WireGuard P2P</string>
     <string name="settings_allow_incoming_wg_packets_desc" translatable="true">Když je povoleno, umožňuje příchozí připojení iniciovaná WireGuard peery.</string>
     <string name="settings_jumbo_packets" translatable="true">Posilovač šířky pásma</string>
-    <string name="settings_jumbo_packets_desc" translatable="true">Používá <i>jumbo pakety</i> uvnitř VPN tunelu Makas.</string>
+    <string name="settings_jumbo_packets_desc" translatable="true">Používá <i>jumbo pakety</i> uvnitř VPN tunelu Lanefork.</string>
     <string name="settings_tunnel_metered" translatable="true">Vždy měřeno</string>
-    <string name="settings_tunnel_metered_desc" translatable="true">Označit VPN tunel Makas jako měřený, aby aplikace používaly méně dat. Upozornění: To může způsobit, že aplikace pozastaví velké nahrávání a stahování, například zálohy.</string>
+    <string name="settings_tunnel_metered_desc" translatable="true">Označit VPN tunel Lanefork jako měřený, aby aplikace používaly méně dat. Upozornění: To může způsobit, že aplikace pozastaví velké nahrávání a stahování, například zálohy.</string>
     <string name="settings_flood_wg_desc" translatable="true">Když je povoleno, odesílá dodatečné WireGuard pakety, aby bylo obtížnější identifikovat a blokovat provoz tunelu na restriktivních sítích.</string>
     <string name="tour_step_counter">%1$d z %2$d</string>
     <string name="tour_btn_finish">Chápu to</string>

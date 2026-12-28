@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright 2026 mmkaya-ui
-     Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
-     see LICENSE-ADDITIONS.md. -->
-<!-- texts of Rethink Multi -->
+     Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
+     permission, see LICENSE. -->
+<!-- texts of Lanefork -->
 <resources>
     <string name="mode_on_dns">DNS koruması açık</string>
     <string name="mode_on_dns_firewall">DNS koruması ve güvenlik duvarı açık</string>
@@ -122,17 +122,17 @@
     <string name="bl_hz_doh">Diğer şifreli DNS, VPN ve vekil hizmetleri. Kullandığınız bir VPN\'i engelleyebilir.</string>
     <string name="bl_hz_nosafe">Yetişkin sonuçlarını süzemeyen arama motorları.</string>
     <string name="about_multi_tagline">Aynı anda birçok VPN, sizin kurallarınız, bize ait sunucu yok</string>
-    <string name="about_multi_intro">Rethink üzerine kurulu özel bir uygulama. Hesap, reklam, satın alınacak bir şey ve kendi sunucusu yoktur. Yalnızca seçtiğiniz DNS sunucusuna, VPN\'lere ve engelleme listelerine bağlanır.</string>
-    <string name="about_multi_credits">Celzero\'nun Rethink DNS + Firewall uygulamasına (Apache 2.0) ve motoru Firestack\'e (MPL 2.0) dayanır. Hazırlayan herkese teşekkürler.</string>
+    <string name="about_multi_intro">Rethink üzerine kurulu bağımsız bir uygulama. Hesap, reklam, satın alınacak bir şey ve kendi sunucusu yoktur. Yalnızca seçtiğiniz DNS sunucusuna, VPN\'lere ve engelleme listelerine bağlanır.</string>
+    <string name="about_multi_credits">Celzero\'nun Rethink DNS + Firewall uygulamasına (Apache 2.0) ve motoru Firestack\'e (MPL 2.0) dayanır. Hazırlayan herkese teşekkürler. Kaynak kod ve bütün lisanslar: github.com/mmkaya-ui/lanefork</string>
     <string name="nav_vpns">VPN\'ler</string>
     <string name="tour_step_vpns_desc">QR kodu tarayarak veya yapılandırma yapıştırarak WireGuard VPN\'leri ekleyin; hangi uygulamanın veya sitenin hangisini kullanacağını seçin.</string>
     <string name="usage_access_title">Hangi uygulamanın kullanıldığını gör</string>
-    <string name="usage_access_explanation">Ekranda olmayan uygulamaları engellemek için bu uygulamanın hangisinin açık olduğunu bilmesi gerekir. Sonraki listede Makas için \"Kullanım erişimi\"ne izin verin. Bu bilgi telefonda kalır.</string>
+    <string name="usage_access_explanation">Ekranda olmayan uygulamaları engellemek için bu uygulamanın hangisinin açık olduğunu bilmesi gerekir. Sonraki listede Lanefork için \"Kullanım erişimi\"ne izin verin. Bu bilgi telefonda kalır.</string>
     <string name="usage_access_open_settings">Ayarları aç</string>
     <string name="usage_access_open_failed">Ayarlar açılamadı. Android ayarlarında \"Kullanım erişimi\"ni arayın.</string>
     <string name="usage_access_lost_toast">Kullanım erişimi kaldırıldığı için arka plandaki uygulamalar artık engellenmiyor. Yeniden izin vermek için dokunun.</string>
     <string name="share_with">Şununla paylaş</string>
-    <string name="share_report_subject">Makas: günlükler</string>
+    <string name="share_report_subject">Lanefork: günlükler</string>
     <string name="no_crash_logs">Çökme günlüğü yok. Bu iyi haber.</string>
     <string name="wg_check_address">Denetlemek için dokunun. Bu VPN üzerinden am.i.mullvad.net adresine sorar.</string>
     <string name="help_txt_home">Korumayı açıp kapatın ve şu anda ne yaptığını görün.</string>
@@ -328,13 +328,13 @@
     <string name="mk_prove_again">Yeniden çalıştır</string>
     <string name="mk_prove_running">%1$s test ediliyor…</string>
     <string name="mk_prove_none">Kullanılan VPN yok, test edilecek bir şey de yok.</string>
-    <string name="mk_prove_off">Makas kapalı. Önce onu başlat.</string>
+    <string name="mk_prove_off">Lanefork kapalı. Önce onu başlat.</string>
     <string name="mk_prove_some">%2$d VPN’den %1$d tanesi geçti.</string>
     <string name="mk_prove_silent">Açıkken bir sorgu geçti. Kapatılınca hiçbir şey geri gelmedi.</string>
     <string name="mk_prove_answered">VPN kapatıldıktan sonra da bir sorguya yanıt geldi.</string>
     <string name="mk_prove_unclear">Test sorgusu VPN açıkken de çalışmadı, o yüzden yalnızca yönlendirme denetlendi.</string>
     <string name="mk_prove_limits">Bu testin göremediği</string>
-    <string name="mk_prove_limits_open">Makas çalışmadan önce, örneğin telefon açılırken Android’in dışarı bıraktıkları. Bunun için Android’de bir anahtar var: “VPN olmadan bağlantıları engelle”.</string>
+    <string name="mk_prove_limits_open">Lanefork çalışmadan önce, örneğin telefon açılırken Android’in dışarı bıraktıkları. Bunun için Android’de bir anahtar var: “VPN olmadan bağlantıları engelle”.</string>
     <string name="mk_prove_limits_locked">İnternet denetimi gibi, Android’in kendi gönderdikleri. “VPN olmadan bağlantıları engelle” açık; Android’in izin verdiği en sıkı ayar bu.</string>
     <string name="mk_prove_android">Android VPN ayarlarını aç</string>
     <string name="mk_no_vpn_settings">Bu telefonda VPN ayarları yok.</string>
@@ -389,9 +389,9 @@
     <string name="mk_why_button">Çalışmayan bir şey mi var?</string>
     <string name="mk_why_title">Bu neden çalışmıyor?</string>
     <string name="mk_why_about">Son 15 dakikada durdurulanlar, en yenisi üstte. Bir uygulama sorun çıkarıyorsa onu bir kez aç ve yeniden bak.</string>
-    <string name="mk_why_empty">Hiçbir şey durdurulmadı. Yine de çalışmayan bir şey varsa nedeni Makas değil.</string>
-    <string name="mk_why_no_logs">Kayıt tutma kapalı, o yüzden Makas neyin durdurulduğunu bilmiyor. Gelişmiş ayarlardan açabilirsin.</string>
-    <string name="mk_why_off">Makas kapalı, yani hiçbir şeyi durdurmuyor.</string>
+    <string name="mk_why_empty">Hiçbir şey durdurulmadı. Yine de çalışmayan bir şey varsa nedeni Lanefork değil.</string>
+    <string name="mk_why_no_logs">Kayıt tutma kapalı, o yüzden Lanefork neyin durdurulduğunu bilmiyor. Gelişmiş ayarlardan açabilirsin.</string>
+    <string name="mk_why_off">Lanefork kapalı, yani hiçbir şeyi durdurmuyor.</string>
     <string name="mk_with_rest">Geri kalanlarla</string>
     <string name="mk_with_rest_app">Kendine ait hattı olmasın</string>
     <string name="mk_with_rest_site">Onu açan uygulamanın hattı</string>

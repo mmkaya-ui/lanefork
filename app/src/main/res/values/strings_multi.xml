@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright 2026 mmkaya-ui
-     Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
-     see LICENSE-ADDITIONS.md. -->
-<!-- texts of Rethink Multi -->
+     Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
+     permission, see LICENSE. -->
+<!-- texts of Lanefork -->
 <resources>
     <string name="mode_on_dns">DNS protection is on</string>
     <string name="mode_on_dns_firewall">DNS protection and firewall are on</string>
@@ -122,17 +122,17 @@
     <string name="bl_hz_doh">Other encrypted DNS, VPN and proxy services. May block a VPN you use.</string>
     <string name="bl_hz_nosafe">Search engines that cannot filter adult results.</string>
     <string name="about_multi_tagline">Many VPNs at once, your rules, no servers of ours</string>
-    <string name="about_multi_intro">A private app built on Rethink. It has no account, no ads, nothing to buy and no server of its own. It connects only to the DNS server, the VPNs and the blocklists that you pick.</string>
-    <string name="about_multi_credits">Based on Rethink DNS + Firewall by Celzero (Apache 2.0) and its engine Firestack (MPL 2.0). Thank you to everyone who made them.</string>
+    <string name="about_multi_intro">An independent app built on Rethink. It has no account, no ads, nothing to buy and no server of its own. It connects only to the DNS server, the VPNs and the blocklists that you pick.</string>
+    <string name="about_multi_credits">Based on Rethink DNS + Firewall by Celzero (Apache 2.0) and its engine Firestack (MPL 2.0). Thank you to everyone who made them. Source code and all licences: github.com/mmkaya-ui/lanefork</string>
     <string name="nav_vpns">VPNs</string>
     <string name="tour_step_vpns_desc">Add WireGuard VPNs by scanning a QR code or pasting a config, and choose which app or website uses which one.</string>
     <string name="usage_access_title">See which app is in use</string>
-    <string name="usage_access_explanation">To block apps that are not on the screen, this app has to know which one is. Allow \"Usage access\" for Makas in the next list. It stays on this phone.</string>
+    <string name="usage_access_explanation">To block apps that are not on the screen, this app has to know which one is. Allow \"Usage access\" for Lanefork in the next list. It stays on this phone.</string>
     <string name="usage_access_open_settings">Open settings</string>
     <string name="usage_access_open_failed">Could not open the settings. Look for \"Usage access\" in Android\'s settings.</string>
     <string name="usage_access_lost_toast">Apps in the background are no longer blocked, as usage access was taken away. Tap to allow it again.</string>
     <string name="share_with">Share with</string>
-    <string name="share_report_subject">Makas: logs</string>
+    <string name="share_report_subject">Lanefork: logs</string>
     <string name="no_crash_logs">There are no crash logs. That is good news.</string>
     <string name="wg_check_address">Tap to check. Asks am.i.mullvad.net through this VPN.</string>
     <string name="help_txt_home">Turn protection on or off and see what it is doing right now.</string>
@@ -328,13 +328,13 @@
     <string name="mk_prove_again">Run it again</string>
     <string name="mk_prove_running">Testing %1$s…</string>
     <string name="mk_prove_none">No VPN is in use, so there is nothing to test.</string>
-    <string name="mk_prove_off">Makas is off. Start it first.</string>
+    <string name="mk_prove_off">Lanefork is off. Start it first.</string>
     <string name="mk_prove_some">%1$d of %2$d VPNs passed.</string>
     <string name="mk_prove_silent">A lookup went through while it was open. Nothing came back once it was shut.</string>
     <string name="mk_prove_answered">A lookup was still answered after the VPN was shut.</string>
     <string name="mk_prove_unclear">The test lookup did not work even while the VPN was open, so only the routing was checked.</string>
     <string name="mk_prove_limits">What this cannot see</string>
-    <string name="mk_prove_limits_open">What Android lets out before Makas runs, as while the phone starts. Android has a switch for that: “Block connections without VPN”.</string>
+    <string name="mk_prove_limits_open">What Android lets out before Lanefork runs, as while the phone starts. Android has a switch for that: “Block connections without VPN”.</string>
     <string name="mk_prove_limits_locked">What Android itself sends, such as its check for internet access. “Block connections without VPN” is on, which is as tight as Android gets.</string>
     <string name="mk_prove_android">Open Android’s VPN settings</string>
     <string name="mk_no_vpn_settings">This phone has no VPN settings.</string>
@@ -389,9 +389,9 @@
     <string name="mk_why_button">Something not working?</string>
     <string name="mk_why_title">Why is this not working?</string>
     <string name="mk_why_about">What was held back in the last 15 minutes, newest first. If an app misbehaves, open it once and look again.</string>
-    <string name="mk_why_empty">Nothing was held back. If something still does not work, the cause is not in Makas.</string>
-    <string name="mk_why_no_logs">Logging is off, so Makas does not know what was held back. You can switch it on in the advanced settings.</string>
-    <string name="mk_why_off">Makas is off, so it holds nothing back.</string>
+    <string name="mk_why_empty">Nothing was held back. If something still does not work, the cause is not in Lanefork.</string>
+    <string name="mk_why_no_logs">Logging is off, so Lanefork does not know what was held back. You can switch it on in the advanced settings.</string>
+    <string name="mk_why_off">Lanefork is off, so it holds nothing back.</string>
     <string name="mk_with_rest">With everything else</string>
     <string name="mk_with_rest_app">No line of its own</string>
     <string name="mk_with_rest_site">The line of the app that opens it</string>

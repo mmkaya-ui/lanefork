@@ -1,0 +1,80 @@
+LANEFORK LICENCE
+Copyright 2026 mmkaya-ui. All rights reserved.
+
+Lanefork is proprietary software. Its source can be read here, but it is not open source.
+
+1. WHAT THIS COVERS
+
+"Lanefork's own work" is everything in this repository and in the app that mmkaya-ui made:
+  a) every file whose header names this licence;
+  b) every change made to files that come from Rethink (those files say at the top that they were changed);
+  c) the name Lanefork, the logo, the icons, the design of the screens, the texts, translations, pictures, tests, scripts and
+     documents, unless section 7 or the file itself says otherwise;
+  d) the selection and arrangement of all of this.
+
+2. WHAT YOU MAY DO
+
+  a) Read the source on GitHub.
+  b) Install and run the app, unchanged and as published by mmkaya-ui, on your own devices for your own private,
+     non-commercial use.
+  c) Build the unchanged source once per release, only to check that it gives the published app, and delete the result.
+
+This is a personal, revocable permission that you cannot pass on. You get no other right, whether stated or implied.
+
+3. WHAT YOU MAY NOT DO
+
+Without written permission from mmkaya-ui, given before you start, you may not:
+  a) copy, change, translate, port to another language or framework, or make anything based on Lanefork's own work;
+  b) publish, share, mirror, upload to an app store, rent, sell or sublicense the app or any part of Lanefork's own work, whether
+     changed or not, and whether for money or not;
+  c) use any part of it in another program, product or service, open source or not. This includes Rethink, the projects around
+     it and every other project that Lanefork builds on;
+  d) use the app or the source for a business, or to provide a service to others;
+  e) use any part of it to train, tune, test or feed a machine learning model or a data set. All rights to text and data mining
+     are reserved, including under Article 4(3) of Directive (EU) 2019/790;
+  f) use the name Lanefork, the logo or anything that could be confused with them;
+  g) remove or change a notice about copyright, licence or origin.
+
+4. HOW TO GET PERMISSION, AND CREDIT
+
+Open an issue at https://github.com/mmkaya-ui/lanefork and say what you want to use, where, and under which licence the result
+would be. No answer means no.
+
+Whoever uses any part of Lanefork's own work, by permission or because the law allows it, must always show this where the users of
+the result see it, such as on the "About" page and in the README:
+
+    Contains code from Lanefork by mmkaya-ui, https://github.com/mmkaya-ui/lanefork
+
+5. GITHUB
+
+GitHub's Terms of Service let its users view a public repository and fork it within GitHub. This licence gives no right beyond
+that: a fork may not be changed, built, published or used except as section 2 allows.
+
+6. CONTRIBUTIONS
+
+If you send a change, you confirm that you wrote it, and you give mmkaya-ui a perpetual, worldwide, free, transferable and
+sublicensable right to use, change, publish and license it in any way.
+
+7. WHAT BELONGS TO OTHERS
+
+This licence does not cover the work of others and takes away no right that they gave you:
+  - The code of Rethink DNS + Firewall + VPN stays under the Apache License 2.0 (licenses/Apache-2.0.txt).
+  - The network engine in engine/, including the changes made to it here, is under the Mozilla Public License 2.0
+    (licenses/MPL-2.0.txt).
+  - Libraries, data and blocklists stay under the licences of their makers.
+NOTICE lists them. Where one of those licences and this one disagree about the work of others, theirs applies.
+
+8. END
+
+Your permission ends by itself as soon as you break any part of this licence. You must then delete every copy. mmkaya-ui may also
+end it for any later version.
+
+9. NO WARRANTY
+
+Lanefork is provided as it is, without any warranty. As far as the law allows, mmkaya-ui is not liable for any damage that comes
+from using it or from not being able to use it.
+
+10. THE LAW
+
+Nothing here limits a right that the law gives you and that a licence cannot take away. If one part of this licence is not valid, the
+rest stays in force.

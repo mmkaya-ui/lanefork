@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
+<!-- Changed for Lanefork in 2026, see NOTICE. -->
 <resources>
     <string name="title_about" translatable="true">හැඳින්වීම</string>
     <string name="title_settings" translatable="true">සැකසුම්</string>
@@ -84,9 +84,9 @@
     <string name="lbl_action" translatable="true">ක්‍රියාව</string>
     <string name="lbl_connect" translatable="true">සම්බන්ධ</string>
     <string name="lbl_criteria" translatable="true">නිර්ණායක</string>
-    <string name="memory_notification_text">Makas විසින් අඩු memory තත්ත්වයක් experience කරමින් ඇති නිසා පද්ධති ක්‍රියාවන් සීමිත විය හැක.</string>
+    <string name="memory_notification_text">Lanefork විසින් අඩු memory තත්ත්වයක් experience කරමින් ඇති නිසා පද්ධති ක්‍රියාවන් සීමිත විය හැක.</string>
     <string name="slide_2_title" translatable="true">ආයුබෝවන්</string>
-    <string name="slide_2_desc" translatable="true">ඔබගේ Android උපාංගයේ apps firewall කිරීමට, අන්තර්ජාල වාරණ bypass කිරීමට හා network ක්‍රියාකාරකම් ලේසියෙන්ම බලාගැනීමට ඇති ක්‍රමය වන්නේ Makas යෙදුමයි.</string>
+    <string name="slide_2_desc" translatable="true">ඔබගේ Android උපාංගයේ apps firewall කිරීමට, අන්තර්ජාල වාරණ bypass කිරීමට හා network ක්‍රියාකාරකම් ලේසියෙන්ම බලාගැනීමට ඇති ක්‍රමය වන්නේ Lanefork යෙදුමයි.</string>
     <string name="firewall_title" translatable="true">Firewall හරහා ඔබගේ Android උපාංගය ආරක්ෂා කරගන්න</string>
     <string name="firewall_desc" translatable="true">යෙදුම් වල අන්තර්ජාල භාවිතය පාලනය; යෙදුම හෝ ජාලය වල ක්‍රියාකාරකම් මත සබඳතා අවහිර කළ හැක.</string>
     <string name="dns_title" translatable="true">Ads හා Malware DNS මගින් අවහිරය</string>
@@ -97,7 +97,7 @@
     <string name="exclude" translatable="true">අයින් කරන්න</string>
     <string name="isolate" translatable="true">හුදකලා කරන්න</string>
     <string name="bypass_dns_firewall" translatable="true">DNS හා Firewall bypass</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">අනතුරු ඇගවීම: Makas අක්‍රිය කර ඇත</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">අනතුරු ඇගවීම: Lanefork අක්‍රිය කර ඇත</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification." translatable="true">ආරක්ෂක සැකසුම් වෙනස් කිරීමට ටැප් කරන්න</string>
     <string name="dns_mode_notification_title" translatable="true">ආරක්ෂිතයි! ඉක්මන් හා සුරක්ෂිත DNS එකකට සම්බන්ධ වි ඇත.</string>
     <string name="firewall_mode_notification_title" translatable="true">ආරක්ෂිතයි! Firewall එකකට සම්බන්ධ වී ඇත.</string>

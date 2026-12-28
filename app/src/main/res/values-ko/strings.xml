@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
+<!-- Changed for Lanefork in 2026, see NOTICE. -->
 <resources>
     <string name="title_settings" translatable="true">설정</string>
     <string name="title_statistics" translatable="true">통계</string>
@@ -18,7 +18,7 @@
     <string name="conn_track_clear_logs_title" translatable="true">모든 네트워크 로그를 삭제하시겠습니까?</string>
     <string name="bsct_block_domain" translatable="true">&lt;u&gt;이 앱&lt;/u&gt;의 &lt;u&gt;도메인&lt;/u&gt;을 차단 및 신뢰</string>
     <string name="universal_firewall_explanation" translatable="true">기기의 이벤트를 기반으로 모든 앱에 방화벽을 적용합니다. 예를 들어 기기가 잠겨 있거나 특정 앱을 사용하지 않을 때 방화벽이 적용됩니다.</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">경고: Makas가 비활성화되었습니다</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">경고: Lanefork가 비활성화되었습니다</string>
     <string name="lbl_import" translatable="true">불러오기</string>
     <string name="lbl_allowed_ips" translatable="true">허용된 IP</string>
     <string name="lbl_socks5" translatable="true">SOCKS5</string>
@@ -72,7 +72,7 @@
     <string name="dns_query_clear_logs_message" translatable="true">기기 내 DNS 로그를 삭제합니다. 이 작업은 되돌릴 수 없습니다. 계속하시겠습니까?</string>
     <string name="isolate" translatable="true">격리</string>
     <string name="lbl_dns_servers" translatable="true">DNS 서버</string>
-    <string name="slide_2_desc" translatable="true">Makas는 안드로이드 기기에서 네트워크 활동을 모니터링하고, 인터넷 검열을 우회하고, 방화벽으로 앱을 보호하는 가장 쉬운 방법입니다.</string>
+    <string name="slide_2_desc" translatable="true">Lanefork는 안드로이드 기기에서 네트워크 활동을 모니터링하고, 인터넷 검열을 우회하고, 방화벽으로 앱을 보호하는 가장 쉬운 방법입니다.</string>
     <string name="bypass_universal" translatable="true">전역 우회</string>
     <string name="lbl_app_wise" translatable="true">앱별</string>
     <string name="status_protected_with_wg" translatable="true">WireGuard로 보호됨</string>
@@ -120,7 +120,7 @@
     <string name="lbl_stopped" translatable="true">중지됨</string>
     <string name="lbl_private" translatable="true">비공개</string>
     <string name="lbl_anonymous" translatable="true">익명</string>
-    <string name="always_on_dialog" translatable="true">\"VPN 항상 켜기\"가 이 기기에서 활성화 돼있습니다. Makas를 시작하려면, 설정 앱으로 가서 \"VPN 항상 켜기\"를 꺼주세요.</string>
+    <string name="always_on_dialog" translatable="true">\"VPN 항상 켜기\"가 이 기기에서 활성화 돼있습니다. Lanefork를 시작하려면, 설정 앱으로 가서 \"VPN 항상 켜기\"를 꺼주세요.</string>
     <string name="always_on_dialog_stop_heading" translatable="true">VPN 항상 켜기</string>
     <string name="always_on_dialog_positive" translatable="true">중지</string>
     <string name="always_on_dialog_neutral" translatable="true">설정</string>
@@ -147,7 +147,7 @@
     <string name="orbot_bs_status_trying_connect" translatable="true">Orbot 설정 중…</string>
     <string name="settings_orbot_heading" translatable="true">Orbot 설정</string>
     <string name="settings_orbot_header" translatable="true">Orbot\t❯</string>
-    <string name="settings_socks5_vpn_disabled_error" translatable="true">계속하려면 Makas를 시작하세요.</string>
+    <string name="settings_socks5_vpn_disabled_error" translatable="true">계속하려면 Lanefork를 시작하세요.</string>
     <string name="settings_orbot_notification_content" translatable="true">프록시로 Tor 사용 시작이 실패했습니다. Orbot 앱을 열어 수동으로 시작해주세요.</string>
     <string name="settings_network_all_networks" translatable="true">사용 가능한 모든 네트워크 사용</string>
     <string name="settings_app_notification_a13_desc" translatable="true">이 앱의 알림 권한을 활성화 하기</string>
@@ -183,7 +183,7 @@
     <string name="settings_enable_logs" translatable="true">기기 내 로깅 활성화</string>
     <string name="connection_http3" translatable="true">HTTP3</string>
     <string name="relative_time_today" translatable="true">오늘</string>
-    <string name="settings_allow_bypass_desc" translatable="true">요청하는 앱이 가능한 모든 네트워크에 접근하는 것을 허용합니다. 이 앱들은 Makas의 VPN 터널을 필요에 따라 통과할 수도 있습니다. Zoom이나 Meet 같은 오디오/비디오 회의 앱들이 제대로 작동하기 위해 이것을 필요로 할 수 있습니다.</string>
+    <string name="settings_allow_bypass_desc" translatable="true">요청하는 앱이 가능한 모든 네트워크에 접근하는 것을 허용합니다. 이 앱들은 Lanefork의 VPN 터널을 필요에 따라 통과할 수도 있습니다. Zoom이나 Meet 같은 오디오/비디오 회의 앱들이 제대로 작동하기 위해 이것을 필요로 할 수 있습니다.</string>
     <string name="settings_socks5_heading" translatable="true">SOCKS5 프록시</string>
     <string name="settings_proxy_header" translatable="true">프록시</string>
     <string name="orbot_both" translatable="true">TCP + HTTP 프록시</string>
@@ -193,7 +193,7 @@
     <string name="orbot_status_arg_3" translatable="true">DNS와 TCP</string>
     <string name="orbot_app_issue" translatable="true">Orbot을 실행할 수 없습니다. 설치되어 있습니까?</string>
     <string name="orbot_stop_dialog_title" translatable="true">수동 개입 필요</string>
-    <string name="orbot_stop_dialog_message" translatable="true">Makas는 Orbot으로의 연결 포워딩을 중지했습니다. 하지만 Orbot은 백그라운드에서 작동할 수 있습니다.</string>
+    <string name="orbot_stop_dialog_message" translatable="true">Lanefork는 Orbot으로의 연결 포워딩을 중지했습니다. 하지만 Orbot은 백그라운드에서 작동할 수 있습니다.</string>
     <string name="orbot_install_dialog_message" translatable="true">Orbot은 Tor의 특징과 기능성을 Android로 가져옵니다.</string>
     <string name="settings_orbot_install_desc" translatable="true">여기를 눌러 Orbot을 설치하기</string>
     <string name="settings_general_header" translatable="true">일반</string>
@@ -211,7 +211,7 @@
     <string name="settings_ip_network_desc" translatable="true">인터넷 프로토콜 버전을 선택하세요.</string>
     <string name="relative_time_yesterday" translatable="true">어제</string>
     <string name="settings_ip_network_heading" translatable="true">IP 버전 선택</string>
-    <string name="settings_allow_lan_desc" translatable="true">Makas의 VPN 터널에서 LAN, 루프백, 브로드캐스트, 링크 로컬 라우팅을 제외합니다.</string>
+    <string name="settings_allow_lan_desc" translatable="true">Lanefork의 VPN 터널에서 LAN, 루프백, 브로드캐스트, 링크 로컬 라우팅을 제외합니다.</string>
     <string name="settings_https_heading" translatable="true">HTTP 프록시</string>
     <string name="settings_lock_down_proxy_desc" translatable="true">VPN이 DNS 전용 모드에서 작동 중일때는 프록시를 설정할 수 없습니다.</string>
     <string name="orbot_bs_status_3" translatable="true">%1$s를 Orbot으로 포워딩하며, HTTP 프록시도 설정됐습니다.</string>
@@ -223,8 +223,8 @@
     <string name="vpn_profile_error" translatable="true">VPN 프로필을 열 수 없습니다.</string>
     <string name="collecting_logs_progress_text" translatable="true">캡쳐 중…</string>
     <string name="cd_custom_doh_url_name_default" translatable="true">DoH</string>
-    <string name="settings_rinr_desc_disabled" translatable="true">차단 목록 다운로드, 연결 확인, DNS 연결과 같은 Makas의 자체 트래픽을 터널로 다시 라우팅합니다.</string>
-    <string name="settings_rinr_desc_enabled" translatable="true">Makas의 자체 트래픽을 터널을 통해 라우팅합니다. 자신이 무엇을 하고 있는지 알지 못한다면 끄세요.</string>
+    <string name="settings_rinr_desc_disabled" translatable="true">차단 목록 다운로드, 연결 확인, DNS 연결과 같은 Lanefork의 자체 트래픽을 터널로 다시 라우팅합니다.</string>
+    <string name="settings_rinr_desc_enabled" translatable="true">Lanefork의 자체 트래픽을 터널을 통해 라우팅합니다. 자신이 무엇을 하고 있는지 알지 못한다면 끄세요.</string>
     <string name="lbl_remove" translatable="true">제거</string>
     <string name="lbl_last" translatable="true">마지막</string>
     <string name="lbl_cache" translatable="true">캐시</string>
@@ -234,22 +234,22 @@
     <string name="orbot_install_dialog_positive" translatable="true">설치</string>
     <string name="orbot_install_dialog_neutral" translatable="true">웹사이트</string>
     <string name="orbot_stop_dialog_neutral" translatable="true">DNS 변경</string>
-    <string name="always_on_dialog_stop_message" translatable="true">Makas의 VPN 항상 켜기가 활성화 되어있습니다. 그래도 Makas를 중지 하시겠어요?</string>
+    <string name="always_on_dialog_stop_message" translatable="true">Lanefork의 VPN 항상 켜기가 활성화 되어있습니다. 그래도 Lanefork를 중지 하시겠어요?</string>
     <string name="lbl_status" translatable="true">상태</string>
-    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Makas는 <i>락다운</i> 모드에서 VPN을 실행하고 있습니다. 중지하면 이 사용자 프로필에서 인터넷 연결이 끊어집니다. 그래도 계속하시겠습니까?</string>
+    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Lanefork는 <i>락다운</i> 모드에서 VPN을 실행하고 있습니다. 중지하면 이 사용자 프로필에서 인터넷 연결이 끊어집니다. 그래도 계속하시겠습니까?</string>
     <string name="lbl_starting" translatable="true">시작 중</string>
-    <string name="private_dns_dialog_desc" translatable="true">Makas의 VPN 설정은 Android 프라이빗 DNS에 의해 덮어쓰였습니다. \n \nMakas의 DNS를 사용하기 위해서는 Android 설정으로 가서 프라이빗 DNS를 끄세요.</string>
+    <string name="private_dns_dialog_desc" translatable="true">Lanefork의 VPN 설정은 Android 프라이빗 DNS에 의해 덮어쓰였습니다. \n \nLanefork의 DNS를 사용하기 위해서는 Android 설정으로 가서 프라이빗 DNS를 끄세요.</string>
     <string name="univ_firewall_dialog_message" translatable="true">이 규칙을 삭제하는 것은 앱이 이 IP에 연결하는 것을 허용합니다. 계속하시겠습니까?</string>
     <string name="show_logs_disabled_network_message" translatable="true">연결 로깅이 비활성화되었습니다. 다시 활성화하려면 <i>설정</i>으로 이동하여 <i>기기 내 로깅 활성화</i>를 켭니다</string>
     <string name="show_logs_disabled_dns_message" translatable="true">DNS 요청 로깅이 비활성화 되었습니다. 다시 활성화하려면 <i>설정</i>으로 이동하여 <i>기기 내 로깅 활성화</i>를 켜세요</string>
     <string name="search_firewall_all_apps" translatable="true"><font size="12">uid, 이름으로 앱 검색</font></string>
     <string name="settings_allow_lan_heading" translatable="true">사설 IP를 라우팅하지 않기</string>
     <string name="settings_lock_down_mode_desc" translatable="true">VPN이 락다운 모드일 때 특정 옵션이 꺼집니다. <u>VPN 설정을 보세요</u>.</string>
-    <string name="orbot_stop_dialog_dns_message" translatable="true">Makas는 Orbot으로 DNS 쿼리를 포워딩하게 설정되었습니다. 필요하다면 변경하세요.</string>
-    <string name="orbot_explanation" translatable="true">Orbot은 다른 앱이 인터넷을 더 &lt;u&gt;안전하게&lt;/u&gt; 사용할 수 있도록 지원하는 무료 프록시 앱입니다.\nOrbot은 &lt;u&gt;Tor&lt;/u&gt;로 인터넷 트래픽을 암호화하여 &lt;u&gt;검열을 우회&lt;/u&gt;하고 개인의 자유와 사생활을 위협하는 &lt;u&gt;네트워크 감시&lt;/u&gt;로부터 방어할 수 있습니다.\n&lt;u&gt;TCP 프록시&lt;/u&gt;: Makas는 &lt;i&gt;포함된&lt;/i&gt; 앱의 TCP 연결만 Orbot으로 전달합니다.\n&lt;u&gt;HTTP 프록시&lt;/u&gt;: Makas는 Orbot으로 HTTP CONNECT 터널을 &lt;i&gt;설정&lt;/i&gt;하고 &lt;i&gt;포함된&lt;/i&gt; 앱의 TCP 연결만 전달합니다.</string>
+    <string name="orbot_stop_dialog_dns_message" translatable="true">Lanefork는 Orbot으로 DNS 쿼리를 포워딩하게 설정되었습니다. 필요하다면 변경하세요.</string>
+    <string name="orbot_explanation" translatable="true">Orbot은 다른 앱이 인터넷을 더 &lt;u&gt;안전하게&lt;/u&gt; 사용할 수 있도록 지원하는 무료 프록시 앱입니다.\nOrbot은 &lt;u&gt;Tor&lt;/u&gt;로 인터넷 트래픽을 암호화하여 &lt;u&gt;검열을 우회&lt;/u&gt;하고 개인의 자유와 사생활을 위협하는 &lt;u&gt;네트워크 감시&lt;/u&gt;로부터 방어할 수 있습니다.\n&lt;u&gt;TCP 프록시&lt;/u&gt;: Lanefork는 &lt;i&gt;포함된&lt;/i&gt; 앱의 TCP 연결만 Orbot으로 전달합니다.\n&lt;u&gt;HTTP 프록시&lt;/u&gt;: Lanefork는 Orbot으로 HTTP CONNECT 터널을 &lt;i&gt;설정&lt;/i&gt;하고 &lt;i&gt;포함된&lt;/i&gt; 앱의 TCP 연결만 전달합니다.</string>
     <string name="orbot_no_app_toast" translatable="true">Orbot을 활성화 하기 위해 최소 앱을 하나 추가하세요</string>
-    <string name="settings_autostart_bootup_desc" translatable="true">기기의 전원이 켜질 때, 전원 종료 전에 실행 중이였다면 Makas를 시작합니다.</string>
-    <string name="settings_network_all_networks_desc" translatable="true">활성화되면, Makas는 인터넷에 연결하기 위해 모든 사용 가능한 네트워크를 이용합니다. 그렇지 않은 경우 Android에서 <i>활성화</i>된 것으로 간주되는 네트워크를 사용합니다.</string>
+    <string name="settings_autostart_bootup_desc" translatable="true">기기의 전원이 켜질 때, 전원 종료 전에 실행 중이였다면 Lanefork를 시작합니다.</string>
+    <string name="settings_network_all_networks_desc" translatable="true">활성화되면, Lanefork는 인터넷에 연결하기 위해 모든 사용 가능한 네트워크를 이용합니다. 그렇지 않은 경우 Android에서 <i>활성화</i>된 것으로 간주되는 네트워크를 사용합니다.</string>
     <string name="settings_app_notification_persistent_heading" translatable="true">지속적 알림</string>
     <string name="settings_go_log_desc" translatable="true">디버깅 용도</string>
     <string name="settings_rinr_heading" translatable="true">루프백 (실험적)</string>
@@ -275,7 +275,7 @@
     <string name="dot_custom_url_remove_dialog_title" translatable="true">DoT 엔드포인트를 삭제합니까?</string>
     <string name="dot_custom_url_remove_dialog_message" translatable="true">저장된 구성에서 DNS over TLS 엔드포인트를 삭제합니다.</string>
     <string name="lbl_notification" translatable="true">알림</string>
-    <string name="memory_notification_text">Makas이(가) 메모리 부족 상태에 있습니다. 이로 인해 일부 시스템 작업이 제한될 수 있습니다.</string>
+    <string name="memory_notification_text">Lanefork이(가) 메모리 부족 상태에 있습니다. 이로 인해 일부 시스템 작업이 제한될 수 있습니다.</string>
     <string name="dns_crypt_relay_remove_dialog_title" translatable="true">DNSCrypt 중계를 삭제하시겠습니까?</string>
     <string name="settings_dns_proxy_dialog_app" translatable="true">앱</string>
     <string name="settings_selected_theme" translatable="true">현재 테마: %1$s</string>
@@ -333,7 +333,7 @@
     <string name="settings_notification_desc2" translatable="true">DNS / DNS + 방화벽</string>
     <string name="settings_notification_desc3" translatable="true">없음</string>
     <string name="settings_notification_dialog_title" translatable="true">알림 작업 선택</string>
-    <string name="settings_notification_dialog_option_1" translatable="true">\n일시 정지/중지(기본값):\nMakas를 빠르게 일시 정지하고 중지하는 두 개의 버튼을 표시합니다.</string>
+    <string name="settings_notification_dialog_option_1" translatable="true">\n일시 정지/중지(기본값):\nLanefork를 빠르게 일시 정지하고 중지하는 두 개의 버튼을 표시합니다.</string>
     <string name="settings_notification_dialog_option_2" translatable="true">\nDNS / DNS + 방화벽:\n배터리 절약 DNS 모드와 일반 DNS + 방화벽 모드 사이를 빠르게 전환하는 버튼 두 개를 표시합니다.</string>
     <string name="settings_locale_desc" translatable="true">선호하는 언어를 선택하세요</string>
     <string name="settings_locale_dialog_title" translatable="true">선호하는 언어를 선택하세요</string>
@@ -349,20 +349,20 @@
     <string name="firewall_status_isolate" translatable="true">외딴</string>
     <string name="firewall_status_bypass_dns_firewall" translatable="true">DNS 및 방화벽 규칙 우회</string>
     <string name="firewall_status_blocked" translatable="true">차단됨</string>
-    <string name="hs_biometeric_title" translatable="true">Makas 잠금 해제</string>
-    <string name="hs_biometeric_desc" translatable="true">생체 인증을 사용하여 Makas 잠금 해제</string>
-    <string name="settings_notification_desc" translatable="true">Makas 알림과 함께 표시할 작업 버튼: %1$s</string>
+    <string name="hs_biometeric_title" translatable="true">Lanefork 잠금 해제</string>
+    <string name="hs_biometeric_desc" translatable="true">생체 인증을 사용하여 Lanefork 잠금 해제</string>
+    <string name="settings_notification_desc" translatable="true">Lanefork 알림과 함께 표시할 작업 버튼: %1$s</string>
     <string name="settings_locale_heading" translatable="true">언어 변경 Change language</string>
     <string name="firewall_status_unknown" translatable="true">알 수 없음</string>
     <string name="settings_connectivity_checks" translatable="true">연결 체크 수행</string>
     <string name="settings_connectivity_checks_desc" translatable="true">연결성 검사는 ascertain Reachability에 보내집니다.</string>
     <string name="settings_exclude_proxy_apps_heading" translatable="true">Loopback 프록시 포워더 앱</string>
-    <string name="settings_exclude_proxy_apps_desc" translatable="true">비활성화되면 프록시(SOCKS5, HTTP, DNS) 포워더 앱을 Makas의 VPN 터널에서 제외합니다.</string>
+    <string name="settings_exclude_proxy_apps_desc" translatable="true">비활성화되면 프록시(SOCKS5, HTTP, DNS) 포워더 앱을 Lanefork의 VPN 터널에서 제외합니다.</string>
     <string name="logs_card_duration" translatable="true">%1$s부터</string>
     <string name="hsf_vpn_dialog_header" translatable="true">로컬 VPN 권한</string>
     <string name="hsf_start_btn_state" translatable="true">시작</string>
     <string name="hsf_vpn_prepare_failure" translatable="true">VPN 권한이 없거나 다른 앱이 Always-on VPN 모드에 있습니다.</string>
-    <string name="hsf_vpn_dialog_message" translatable="true">Makas는 기기 내에서 로컬 VPN 터널을 사용하여 DNS를 암호화하고, 연결을 모니터링하고, 방화벽 규칙을 적용합니다. RPN을 켜거나 프록시를 구성하지 않는 한 트래픽은 외부 VPN 서버로 전송되지 않습니다.</string>
+    <string name="hsf_vpn_dialog_message" translatable="true">Lanefork는 기기 내에서 로컬 VPN 터널을 사용하여 DNS를 암호화하고, 연결을 모니터링하고, 방화벽 규칙을 적용합니다. RPN을 켜거나 프록시를 구성하지 않는 한 트래픽은 외부 VPN 서버로 전송되지 않습니다.</string>
     <string name="hsf_start_dialog_header" translatable="true">시작 %1$s</string>
     <string name="firewall_card_status_active" translatable="true">%1$s 앱</string>
     <string name="firewall_card_text_inactive" translatable="true">방화벽 모드를 활성화합니다.</string>
@@ -373,17 +373,17 @@
     <string name="hsf_start_dialog_message" translatable="true">안전하고 안전한 Android에서 한 걸음 떨어져 있습니다. 네트워크 활동을 즉시 확인하고 웹사이트, IP 및 오작동하는 앱을 차단합니다.</string>
     <string name="dc_custom_block_heading" translatable="true">도메인 규칙</string>
     <string name="dc_dns_leaks_heading" translatable="true">DNS 유출 방지</string>
-    <string name="dc_dns_leaks_desc" translatable="true">활성화되면, Makas는 포트 53에서 모든 패킷을 캡처하고 사용자가 설정한 DNS 엔드포인트로 전달합니다.</string>
+    <string name="dc_dns_leaks_desc" translatable="true">활성화되면, Lanefork는 포트 53에서 모든 패킷을 캡처하고 사용자가 설정한 DNS 엔드포인트로 전달합니다.</string>
     <string name="cd_dns_proxy_error_text_3" translatable="true">잘못된 포트</string>
     <string name="dc_proxy_dns_heading" translatable="true">DNS 프록시 사용 안 함</string>
     <string name="cd_custom_dns_proxy_default_app" translatable="true">없음</string>
     <string name="cd_dns_proxy_mode_internal" translatable="true">내부의</string>
-    <string name="hsf_pause_vpn_failure" translatable="true">일시 중지할 수 없음: Makas가 비활성화되어 있습니다</string>
+    <string name="hsf_pause_vpn_failure" translatable="true">일시 중지할 수 없음: Lanefork가 비활성화되어 있습니다</string>
     <string name="about_bug_report" translatable="true">버그 보고서</string>
     <string name="hsf_start_dialog_positive" translatable="true">시작</string>
     <string name="hsf_exclude_error" translatable="true">VPN 락다운 모드에서는 제외할 수 없습니다</string>
     <string name="hsf_proxy_chip_removed_toast" translatable="true">프록시 제거됨</string>
-    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i>를 사용하면 연결이 끊길 수 있습니다. 설정을 변경하여 Makas가 백그라운드에서 데이터 및 기타 리소스를 사용하도록 허용하세요.</string>
+    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i>를 사용하면 연결이 끊길 수 있습니다. 설정을 변경하여 Lanefork가 백그라운드에서 데이터 및 기타 리소스를 사용하도록 허용하세요.</string>
     <string name="dc_block_heading" translatable="true">규칙</string>
     <string name="dc_custom_dns_radio" translatable="true">기타 DNS</string>
     <string name="cd_dns_proxy_mode_external" translatable="true">외부의</string>
@@ -606,7 +606,7 @@
     <string name="ssv_most_blocked_domain_heading" description="This label will appear on the stats screen as a header for most blocked domains" translatable="true">가장 많이 차단된 도메인</string>
     <string name="ssv_most_contacted_ips_heading" description="This label will appear on the stats screen as a header for most visited ips" translatable="true">가장 많이 접속한 IP</string>
     <string name="ssv_most_blocked_ips_heading" description="This label will appear on the stats screen as a header for most blocked ips" translatable="true">가장 많이 차단된 IP</string>
-    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">Makas 시작</string>
+    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">Lanefork 시작</string>
     <string name="ssv_see_more" translatable="true">모두 표시</string>
     <string name="bad_config_reason_invalid_key" translatable="true">잘못된 키</string>
     <string name="bad_config_reason_invalid_number" translatable="true">잘못된 숫자</string>
@@ -638,8 +638,8 @@
     <string name="wireguard_description" translatable="true">WireGuard를 프록시로 이용합니다.</string>
     <string name="univ_delete_domain_dialog_title" translatable="true">도메인 규칙을 모두 삭제합니까?</string>
     <string name="univ_delete_domain_dialog_message" translatable="true">규칙을 삭제하면 모든 응용 프로그램이 현재 차단한 도메인에 접속할 수 있게 됩니다.</string>
-    <string name="new_app_notification_content" translatable="true">Makas가 최근에 설치한 %1$s 앱을 차단했습니다.</string>
-    <string name="new_app_bulk_notification_content" translatable="true">Makas가 새 앱 %1$s개를 차단했습니다. 눌러서 보거나 수정하십시오.</string>
+    <string name="new_app_notification_content" translatable="true">Lanefork가 최근에 설치한 %1$s 앱을 차단했습니다.</string>
+    <string name="new_app_bulk_notification_content" translatable="true">Lanefork가 새 앱 %1$s개를 차단했습니다. 눌러서 보거나 수정하십시오.</string>
     <string name="new_app_bulk_notification_title" translatable="true">안내</string>
     <string name="new_app_notification_action_deny" translatable="true">계속 차단</string>
     <string name="new_app_notification_action_toast_allow" translatable="true">앱의 네트워크 연결이 허용되었습니다</string>
@@ -751,9 +751,9 @@
     <string name="tombstone_app_desc" translatable="true">켠 경우, 앱 규칙을 7일 동안 유지합니다.</string>
     <string name="settings_locale_dialog_default" translatable="true">시스템 기본값</string>
     <string name="settings_jumbo_packets" translatable="true">대역폭 부스터</string>
-    <string name="settings_jumbo_packets_desc" translatable="true">Makas의 VPN 터널 내에서 <i>점보 패킷</i>을 사용합니다.</string>
+    <string name="settings_jumbo_packets_desc" translatable="true">Lanefork의 VPN 터널 내에서 <i>점보 패킷</i>을 사용합니다.</string>
     <string name="settings_tunnel_metered" translatable="true">항상 종량제</string>
-    <string name="settings_tunnel_metered_desc" translatable="true">Makas의 VPN 터널을 종량제 네트워크로 표시해 앱이 데이터 사용을 줄이도록 유도합니다. 주의: 이로 인해 앱이 백업같은 대형 업로드 및 다운로드 작업을 중단할 수 있습니다.</string>
+    <string name="settings_tunnel_metered_desc" translatable="true">Lanefork의 VPN 터널을 종량제 네트워크로 표시해 앱이 데이터 사용을 줄이도록 유도합니다. 주의: 이로 인해 앱이 백업같은 대형 업로드 및 다운로드 작업을 중단할 수 있습니다.</string>
     <string name="lbl_criteria" translatable="true">조건</string>
     <string name="firewall_rule_lockdown_wg" translatable="true">락다운 프록시</string>
     <string name="firewall_rule_global_lockdown_desc" translatable="true"><![CDATA[락다운이 설정되어 연결이 차단되었습니다.<br/><br/> 변경하려면 <i>전역</i> 탭으로 갑니다.]]></string>
@@ -774,8 +774,8 @@
     <string name="firewall_rule_block_ip_univ_desc" translatable="true"><![CDATA[사용자 설정 방화벽 규칙이 <i>대상 IP / 포트</i>를 차단했습니다.<br/><br/> 변경하려면 <i>전역</i> 탭으로 이동하세요.]]></string>
     <string name="firewall_rule_block_ip_desc" translatable="true"><![CDATA[사용자가 설정한 방화벽 규칙이 <i>대상 IP</i>를 차단했습니다.<br/><br/> 변경하려면 <i>앱별 방화벽</i> 화면으로 이동하세요.]]></string>
     <string name="firewall_rule_trusted_ip_desc" translatable="true"><![CDATA[<i>대상 IP</i>가 신뢰할 수 있는 IP로 설정되었기 때문에 연결이 허용되었습니다.<br><br> 변경하려면 <i>앱별 방화벽</i> 화면으로 이동합니다.]]></string>
-    <string name="notif_channel_desc_vpn_notification" translatable="true">Makas가 활성화되어 백그라운드에서 실행 중일 때 알림</string>
-    <string name="notif_channel_desc_vpn_failure" translatable="true">Makas가 Android 또는 다른 VPN 앱에 의해 중지된 경우 알림</string>
+    <string name="notif_channel_desc_vpn_notification" translatable="true">Lanefork가 활성화되어 백그라운드에서 실행 중일 때 알림</string>
+    <string name="notif_channel_desc_vpn_failure" translatable="true">Lanefork가 Android 또는 다른 VPN 앱에 의해 중지된 경우 알림</string>
     <string name="notif_channel_desc_firewall_alerts" translatable="true">방화벽 오류 및 이상에 대한 알림</string>
     <string name="cd_toast_deleted" translatable="true">사용자 지정 목록에서 도메인이 삭제됨</string>
     <string name="catch_all_wg_dialog_title" translatable="true">항상 켜기</string>
@@ -833,15 +833,15 @@
     <string name="cleanbrowsing_adult_dns_desc" translatable="true">성인 필터는 모든 성인, 음란물, 노골적인 사이트에 대한 접속을 차단합니다. 프록시나 VPN, 일반 콘텐츠와 성인 콘텐츠가 섞인 사이트는 차단하지 않습니다. Reddit같은 사이트는 허용됩니다. Google 및 Bing은 안전 모드로 설정됩니다.</string>
     <string name="crypt_cleanbrowsing_family_desc" translatable="true">모든 성인, 음란물, 노골적인 사이트로의 접속을 차단합니다. 필터를 우회할 때 쓰이는 프록시 및 VPN 도메인도 차단합니다. 일반 콘텐츠와 성인 콘텐츠가 섞인 (Reddit같은) 사이트도 차단합니다. Google, Bing, YouTube는 안전 모드로 설정됩니다.</string>
     <string name="cleanbrowsing_family_dns_desc" translatable="true">가족 필터는 모든 성인, 음란물, 노골적인 사이트로의 접속을 차단합니다. 필터를 우회할 때 쓰이는 프록시 및 VPN 도메인도 차단합니다. 일반 콘텐츠와 성인 콘텐츠가 섞인 (Reddit같은) 사이트도 차단합니다. Google, Bing, YouTube는 안전 모드로 설정됩니다.</string>
-    <string name="ssid_permission_explanation" translatable="true">Makas가 Wi-Fi 식별자(%1$s)에 접근하려면 위치 권한이 필요합니다.</string>
+    <string name="ssid_permission_explanation" translatable="true">Lanefork가 Wi-Fi 식별자(%1$s)에 접근하려면 위치 권한이 필요합니다.</string>
     <string name="wg_setting_ssid_desc" translatable="true">Wi-Fi 혹은 지정한 WiFi 식별자(%1$s) 중 하나에 연결했을 때에만 이 WireGuard VPN을 활성화합니다.</string>
     <string name="vpn_policy_auto_desc" translatable="true">중요한 네트워크 및 연결 변화에 반응합니다.</string>
     <string name="wg_mobile_only_hop_err" translatable="true">중계 시 모바일 데이터 전용 모드를 지원하지 않습니다</string>
     <string name="fail_open_network_title" translatable="true">네트워크 끊길 시 중단</string>
-    <string name="fail_open_network_desc" translatable="true">켠 경우, 연결이 끊겼을 때 <i>비행기 모드</i>처럼 Makas가 모든 데이터 송신을 중단합니다.</string>
+    <string name="fail_open_network_desc" translatable="true">켠 경우, 연결이 끊겼을 때 <i>비행기 모드</i>처럼 Lanefork가 모든 데이터 송신을 중단합니다.</string>
     <string name="close_conns_dialog_title" translatable="true">연결 닫기</string>
     <string name="close_conns_dialog_desc" translatable="true">%1$s의 모든 연결을 닫습니까?</string>
-    <string name="adv_taster_desc" translatable="true">Makas를 시작 및 중지할 수 있는 앱을 설정합니다.</string>
+    <string name="adv_taster_desc" translatable="true">Lanefork를 시작 및 중지할 수 있는 앱을 설정합니다.</string>
     <string name="most_contacted_asn" translatable="true">가장 많이 접속한 제공자</string>
     <string name="most_blocked_asn" translatable="true">가장 많이 차단된 제공자</string>
     <string name="config_invalid_desc" translatable="true">잘못된 WireGuard 구성</string>
@@ -866,14 +866,14 @@
     <string name="exclude_no_package_err_toast" translatable="true">앱을 제외하려면 패키지 이름이 필요합니다.</string>
     <string name="wg_setting_use_on_mobile_desc" translatable="true">모바일 데이터에서 이 WireGuard VPN을 사용합니다.</string>
     <string name="adv_set_dial_timeout_desc" translatable="true">이 기간 이후에 유휴 TCP 및 UDP 소켓을 닫습니다.</string>
-    <string name="adv_tasker_dialog_msg" translatable="true">Makas 시작 및 중지를 허용할 패키지 이름을 (쉼표로 구분하여) 입력합니다.</string>
+    <string name="adv_tasker_dialog_msg" translatable="true">Lanefork 시작 및 중지를 허용할 패키지 이름을 (쉼표로 구분하여) 입력합니다.</string>
     <string name="wg_ssid_dialog_description" translatable="true">%3$s Wi-Fi 식별자 (%2$s)가 <i>활성화</i>된 경우 이 WireGuard VPN을 %1$s합니다.</string>
     <string name="firewall_rule_paused_app_desc" translatable="true"><![CDATA[<i>앱</i>이 <i>중지</i> 상태이기 때문에 이 연결이 허용되었습니다.]]></string>
     <string name="firewall_rule_exempt_orbot_setup_desc" translatable="true"><![CDATA[Orbot을 통한 <i>원클릭 Tor-as-a-proxy</i> 설정이 진행 중이었기 때문에 이 연결이 허용되었습니다.]]></string>
     <string name="endpoint_independent_mapping_desc" translatable="true">켠 경우, 모든 대상에 대해 UDP 소켓이 고정 주소와 포트를 유지합니다.</string>
     <string name="endpoint_independent_mapping_title" translatable="true">엔드포인트 독립 매핑</string>
     <string name="mode_change_error_proxy_enabled" translatable="true">프록시가 사용 중일 때는 모드를 변경할 수 없습니다. 눌러서 &lt;u&gt;프록시 설정을 수정하세요&lt;/u&gt;.</string>
-    <string name="bypasses_network_restrictions" translatable="true">연결성 검사는 모든 네트워크 제한을 우회합니다. Makas는 <i>자동</i> 모드일 때 이전에 연결했던 IP 주소와 호스트 이름을 임의로 사용합니다.</string>
+    <string name="bypasses_network_restrictions" translatable="true">연결성 검사는 모든 네트워크 제한을 우회합니다. Lanefork는 <i>자동</i> 모드일 때 이전에 연결했던 IP 주소와 호스트 이름을 임의로 사용합니다.</string>
     <string name="adv_set_dial_timeout_title" translatable="true">유휴 제한시간</string>
     <string name="top_active_conns" translatable="true">상위 활성 연결</string>
     <string name="adv_tasker_dialog_instructions" translatable="true">지침:\n 방송 메시지에 추가 정보 필요:\n • key: sender\n • value: 호출하는 앱의 패키지 이름\n\n 예: key:sender value:com.termux\n\n 지원하는 동작:\n • VPN 시작 – com.celzero.bravedns.intent.action.VPN_START\n • VPN 중단 – com.celzero.bravedns.intent.action.VPN_STOP\n\n WireGuard 동작 (상단의 WireGuard 자동화 기능을 켜야 함;\n 부가 키: wg_ids – 쉼표로 구분한 WireGuard 설정 ID, 예: 1,3):\n • WireGuard 시작 – com.celzero.bravedns.intent.action.WG_START\n • WireGuard 중단 – com.celzero.bravedns.intent.action.WG_STOP\n • WireGuard 일시중지 – com.celzero.bravedns.intent.action.WG_PAUSE\n • WireGuard 재개 – com.celzero.bravedns.intent.action.WG_RESUME</string>
@@ -918,15 +918,15 @@
     <string name="settings_rinr_btmsht_title" translatable="true">루프백 (실험적)</string>
     <string name="location_disclosure_positive" translatable="true">진행</string>
     <string name="location_disclosure_negative" translatable="true">나중에</string>
-    <string name="settings_rinr_exempt_btn" translatable="true">Makas 제외</string>
+    <string name="settings_rinr_exempt_btn" translatable="true">Lanefork 제외</string>
     <string name="app_info_rethink_warning_title" translatable="true">주의</string>
-    <string name="app_info_rethink_warning_desc" translatable="true">Makas의 방화벽 규칙을 변경하려 합니다. Makas는 VPN 터널을 관리하므로, Makas의 트래픽을 허용, 차단, 격리하면 전체 네트워크 접속이 끊길 수 있습니다.</string>
+    <string name="app_info_rethink_warning_desc" translatable="true">Lanefork의 방화벽 규칙을 변경하려 합니다. Lanefork는 VPN 터널을 관리하므로, Lanefork의 트래픽을 허용, 차단, 격리하면 전체 네트워크 접속이 끊길 수 있습니다.</string>
     <string name="app_info_rethink_warning_proceed" translatable="true">알겠습니다</string>
     <string name="dc_global_heading" translatable="true">전역</string>
     <string name="rethink_home_screen_warning" translatable="true">연결에 영향 끼칠 수 있음 ⚠️</string>
     <string name="location_disclosure_title" translatable="true">Wi-Fi 기능을 위한 위치 권한</string>
-    <string name="location_disclosure_message" translatable="true">Makas는 Wi-Fi 네트워크 정보(SSID/BSSID)를 위치 정보로 취급합니다. 백그라운드 위치를 이용하면 앱을 열지 않더라도 Wi-Fi 네트워크가 변경될 때 프록시 자동화를 적용할 수 있습니다. Makas는 사용자의 물리적인 GPS 위치 정보를 수집, 저장, 공유하지 않습니다.</string>
-    <string name="settings_rinr_btmsht_desc" translatable="true">루프백 모드에서는, Makas가 자체 네트워크 트래픽을 재라우팅할 수 있습니다. 즉 다른 일반 애플리케이션처럼 Makas에도 자체 트래픽에 IP 및 도메인 규칙, 전역 방화벽 규칙, 프록시 규칙을 적용할 수 있습니다. 루프백 모드는 사용자에게 더 많은 제어 권한을 주지만, 항상 원하는 대로 동작하지 않을 수도 있습니다.\n\n\nMakas를 방화벽, DNS, 프록시 규칙에서 제외하는 것이 좋습니다. 이렇게 해도 네트워크 모니터링이나 로깅에는 영향을 끼치지 않고, 규칙만 변경됩니다.\n\n\n지금은, 루프백 모드에서 프록시 락다운이 강제되지 않습니다.</string>
+    <string name="location_disclosure_message" translatable="true">Lanefork는 Wi-Fi 네트워크 정보(SSID/BSSID)를 위치 정보로 취급합니다. 백그라운드 위치를 이용하면 앱을 열지 않더라도 Wi-Fi 네트워크가 변경될 때 프록시 자동화를 적용할 수 있습니다. Lanefork는 사용자의 물리적인 GPS 위치 정보를 수집, 저장, 공유하지 않습니다.</string>
+    <string name="settings_rinr_btmsht_desc" translatable="true">루프백 모드에서는, Lanefork가 자체 네트워크 트래픽을 재라우팅할 수 있습니다. 즉 다른 일반 애플리케이션처럼 Lanefork에도 자체 트래픽에 IP 및 도메인 규칙, 전역 방화벽 규칙, 프록시 규칙을 적용할 수 있습니다. 루프백 모드는 사용자에게 더 많은 제어 권한을 주지만, 항상 원하는 대로 동작하지 않을 수도 있습니다.\n\n\nLanefork를 방화벽, DNS, 프록시 규칙에서 제외하는 것이 좋습니다. 이렇게 해도 네트워크 모니터링이나 로깅에는 영향을 끼치지 않고, 규칙만 변경됩니다.\n\n\n지금은, 루프백 모드에서 프록시 락다운이 강제되지 않습니다.</string>
     <string name="wireguard_dns_mode_conflict" translatable="true">DNS 전용 모드에서는 WireGuard를 켤 수 없습니다. 방화벽 또는 DNS+방화벽 모드로 전환하십시오.</string>
     <string name="wireguard_invalid_config_title" translatable="true">잘못된 WireGuard 설정</string>
     <string name="wireguard_invalid_config_message" translatable="true">선택한 WireGuard 설정이 잘못되었거나 누락되었습니다. 설정을 편집하거나 다시 가져온 뒤 다시 시도하세요.</string>
@@ -975,7 +975,7 @@
     <string name="hsf_proxy_off_indicator" translatable="true">프록시 비활성</string>
     <string name="lbl_unknown" translatable="true">알 수 없음</string>
     <string name="ci_dialog_error_invalid_cidr" translatable="true">올바른 CIDR이 아닙니다. IP 범위(예: 1.1.1.1-55)와 비트에 꼭 맞지 않는 와일드카드는 지원되지 않습니다. 1.1.1.0/24와 같이 CIDR 표기를 사용하세요.</string>
-    <string name="hsf_vpn_lockdown_prepare_failure" translatable="true">다른 앱이 \"VPN 항상 켜기\" 및 \"연결 차단(VPN 제외)\"으로 설정되어 있으면 Makas를 시작할 수 없습니다. 계속하려면 VPN 설정을 바꾸세요.</string>
+    <string name="hsf_vpn_lockdown_prepare_failure" translatable="true">다른 앱이 \"VPN 항상 켜기\" 및 \"연결 차단(VPN 제외)\"으로 설정되어 있으면 Lanefork를 시작할 수 없습니다. 계속하려면 VPN 설정을 바꾸세요.</string>
     <string name="lbl_enable" translatable="true">활성화</string>
     <string name="lbl_app_rules" translatable="true">앱 규칙</string>
     <string name="bsct_meta_destination" translatable="true">대상</string>
@@ -1142,7 +1142,7 @@
     <string name="proxy_editor_delete_msg" translatable="true">저장된 프록시 프로필과 할당된 앱을 삭제합니다.</string>
     <string name="proxy_editor_https_not_supported" translatable="true">HTTPS 프록시 주소는 지원하지 않습니다. 대신 http://를 사용하세요.</string>
     <string name="settings_exclude_carrier_ips_heading" translatable="true">통신사 IP 라우팅 제외</string>
-    <string name="settings_exclude_carrier_ips_desc" translatable="true">Makas의 VPN 터널에서 SIM 카드 통신사의 Wi-Fi 통화 IP 범위를 제외합니다.</string>
+    <string name="settings_exclude_carrier_ips_desc" translatable="true">Lanefork의 VPN 터널에서 SIM 카드 통신사의 Wi-Fi 통화 IP 범위를 제외합니다.</string>
     <string name="logs_card_traffic_chart_summary_desc" translatable="true">업로드 %1$s: 최소 %2$s, 평균 %3$s, 최대 %4$s. 다운로드 %5$s: 최소 %6$s, 평균 %7$s, 최대 %8$s.</string>
     <string name="fapps_installed_apps_perm_banner_msg" translatable="true">기기가 설치된 앱 중 일부를 숨길 수도 있습니다. 모든 앱을 나열하려면 \"설치된 앱 읽기\" 권한을 허용하세요.</string>
     <string name="brbs_include_logs_title" translatable="true">네트워크 및 DNS 로그 포함</string>
@@ -1150,7 +1150,7 @@
     <string name="brbs_err_invalid_input" translatable="true">백업 파일이나 위치가 제공되지 않았습니다.</string>
     <string name="brbs_err_unzip_failed" translatable="true">선택한 파일을 올바른 백업본으로 열지 못했습니다.</string>
     <string name="brbs_err_unsupported_version" translatable="true">지원하지 않는 앱 버전의 백업 형식입니다.</string>
-    <string name="brbs_err_newer_backup" translatable="true">이 백업은 최신 버전의 Makas에서 생성되었습니다. 앱을 업데이트하고 다시 시도하세요.</string>
+    <string name="brbs_err_newer_backup" translatable="true">이 백업은 최신 버전의 Lanefork에서 생성되었습니다. 앱을 업데이트하고 다시 시도하세요.</string>
     <string name="brbs_err_missing_app_db" translatable="true">백업본에 앱 설정 데이터베이스가 누락되어 있습니다.</string>
     <string name="brbs_err_corrupt_app_db" translatable="true">백업 데이터베이스가 손상되었거나 불완전합니다. 현재 설정이 변경되지 않았습니다.</string>
     <string name="brbs_err_app_db_migration_failed" translatable="true">백업 데이터베이스를 현재 버전으로 업그레이드하지 못했습니다. 현재 설정이 변경되지 않았습니다.</string>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 mmkaya-ui
-# Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
-# see LICENSE-ADDITIONS.md.
+# Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
+# permission, see LICENSE.
 """Tells whether two APKs hold the same app. Only the signature may differ, as nobody else has the key."""
 import hashlib
 import re

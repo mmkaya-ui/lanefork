@@ -1,4 +1,4 @@
-// Changed for Rethink Multi in 2026, see NOTICE.
+// Changed for Lanefork in 2026, see NOTICE.
 package com.celzero.bravedns.ui.compose.appdetails
 import androidx.compose.runtime.*
 import android.view.View

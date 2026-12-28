@@ -1,7 +1,7 @@
 /*
  * Copyright 2026 mmkaya-ui
- * Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
- * see LICENSE-ADDITIONS.md.
+ * Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
+ * permission, see LICENSE.
  */
 package com.celzero.bravedns.ui.compose
 

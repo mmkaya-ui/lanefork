@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
+<!-- Changed for Lanefork in 2026, see NOTICE. -->
 <resources>
     <!-- Well-known addresses of dns servers, so that finding the server itself needs no lookup.
      urlN and ipsN belong together, see arrays.xml and GoVpnAdapter#getIpString -->

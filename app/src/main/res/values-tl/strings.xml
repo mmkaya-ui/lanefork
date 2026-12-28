@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
+<!-- Changed for Lanefork in 2026, see NOTICE. -->
 <resources>
     <string name="settings_title_desc" translatable="true">Isang DNS at Firewall na may mataas na antas ng pagsasaayos</string>
     <string name="about_title_desc" translatable="true">Makita at harangan ang mga banta sa seguridad ng network</string>
@@ -25,7 +25,7 @@
     <string name="lbl_ip_rules" translatable="true">Mga Patakaran sa IP</string>
     <string name="lbl_domain_rules" translatable="true">Mga Patakaran sa Domain</string>
     <string name="slide_2_title" translatable="true">Maligayang pagdating</string>
-    <string name="slide_2_desc" translatable="true">Ang Makas ay ang pinakamadaling paraan upang magmonitor ng network activity, mag-bypass ng Internet censorship, at firewall apps sa iyong Android device.</string>
+    <string name="slide_2_desc" translatable="true">Ang Lanefork ay ang pinakamadaling paraan upang magmonitor ng network activity, mag-bypass ng Internet censorship, at firewall apps sa iyong Android device.</string>
     <string name="allow" translatable="true">pahintulutan</string>
     <string name="block" translatable="true">harangan</string>
     <string name="title_settings" translatable="true">Mga Setting</string>
@@ -52,7 +52,7 @@
     <string name="status_protected" description="This is a large message in a reassuring color.  It indicates that DNS queries can't be surveilled or modified in transit." translatable="true">protektado</string>
     <string name="hybrid_mode_notification_title" translatable="true">Nakaseguro! Nakakonekta sa DNS + Firewall.</string>
     <string name="bypass_dns_firewall" translatable="true">Lusutan ang DNS at firewall</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">Paalala: Na-deactivate na ang Makas</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">Paalala: Na-deactivate na ang Lanefork</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification." translatable="true">Pindutin upang baguhin ang mga setting ng proteksyon</string>
     <string name="dns_mode_notification_title" translatable="true">Nakasegurong nakakabit sa mabilis at ligtas na DNS.</string>
     <string name="firewall_mode_notification_title" translatable="true">Nakaseguro! Nakakonekta sa Firewall.</string>
@@ -73,7 +73,7 @@
     <string name="dns_firewall_mode_info_explanation_new" translatable="true">Lahat ng nasa itaas + bypass ang Internet censorship.</string>
     <string name="always_on_dialog_neutral" translatable="true">Mga Settings</string>
     <string name="private_dns_dialog_heading" translatable="true">I-off ang Pribadong DNS</string>
-    <string name="private_dns_dialog_desc" translatable="true">Ang mga setting ng DNS ng Makas ay na-override ng Pribadong DNS ng Android. \n \nPara gamitin ang Makas\'s DNS pumunta sa Android Settings at i-off ang \"Private DNS.\"</string>
+    <string name="private_dns_dialog_desc" translatable="true">Ang mga setting ng DNS ng Lanefork ay na-override ng Pribadong DNS ng Android. \n \nPara gamitin ang Lanefork\'s DNS pumunta sa Android Settings at i-off ang \"Private DNS.\"</string>
     <string name="private_dns_dialog_positive" translatable="true">Pumunta sa Mga Setting</string>
     <string name="firewall_act_network_monitor_tab" translatable="true">Network</string>
     <string name="univ_firewall_dialog_title" translatable="true">Tanggalin ang IP Rule?</string>

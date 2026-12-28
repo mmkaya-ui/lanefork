@@ -1,4 +1,4 @@
-// Changed for Rethink Multi in 2026, see NOTICE.
+// Changed for Lanefork in 2026, see NOTICE.
 import com.android.build.api.variant.FilterConfiguration
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import java.io.FileInputStream

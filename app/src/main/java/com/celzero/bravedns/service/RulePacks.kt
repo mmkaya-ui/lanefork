@@ -1,7 +1,7 @@
 /*
  * Copyright 2026 mmkaya-ui
- * Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
- * see LICENSE-ADDITIONS.md.
+ * Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
+ * permission, see LICENSE.
  */
 package com.celzero.bravedns.service
 
@@ -23,7 +23,7 @@ object RulePacks {
 
     private const val VERSION = 1
     private const val MAX_ITEMS = 500
-    const val PREFIX = "makas-pack:"
+    const val PREFIX = "lanefork-pack:"
 
     // what fits into a QR code that a phone still reads from a screen
     const val MAX_QR = 1800

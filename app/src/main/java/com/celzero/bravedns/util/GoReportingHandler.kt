@@ -1,4 +1,4 @@
-// Changed for Rethink Multi in 2026, see NOTICE.
+// Changed for Lanefork in 2026, see NOTICE.
 package com.celzero.bravedns.util
 
 import com.celzero.bravedns.util.Logger.LOG_GO_LOGGER_V1

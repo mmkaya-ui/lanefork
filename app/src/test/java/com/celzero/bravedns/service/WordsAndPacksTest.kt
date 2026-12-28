@@ -1,7 +1,7 @@
 /*
  * Copyright 2026 mmkaya-ui
- * Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
- * see LICENSE-ADDITIONS.md.
+ * Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
+ * permission, see LICENSE.
  */
 package com.celzero.bravedns.service
 
@@ -108,8 +108,8 @@ class WordsAndPacksTest {
 
     @Test
     fun `a pack from a stranger is cleaned or refused`() {
-        listOf("", "hello", "makas-pack:", "makas-pack:{}", """makas-pack:{"v":9,"groups":[]}""").forEach { assertNull(it, RulePacks.read(it)) }
-        val odd = RulePacks.read("""makas-pack:{"v":1,"name":"x","groups":[{"apps":["com.ok","a b;c"],"sites":["https://www.ok.com/x","no name"]}]}""")!!
+        listOf("", "hello", "lanefork-pack:", "lanefork-pack:{}", """lanefork-pack:{"v":9,"groups":[]}""").forEach { assertNull(it, RulePacks.read(it)) }
+        val odd = RulePacks.read("""lanefork-pack:{"v":1,"name":"x","groups":[{"apps":["com.ok","a b;c"],"sites":["https://www.ok.com/x","no name"]}]}""")!!
         assertEquals(RulePacks.Group(null, listOf("com.ok"), listOf("ok.com")), odd.groups.single())
         RulePacks.READY.forEach { (name, sites) -> assertTrue(name, sites.isNotEmpty()) }
     }

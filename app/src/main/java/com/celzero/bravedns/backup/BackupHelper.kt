@@ -1,4 +1,4 @@
-// Changed for Rethink Multi in 2026, see NOTICE.
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2022 RethinkDNS and its authors
  *
@@ -49,7 +49,7 @@ class BackupHelper {
         const val INTENT_TYPE_XZIP = "application/x-zip"
 
         // file name for the backup file
-        const val BACKUP_FILE_NAME = "Makas_"
+        const val BACKUP_FILE_NAME = "Lanefork_"
 
         // date format for backup  file name
         const val BACKUP_FILE_NAME_DATETIME = "yyMMddHHmmss"

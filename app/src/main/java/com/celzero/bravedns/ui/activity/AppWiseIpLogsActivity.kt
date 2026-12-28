@@ -1,4 +1,4 @@
-// Changed for Rethink Multi in 2026, see NOTICE.
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *

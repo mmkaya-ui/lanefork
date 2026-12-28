@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
+<!-- Changed for Lanefork in 2026, see NOTICE. -->
 <resources>
     <string name="title_about" translatable="true">ກ່ຽວກັບ</string>
     <string name="title_settings" translatable="true">ການຕັ້ງຄ່າ</string>
@@ -104,11 +104,11 @@
     <string name="lbl_action" translatable="true">ການດຳເນີນການ</string>
     <string name="lbl_connect" translatable="true">ເຊື່ອມຕໍ່</string>
     <string name="lbl_criteria" translatable="true">ເງື່ອນໄຂ</string>
-    <string name="memory_notification_text">Makas ພົບວ່າໜ່ວຍຄວາມຈຳເຫຼືອໜ້ອຍ. ການເຮັດວຽກຂອງລະບົບອາດຖືກຈຳກັດ.</string>
+    <string name="memory_notification_text">Lanefork ພົບວ່າໜ່ວຍຄວາມຈຳເຫຼືອໜ້ອຍ. ການເຮັດວຽກຂອງລະບົບອາດຖືກຈຳກັດ.</string>
     <string name="ip_mismatch_notification_title" translatable="true">ໂປຣໂຕຄໍເຄືອຂ່າຍບໍ່ກົງກັນ</string>
     <string name="ip_mismatch_notification_content" translatable="true">ໂປຣໂຕຄໍ IP ທີ່ທ່ານເລືອກບໍ່ມີໃຫ້ໃຊ້ໃນເຄືອຂ່າຍປັດຈຸບັນ. ປ່ຽນເປັນໂໝດ \"IPv4 &amp; IPv6\" ຫຼື \"ອັດຕະໂນມັດ\" ເພື່ອເຊື່ອມຕໍ່ຕໍ່ໄປ.</string>
     <string name="slide_2_title" translatable="true">ຍິນດີຕ້ອນຮັບ</string>
-    <string name="slide_2_desc" translatable="true">Makas ແມ່ນວິທີທີ່ງ່າຍທີ່ສຸດໃນການຕິດຕາມການເຄື່ອນໄຫວຂອງເຄືອຂ່າຍ, ຂ້າມຜ່ານການເຊັນເຊີອິນເຕີເນັດ ແລະ ຕັ້ງຄ່າໄຟວໍແອັບໃນອຸປະກອນ Android ຂອງທ່ານ.</string>
+    <string name="slide_2_desc" translatable="true">Lanefork ແມ່ນວິທີທີ່ງ່າຍທີ່ສຸດໃນການຕິດຕາມການເຄື່ອນໄຫວຂອງເຄືອຂ່າຍ, ຂ້າມຜ່ານການເຊັນເຊີອິນເຕີເນັດ ແລະ ຕັ້ງຄ່າໄຟວໍແອັບໃນອຸປະກອນ Android ຂອງທ່ານ.</string>
     <string name="firewall_title" translatable="true">ປົກປ້ອງ Android ຂອງທ່ານດ້ວຍໄຟວໍ</string>
     <string name="firewall_desc" translatable="true">ຄວບຄຸມການໃຊ້ອິນເຕີເນັດຂອງແອັບ; ຈຳກັດການເຊື່ອມຕໍ່ໂດຍອີງຕາມແອັບ ຫຼື ການເຄື່ອນໄຫວຂອງເຄືອຂ່າຍ.</string>
     <string name="dns_title" translatable="true">ບລັອກໂຄສະນາ ແລະ ມັນແວຣ໌ດ້ວຍ DNS</string>
@@ -119,7 +119,7 @@
     <string name="exclude" translatable="true">ຍົກເວັ້ນ</string>
     <string name="isolate" translatable="true">ແຍກດ່ຽວ</string>
     <string name="bypass_dns_firewall" translatable="true">ຂ້າມຜ່ານ DNS ແລະ ໄຟວໍ</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">ຄຳເຕືອນ: Makas ຖືກປິດໃຊ້ງານແລ້ວ</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">ຄຳເຕືອນ: Lanefork ຖືກປິດໃຊ້ງານແລ້ວ</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification." translatable="true">ແຕະເພື່ອປ່ຽນການຕັ້ງຄ່າການປົກປ້ອງ</string>
     <string name="dns_mode_notification_title" translatable="true">ໄດ້ຮັບການປົກປ້ອງແລ້ວ! ເຊື່ອມຕໍ່ກັບ DNS ທີ່ໄວ ແລະ ປອດໄພ.</string>
     <string name="firewall_mode_notification_title" translatable="true">ໄດ້ຮັບການປົກປ້ອງແລ້ວ! ເຊື່ອມຕໍ່ກັບໄຟວໍ.</string>
@@ -172,15 +172,15 @@
     <string name="bsct_conn_desc_allowed" translatable="true">ອະນຸຍາດເທິງ %1$s %2$s</string>
     <string name="bsct_conn_desc_blocked" translatable="true">ຖືກບລັອກເທິງ %1$s %2$s</string>
     <string name="always_on_dialog_heading" translatable="true">ປິດໃຊ້ງານ Always-on VPN</string>
-    <string name="always_on_dialog" translatable="true">\"Always-On VPN\" ຖືກເປີດໃຊ້ງານໃນອຸປະກອນນີ້. ເພື່ອເລີ່ມຕົ້ນ Makas, ກະລຸນາໄປທີ່ແອັບການຕັ້ງຄ່າ ແລະ ປິດໃຊ້ງານ \"Always-on VPN\".</string>
+    <string name="always_on_dialog" translatable="true">\"Always-On VPN\" ຖືກເປີດໃຊ້ງານໃນອຸປະກອນນີ້. ເພື່ອເລີ່ມຕົ້ນ Lanefork, ກະລຸນາໄປທີ່ແອັບການຕັ້ງຄ່າ ແລະ ປິດໃຊ້ງານ \"Always-on VPN\".</string>
     <string name="always_on_dialog_positive_btn" translatable="true">ໄປທີ່ການຕັ້ງຄ່າ</string>
     <string name="always_on_dialog_stop_heading" translatable="true">VPN ທີ່ເປີດຕະຫຼອດເວລາ</string>
-    <string name="always_on_dialog_stop_message" translatable="true">Always-on VPN ຖືກເປີດໃຊ້ສຳລັບ Makas ແລ້ວ. ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການຢຸດ Makas ກໍຕາມ?</string>
-    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Makas ກຳລັງເປີດໃຊ້ VPN ໃນໂໝດ <i>ລັອກດາວ (Lockdown)</i>. ການຢຸດມັນຈະເຮັດໃຫ້ບໍ່ສາມາດເຊື່ອມຕໍ່ອິນເຕີເນັດໃນໂປຣໄຟລ໌ຜູ້ໃຊ້ນີ້ໄດ້. ທ່ານຕ້ອງການສືບຕໍ່ບໍ່?</string>
+    <string name="always_on_dialog_stop_message" translatable="true">Always-on VPN ຖືກເປີດໃຊ້ສຳລັບ Lanefork ແລ້ວ. ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການຢຸດ Lanefork ກໍຕາມ?</string>
+    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Lanefork ກຳລັງເປີດໃຊ້ VPN ໃນໂໝດ <i>ລັອກດາວ (Lockdown)</i>. ການຢຸດມັນຈະເຮັດໃຫ້ບໍ່ສາມາດເຊື່ອມຕໍ່ອິນເຕີເນັດໃນໂປຣໄຟລ໌ຜູ້ໃຊ້ນີ້ໄດ້. ທ່ານຕ້ອງການສືບຕໍ່ບໍ່?</string>
     <string name="always_on_dialog_positive" translatable="true">ຢຸດ</string>
     <string name="always_on_dialog_neutral" translatable="true">ການຕັ້ງຄ່າ</string>
     <string name="private_dns_dialog_heading" translatable="true">ປິດ Private DNS</string>
-    <string name="private_dns_dialog_desc" translatable="true">ການຕັ້ງຄ່າ DNS ຂອງ Makas ຖືກແທນທີ່ໂດຍ Private DNS ຂອງ Android.\n\nເພື່ອໃຊ້ DNS ຂອງ Makas ໃຫ້ໄປທີ່ການຕັ້ງຄ່າ Android ແລະ ປິດ Private DNS.</string>
+    <string name="private_dns_dialog_desc" translatable="true">ການຕັ້ງຄ່າ DNS ຂອງ Lanefork ຖືກແທນທີ່ໂດຍ Private DNS ຂອງ Android.\n\nເພື່ອໃຊ້ DNS ຂອງ Lanefork ໃຫ້ໄປທີ່ການຕັ້ງຄ່າ Android ແລະ ປິດ Private DNS.</string>
     <string name="private_dns_dialog_positive" translatable="true">ໄປທີ່ການຕັ້ງຄ່າ</string>
     <string name="firewall_act_universal_tab" translatable="true">ທົ່ວໄປ</string>
     <string name="firewall_act_network_monitor_tab" translatable="true">ເຄືອຂ່າຍ</string>
@@ -242,13 +242,13 @@
     <string name="settings_connectivity_checks" translatable="true">ກວດສອບການເຊື່ອມຕໍ່</string>
     <string name="settings_connectivity_checks_desc" translatable="true">ການກວດສອບການເຊື່ອມຕໍ່ຈະຖືກສົ່ງໄປເພື່ອຢືນຢັນວ່າສາມາດເຂົ້າເຖິງໄດ້.</string>
     <string name="settings_allow_lan_heading" translatable="true">ບໍ່ຕ້ອງກຳນົດເສັ້ນທາງ IP ສ່ວນຕົວ</string>
-    <string name="settings_allow_lan_desc" translatable="true">ຍົກເວັ້ນເສັ້ນທາງ LAN, loopback, multicast, link-local ອອກຈາກ VPN tunnel ຂອງ Makas.</string>
+    <string name="settings_allow_lan_desc" translatable="true">ຍົກເວັ້ນເສັ້ນທາງ LAN, loopback, multicast, link-local ອອກຈາກ VPN tunnel ຂອງ Lanefork.</string>
     <string name="settings_mobile_metered_heading" translatable="true">ວັດແທກເຄືອຂ່າຍມືຖື</string>
     <string name="settings_mobile_metered_desc" translatable="true">ນັບສະເພາະເຄືອຂ່າຍມືຖືວ່າເປັນການວັດແທກປະລິມານຂໍ້ມູນ, ສ່ວນອັນອື່ນຖືວ່າບໍ່ມີການວັດແທກ.</string>
     <string name="settings_exclude_proxy_apps_heading" translatable="true">ແອັບສົ່ງຕໍ່ Loopback proxy</string>
-    <string name="settings_exclude_proxy_apps_desc" translatable="true">ເມື່ອປິດໃຊ້ງານ, ຈະຍົກເວັ້ນແອັບສົ່ງຕໍ່ proxy (SOCKS5, HTTP, DNS) ອອກຈາກ VPN tunnel ຂອງ Makas.</string>
+    <string name="settings_exclude_proxy_apps_desc" translatable="true">ເມື່ອປິດໃຊ້ງານ, ຈະຍົກເວັ້ນແອັບສົ່ງຕໍ່ proxy (SOCKS5, HTTP, DNS) ອອກຈາກ VPN tunnel ຂອງ Lanefork.</string>
     <string name="settings_allow_bypass_heading" translatable="true">ເປີດການເບິ່ງເຫັນເຄືອຂ່າຍ</string>
-    <string name="settings_allow_bypass_desc" translatable="true">ອະນຸຍາດໃຫ້ແອັບທີ່ຮ້ອງຂໍສາມາດເຂົ້າເຖິງທຸກເຄືອຂ່າຍທີ່ມີ. ແອັບເຫຼົ່ານີ້ອາດຈະຂ້າມ VPN tunnel ຂອງ Makas ໄດ້ຕາມຕ້ອງການ. ບາງແອັບປະຊຸມສຽງ/ວິດີໂອ ເຊັ່ນ Zoom ແລະ Meet ອາດຈະຕ້ອງໃຊ້ສິ່ງນີ້ເພື່ອໃຫ້ເຮັດວຽກໄດ້ຢ່າງຖືກຕ້ອງ.</string>
+    <string name="settings_allow_bypass_desc" translatable="true">ອະນຸຍາດໃຫ້ແອັບທີ່ຮ້ອງຂໍສາມາດເຂົ້າເຖິງທຸກເຄືອຂ່າຍທີ່ມີ. ແອັບເຫຼົ່ານີ້ອາດຈະຂ້າມ VPN tunnel ຂອງ Lanefork ໄດ້ຕາມຕ້ອງການ. ບາງແອັບປະຊຸມສຽງ/ວິດີໂອ ເຊັ່ນ Zoom ແລະ Meet ອາດຈະຕ້ອງໃຊ້ສິ່ງນີ້ເພື່ອໃຫ້ເຮັດວຽກໄດ້ຢ່າງຖືກຕ້ອງ.</string>
     <string name="settings_lock_down_mode_desc" translatable="true">ບາງຕົວເລືອກຈະຖືກປິດໃຊ້ງານເມື່ອ VPN ຢູ່ໃນໂໝດລັອກດາວ (lockdown). <u>ເບິ່ງການຕັ້ງຄ່າ VPN</u>.</string>
     <string name="settings_lock_down_proxy_desc" translatable="true">ບໍ່ສາມາດຕັ້ງຄ່າ proxy ໄດ້ໃນຂະນະທີ່ VPN ກຳລັງເຮັດວຽກໃນໂໝດ DNS ເທົ່ານັ້ນ.</string>
     <string name="settings_proxy_header" translatable="true">Proxy</string>
@@ -274,12 +274,12 @@
     <string name="orbot_app_issue" translatable="true">ບໍ່ສາມາດເປີດ Orbot ໄດ້. ໄດ້ຕິດຕັ້ງແລ້ວຫຼືບໍ່?</string>
     <string name="orbot_bs_status_trying_connect" translatable="true">ກຳລັງຕັ້ງຄ່າ Orbot…</string>
     <string name="orbot_stop_dialog_title" translatable="true">ຕ້ອງການດຳເນີນການດ້ວຍຕົນເອງ</string>
-    <string name="orbot_stop_dialog_message" translatable="true">Makas ໄດ້ຢຸດການສົ່ງຕໍ່ການເຊື່ອມຕໍ່ໄປຫາ Orbot ແລ້ວ, ແຕ່ Orbot ອາດຈະຍັງເຮັດວຽກຢູ່ເບື້ອງຫຼັງ.</string>
-    <string name="orbot_stop_dialog_dns_message" translatable="true">Makas ຖືກຕັ້ງຄ່າໃຫ້ສົ່ງຕໍ່ຄຳຮ້ອງຂໍ DNS ໄປຫາ Orbot. ກະລຸນາປ່ຽນແປງຕາມຄວາມຕ້ອງການ.</string>
+    <string name="orbot_stop_dialog_message" translatable="true">Lanefork ໄດ້ຢຸດການສົ່ງຕໍ່ການເຊື່ອມຕໍ່ໄປຫາ Orbot ແລ້ວ, ແຕ່ Orbot ອາດຈະຍັງເຮັດວຽກຢູ່ເບື້ອງຫຼັງ.</string>
+    <string name="orbot_stop_dialog_dns_message" translatable="true">Lanefork ຖືກຕັ້ງຄ່າໃຫ້ສົ່ງຕໍ່ຄຳຮ້ອງຂໍ DNS ໄປຫາ Orbot. ກະລຸນາປ່ຽນແປງຕາມຄວາມຕ້ອງການ.</string>
     <string name="orbot_stop_dialog_negative" translatable="true">ຢຸດ Orbot</string>
     <string name="orbot_stop_dialog_neutral" translatable="true">ປ່ຽນ DNS</string>
     <string name="orbot_title" translatable="true">Orbot ແລະ Proxy ຕ່າງໆ</string>
-    <string name="orbot_explanation" translatable="true">Orbot ແມ່ນແອັບ proxy ຟຣີທີ່ຊ່ວຍໃຫ້ແອັບອື່ນໆສາມາດໃຊ້ອິນເຕີເນັດໄດ້ຢ່າງ&lt;u&gt;ປອດໄພ&lt;/u&gt;ຂຶ້ນ. \nOrbot ໃຊ້ &lt;u&gt;Tor&lt;/u&gt; ເພື່ອເຂົ້າລະຫັດຂໍ້ມູນອິນເຕີເນັດຂອງທ່ານ ເຊິ່ງຊ່ວຍໃຫ້ທ່ານ&lt;u&gt;ຫຼີກລ່ຽງການປິດກັ້ນ&lt;/u&gt; ແລະ ປ້ອງກັນຮູບແບບ&lt;u&gt;ການຕິດຕາມເຄືອຂ່າຍ&lt;/u&gt;ທີ່ຂົ່ມຂູ່ຕໍ່ສິດເສລີພາບ ແລະ ຄວາມເປັນສ່ວນຕົວຂອງທ່ານ. \n&lt;u&gt;TCP Proxy&lt;/u&gt;: Makas ຈະສົ່ງຕໍ່ສະເພາະການເຊື່ອມຕໍ່ TCP ຂອງແອັບທີ່&lt;i&gt;ລວມຢູ່&lt;/i&gt; ໄປຫາ Orbot. \n&lt;u&gt;HTTP Proxy&lt;/u&gt;: Makas &lt;i&gt;ສ້າງ&lt;/i&gt; HTTP CONNECT tunnel ໄປຫາ Orbot ແລະ ສົ່ງຕໍ່ສະເພາະການເຊື່ອມຕໍ່ TCP ຂອງແອັບທີ່&lt;i&gt;ລວມຢູ່&lt;/i&gt;.</string>
+    <string name="orbot_explanation" translatable="true">Orbot ແມ່ນແອັບ proxy ຟຣີທີ່ຊ່ວຍໃຫ້ແອັບອື່ນໆສາມາດໃຊ້ອິນເຕີເນັດໄດ້ຢ່າງ&lt;u&gt;ປອດໄພ&lt;/u&gt;ຂຶ້ນ. \nOrbot ໃຊ້ &lt;u&gt;Tor&lt;/u&gt; ເພື່ອເຂົ້າລະຫັດຂໍ້ມູນອິນເຕີເນັດຂອງທ່ານ ເຊິ່ງຊ່ວຍໃຫ້ທ່ານ&lt;u&gt;ຫຼີກລ່ຽງການປິດກັ້ນ&lt;/u&gt; ແລະ ປ້ອງກັນຮູບແບບ&lt;u&gt;ການຕິດຕາມເຄືອຂ່າຍ&lt;/u&gt;ທີ່ຂົ່ມຂູ່ຕໍ່ສິດເສລີພາບ ແລະ ຄວາມເປັນສ່ວນຕົວຂອງທ່ານ. \n&lt;u&gt;TCP Proxy&lt;/u&gt;: Lanefork ຈະສົ່ງຕໍ່ສະເພາະການເຊື່ອມຕໍ່ TCP ຂອງແອັບທີ່&lt;i&gt;ລວມຢູ່&lt;/i&gt; ໄປຫາ Orbot. \n&lt;u&gt;HTTP Proxy&lt;/u&gt;: Lanefork &lt;i&gt;ສ້າງ&lt;/i&gt; HTTP CONNECT tunnel ໄປຫາ Orbot ແລະ ສົ່ງຕໍ່ສະເພາະການເຊື່ອມຕໍ່ TCP ຂອງແອັບທີ່&lt;i&gt;ລວມຢູ່&lt;/i&gt;.</string>
     <string name="orbot_install_dialog_title" translatable="true">ຕິດຕັ້ງ Orbot ບໍ່?</string>
     <string name="orbot_install_dialog_message" translatable="true">Orbot ນຳເອົາຄຸນສົມບັດ ແລະ ການເຮັດວຽກຂອງ Tor ມາສູ່ Android.</string>
     <string name="orbot_install_dialog_positive" translatable="true">ຕິດຕັ້ງ</string>
@@ -289,15 +289,15 @@
     <string name="settings_orbot_header" translatable="true">Orbot\t❯</string>
     <string name="settings_orbot_desc" translatable="true">Orbot ໃນໂໝດທີ່ບໍ່ແມ່ນ VPN ດ້ວຍ HTTPS/SOCKS5.</string>
     <string name="settings_orbot_install_desc" translatable="true">ແຕະບ່ອນນີ້ເພື່ອຕິດຕັ້ງ Orbot</string>
-    <string name="settings_socks5_vpn_disabled_error" translatable="true">ເປີດ Makas ເພື່ອດຳເນີນການຕໍ່.</string>
+    <string name="settings_socks5_vpn_disabled_error" translatable="true">ເປີດ Lanefork ເພື່ອດຳເນີນການຕໍ່.</string>
     <string name="settings_orbot_notification_content" translatable="true">ການເລີ່ມຕົ້ນ Tor-as-a-Proxy ຫຼົ້ມເຫຼວ. ເປີດແອັບ Orbot ເພື່ອເລີ່ມຕົ້ນດ້ວຍຕົນເອງ.</string>
     <string name="settings_orbot_notification_action" translatable="true">ເປີດ Orbot</string>
     <string name="settings_general_header" translatable="true">ທົ່ວໄປ</string>
     <string name="settings_general_customize" translatable="true">ປັບແຕ່ງ</string>
     <string name="settings_autostart_bootup_heading" translatable="true">ເລີ່ມອັດຕະໂນມັດເມື່ອເປີດເຄື່ອງ (ທົດລອງ)</string>
-    <string name="settings_autostart_bootup_desc" translatable="true">ເມື່ອເປີດອຸປະກອນ, ໃຫ້ເລີ່ມ Makas ຖ້າມັນກຳລັງເຮັດວຽກຢູ່ກ່ອນທີ່ຈະປິດເຄື່ອງ.</string>
+    <string name="settings_autostart_bootup_desc" translatable="true">ເມື່ອເປີດອຸປະກອນ, ໃຫ້ເລີ່ມ Lanefork ຖ້າມັນກຳລັງເຮັດວຽກຢູ່ກ່ອນທີ່ຈະປິດເຄື່ອງ.</string>
     <string name="settings_network_all_networks" translatable="true">ໃຊ້ທຸກເຄືອຂ່າຍທີ່ມີ</string>
-    <string name="settings_network_all_networks_desc" translatable="true">ເມື່ອເປີດໃຊ້ງານ, Makas ຈະໃຊ້ທຸກເຄືອຂ່າຍທີ່ມີເພື່ອເຊື່ອມຕໍ່ອິນເຕີເນັດ. ຖ້າບໍ່ດັ່ງນັ້ນ, ມັນຈະໃຊ້ເຄືອຂ່າຍໃດກໍຕາມທີ່ Android ຖືວ່າ <i>ກຳລັງນຳໃຊ້ຢູ່</i>.</string>
+    <string name="settings_network_all_networks_desc" translatable="true">ເມື່ອເປີດໃຊ້ງານ, Lanefork ຈະໃຊ້ທຸກເຄືອຂ່າຍທີ່ມີເພື່ອເຊື່ອມຕໍ່ອິນເຕີເນັດ. ຖ້າບໍ່ດັ່ງນັ້ນ, ມັນຈະໃຊ້ເຄືອຂ່າຍໃດກໍຕາມທີ່ Android ຖືວ່າ <i>ກຳລັງນຳໃຊ້ຢູ່</i>.</string>
     <string name="settings_import_export_heading" translatable="true">ສຳຮອງຂໍ້ມູນ &amp; ກູ້ຄືນ</string>
     <string name="settings_import_export_desc" translatable="true">ສຳຮອງ ຫຼື ກູ້ຄືນຂໍ້ມູນແອັບ ແລະ ການຕັ້ງຄ່າດ້ວຍຕົນເອງ.</string>
     <string name="settings_app_notification_a13_heading" translatable="true">ການແຈ້ງເຕືອນແອັບ</string>
@@ -311,13 +311,13 @@
     <string name="settings_log_lifespan_heading" translatable="true">ອາຍຸຂອງ Log</string>
     <string name="settings_log_lifespan_desc_default" translatable="true">7 ມື້ (ຄ່າເລີ່ມຕົ້ນ)</string>
     <string name="settings_rinr_heading" translatable="true">Loopback (ທົດລອງ)</string>
-    <string name="settings_rinr_desc_disabled" translatable="true">ກຳນົດເສັ້ນທາງຂໍ້ມູນຂອງ Makas ເອງ ເຊັ່ນ: ການດາວໂຫຼດລາຍຊື່ທີ່ຖືກບລັອກ, ການກວດສອບການເຊື່ອມຕໍ່, ການເຊື່ອມຕໍ່ DNS ກັບເຂົ້າໄປໃນ tunnel.</string>
-    <string name="settings_rinr_desc_enabled" translatable="true">ກຳລັງກຳນົດເສັ້ນທາງຂໍ້ມູນຂອງ Makas ຜ່ານ tunnel. ຖ້າທ່ານບໍ່ຮູ້ວ່າກຳລັງເຮັດຫຍັງຢູ່, ໃຫ້ປິດມັນ.</string>
+    <string name="settings_rinr_desc_disabled" translatable="true">ກຳນົດເສັ້ນທາງຂໍ້ມູນຂອງ Lanefork ເອງ ເຊັ່ນ: ການດາວໂຫຼດລາຍຊື່ທີ່ຖືກບລັອກ, ການກວດສອບການເຊື່ອມຕໍ່, ການເຊື່ອມຕໍ່ DNS ກັບເຂົ້າໄປໃນ tunnel.</string>
+    <string name="settings_rinr_desc_enabled" translatable="true">ກຳລັງກຳນົດເສັ້ນທາງຂໍ້ມູນຂອງ Lanefork ຜ່ານ tunnel. ຖ້າທ່ານບໍ່ຮູ້ວ່າກຳລັງເຮັດຫຍັງຢູ່, ໃຫ້ປິດມັນ.</string>
     <string name="settings_rinr_btmsht_title" translatable="true">Loopback (ທົດລອງ)</string>
-    <string name="settings_rinr_btmsht_desc" translatable="true">ໃນໂໝດ Loopback, Makas ສາມາດປ່ຽນເສັ້ນທາງຂໍ້ມູນເຄືອຂ່າຍຂອງຕົນເອງ. ໝາຍຄວາມວ່າ Makas ສາມາດນຳໃຊ້ກົດຂອງ IP ແລະ ໂດເມນ, ກົດຂອງໄຟວໍທົ່ວໄປ, ແລະ ກົດຂອງການເຮັດ proxy ກັບຂໍ້ມູນຂອງ Makas ໄດ້ຄືກັບວ່າມັນເປັນແອັບທົ່ວໄປອື່ນໆ. ເຖິງແມ່ນວ່າ Loopback ຈະໃຫ້ການຄວບຄຸມຫຼາຍກວ່າ, ແຕ່ພຶດຕິກຳທີ່ເກີດຂຶ້ນອາດຈະບໍ່ເປັນທີ່ຕ້ອງການສະເໝີໄປ.\n\n\nແນະນຳໃຫ້ຍົກເວັ້ນ Makas ອອກຈາກກົດຂອງໄຟວໍ, DNS, ແລະ proxy. ການເຮັດແນວນີ້ຈະບໍ່ມີຜົນກະທົບຕໍ່ການຕິດຕາມເຄືອຂ່າຍ ຫຼື ການບັນທຶກ (logging), ແຕ່ມີຜົນສະເພາະກັບກົດຕ່າງໆເທົ່ານັ້ນ.\n\n\nໃນໂໝດ Loopback, Proxy Lockdown ຈະບໍ່ຖືກບັງຄັບໃຊ້ໃນຕອນນີ້.</string>
-    <string name="settings_rinr_exempt_btn" translatable="true">ຍົກເວັ້ນ Makas</string>
+    <string name="settings_rinr_btmsht_desc" translatable="true">ໃນໂໝດ Loopback, Lanefork ສາມາດປ່ຽນເສັ້ນທາງຂໍ້ມູນເຄືອຂ່າຍຂອງຕົນເອງ. ໝາຍຄວາມວ່າ Lanefork ສາມາດນຳໃຊ້ກົດຂອງ IP ແລະ ໂດເມນ, ກົດຂອງໄຟວໍທົ່ວໄປ, ແລະ ກົດຂອງການເຮັດ proxy ກັບຂໍ້ມູນຂອງ Lanefork ໄດ້ຄືກັບວ່າມັນເປັນແອັບທົ່ວໄປອື່ນໆ. ເຖິງແມ່ນວ່າ Loopback ຈະໃຫ້ການຄວບຄຸມຫຼາຍກວ່າ, ແຕ່ພຶດຕິກຳທີ່ເກີດຂຶ້ນອາດຈະບໍ່ເປັນທີ່ຕ້ອງການສະເໝີໄປ.\n\n\nແນະນຳໃຫ້ຍົກເວັ້ນ Lanefork ອອກຈາກກົດຂອງໄຟວໍ, DNS, ແລະ proxy. ການເຮັດແນວນີ້ຈະບໍ່ມີຜົນກະທົບຕໍ່ການຕິດຕາມເຄືອຂ່າຍ ຫຼື ການບັນທຶກ (logging), ແຕ່ມີຜົນສະເພາະກັບກົດຕ່າງໆເທົ່ານັ້ນ.\n\n\nໃນໂໝດ Loopback, Proxy Lockdown ຈະບໍ່ຖືກບັງຄັບໃຊ້ໃນຕອນນີ້.</string>
+    <string name="settings_rinr_exempt_btn" translatable="true">ຍົກເວັ້ນ Lanefork</string>
     <string name="app_info_rethink_warning_title" translatable="true">ລະວັງ</string>
-    <string name="app_info_rethink_warning_desc" translatable="true">ທ່ານກຳລັງຈະປ່ຽນກົດໄຟວໍສຳລັບ Makas. ເນື່ອງຈາກ Makas ເປັນຕົວຈັດການ VPN tunnel, ການອະນຸຍາດ, ການບລັອກ, ຫຼື ການແຍກຂໍ້ມູນຂອງມັນເອງອາດຈະເຮັດໃຫ້ການເຂົ້າເຖິງເຄືອຂ່າຍທັງໝົດມີບັນຫາ.</string>
+    <string name="app_info_rethink_warning_desc" translatable="true">ທ່ານກຳລັງຈະປ່ຽນກົດໄຟວໍສຳລັບ Lanefork. ເນື່ອງຈາກ Lanefork ເປັນຕົວຈັດການ VPN tunnel, ການອະນຸຍາດ, ການບລັອກ, ຫຼື ການແຍກຂໍ້ມູນຂອງມັນເອງອາດຈະເຮັດໃຫ້ການເຂົ້າເຖິງເຄືອຂ່າຍທັງໝົດມີບັນຫາ.</string>
     <string name="app_info_rethink_warning_proceed" translatable="true">ຂ້ອຍເຂົ້າໃຈ</string>
     <string name="rethink_home_screen_warning" translatable="true">ອາດມີຜົນກະທົບຕໍ່ການເຊື່ອມຕໍ່ ⚠️</string>
     <string name="settings_log_lifespan_dialog_option_0" translatable="true">1 ຊົ່ວໂມງ</string>
@@ -361,12 +361,12 @@
     <string name="settings_ip_text_ipv6" translatable="true">IPv6</string>
     <string name="settings_ip_text_ipv46" translatable="true">ອັດຕະໂນມັດ</string>
     <string name="settings_notification_heading" translatable="true">ເລືອກຄຳສັ່ງແຈ້ງເຕືອນ</string>
-    <string name="settings_notification_desc" translatable="true">ປຸ່ມຄຳສັ່ງທີ່ຈະສະແດງພ້ອມກັບການແຈ້ງເຕືອນ Makas: %1$s</string>
+    <string name="settings_notification_desc" translatable="true">ປຸ່ມຄຳສັ່ງທີ່ຈະສະແດງພ້ອມກັບການແຈ້ງເຕືອນ Lanefork: %1$s</string>
     <string name="settings_notification_desc1" translatable="true">ຢຸດຊົ່ວຄາວ / ຢຸດ (ຄ່າເລີ່ມຕົ້ນ)</string>
     <string name="settings_notification_desc2" translatable="true">DNS / DNS + ໄຟວໍ</string>
     <string name="settings_notification_desc3" translatable="true">ບໍ່ມີ</string>
     <string name="settings_notification_dialog_title" translatable="true">ເລືອກຄຳສັ່ງແຈ້ງເຕືອນ</string>
-    <string name="settings_notification_dialog_option_1" translatable="true">\nຢຸດຊົ່ວຄາວ / ຢຸດ (ຄ່າເລີ່ມຕົ້ນ):\nສະແດງສອງປຸ່ມ, ເພື່ອຢຸດຊົ່ວຄາວ ແລະ ຢຸດ Makas ຢ່າງໄວວາ.</string>
+    <string name="settings_notification_dialog_option_1" translatable="true">\nຢຸດຊົ່ວຄາວ / ຢຸດ (ຄ່າເລີ່ມຕົ້ນ):\nສະແດງສອງປຸ່ມ, ເພື່ອຢຸດຊົ່ວຄາວ ແລະ ຢຸດ Lanefork ຢ່າງໄວວາ.</string>
     <string name="settings_notification_dialog_option_2" translatable="true">\nDNS / DNS + ໄຟວໍ:\nສະແດງສອງປຸ່ມເພື່ອສະຫຼັບຢ່າງໄວວາລະຫວ່າງໂໝດ DNS ປະຢັດແບັດເຕີຣີ ແລະ ໂໝດປົກກະຕິ DNS + ໄຟວໍ.</string>
     <string name="settings_notification_dialog_option_3" translatable="true">\nບໍ່ມີ:\nບໍ່ສະແດງປຸ່ມໃດໆ.\n</string>
     <string name="settings_locale_heading" translatable="true">ປ່ຽນພາສາ</string>
@@ -400,8 +400,8 @@
     <string name="firewall_status_blocked" translatable="true">ບລັອກແລ້ວ</string>
     <string name="firewall_status_unknown" translatable="true">ບໍ່ຮູ້ຈັກ</string>
     <string name="ct_bs_app_info_error" translatable="true">ບໍ່ພົບຂໍ້ມູນແອັບ</string>
-    <string name="hs_biometeric_title" translatable="true">ປົດລັອກ Makas</string>
-    <string name="hs_biometeric_desc" translatable="true">ໃຊ້ການຢືນຢັນຕົວຕົນດ້ວຍຊີວະມິຕິເພື່ອປົດລັອກ Makas</string>
+    <string name="hs_biometeric_title" translatable="true">ປົດລັອກ Lanefork</string>
+    <string name="hs_biometeric_desc" translatable="true">ໃຊ້ການຢືນຢັນຕົວຕົນດ້ວຍຊີວະມິຕິເພື່ອປົດລັອກ Lanefork</string>
     <string name="firewall_card_status_active" translatable="true">%1$s ແອັບ</string>
     <string name="firewall_card_text_inactive" translatable="true">ເປີດໃຊ້ໂໝດໄຟວໍ.</string>
     <string name="dns_card_latency_inactive" translatable="true">ເປີດໃຊ້ໂໝດ DNS.</string>
@@ -414,9 +414,9 @@
     <string name="logs_card_duration" translatable="true">ຕັ້ງແຕ່ %1$s</string>
     <string name="logs_card_heatmap_window" translatable="true">24 ຊົ່ວໂມງທີ່ຜ່ານມາ</string>
     <string name="hsf_vpn_dialog_header" translatable="true">ໂປດຊາບ!</string>
-    <string name="hsf_vpn_dialog_message" translatable="true">Makas ຕ້ອງການສິດອະນຸຍາດໃນການຕັ້ງຄ່າ VPN ພາຍໃນ (local VPN) ເພື່ອເຂົ້າລະຫັດການຮ້ອງຂໍ DNS ຂອງອຸປະກອນ, ນຳໃຊ້ຕົວຕິດຕາມເຄືອຂ່າຍ, ແລະ ບັງຄັບໃຊ້ກົດໄຟວໍ.\n\nການເຮັດວຽກອັດຕະໂນມັດຂອງ Proxy ຜ່ານ Wi-Fi ຕ້ອງການສິດອະນຸຍາດຕຳແໜ່ງ (Location) ເພື່ອລະບຸເຄືອຂ່າຍ Wi-Fi (SSID) ທີ່ເຊື່ອມຕໍ່ຢູ່. ສິດອະນຸຍາດນີ້ຈະຖືກຮ້ອງຂໍເມື່ອທ່ານເປີດໃຊ້ຄຸນສົມບັດນີ້ເທົ່ານັ້ນ.\n\nMakas ບໍ່ໄດ້ເກັບກຳຂໍ້ມູນ ຫຼື ສອດແນມທ່ານໃນທາງໃດກໍ່ຕາມ.</string>
+    <string name="hsf_vpn_dialog_message" translatable="true">Lanefork ຕ້ອງການສິດອະນຸຍາດໃນການຕັ້ງຄ່າ VPN ພາຍໃນ (local VPN) ເພື່ອເຂົ້າລະຫັດການຮ້ອງຂໍ DNS ຂອງອຸປະກອນ, ນຳໃຊ້ຕົວຕິດຕາມເຄືອຂ່າຍ, ແລະ ບັງຄັບໃຊ້ກົດໄຟວໍ.\n\nການເຮັດວຽກອັດຕະໂນມັດຂອງ Proxy ຜ່ານ Wi-Fi ຕ້ອງການສິດອະນຸຍາດຕຳແໜ່ງ (Location) ເພື່ອລະບຸເຄືອຂ່າຍ Wi-Fi (SSID) ທີ່ເຊື່ອມຕໍ່ຢູ່. ສິດອະນຸຍາດນີ້ຈະຖືກຮ້ອງຂໍເມື່ອທ່ານເປີດໃຊ້ຄຸນສົມບັດນີ້ເທົ່ານັ້ນ.\n\nLanefork ບໍ່ໄດ້ເກັບກຳຂໍ້ມູນ ຫຼື ສອດແນມທ່ານໃນທາງໃດກໍ່ຕາມ.</string>
     <string name="hsf_vpn_prepare_failure" translatable="true">ອາດຈະບໍ່ມີສິດອະນຸຍາດ VPN, ຫຼື ແອັບອື່ນກຳລັງຢູ່ໃນໂໝດ Always-on VPN (ເປີດໃຊ້ VPN ຕະຫຼອດເວລາ).</string>
-    <string name="hsf_vpn_lockdown_prepare_failure" translatable="true">Makas ບໍ່ສາມາດເລີ່ມຕົ້ນໄດ້ໃນຂະນະທີ່ແອັບອື່ນຖືກຕັ້ງເປັນ Always-on VPN ພ້ອມກັບ \"ບລັອກການເຊື່ອມຕໍ່ທີ່ບໍ່ມີ VPN\" (lockdown). ແກ້ໄຂການຕັ້ງຄ່າ VPN ເພື່ອດຳເນີນການຕໍ່.</string>
+    <string name="hsf_vpn_lockdown_prepare_failure" translatable="true">Lanefork ບໍ່ສາມາດເລີ່ມຕົ້ນໄດ້ໃນຂະນະທີ່ແອັບອື່ນຖືກຕັ້ງເປັນ Always-on VPN ພ້ອມກັບ \"ບລັອກການເຊື່ອມຕໍ່ທີ່ບໍ່ມີ VPN\" (lockdown). ແກ້ໄຂການຕັ້ງຄ່າ VPN ເພື່ອດຳເນີນການຕໍ່.</string>
     <string name="hsf_notification_permission_failure" translatable="true">ເປີດສິດອະນຸຍາດການແຈ້ງເຕືອນຈາກໜ້າຈໍການຕັ້ງຄ່າ</string>
     <string name="hsf_local_network_permission_dialog_heading" translatable="true">ສິດອະນຸຍາດເຄືອຂ່າຍພາຍໃນ (Local Network)</string>
     <string name="hsf_local_network_permission_dialog_message" translatable="true">%1$s ຕ້ອງການສິດອະນຸຍາດເຄືອຂ່າຍພາຍໃນເພື່ອໃຫ້ບາງຄຸນສົມບັດເຮັດວຽກໄດ້. VPN ໄດ້ຖືກປິດແລ້ວ. ໃຫ້ສິດອະນຸຍາດຈາກການຕັ້ງຄ່າແອັບ ແລະ ລອງໃໝ່ອີກຄັ້ງ.</string>
@@ -425,16 +425,16 @@
     <string name="hsf_start_dialog_positive" translatable="true">ເລີ່ມ</string>
     <string name="hsf_exclude_error" translatable="true">ບໍ່ສາມາດຍົກເວັ້ນໄດ້ໃນໂໝດ VPN lockdown</string>
     <string name="hsf_proxy_chip_removed_toast" translatable="true">ເອົາ Proxy ອອກແລ້ວ</string>
-    <string name="hsf_pause_vpn_failure" translatable="true">ບໍ່ສາມາດຢຸດຊົ່ວຄາວໄດ້: Makas ບໍ່ໄດ້ເຮັດວຽກຢູ່</string>
+    <string name="hsf_pause_vpn_failure" translatable="true">ບໍ່ສາມາດຢຸດຊົ່ວຄາວໄດ້: Lanefork ບໍ່ໄດ້ເຮັດວຽກຢູ່</string>
     <string name="lbl_battery_optimization" translatable="true">ການປັບແຕ່ງແບັດເຕີຣີ</string>
     <string name="battery_optimization_dialog_heading" translatable="true">ປິດ %1$s</string>
-    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> ອາດສົ່ງຜົນໃຫ້ສູນເສຍການເຊື່ອມຕໍ່. ປ່ຽນການຕັ້ງຄ່າເພື່ອໃຫ້ Makas ສາມາດໃຊ້ຂໍ້ມູນ ແລະ ຊັບພະຍາກອນອື່ນໆ ເມື່ອເຮັດວຽກຢູ່ເບື້ອງຫຼັງ.</string>
+    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> ອາດສົ່ງຜົນໃຫ້ສູນເສຍການເຊື່ອມຕໍ່. ປ່ຽນການຕັ້ງຄ່າເພື່ອໃຫ້ Lanefork ສາມາດໃຊ້ຂໍ້ມູນ ແລະ ຊັບພະຍາກອນອື່ນໆ ເມື່ອເຮັດວຽກຢູ່ເບື້ອງຫຼັງ.</string>
     <string name="dc_block_heading" translatable="true">ກົດ</string>
     <string name="dc_global_heading" translatable="true">ທົ່ວລະບົບ</string>
     <string name="dc_custom_dns_radio" translatable="true">DNS ອື່ນໆ</string>
     <string name="dc_custom_block_heading" translatable="true">ກົດໂດເມນ</string>
     <string name="dc_dns_leaks_heading" translatable="true">ປ້ອງກັນ DNS ຮົ່ວໄຫຼ</string>
-    <string name="dc_dns_leaks_desc" translatable="true">ເມື່ອເປີດໃຊ້ງານ, Makas ຈະຈັບທຸກແພັກເກັດໃນພອດ 53 ແລະ ສົ່ງຕໍ່ໄປຍັງປາຍທາງ DNS ທີ່ຜູ້ໃຊ້ກຳນົດໄວ້</string>
+    <string name="dc_dns_leaks_desc" translatable="true">ເມື່ອເປີດໃຊ້ງານ, Lanefork ຈະຈັບທຸກແພັກເກັດໃນພອດ 53 ແລະ ສົ່ງຕໍ່ໄປຍັງປາຍທາງ DNS ທີ່ຜູ້ໃຊ້ກຳນົດໄວ້</string>
     <string name="dc_proxy_dns_heading" translatable="true">ບໍ່ຕ້ອງເຮັດ proxy ໃຫ້ DNS</string>
     <string name="dc_proxy_dns_desc" translatable="true">ບໍ່ຕ້ອງເຮັດ proxy ໃຫ້ DNS ຜ່ານ Always-on WireGuard, SOCKS5, HTTP proxies.</string>
     <string name="dc_block_unknown_heading" translatable="true">ບລັອກ DNS ຈາກແຫຼ່ງທີ່ບໍ່ຮູ້ຈັກ</string>
@@ -659,8 +659,8 @@
     <string name="firewall_rule_lockdown_wg_desc" translatable="true"><![CDATA[ການເຊື່ອມຕໍ່ນີ້ຖືກບລັອກເນື່ອງຈາກ WireGuard ຢູ່ໃນໂໝດ <i>ລັອກດາວ</i>.<br><br> ເພື່ອປ່ຽນແປງ ໃຫ້ໄປທີ່ໜ້າຈໍ <i>WireGuard</i>.]]></string>
     <string name="firewall_rule_proxy_error_desc" translatable="true"><![CDATA[ການເຊື່ອມຕໍ່ນີ້ຖືກບລັອກເນື່ອງຈາກ <i>ພຣັອກຊີ</i> ທີ່ເລືອກສຳລັບແອັບບໍ່ໄດ້ຖືກເລືອກໄວ້.<br><br> ເພື່ອປ່ຽນແປງ ໃຫ້ໄປທີ່ <i>ພຣັອກຊີ</i> ຈາກໜ້າຈໍ <i>ຕັ້ງຄ່າ</i>.]]></string>
     <string name="new_app_bulk_notification_title" translatable="true">ຂໍ້ຄວນລະວັງ</string>
-    <string name="new_app_bulk_notification_content" translatable="true">Makas ໄດ້ບລັອກແອັບໃໝ່ %1$s ແອັບ. ແຕະເພື່ອເບິ່ງ ຫຼື ແກ້ໄຂ.</string>
-    <string name="new_app_notification_content" translatable="true">Makas ໄດ້ບລັອກແອັບທີ່ຫາກໍຕິດຕັ້ງ, %1$s.</string>
+    <string name="new_app_bulk_notification_content" translatable="true">Lanefork ໄດ້ບລັອກແອັບໃໝ່ %1$s ແອັບ. ແຕະເພື່ອເບິ່ງ ຫຼື ແກ້ໄຂ.</string>
+    <string name="new_app_notification_content" translatable="true">Lanefork ໄດ້ບລັອກແອັບທີ່ຫາກໍຕິດຕັ້ງ, %1$s.</string>
     <string name="new_app_notification_action_deny" translatable="true">ບລັອກຕໍ່ໄປ</string>
     <string name="new_app_notification_action_toast_allow" translatable="true">ອະນຸຍາດການເຊື່ອມຕໍ່ເຄືອຂ່າຍສຳລັບແອັບແລ້ວ</string>
     <string name="new_app_notification_action_toast_deny" translatable="true">ປະຕິເສດການເຊື່ອມຕໍ່ເຄືອຂ່າຍສຳລັບແອັບແລ້ວ</string>
@@ -673,8 +673,8 @@
     <string name="notif_channel_vpn_failure" translatable="true">VPN ທີ່ບໍ່ໄດ້ເຮັດວຽກ</string>
     <string name="notif_channel_firewall_alerts" translatable="true">ການແຈ້ງເຕືອນໄຟວໍ</string>
     <string name="notif_channel_proxy_failure" translatable="true">ການແຈ້ງເຕືອນພຣັອກຊີ</string>
-    <string name="notif_channel_desc_vpn_notification" translatable="true">ແຈ້ງບອກເມື່ອ Makas ເຮັດວຽກ ແລະ ແລ່ນຢູ່ໃນພື້ນຫຼັງ</string>
-    <string name="notif_channel_desc_vpn_failure" translatable="true">ແຈ້ງບອກເມື່ອ Makas ຖືກຢຸດໂດຍ Android ຫຼື ໂດຍແອັບ VPN ອື່ນ</string>
+    <string name="notif_channel_desc_vpn_notification" translatable="true">ແຈ້ງບອກເມື່ອ Lanefork ເຮັດວຽກ ແລະ ແລ່ນຢູ່ໃນພື້ນຫຼັງ</string>
+    <string name="notif_channel_desc_vpn_failure" translatable="true">ແຈ້ງບອກເມື່ອ Lanefork ຖືກຢຸດໂດຍ Android ຫຼື ໂດຍແອັບ VPN ອື່ນ</string>
     <string name="notif_channel_desc_firewall_alerts" translatable="true">ແຈ້ງເຕືອນເມື່ອມີຂໍ້ຜິດພາດ ແລະ ຄວາມຜິດປົກກະຕິຂອງໄຟວໍ</string>
     <string name="notif_channel_desc_proxy_failure" translatable="true">ແຈ້ງເຕືອນເມື່ອມີຂໍ້ຜິດພາດ ແລະ ຄວາມຜິດປົກກະຕິຂອງພຣັອກຊີ</string>
     <string name="category_name_sys_components" translatable="true">ອົງປະກອບລະບົບ</string>
@@ -788,7 +788,7 @@
     <string name="ssv_most_blocked_domain_heading" description="This label will appear on the stats screen as a header for most blocked domains" translatable="true">ໂດເມນທີ່ຖືກບລັອກຫຼາຍທີ່ສຸດ</string>
     <string name="ssv_most_contacted_ips_heading" description="This label will appear on the stats screen as a header for most visited ips" translatable="true">IP ທີ່ຕິດຕໍ່ຫຼາຍທີ່ສຸດ</string>
     <string name="ssv_most_blocked_ips_heading" description="This label will appear on the stats screen as a header for most blocked ips" translatable="true">IP ທີ່ຖືກບລັອກຫຼາຍທີ່ສຸດ</string>
-    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">ເລີ່ມ Makas ເພື່ອສືບຕໍ່</string>
+    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">ເລີ່ມ Lanefork ເພື່ອສືບຕໍ່</string>
     <string name="ssv_see_more" translatable="true">ສະແດງທັງໝົດ</string>
     <string name="cd_stats_switch_to_insights" description="Content description for the button that switches the stats screen to the insights view." translatable="true">ປ່ຽນໄປເບິ່ງມຸມມອງຂໍ້ມູນເຈາະເລິກ</string>
     <string name="cd_stats_switch_to_list" description="Content description for the button that switches the stats screen to the list view." translatable="true">ປ່ຽນໄປມຸມມອງແບບລາຍການ</string>
@@ -910,19 +910,19 @@
     <string name="wg_setting_use_on_mobile" translatable="true">ມືຖືເທົ່ານັ້ນ</string>
     <string name="wg_setting_use_on_mobile_desc" translatable="true">ໃຊ້ WireGuard VPN ນີ້ຜ່ານອິນເຕີເນັດມືຖື.</string>
     <string name="hop_add_remove_title" translatable="true">ເພີ່ມ / ລຶບ ການສົ່ງຕໍ່ (Relay)</string>
-    <string name="bypasses_network_restrictions" translatable="true">ການກວດສອບການເຂົ້າເຖິງຈະຂ້າມທຸກຂໍ້ຈຳກັດຂອງເຄືອຂ່າຍ. ໃນໂໝດ <i>ອັດຕະໂນມັດ</i>, Makas ຈະສຸ່ມໃຊ້ IP ແລະ ຊື່ໂຮສທີ່ເຄີຍເຊື່ອມຕໍ່ກ່ອນໜ້ານີ້.</string>
+    <string name="bypasses_network_restrictions" translatable="true">ການກວດສອບການເຂົ້າເຖິງຈະຂ້າມທຸກຂໍ້ຈຳກັດຂອງເຄືອຂ່າຍ. ໃນໂໝດ <i>ອັດຕະໂນມັດ</i>, Lanefork ຈະສຸ່ມໃຊ້ IP ແລະ ຊື່ໂຮສທີ່ເຄີຍເຊື່ອມຕໍ່ກ່ອນໜ້ານີ້.</string>
     <string name="most_contacted_asn" translatable="true">ຜູ້ໃຫ້ບໍລິການທີ່ຕິດຕໍ່ຫຼາຍທີ່ສຸດ</string>
     <string name="most_blocked_asn" translatable="true">ຜູ້ໃຫ້ບໍລິການທີ່ຖືກບລັອກຫຼາຍທີ່ສຸດ</string>
-    <string name="adv_tasker_dialog_msg" translatable="true">ປ້ອນຊື່ແພັກເກັດ (ຂັ້ນດ້ວຍເຄື່ອງໝາຍຈຸດ) ທີ່ອະນຸຍາດໃຫ້ເລີ່ມ ຫຼື ຢຸດ Makas.</string>
+    <string name="adv_tasker_dialog_msg" translatable="true">ປ້ອນຊື່ແພັກເກັດ (ຂັ້ນດ້ວຍເຄື່ອງໝາຍຈຸດ) ທີ່ອະນຸຍາດໃຫ້ເລີ່ມ ຫຼື ຢຸດ Lanefork.</string>
     <string name="adv_tasker_dialog_instructions" translatable="true">ຄຳແນະນຳ:\n ຂໍ້ມູນພິເສດທີ່ຈຳເປັນໃນການປະກາດ (broadcast):\n • ຄີ: sender\n • ຄ່າ: ຊື່ແພັກເກັດຂອງແອັບທີ່ເອີ້ນ\n\n ຕົວຢ່າງ: key:sender value:com.termux\n\n ແອັກຊັນທີ່ຮອງຮັບ:\n • ເລີ່ມ VPN – com.celzero.bravedns.intent.action.VPN_START\n • ຢຸດ VPN – com.celzero.bravedns.intent.action.VPN_STOP</string>
     <string name="adv_tasker_dialog_edit_hint" translatable="true">ປ້ອນຊື່ແພັກເກັດ (ຕົວຢ່າງ: net.dinglisch.android.taskerm)</string>
     <string name="adv_taster_title" translatable="true">ອັດຕະໂນມັດ</string>
-    <string name="adv_taster_desc" translatable="true">ຕັ້ງຄ່າແອັບທີ່ສາມາດເລີ່ມ ຫຼື ຢຸດ Makas ໄດ້.</string>
+    <string name="adv_taster_desc" translatable="true">ຕັ້ງຄ່າແອັບທີ່ສາມາດເລີ່ມ ຫຼື ຢຸດ Lanefork ໄດ້.</string>
     <string name="top_active_conns" translatable="true">ການເຊື່ອມຕໍ່ທີ່ເຄື່ອນໄຫວສູງສຸດ</string>
     <string name="close_conns_dialog_title" translatable="true">ປິດການເຊື່ອມຕໍ່</string>
     <string name="close_conns_dialog_desc" translatable="true">ປິດການເຊື່ອມຕໍ່ທັງໝົດສຳລັບ %1$s ບໍ?</string>
     <string name="fail_open_network_title" translatable="true">ຢຸດສະງັກເມື່ອເຄືອຂ່າຍຫຼຸດ</string>
-    <string name="fail_open_network_desc" translatable="true">ເມື່ອເປີດໃຊ້, Makas ຈະຢຸດຂໍ້ມູນທັງໝົດເມື່ອບໍ່ມີການເຊື່ອມຕໍ່, ເຊັ່ນໃນ <i>ໂໝດເຄື່ອງບິນ (Airplane Mode)</i>.</string>
+    <string name="fail_open_network_desc" translatable="true">ເມື່ອເປີດໃຊ້, Lanefork ຈະຢຸດຂໍ້ມູນທັງໝົດເມື່ອບໍ່ມີການເຊື່ອມຕໍ່, ເຊັ່ນໃນ <i>ໂໝດເຄື່ອງບິນ (Airplane Mode)</i>.</string>
     <string name="about_license" translatable="true">ອະນຸຍາດພາຍໃຕ້ Apache-2.0</string>
     <string name="close_all" translatable="true">ປິດທັງໝົດ</string>
     <string name="smart_dns" translatable="true">Smart DNS</string>
@@ -941,13 +941,13 @@
     <string name="copied_clipboard" translatable="true">ສຳເນົາແລ້ວ</string>
     <string name="wg_setting_ssid_title" translatable="true">Wi‑Fi ເທົ່ານັ້ນ</string>
     <string name="wg_setting_ssid_desc" translatable="true">ເປີດໃຊ້ WireGuard VPN ນີ້ສະເພາະເມື່ອເຊື່ອມຕໍ່ Wi-Fi ຫຼື ໜຶ່ງໃນຊື່ Wi-Fi ທີ່ລະບຸໄວ້ (%1$s).</string>
-    <string name="ssid_permission_explanation" translatable="true">Makas ຕ້ອງການສິດເຂົ້າເຖິງສະຖານທີ່ເພື່ອເຂົ້າເຖິງຊື່ Wi‑Fi (%1$s).</string>
+    <string name="ssid_permission_explanation" translatable="true">Lanefork ຕ້ອງການສິດເຂົ້າເຖິງສະຖານທີ່ເພື່ອເຂົ້າເຖິງຊື່ Wi‑Fi (%1$s).</string>
     <string name="location_enable_explanation" translatable="true">ເພື່ອເຂົ້າເຖິງຊື່ Wi‑Fi (%1$s), ໃຫ້ເປີດບໍລິການສະຖານທີ່ (Location Services).</string>
     <string name="ssid_location_error" translatable="true">ເປີດບໍລິການສະຖານທີ່</string>
     <string name="ssid_permission_error_action" translatable="true">ອະນຸຍາດສິດ</string>
     <string name="ssid_location_error_action" translatable="true">ເປີດສະຖານທີ່</string>
     <string name="location_disclosure_title" translatable="true">ສິດອະນຸຍາດສະຖານທີ່ສຳລັບຄຸນສົມບັດ Wi-Fi</string>
-    <string name="location_disclosure_message" translatable="true">Makas ຖືວ່າຂໍ້ມູນເຄືອຂ່າຍ Wi-Fi (SSID/BSSID) ເປັນຂໍ້ມູນສະຖານທີ່. ສະຖານທີ່ໃນພື້ນຫຼັງຊ່ວຍໃຫ້ແອັບນຳໃຊ້ລະບົບອັດຕະໂນມັດຂອງພຣັອກຊີເມື່ອ Wi-Fi ຂອງທ່ານປ່ຽນແປງ, ເຖິງແມ່ນວ່າແອັບຈະບໍ່ໄດ້ເປີດຢູ່ກໍຕາມ. Makas ບໍ່ໄດ້ເກັບກຳ, ຈັດເກັບ ຫຼື ແບ່ງປັນສະຖານທີ່ GPS ຕົວຈິງຂອງທ່ານ.</string>
+    <string name="location_disclosure_message" translatable="true">Lanefork ຖືວ່າຂໍ້ມູນເຄືອຂ່າຍ Wi-Fi (SSID/BSSID) ເປັນຂໍ້ມູນສະຖານທີ່. ສະຖານທີ່ໃນພື້ນຫຼັງຊ່ວຍໃຫ້ແອັບນຳໃຊ້ລະບົບອັດຕະໂນມັດຂອງພຣັອກຊີເມື່ອ Wi-Fi ຂອງທ່ານປ່ຽນແປງ, ເຖິງແມ່ນວ່າແອັບຈະບໍ່ໄດ້ເປີດຢູ່ກໍຕາມ. Lanefork ບໍ່ໄດ້ເກັບກຳ, ຈັດເກັບ ຫຼື ແບ່ງປັນສະຖານທີ່ GPS ຕົວຈິງຂອງທ່ານ.</string>
     <string name="location_disclosure_positive" translatable="true">ສືບຕໍ່</string>
     <string name="location_disclosure_negative" translatable="true">ບໍ່ແມ່ນຕອນນີ້</string>
     <string name="wg_ssid_dialog_description" translatable="true">%1$s WireGuard VPN ນີ້ເມື່ອຊື່ Wi-Fi <i>ທີ່ກຳລັງໃຊ້ງານ</i> (%2$s) %3$s.</string>
@@ -962,9 +962,9 @@
     <string name="settings_allow_incoming_wg_packets" translatable="true">WireGuard P2P</string>
     <string name="settings_allow_incoming_wg_packets_desc" translatable="true">ເມື່ອເປີດໃຊ້ງານ, ຈະອະນຸຍາດໃຫ້ມີການເຊື່ອມຕໍ່ຂາເຂົ້າທີ່ເລີ່ມໂດຍເພື່ອນຮ່ວມ WireGuard.</string>
     <string name="settings_jumbo_packets" translatable="true">ຕົວຊ່ວຍເພີ່ມແບນວິດ</string>
-    <string name="settings_jumbo_packets_desc" translatable="true">ໃຊ້ <i>ແພັກເກັດຈຳໂບ້ (jumbo packets)</i> ພາຍໃນອຸໂມງ VPN ຂອງ Makas.</string>
+    <string name="settings_jumbo_packets_desc" translatable="true">ໃຊ້ <i>ແພັກເກັດຈຳໂບ້ (jumbo packets)</i> ພາຍໃນອຸໂມງ VPN ຂອງ Lanefork.</string>
     <string name="settings_tunnel_metered" translatable="true">ວັດແທກປະລິມານຂໍ້ມູນສະເໝີ</string>
-    <string name="settings_tunnel_metered_desc" translatable="true">ໝາຍອຸໂມງ VPN ຂອງ Makas ວ່າເປັນແບບວັດແທກປະລິມານຂໍ້ມູນ ເພື່ອກະຕຸ້ນໃຫ້ແອັບໃຊ້ຂໍ້ມູນໜ້ອຍລົງ. ຄຳເຕືອນ: ສິ່ງນີ້ອາດເຮັດໃຫ້ແອັບຢຸດການອັບໂຫລດ ແລະ ດາວໂຫລດຂະໜາດໃຫຍ່, ເຊັ່ນ ການສຳຮອງຂໍ້ມູນ.</string>
+    <string name="settings_tunnel_metered_desc" translatable="true">ໝາຍອຸໂມງ VPN ຂອງ Lanefork ວ່າເປັນແບບວັດແທກປະລິມານຂໍ້ມູນ ເພື່ອກະຕຸ້ນໃຫ້ແອັບໃຊ້ຂໍ້ມູນໜ້ອຍລົງ. ຄຳເຕືອນ: ສິ່ງນີ້ອາດເຮັດໃຫ້ແອັບຢຸດການອັບໂຫລດ ແລະ ດາວໂຫລດຂະໜາດໃຫຍ່, ເຊັ່ນ ການສຳຮອງຂໍ້ມູນ.</string>
     <string name="settings_flood_wg_desc" translatable="true">ເມື່ອເປີດໃຊ້ງານ, ຈະສົ່ງແພັກເກັດ WireGuard ເພີ່ມເຕີມເພື່ອເຮັດໃຫ້ການຈາລະຈອນໃນອຸໂມງລະບຸຕົວຕົນ ແລະ ບລັອກໃນເຄືອຂ່າຍທີ່ເຂັ້ມງວດໄດ້ຍາກຂຶ້ນ.</string>
     <string name="tour_step_counter">%1$d ຈາກ %2$d</string>
     <string name="tour_btn_finish">ເຂົ້າໃຈແລ້ວ</string>

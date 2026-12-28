@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
+<!-- Changed for Lanefork in 2026, see NOTICE. -->
 <resources>
     <string name="title_about" translatable="true">Азы informasi</string>
     <string name="title_settings" translatable="true">Ашәахәқәрақәа</string>
@@ -28,14 +28,14 @@
     <string name="lbl_ip_rules" translatable="true">IP А kebijakanқəа</string>
     <string name="lbl_domain_rules" translatable="true">Адомеинқәа рԥынаҵқәқәа</string>
     <string name="slide_2_title" translatable="true">Салам</string>
-    <string name="slide_2_desc" translatable="true">Makas ащхъа цәааракны иҟоуп аnetwork activity ашәашәаларц, Internet censorship агьежьцәаларц, насгьы аphone\'s applications ашәашәаларц.</string>
+    <string name="slide_2_desc" translatable="true">Lanefork ащхъа цәааракны иҟоуп аnetwork activity ашәашәаларц, Internet censorship агьежьцәаларц, насгьы аphone\'s applications ашәашәаларц.</string>
     <string name="allow" translatable="true">Аишьамшьа</string>
     <string name="block" translatable="true">Алакьаҧшра</string>
     <string name="bypass_universal" translatable="true">Универсалтәи ашәашәынтәҵәаҟынтәи ацәынтәалара</string>
     <string name="exclude" translatable="true">Арымжьра</string>
     <string name="isolate" translatable="true">еиҧшулара</string>
     <string name="bypass_dns_firewall" translatable="true">DNS &amp; Firewall аҧсыуа</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">Ашәахәыҟәыҟә: Makas ашьапыламҩақәҵра аамҭа ахьеиҧшхеит</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification." translatable="true">Ашәахәыҟәыҟә: Lanefork ашьапыламҩақәҵра аамҭа ахьеиҧшхеит</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification." translatable="true">Ажәыла хара хащәақәра аҟынтә иахьаҧшра аиҭакразы</string>
     <string name="dns_mode_notification_title" translatable="true">Ихьыхьуп! Ашьапылази ашәыхьыжьала DNS аҿы.</string>
     <string name="firewall_mode_notification_title" translatable="true">Шьахәыла! Firewall-раҟны имҩасуа иазааргәылшьоит.</string>
@@ -82,11 +82,11 @@
     <string name="bsct_conn_desc_allowed" translatable="true">Ашәахәышра азиа %1$s %2$s</string>
     <string name="bsct_conn_desc_blocked" translatable="true">ебашьра \'%1$s\' аҿы \'%2$s\'</string>
     <string name="always_on_dialog_heading" translatable="true">VPN агәыпҟрала аанхәаратә мч ахыхьӡеит</string>
-    <string name="always_on_dialog" translatable="true">Ацы документ аҿы «Агәны-иасыз VPN» ашәҟәы иашьҭоуп. Makas аиҭамҵарц азы, Settings ашәҟәы аҿы аҭаацәара, уаҟа «Агәны-иасыз VPN» аанкылара иаҿцәашәҟәылаа.</string>
+    <string name="always_on_dialog" translatable="true">Ацы документ аҿы «Агәны-иасыз VPN» ашәҟәы иашьҭоуп. Lanefork аиҭамҵарц азы, Settings ашәҟәы аҿы аҭаацәара, уаҟа «Агәны-иасыз VPN» аанкылара иаҿцәашәҟәылаа.</string>
     <string name="always_on_dialog_positive_btn" translatable="true">Ашәахәахәтәқәа рахь дaa\"}</string>
     <string name="always_on_dialog_stop_heading" translatable="true">Амшын-жәышы А VPN</string>
-    <string name="always_on_dialog_stop_message" translatable="true">Аҿада-иҟәу VPN ашәыхыуп Makas ашәыхыуп. Даҽа кодала уанцаланы уаанкрала уигәы дгәанырхуа?</string>
-    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Makas VPN афацәа «Афатәра» ашәылараҟны иҟоуп. Уара уахымҧшәырлара, уи аус ҳуашаҧма аинтернет аҿы аҿаҧшыра ацәымҧшәырлара ануҧшәыуп. Уара ушаҧшәырлара?</string>
+    <string name="always_on_dialog_stop_message" translatable="true">Аҿада-иҟәу VPN ашәыхыуп Lanefork ашәыхыуп. Даҽа кодала уанцаланы уаанкрала уигәы дгәанырхуа?</string>
+    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Lanefork VPN афацәа «Афатәра» ашәылараҟны иҟоуп. Уара уахымҧшәырлара, уи аус ҳуашаҧма аинтернет аҿы аҿаҧшыра ацәымҧшәырлара ануҧшәыуп. Уара ушаҧшәырлара?</string>
     <string name="always_on_dialog_positive" translatable="true">Иашьаҟа</string>
     <string name="always_on_dialog_neutral" translatable="true">Ашәашәақәа</string>
     <string name="private_dns_dialog_heading" translatable="true">А privada DNS ахыжь</string>
@@ -134,7 +134,7 @@
     <string name="relative_time_yesterday" translatable="true">Ашьамтәи</string>
     <string name="settings_ip_network_heading" translatable="true">IP версиа даҧхьеит</string>
     <string name="settings_ip_network_desc" translatable="true">ИП-версиеи рҿынтә еизгоит.</string>
-    <string name="settings_allow_lan_desc" translatable="true">Makas\'s VPN tunnel-иҟнынтә иахкныжь АЛАН, loopback, multicast, link-local маршрутқәа.</string>
+    <string name="settings_allow_lan_desc" translatable="true">Lanefork\'s VPN tunnel-иҟнынтә иахкныжь АЛАН, loopback, multicast, link-local маршрутқәа.</string>
     <string name="settings_allow_bypass_heading" translatable="true">Аҿыцәқәа ргәаҭа арацәшәажь аиҭнархәа</string>
     <string name="settings_allow_bypass_desc" translatable="true">Азшәахра аԥҟыдақәлақә рзы аус алгӡара иадҵоит зегьы иазку аус рыбжьгара. Уи азшәахрақәа ириашаны имҩаԥыргоим а VPN ашәахәҭақәа. Аудио/видео аиԥыларақәа ирзынаԥшуа Microsoft Teams Microsoft Teams and Google Meet аҟны ишаҭахыу аҟынтә, урҭ а аушьҭыра аҟынтә имҩаԥыргоим.</string>
     <string name="settings_lock_down_mode_desc" translatable="true">VPN-им рыхәтныла урхәҵаит ахыҵхәақәа рымчалара. <u>VPN ашәҟәы азыр</u>.</string>
@@ -160,8 +160,8 @@
     <string name="orbot_app_issue" translatable="true">Иахәаԥшрала иалаганмыжьит Orbot. Иашьаҭахыуазар иԥшьаауамызло?</string>
     <string name="orbot_bs_status_trying_connect" translatable="true">АҞәаҵәарала Orbot…</string>
     <string name="orbot_stop_dialog_title" translatable="true">Аҿацәалатә ашара аҭахыу</string>
-    <string name="orbot_stop_dialog_message" translatable="true">Makas Orbot-м еиуиажьра ацәымсуаит, аха Orbot агәаҧхьала аусу еиулыршоит.</string>
-    <string name="orbot_stop_dialog_dns_message" translatable="true">MakasOrbot-и иҧшьныҟа DBD ауҭакрақәа шхәыцрала ирхынҳәуеит. Ахаҭа ицәыуаан.</string>
+    <string name="orbot_stop_dialog_message" translatable="true">Lanefork Orbot-м еиуиажьра ацәымсуаит, аха Orbot агәаҧхьала аусу еиулыршоит.</string>
+    <string name="orbot_stop_dialog_dns_message" translatable="true">Lanefork Orbot-и иҧшьныҟа DBD ауҭакрақәа шхәыцрала ирхынҳәуеит. Ахаҭа ицәыуаан.</string>
     <string name="orbot_stop_dialog_negative" translatable="true">Иацәыжьыршә Орбот</string>
     <string name="orbot_stop_dialog_neutral" translatable="true">DNS аиҭашәашәар</string>
     <string name="orbot_title" translatable="true">Орбот ва Проксиқəа</string>
@@ -174,7 +174,7 @@
     <string name="settings_orbot_header" translatable="true">Орбот ❯</string>
     <string name="settings_orbot_desc" translatable="true">Орбот а VPN-имҩнакуа аҿы HTTPs/SOCKS5 аҟны.</string>
     <string name="settings_orbot_install_desc" translatable="true">Алаӷьынтә аалыҟәырҵыр ашәымор Orbot</string>
-    <string name="settings_socks5_vpn_disabled_error" translatable="true">Makas дрыжьраа шəаа, аҧхьаӡа ашьаҧыжьыр.</string>
+    <string name="settings_socks5_vpn_disabled_error" translatable="true">Lanefork дрыжьраа шəаа, аҧхьаӡа ашьаҧыжьыр.</string>
     <string name="settings_orbot_notification_content" translatable="true">Тор-аҧхьаҧырҧшра алагалара ашәахәара. Иааирти ҳәа иашьҭаҵаны Orbot аԥшьынк алагаларц.</string>
     <string name="settings_orbot_notification_action" translatable="true">Орбот аилеиит</string>
     <string name="settings_general_header" translatable="true">Аҧсуа бызшәа</string>
@@ -254,8 +254,8 @@
     <string name="firewall_status_blocked" translatable="true">Ашьаҧшьны</string>
     <string name="firewall_status_unknown" translatable="true">addling</string>
     <string name="ct_bs_app_info_error" translatable="true">А 정보 аҧыҟам</string>
-    <string name="hs_biometeric_title" translatable="true">Makas аишьҭахылар</string>
-    <string name="hs_biometeric_desc" translatable="true">Makas аишьшәаашәоит абиометриатә ашьаҭҝырала</string>
+    <string name="hs_biometeric_title" translatable="true">Lanefork аишьҭахылар</string>
+    <string name="hs_biometeric_desc" translatable="true">Lanefork аишьшәаашәоит абиометриатә ашьаҭҝырала</string>
     <string name="firewall_card_status_active" translatable="true">%1$s Апхъақәа</string>
     <string name="firewall_card_text_inactive" translatable="true">Ашәахәшәаршәыр шьақәиҵа.</string>
     <string name="dns_card_latency_inactive" translatable="true">DNS шьаҭымҵрала иалагаа.</string>
@@ -269,12 +269,12 @@
     <string name="hsf_start_dialog_positive" translatable="true">Иалхəара</string>
     <string name="hsf_exclude_error" translatable="true">VPN-акәыжә аусура ашьҭамла аҿы ашьҭаамбжьылара азымхыҵырҩуа</string>
     <string name="hsf_proxy_chip_removed_toast" translatable="true">Анцәахәы иахккаауа</string>
-    <string name="hsf_pause_vpn_failure" translatable="true">Cannot pause: Makas not active</string>
+    <string name="hsf_pause_vpn_failure" translatable="true">Cannot pause: Lanefork not active</string>
     <string name="dc_block_heading" translatable="true">Ашәақәа</string>
     <string name="dc_custom_dns_radio" translatable="true">Аҧсуа DNS</string>
     <string name="dc_custom_block_heading" translatable="true">Домен ашәахәқәа</string>
     <string name="dc_dns_leaks_heading" translatable="true">DNS маицәаажьра ҳәа иахәаԥшлам</string>
-    <string name="dc_dns_leaks_desc" translatable="true">УПС! Иашьаҭырҵәара адырра аиура иахәҭоуп.\nАжәабжьҳәаҩ:\nЕрыцәҟәоуп, Makas иаанахәоит 53-тәи амҩаҿы зегьы реисмозгьы, насгьы ақәырҧшра абеиаҩцәа ирынаҵы шьҭыхаауеит.</string>
+    <string name="dc_dns_leaks_desc" translatable="true">УПС! Иашьаҭырҵәара адырра аиура иахәҭоуп.\nАжәабжьҳәаҩ:\nЕрыцәҟәоуп, Lanefork иаанахәоит 53-тәи амҩаҿы зегьы реисмозгьы, насгьы ақәырҧшра абеиаҩцәа ирынаҵы шьҭыхаауеит.</string>
     <string name="about_bug_report" translatable="true">Ашәахәтәы адырра</string>
     <string name="about_bug_no_log_dialog_title" translatable="true">Абиџьыр агуапас&lt;/h1&gt;</string>
     <string name="about_bug_no_log_dialog_positive_btn" translatable="true">Е-маил аашьҭахыжьыршә</string>
@@ -460,8 +460,8 @@
     <string name="firewall_rule_dns_blocked_desc" translatable="true"><![CDATA[Ари уахтныҧлаӡа ашьапынҵәы ахыҧхәаҧсныжьҭоит, уи адоунеи ашәҟәы рацәала ахархәҩы иҧшныбжьжьыжьҭоит.<br/><br/> Ари аҧсахра апаҧха азнадаразы аиҧшныжьҭазы а konfiguracia аганахьала ашаҧха ашәҟәӡ ашәҟәала.]]></string>
     <string name="firewall_rule_domain_blocked_univ_desc" translatable="true"><![CDATA[Ари акәыланахара ашьхараз еидыркылеит, мамзақьтәи адомен ауниверсалтә адоменқәа рҿы ашьхаракыраҟны ишьҭаҵоуп.<br/><br/> Ари аҟәылара аԥсахразы, \"Аконфигурациа DNS\" ахыбра ахь ииажьыр шә امکان.]]></string>
     <string name="new_app_bulk_notification_title" translatable="true">Аслым\"}\nGagz`a rk`az`a</string>
-    <string name="new_app_bulk_notification_content" translatable="true">Makas лымкьыу %1$s а-хъацәа апсқьала. Уагәырхътә, мамзакәи уи ааныржь.</string>
-    <string name="new_app_notification_content" translatable="true">Makas аднахара адбыта izəхə, %1$s.</string>
+    <string name="new_app_bulk_notification_content" translatable="true">Lanefork лымкьыу %1$s а-хъацәа апсқьала. Уагәырхътә, мамзакәи уи ааныржь.</string>
+    <string name="new_app_notification_content" translatable="true">Lanefork аднахара адбыта izəхə, %1$s.</string>
     <string name="new_app_notification_action_deny" translatable="true">Ашәахьыхылара иацӡат</string>
     <string name="new_app_notification_action_toast_allow" translatable="true">Аусурыла аусура лхъазла апсуара</string>
     <string name="new_app_notification_action_toast_deny" translatable="true">Аупхыралара ахыҧшәыхра аахыҧхьит аусура амҩаԥгаразы</string>
@@ -474,8 +474,8 @@
     <string name="notif_channel_vpn_failure" translatable="true">Вип_н_Ҭамшаашаа</string>
     <string name="notif_channel_firewall_alerts" translatable="true">Ашәақәшьрақәа</string>
     <string name="notif_channel_proxy_failure" translatable="true">Прокси егьалхъабалар</string>
-    <string name="notif_channel_desc_vpn_notification" translatable="true">Makas ахәаԥшра аамҭазы, иаҳасаблоуп ашьҭшьаҟны</string>
-    <string name="notif_channel_desc_vpn_failure" translatable="true">Ауеи «Makas» ашьапылара Аиҭаижьра ашәахымҭала мамзаргьы иагьшәаны егьынтәvp ақәымшәшьыжьра</string>
+    <string name="notif_channel_desc_vpn_notification" translatable="true">Lanefork ахәаԥшра аамҭазы, иаҳасаблоуп ашьҭшьаҟны</string>
+    <string name="notif_channel_desc_vpn_failure" translatable="true">Ауеи «Lanefork» ашьапылара Аиҭаижьра ашәахымҭала мамзаргьы иагьшәаны егьынтәvp ақәымшәшьыжьра</string>
     <string name="notif_channel_desc_firewall_alerts" translatable="true">Ашәахәаҧшра ашәахәаҧшра ашәахәаҧшра ашәахәаҧшра ашәахәаҧшра ашәахәаҧшра ашәахәаҧшра ашәахәаҧшра ашәахәаҧшра ашәахәаҧшра ашәахәаҧшра ашәахәаҧшра ашәахәаҧшра</string>
     <string name="notif_channel_desc_proxy_failure" translatable="true">Фыцәахаракқәа рымҩаԥгара азгәаҭареи аԥырҧшәрақәа рзы аклцәажәара</string>
     <string name="category_name_sys_components" translatable="true">Асистем аусуоуқәа</string>
@@ -575,7 +575,7 @@
     <string name="ssv_most_blocked_domain_heading" description="This label will appear on the stats screen as a header for most blocked domains" translatable="true">Ицәыхәыххом доменқәа рацәаны</string>
     <string name="ssv_most_contacted_ips_heading" description="This label will appear on the stats screen as a header for most visited ips" translatable="true">Ҭыҟәымҩаԥгааз IPқәа</string>
     <string name="ssv_most_blocked_ips_heading" description="This label will appear on the stats screen as a header for most blocked ips" translatable="true">Ишәҟәажәаз IP-қәа зеиԥшкәу</string>
-    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">Makas ацашьаха, аҧҵы аиҭашәашәаразы</string>
+    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">Lanefork ацашьаха, аҧҵы аиҭашәашәаразы</string>
     <string name="ssv_see_more" translatable="true">Иҭабужь Аҭабужь</string>
     <string name="lbl_create" translatable="true">Аишьҭра</string>
     <string name="lbl_qr_code" translatable="true">QR код</string>
@@ -691,7 +691,7 @@
     <string name="dot_custom_url_remove_dialog_message" translatable="true">Аҿадаҩра иахьцоу DNS over TLS агәаҟәылара аԥыхын.</string>
     <string name="orbot_no_app_toast" translatable="true">Адырaaпaa иaхaзaлa aппликaциa aлaгaлa aшaaнaлa Orbot aлaгaлa aмaшa зaaуaaaa izak.</string>
     <string name="settings_rinr_heading" translatable="true">Аҧсуа-аҧсуа (ашәахәы ҳәа еилахәысуа)</string>
-    <string name="settings_rinr_desc_enabled" translatable="true">Makas\'s аҧсуа иҧшьаҭақәа амҩа анелхәахтә амоуп. Уи уара уахәа лымумзаргьы, уи аукҵәа ауеит.</string>
+    <string name="settings_rinr_desc_enabled" translatable="true">Lanefork\'s аҧсуа иҧшьаҭақәа амҩа анелхәахтә амоуп. Уи уара уахәа лымумзаргьы, уи аукҵәа ауеит.</string>
     <string name="settings_rinr_desc_disabled" translatable="true">Ашәахара Ашәырпыла ақәымтә, аурыжьшәашьҭақәа шьақәыргылара, анаԥшьашьҭақәа адгылара, DNS анаԥшьашьҭақәа ашәырпыла ашҟа ашәырпыла ашәырпыла ашәырпыла ашәырпыла ашәырпыла ашәырпыла ашәырпыла ашәырпыла ашәырпыла ашәырпыла</string>
     <string name="cd_toast_edit" translatable="true">Адаптиракьыра</string>
     <string name="one_wg_apps_added" translatable="true">Апхылаққәа зегьы р маршрутизациа</string>
@@ -718,11 +718,11 @@
     <string name="lbl_battery_optimization" translatable="true">Ахаушьира амцәакра</string>
     <string name="battery_optimization_dialog_heading" translatable="true">%1$s алцәажәа-ҟаҵамыз</string>
     <string name="settings_exclude_proxy_apps_heading" translatable="true">Аҧсуа бызшәала Loopback proxy forwarder apps</string>
-    <string name="settings_exclude_proxy_apps_desc" translatable="true">Амшәыхча усураамҭа иаҵанакуа, адгьылҵысра (SOCKS5, HTTP, DNS) аҵыхратә программақәа Makas-и амҩаду ажәларқәа рахь мап анацәыхә.</string>
+    <string name="settings_exclude_proxy_apps_desc" translatable="true">Амшәыхча усураамҭа иаҵанакуа, адгьылҵысра (SOCKS5, HTTP, DNS) аҵыхратә программақәа Lanefork-и амҩаду ажәларқәа рахь мап анацәыхә.</string>
     <string name="exclude_apps_from_proxy">Ашәахәыла адҵәыуааит апроксиқәк зегьы инаркны</string>
     <string name="exclude_apps_from_proxy_failure_toast">Ари апшьыжьшьәқәра проксиқәа ашьапынтә алаҟәит</string>
     <string name="lbl_notification" translatable="true">ашәаҳәара</string>
-    <string name="memory_notification_text">Makas- implementação ашәашәрала ацәымҵыра амҩаԥгара. Асистема аҟны амҩаԥгарақәа ры mulighed ашәашәрала иаҳа иаазбан.</string>
+    <string name="memory_notification_text">Lanefork- implementação ашәашәрала ацәымҵыра амҩаԥгара. Асистема аҟны амҩаԥгарақәа ры mulighed ашәашәрала иаҳа иаазбан.</string>
     <string name="lbl_test" translatable="true">тест</string>
     <string name="lbl_experimental" translatable="true">(аҧсуа)</string>
     <string name="lbl_service_providers" translatable="true">А služибаҳәатқәа</string>
@@ -791,7 +791,7 @@
     <string name="wg_setting_use_on_mobile" translatable="true">А onBackPressed, Abkhazian</string>
     <string name="wg_setting_use_on_mobile_desc" translatable="true">Ако́ќа́р Ҟ́ап́а́ра аб́а́с́ы́ А́а́рќас́ам́ ако́у́п́ит́.</string>
     <string name="hop_add_remove_title" translatable="true">Иацәакра / Ишымхра Аишьамҭан</string>
-    <string name="bypasses_network_restrictions" translatable="true">Аҿышәара азыртәқәа зегьы амҩақәа рҿы ашьапынҵәра шрызхымкьацәаны иҟаиҵоит. Ахатәモード аҿы, Makas акасоура шьаҭаху ажьылацәа змам а IP-қәа рыцәҟәыратә мҩала акрааҩыра аӡәыуааҵәа, мамзацә аҿы аԥыла аусшәа, унҵәа аԥыла аусшәа, унҵәа рҿы аус ауеит.</string>
+    <string name="bypasses_network_restrictions" translatable="true">Аҿышәара азыртәқәа зегьы амҩақәа рҿы ашьапынҵәра шрызхымкьацәаны иҟаиҵоит. Ахатәモード аҿы, Lanefork акасоура шьаҭаху ажьылацәа змам а IP-қәа рыцәҟәыратә мҩала акрааҩыра аӡәыуааҵәа, мамзацә аҿы аԥыла аусшәа, унҵәа аԥыла аусшәа, унҵәа рҿы аус ауеит.</string>
     <string name="most_contacted_asn" translatable="true">Еиҧшумзааиу амҵәышьҭахаҩцәа</string>
     <string name="most_blocked_asn" translatable="true">Уадыла еикулра ауытлацәа</string>
     <string name="adv_tasker_dialog_msg" translatable="true">Аҧсуа бызшәала иазку аҧҟәақәа (ашәахқәа рыла иахьчааны) ашрыхәазыҟaххaa ашәea aшәa ахыршаaa.</string>

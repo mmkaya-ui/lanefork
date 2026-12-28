@@ -1,4 +1,4 @@
-// Changed for Rethink Multi in 2026, see NOTICE.
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -1612,7 +1612,7 @@ abstract class AppDatabase : RoomDatabase() {
                 }
             }
 
-        // Rethink Multi keeps nothing of Rethink's own services: its dns, blocklists, paid proxy and
+        // Lanefork keeps nothing of Rethink's own services: its dns, blocklists, paid proxy and
         // sponsoring. Quad9 becomes the dns wherever Rethink's was in use, on new installs too, as
         // those start from the asset and run this as well. Any other choice is left alone.
         internal val MIGRATION_36_37: Migration =

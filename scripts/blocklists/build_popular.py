@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 mmkaya-ui
-# Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
-# see LICENSE-ADDITIONS.md.
+# Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
+# permission, see LICENSE.
 """Builds app/src/main/assets/blocklists/popular.bin, which the "Optimized" blocklists are cut from.
 
 A blocklist holds hundreds of thousands of names, most of which hardly anyone ever looks up. This

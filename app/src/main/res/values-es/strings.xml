@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
+<!-- Changed for Lanefork in 2026, see NOTICE. -->
 <resources>
-    <string name="app_name" translatable="false">Makas</string>
+    <string name="app_name" translatable="false">Lanefork</string>
     <string name="app_name_small_case" translatable="false">rethink</string>
     <string name="fapps_unmetered_block_dialog_message">¿Bloquear las conexiones en la red sin límites (WiFi) para las aplicaciones en la <i>lista</i>\?</string>
     <string name="unicode_question_sign" translatable="false">❔</string>
@@ -24,12 +24,12 @@
     <string name="dns_proxy_dialog_message_no_app">Dirección IP: %1$s \n \nNúmero de puerto: %2$s</string>
     <string name="dns_proxy_dialog_header_dns">Añadir proxy DNS</string>
     <string name="cd_toast_added">Dominio añadido con éxito</string>
-    <string name="dc_dns_leaks_desc">Cuando está activado, Makas captura todos los paquetes en el puerto 53 y los reenvía a un punto de acceso DNS establecido por el usuario</string>
+    <string name="dc_dns_leaks_desc">Cuando está activado, Lanefork captura todos los paquetes en el puerto 53 y los reenvía a un punto de acceso DNS establecido por el usuario</string>
     <string name="about_settings_app_info">Información de la aplicación</string>
     <string name="about_settings_vpn_profile">Perfil de la VPN</string>
     <string name="always_on_dialog_heading">Desactivar la VPN siempre activa</string>
     <string name="always_on_dialog_stop_heading">VPN siempre activa</string>
-    <string name="always_on_dialog_lockdown_stop_message">Makas está ejecutando la VPN en modo <i>Bloqueo</i>. Detenerlo provocaría la pérdida de conectividad a Internet en este perfil de usuario. ¿Desea continuar de todas formas?</string>
+    <string name="always_on_dialog_lockdown_stop_message">Lanefork está ejecutando la VPN en modo <i>Bloqueo</i>. Detenerlo provocaría la pérdida de conectividad a Internet en este perfil de usuario. ¿Desea continuar de todas formas?</string>
     <string name="firewall_act_universal_tab">Global</string>
     <string name="always_on_dialog_neutral">Ajustes</string>
     <string name="univ_firewall_dialog_title">¿Borrar la regla IP?</string>
@@ -64,7 +64,7 @@
     <string name="settings_notification_desc2">DNS / DNS + Cortafuegos</string>
     <string name="settings_selected_ip_desc" translatable="false">%1$s</string>
     <string name="settings_notification_heading">Elija la acción de notificación</string>
-    <string name="settings_notification_desc">Botones de acción para mostrar con la notificación de Makas: %1$s</string>
+    <string name="settings_notification_desc">Botones de acción para mostrar con la notificación de Lanefork: %1$s</string>
     <string name="firewall_status_whitelisted">omite las reglas globales del cortafuegos</string>
     <string name="firewall_status_isolate">aislada</string>
     <string name="settings_protocol_translation_dns_inactive">Cambie al modo DNS/DNS+Cortafuegos para activar esta configuración</string>
@@ -75,10 +75,10 @@
     <string name="firewall_status_block_metered">bloqueado en redes con límites (móvil)</string>
     <string name="firewall_status_unknown">desconocido</string>
     <string name="ct_bs_app_info_error">Información de la aplicación no encontrada</string>
-    <string name="hsf_vpn_dialog_message">Makas necesita permiso para configurar una VPN local para cifrar las solicitudes de DNS del dispositivo, implementar un monitor de red y aplicar las reglas del cortafuegos. \n \nMakas no recoge ninguna información ni le espía de ninguna manera.</string>
+    <string name="hsf_vpn_dialog_message">Lanefork necesita permiso para configurar una VPN local para cifrar las solicitudes de DNS del dispositivo, implementar un monitor de red y aplicar las reglas del cortafuegos. \n \nLanefork no recoge ninguna información ni le espía de ninguna manera.</string>
     <string name="dc_custom_block_heading">Reglas de dominio</string>
     <string name="contributors_dialog_title">Autores</string>
-    <string name="slide_2_desc">Makas es la forma más fácil de supervisar la actividad de la red, evitar la censura de Internet y controlar las aplicaciones de su dispositivo Android.</string>
+    <string name="slide_2_desc">Lanefork es la forma más fácil de supervisar la actividad de la red, evitar la censura de Internet y controlar las aplicaciones de su dispositivo Android.</string>
     <string name="allow">Permitir</string>
     <string name="block">Bloquear</string>
     <string name="exclude">Excluir</string>
@@ -211,13 +211,13 @@
     <string name="firewall_rule_block_ip_desc"><![CDATA[Una regla del cortafuegos activada por el usuario ha bloqueado la <i>IP de destino</i>.<br><br> Para modificarla, ve a la pantalla <i>Cortafuegos específico de la aplicación</i>.]]></string>
     <string name="firewall_rule_foreground_desc"><![CDATA[Esta conexión fue bloqueada porque la aplicación de origen <i>no estaba en primer plano</i>.<br><br> Para cambiar este comportamiento, ve a la pestaña <i>Global</i>.]]></string>
     <string name="firewall_rule_unknown_desc"><![CDATA[Esta conexión fue bloqueada porque no se pudo determinar la <i>aplicación de origen</i>.<br><br> Para cambiar este comportamiento, ve a la pestaña <i>Global</i>.]]></string>
-    <string name="new_app_bulk_notification_content">Makas bloqueó %1$s nuevas aplicaciones. Pulse para ver o modificar.</string>
-    <string name="new_app_notification_content">Makas bloqueó la aplicación recientemente instalada, %1$s.</string>
+    <string name="new_app_bulk_notification_content">Lanefork bloqueó %1$s nuevas aplicaciones. Pulse para ver o modificar.</string>
+    <string name="new_app_notification_content">Lanefork bloqueó la aplicación recientemente instalada, %1$s.</string>
     <string name="notif_channel_vpn_failure">VPN inactiva</string>
     <string name="notif_channel_vpn_notification">VPN activa</string>
     <string name="new_app_notification_action_toast_deny">Conexión de red denegada para la aplicación</string>
-    <string name="notif_channel_desc_vpn_failure">Informar cuando Makas es detenido por Android o por otra aplicación VPN</string>
-    <string name="notif_channel_desc_vpn_notification">Informar cuando Makas está activo y funcionando en segundo plano</string>
+    <string name="notif_channel_desc_vpn_failure">Informar cuando Lanefork es detenido por Android o por otra aplicación VPN</string>
+    <string name="notif_channel_desc_vpn_notification">Informar cuando Lanefork está activo y funcionando en segundo plano</string>
     <string name="category_name_sys_components">Componentes del sistema</string>
     <string name="notif_channel_desc_firewall_alerts">Alerta sobre errores y anomalías del cortafuegos</string>
     <string name="notif_channel_desc_proxy_failure">Alerta sobre errores y anomalías del proxy</string>
@@ -279,7 +279,7 @@
     <string name="dns_crypt_relay_remove_success">Repetidor DNSCrypt borrado.</string>
     <string name="always_on_dialog_positive_btn">Ir a los ajustes</string>
     <string name="private_dns_dialog_heading">Desactivar DNS privado</string>
-    <string name="private_dns_dialog_desc">La configuración DNS de Makas es anulada por el DNS privado de Android. \n \nPara usar el DNS de Makas, ve a Ajustes de Android y desactiva DNS Privado.</string>
+    <string name="private_dns_dialog_desc">La configuración DNS de Lanefork es anulada por el DNS privado de Android. \n \nPara usar el DNS de Lanefork, ve a Ajustes de Android y desactiva DNS Privado.</string>
     <string name="private_dns_dialog_positive">Ir a los ajustes</string>
     <string name="doh_custom_url_remove_dialog_message">Borra el punto de acceso de DNS sobre Https de la configuración guardada.</string>
     <string name="dns_proxy_remove_dialog_title">¿Borrar el proxy DNS?</string>
@@ -310,7 +310,7 @@
     <string name="settings_theme_dialog_themes_3">Oscuro</string>
     <string name="settings_notification_desc3">Ninguno</string>
     <string name="settings_notification_dialog_title">Elija la acción de notificación</string>
-    <string name="settings_notification_dialog_option_1">\nPausa / Parar (por defecto):\nMuestra dos botones, para pausar y detener rápidamente Makas.</string>
+    <string name="settings_notification_dialog_option_1">\nPausa / Parar (por defecto):\nMuestra dos botones, para pausar y detener rápidamente Lanefork.</string>
     <string name="settings_notification_dialog_option_3">\nNinguno:\nNo muestra ningún botón.\n</string>
     <string name="firewall_card_status_active">%1$s aplicaciones</string>
     <string name="dns_card_latency_inactive">Activar el modo DNS.</string>
@@ -325,7 +325,7 @@
     <string name="hsf_start_dialog_message">Está a un paso de tener un Android seguro y protegido: vea al instante la actividad de la red, bloquee sitios web, IPs y aplicaciones que se comportan mal.</string>
     <string name="hsf_start_dialog_positive">Iniciar</string>
     <string name="hsf_proxy_chip_removed_toast">Proxy eliminado</string>
-    <string name="hsf_pause_vpn_failure">No se puede pausar: Makas no está activo</string>
+    <string name="hsf_pause_vpn_failure">No se puede pausar: Lanefork no está activo</string>
     <string name="dc_custom_dns_radio">Otros DNS</string>
     <string name="hsf_exclude_error">La exclusión no es posible en el modo bloqueo de VPN</string>
     <string name="dc_dns_leaks_heading">Evitar las fugas de DNS</string>
@@ -448,13 +448,13 @@
     <string name="orbot_app_issue">No se puede lanzar Orbot. ¿Está instalado?</string>
     <string name="orbot_stop_dialog_negative">Detener Orbot</string>
     <string name="status_failing" description="This text appears if the connection is currently not working correctly. [CHAR_LIMIT=NONE]">fallando</string>
-    <string name="orbot_stop_dialog_dns_message">Makas está configurado para reenviar las consultas DNS a Orbot. Cámbielo según sea necesario.</string>
+    <string name="orbot_stop_dialog_dns_message">Lanefork está configurado para reenviar las consultas DNS a Orbot. Cámbielo según sea necesario.</string>
     <string name="orbot_install_dialog_title">¿Instalar Orbot?</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification.">Advertencia: Makas ha sido desactivado</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification.">Advertencia: Lanefork ha sido desactivado</string>
     <string name="hybrid_mode_notification_title">¡Protegido! Conectado mediante DNS + Cortafuegos.</string>
     <string name="orbot_bs_status_1">Reenviando las conexiones de %1$s a Orbot.</string>
     <string name="orbot_bs_status_2">Proxy HTTP activado.</string>
-    <string name="settings_socks5_vpn_disabled_error">Inicie Makas para continuar.</string>
+    <string name="settings_socks5_vpn_disabled_error">Inicie Lanefork para continuar.</string>
     <string name="pause_title_desc">esperando…</string>
     <string name="settings_network_all_networks">Utilizar todas las redes disponibles (en pruebas)</string>
     <string name="settings_https_heading">Configurar proxy de CONEXIÓN HTTP(S)</string>
@@ -466,7 +466,7 @@
     <string name="settings_ip_network_heading">Elija la versión de IP</string>
     <string name="orbot_install_dialog_message">Orbot lleva las características y funcionalidades de Tor a Android.</string>
     <string name="orbot_install_dialog_neutral">sitio web</string>
-    <string name="settings_autostart_bootup_desc">Al encender el dispositivo, se iniciará Makas si se estaba ejecutando antes de apagarlo.</string>
+    <string name="settings_autostart_bootup_desc">Al encender el dispositivo, se iniciará Lanefork si se estaba ejecutando antes de apagarlo.</string>
     <string name="settings_https_desc">Reenvía las conexiones al punto final de la CONEXIÓN HTTP(S).</string>
     <string name="status_dns_error">error de dns</string>
     <string name="settings_orbot_notification_content">Fallo al iniciar Tor-como-un-Proxy. Abra la aplicación Orbot para iniciarla manualmente.</string>
@@ -475,11 +475,11 @@
     <string name="orbot_http">Proxy HTTP</string>
     <string name="orbot_status_arg_2">TCP</string>
     <string name="orbot_title">Orbot y Proxies</string>
-    <string name="settings_allow_bypass_desc">Permite a las aplicaciones solicitantes acceder a todas las redes disponibles. Estas aplicaciones pueden eludir el túnel VPN bajo demanda de Makas. Algunas aplicaciones de audio/vídeo conferencia como Zoom y Meet pueden requerir esto para funcionar correctamente.</string>
+    <string name="settings_allow_bypass_desc">Permite a las aplicaciones solicitantes acceder a todas las redes disponibles. Estas aplicaciones pueden eludir el túnel VPN bajo demanda de Lanefork. Algunas aplicaciones de audio/vídeo conferencia como Zoom y Meet pueden requerir esto para funcionar correctamente.</string>
     <string name="settings_lock_down_mode_desc">Ciertas opciones están desactivadas cuando la VPN está en modo bloqueo. <u>Ver los ajustes de la VPN</u>.</string>
     <string name="settings_ip_network_desc">Elija entre las versiones del Protocolo de Internet.</string>
     <string name="orbot_none">Ninguna (por defecto)</string>
-    <string name="orbot_stop_dialog_message">Makas ha dejado de reenviar conexiones a Orbot, pero Orbot podría estar funcionando en segundo plano.</string>
+    <string name="orbot_stop_dialog_message">Lanefork ha dejado de reenviar conexiones a Orbot, pero Orbot podría estar funcionando en segundo plano.</string>
     <string name="settings_orbot_desc">Orbot en modo no-vpn con HTTPS/SOCKS5.</string>
     <string name="settings_orbot_install_desc">Pulse aquí para instalar Orbot</string>
     <string name="orbot_stop_dialog_message_combo" translatable="false">%1$s \n \n%2$s</string>
@@ -491,7 +491,7 @@
     <string name="settings_orbot_heading">Configuración de Orbot</string>
     <string name="settings_general_header">General</string>
     <string name="orbot_bs_status_4">Configuración de Tor-como-un-Proxy (Orbot) con un solo clic.</string>
-    <string name="settings_network_all_networks_desc">Cuando está activado, Makas utiliza todas las redes disponibles para conectarse a Internet. Si no, utiliza la red que Android considere <i>activa</i>.</string>
+    <string name="settings_network_all_networks_desc">Cuando está activado, Lanefork utiliza todas las redes disponibles para conectarse a Internet. Si no, utiliza la red que Android considere <i>activa</i>.</string>
     <string name="orbot_both">Proxy HTTP + TCP</string>
     <string name="orbot_both_desc">Todas las anteriores.</string>
     <string name="orbot_install_activity_error" translatable="false">Algo salió mal, inténtalo después de un tiempo</string>
@@ -511,8 +511,8 @@
     <string name="bsct_block_ip">Bloquear, confiar en &lt;u&gt;esta IP&lt;/u&gt; para &lt;u&gt;esta aplicación&lt;/u&gt;</string>
     <string name="bsct_conn_desc_allowed">permitido en %1$s %2$s</string>
     <string name="bsct_conn_desc_blocked">bloqueado en %1$s %2$s</string>
-    <string name="always_on_dialog">La opción «VPN siempre activa» está activada en este dispositivo. Para iniciar Makas, dirígete a los Ajustes de la aplicación y desactiva «VPN siempre activa».</string>
-    <string name="always_on_dialog_stop_message">La VPN siempre activa está activada para Makas. ¿Está seguro que quiere detener Makas de todos modos?</string>
+    <string name="always_on_dialog">La opción «VPN siempre activa» está activada en este dispositivo. Para iniciar Lanefork, dirígete a los Ajustes de la aplicación y desactiva «VPN siempre activa».</string>
+    <string name="always_on_dialog_stop_message">La VPN siempre activa está activada para Lanefork. ¿Está seguro que quiere detener Lanefork de todos modos?</string>
     <string name="univ_firewall_dialog_message">Eliminar esta regla permitiría a cualquier aplicación conectarse a esta IP. ¿Desea continuar?</string>
     <string name="firewall_act_network_monitor_tab">Red</string>
     <string name="always_on_dialog_positive">Detener</string>
@@ -546,11 +546,11 @@
     <string name="ssv_app_blocked_heading" description="This label will appear on the stats screen as a header for blocked applications." translatable="true">Aplicaciones más bloqueadas</string>
     <string name="ssv_most_contacted_domain_heading" description="This label will appear on the stats screen as a header for most visited domains" translatable="true">Dominios más contactados</string>
     <string name="ssv_most_contacted_ips_heading" description="This label will appear on the stats screen as a header for most visited ips" translatable="true">IPs más contactadas</string>
-    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app">Iniciar Makas para continuar</string>
+    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app">Iniciar Lanefork para continuar</string>
     <string name="ssv_see_more">Mostrar todo</string>
     <string name="ssv_most_blocked_ips_heading" description="This label will appear on the stats screen as a header for most blocked ips" translatable="true">IPs más bloqueadas</string>
-    <string name="hs_biometeric_title">Desbloquear Makas</string>
-    <string name="hs_biometeric_desc">Utilice la autenticación biométrica para desbloquear Makas</string>
+    <string name="hs_biometeric_title">Desbloquear Lanefork</string>
+    <string name="hs_biometeric_desc">Utilice la autenticación biométrica para desbloquear Lanefork</string>
     <string name="fapps_unblock_dialog_title">Permitir aplicaciones</string>
     <string name="fapps_exclude_block_dialog_title">Excluir aplicaciones</string>
     <string name="ssv_most_blocked_domain_heading" description="This label will appear on the stats screen as a header for most blocked domains" translatable="true">Dominios más bloqueados</string>
@@ -611,7 +611,7 @@
     <string name="settings_lock_down_proxy_desc" translatable="true">No se pueden configurar proxies cuando la VPN se ejecuta en modo sólo DNS.</string>
     <string name="brbs_backup_restore_desc" translatable="true">No funciona en todas las versiones de la aplicación</string>
     <string name="settings_allow_lan_heading" translatable="true">No enrutar IPs privadas (experimental)</string>
-    <string name="settings_allow_lan_desc" translatable="true">Excluye las rutas LAN, loopback, multicast, enlace-local del túnel VPN de Makas.</string>
+    <string name="settings_allow_lan_desc" translatable="true">Excluye las rutas LAN, loopback, multicast, enlace-local del túnel VPN de Lanefork.</string>
     <string name="lbl_network" translatable="true">Red</string>
     <string name="lbl_maybe_blocked" translatable="true">Posiblemente bloqueado</string>
     <string name="lbl_app_wise" translatable="true">Por aplicación</string>
@@ -651,7 +651,7 @@
     <string name="status_protected_with_wg" translatable="true">protegido con wireguard</string>
     <string name="status_protected_with_wg_private_dns" translatable="true">protegido con wireguard y dns privado</string>
     <string name="public_key_copy_toast_msg" translatable="true">Clave pública copiada.</string>
-    <string name="orbot_explanation" translatable="true">Orbot es una aplicación proxy gratuita que permite a otras aplicaciones utilizar Internet de forma más &lt;u&gt;segura&lt;/u&gt;.\nOrbot utiliza &lt;u&gt;Tor&lt;/u&gt; para cifrar su tráfico de Internet, lo que le ayuda a &lt;u&gt;evitar la censura&lt;/u&gt; y a defenderse de formas de &lt;u&gt;vigilancia en la red&lt;/u&gt; que amenazan la libertad personal y la privacidad. \n&lt;u&gt;Proxy TCP&lt;/u&gt;: Makas reenvía a Orbot solo las conexiones TCP de las aplicaciones &lt;i&gt;incluidas&lt;/i&gt;.\n&lt;u&gt;Proxy HTTP&lt;/u&gt;: Makas &lt;i&gt;establece&lt;/i&gt; un túnel HTTP CONNECT hacia Orbot y reenvía solo las conexiones TCP de las aplicaciones &lt;i&gt;incluidas&lt;/i&gt;.</string>
+    <string name="orbot_explanation" translatable="true">Orbot es una aplicación proxy gratuita que permite a otras aplicaciones utilizar Internet de forma más &lt;u&gt;segura&lt;/u&gt;.\nOrbot utiliza &lt;u&gt;Tor&lt;/u&gt; para cifrar su tráfico de Internet, lo que le ayuda a &lt;u&gt;evitar la censura&lt;/u&gt; y a defenderse de formas de &lt;u&gt;vigilancia en la red&lt;/u&gt; que amenazan la libertad personal y la privacidad. \n&lt;u&gt;Proxy TCP&lt;/u&gt;: Lanefork reenvía a Orbot solo las conexiones TCP de las aplicaciones &lt;i&gt;incluidas&lt;/i&gt;.\n&lt;u&gt;Proxy HTTP&lt;/u&gt;: Lanefork &lt;i&gt;establece&lt;/i&gt; un túnel HTTP CONNECT hacia Orbot y reenvía solo las conexiones TCP de las aplicaciones &lt;i&gt;incluidas&lt;/i&gt;.</string>
     <string name="lbl_listen_port" translatable="true">Escuchar el puerto</string>
     <string name="cd_doh_dialog_checkbox_desc" translatable="true">No validar los certificados TLS del servidor (habilitar sólo si sabes lo que está haciendo)</string>
     <string name="bad_config_reason_unknown_section" translatable="true">Sección desconocida</string>
@@ -730,12 +730,12 @@
     <string name="dot_custom_url_remove_dialog_message" translatable="true">Elimina el punto final de la DNS sobre TLS de la configuración guardada.</string>
     <string name="orbot_no_app_toast" translatable="true">Añadir al menos una aplicación para habilitar Orbot</string>
     <string name="settings_rinr_heading" translatable="true">Bucle invertido «Loopback» (experimental)</string>
-    <string name="settings_rinr_desc_enabled" translatable="true">Enrutar el propio tráfico de Makas a través del túnel. A menos que sepas lo que haces, desactívalo.</string>
+    <string name="settings_rinr_desc_enabled" translatable="true">Enrutar el propio tráfico de Lanefork a través del túnel. A menos que sepas lo que haces, desactívalo.</string>
     <string name="cd_toast_edit" translatable="true">Editado</string>
     <string name="one_wg_dialog_desc" translatable="true">Todas las conexiones de todas las aplicaciones, incluyendo DNS, serán enrutadas a una única VPN WireGuard activa. Las demás VPN de WireGuard activas, si las hay, se detendrán.</string>
     <string name="catch_all_wg_dialog_desc" translatable="true">Todas las conexiones y aplicaciones no enrutadas por otras VPN de WireGuard serán enrutadas por esta.</string>
     <string name="wireguard_disable_message" translatable="true">¿Detener todas las VPN activas de WireGuard?</string>
-    <string name="settings_rinr_desc_disabled" translatable="true">Enruta el tráfico propio de Makas, como descargas de listas de bloqueo, comprobaciones de conectividad, conexiones DNS, de vuelta al túnel.</string>
+    <string name="settings_rinr_desc_disabled" translatable="true">Enruta el tráfico propio de Lanefork, como descargas de listas de bloqueo, comprobaciones de conectividad, conexiones DNS, de vuelta al túnel.</string>
     <string name="lbl_remove" translatable="true">Quitar</string>
     <string name="lbl_last" translatable="true">Última</string>
     <string name="lbl_overall" translatable="true">En general</string>
@@ -764,15 +764,15 @@
     <string name="settings_connectivity_checks" translatable="true">Realizar comprobaciones de conectividad</string>
     <string name="settings_connectivity_checks_desc" translatable="true">Se envían comprobaciones de conectividad para determinar la accesibilidad.</string>
     <string name="lbl_unselected" translatable="true">No seleccionado</string>
-    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> puede provocar la pérdida de conectividad. Cambia la configuración para permitir que Makas utilice datos y otros recursos cuando esté en segundo plano.</string>
+    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> puede provocar la pérdida de conectividad. Cambia la configuración para permitir que Lanefork utilice datos y otros recursos cuando esté en segundo plano.</string>
     <string name="lbl_battery_optimization" translatable="true">Optimización de la batería</string>
     <string name="battery_optimization_dialog_heading" translatable="true">Desactivar %1$s</string>
     <string name="settings_exclude_proxy_apps_heading" translatable="true">Aplicaciones reenviadoras de proxy en loopback</string>
-    <string name="settings_exclude_proxy_apps_desc" translatable="true">Si se desactiva, excluye las aplicaciones reenviadoras de proxy (SOCKS5, HTTP, DNS) del túnel VPN de Makas.</string>
+    <string name="settings_exclude_proxy_apps_desc" translatable="true">Si se desactiva, excluye las aplicaciones reenviadoras de proxy (SOCKS5, HTTP, DNS) del túnel VPN de Lanefork.</string>
     <string name="exclude_apps_from_proxy">Excluir la aplicación de todos los proxies</string>
     <string name="exclude_apps_from_proxy_failure_toast">Esta aplicación evita los servidores proxy</string>
     <string name="lbl_notification" translatable="true">Notificación</string>
-    <string name="memory_notification_text">Makas tiene poca memoria. Las acciones del sistema pueden estar limitadas.</string>
+    <string name="memory_notification_text">Lanefork tiene poca memoria. Las acciones del sistema pueden estar limitadas.</string>
     <string name="lbl_test" translatable="true">Prueba</string>
     <string name="lbl_experimental" translatable="true">(experimental)</string>
     <string name="lbl_service_providers" translatable="true">Provedores de servicio</string>
@@ -802,7 +802,7 @@
     <string name="most_contacted_asn" translatable="true">Proveedores más contactados</string>
     <string name="most_blocked_asn" translatable="true">Proveedores más bloqueados</string>
     <string name="adv_taster_title" translatable="true">Automatización</string>
-    <string name="adv_taster_desc" translatable="true">Configurar aplicaciones que pueden iniciar o detener Makas.</string>
+    <string name="adv_taster_desc" translatable="true">Configurar aplicaciones que pueden iniciar o detener Lanefork.</string>
     <string name="close_conns_dialog_title" translatable="true">Cerrar Conexiones</string>
     <string name="close_conns_dialog_desc" translatable="true">¿Cerrar todas las conexiones para %1$s?</string>
     <string name="about_license" translatable="true">Licencia bajo Apache-2.0</string>
@@ -815,7 +815,7 @@
     <string name="settings_biometric_dialog_option_0" translatable="true">Ninguna</string>
     <string name="dc_use_sys_dns_undelegated_heading" translatable="true">Usar el DNS del sistema para dominios no delegados</string>
     <string name="adv_tasker_dialog_instructions" translatable="true">Instrucciones:\n Al enviar el broadcast es requerido:\n • Key: sender\n • Value: Nombre del paquete de la app\n\n Ejemplo: key:sender value:com.termux\n\n Acciones disponibles:\n • Iniciar VPN – com.celzero.bravedns.intent.action.VPN_START\n • Detener VPN – com.celzero.bravedns.intent.action.VPN_STOP</string>
-    <string name="adv_tasker_dialog_msg" translatable="true">Introduce los nombres de paquete (separado por comas) se les permite iniciar o detener Makas.</string>
+    <string name="adv_tasker_dialog_msg" translatable="true">Introduce los nombres de paquete (separado por comas) se les permite iniciar o detener Lanefork.</string>
     <string name="no_stats_available" translatable="true">Sin estadísticas</string>
     <string name="adv_set_dial_timeout_title" translatable="true">Tiempo de espera inactivo</string>
     <string name="lbl_action" translatable="true">Acción</string>
@@ -868,11 +868,11 @@
     <string name="wg_setting_use_on_mobile" translatable="true">Solo móvil</string>
     <string name="wg_setting_use_on_mobile_desc" translatable="true">Usar esta VPN WireGuard sobre datos móviles.</string>
     <string name="hop_add_remove_title" translatable="true">Añadir / eliminar retransmisión</string>
-    <string name="bypasses_network_restrictions" translatable="true">Las comprobaciones de alcance omiten todas las restricciones de red. En modo <i>Auto</i>, Makas usa aleatoriamente IPs y nombres de host conectados previamente.</string>
+    <string name="bypasses_network_restrictions" translatable="true">Las comprobaciones de alcance omiten todas las restricciones de red. En modo <i>Auto</i>, Lanefork usa aleatoriamente IPs y nombres de host conectados previamente.</string>
     <string name="adv_tasker_dialog_edit_hint" translatable="true">Introduzca el nombre del paquete (ejemplo: net.dinglisch.android.taskerm)</string>
     <string name="top_active_conns" translatable="true">Principales conexiones activas</string>
     <string name="fail_open_network_title" translatable="true">Detenerse ante pérdida de red</string>
-    <string name="fail_open_network_desc" translatable="true">Cuando está activado, Makas detiene todos los datos cuando no hay conectividad, como en el <i>modo avión</i>.</string>
+    <string name="fail_open_network_desc" translatable="true">Cuando está activado, Lanefork detiene todos los datos cuando no hay conectividad, como en el <i>modo avión</i>.</string>
     <string name="close_all" translatable="true">Cerrar todo</string>
     <string name="processing_dialog_desc" translatable="true">Espere mientras procesamos su solicitud.</string>
     <string name="smart_dns_desc" translatable="true"><i>Smart DNS </i> usa aleatoriamente cualquiera de estos resolutores DNS:</string>
@@ -887,7 +887,7 @@
     <string name="title_database_dump" translatable="true">Base de datos</string>
     <string name="wg_setting_ssid_title" translatable="true">Solo Wi‑Fi</string>
     <string name="wg_setting_ssid_desc" translatable="true">Activar esta VPN WireGuard solo cuando esté conectado a una red Wi‑Fi o a uno de los identificadores Wi‑Fi especificados (%1$s).</string>
-    <string name="ssid_permission_explanation" translatable="true">Makas necesita permiso de ubicación para acceder a los identificadores Wi‑Fi (%1$s).</string>
+    <string name="ssid_permission_explanation" translatable="true">Lanefork necesita permiso de ubicación para acceder a los identificadores Wi‑Fi (%1$s).</string>
     <string name="location_enable_explanation" translatable="true">Para acceder a los identificadores Wi‑Fi (%1$s), active los servicios de ubicación.</string>
     <string name="ssid_location_error" translatable="true">Active los servicios de ubicación</string>
     <string name="ssid_permission_error_action" translatable="true">Conceder permiso</string>
@@ -904,9 +904,9 @@
     <string name="settings_allow_incoming_wg_packets" translatable="true">WireGuard P2P</string>
     <string name="settings_allow_incoming_wg_packets_desc" translatable="true">Cuando está activado, permite conexiones entrantes iniciadas por pares de WireGuard.</string>
     <string name="settings_jumbo_packets" translatable="true">Impulsor de ancho de banda</string>
-    <string name="settings_jumbo_packets_desc" translatable="true">Usa <i>paquetes jumbo</i> dentro del túnel VPN de Makas.</string>
+    <string name="settings_jumbo_packets_desc" translatable="true">Usa <i>paquetes jumbo</i> dentro del túnel VPN de Lanefork.</string>
     <string name="settings_tunnel_metered" translatable="true">Siempre medido</string>
-    <string name="settings_tunnel_metered_desc" translatable="true">Marcar el túnel VPN de Makas como de uso medido para incentivar que las aplicaciones consuman menos datos. Precaución: esto puede hacer que algunas aplicaciones pausen cargas y descargas grandes, como copias de seguridad.</string>
+    <string name="settings_tunnel_metered_desc" translatable="true">Marcar el túnel VPN de Lanefork como de uso medido para incentivar que las aplicaciones consuman menos datos. Precaución: esto puede hacer que algunas aplicaciones pausen cargas y descargas grandes, como copias de seguridad.</string>
     <string name="tour_step_counter">%1$d de %2$d</string>
     <string name="tour_btn_finish">Entendido</string>
     <string name="tour_btn_skip">Saltar recorrido</string>

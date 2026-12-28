@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
+<!-- Changed for Lanefork in 2026, see NOTICE. -->
 <resources>
     <string name="settings_allow_bypass_heading">বাইপাসের অনুমতি দিন</string>
     <string name="settings_allow_bypass_desc">রিথিঙ্কডিএনএস ফায়ারওয়াল অন-ডিমান্ড বাইপাস করার জন্য অনুরোধ করা অ্যাপগুলিকে অনুমতি দিন। জুম এবং হোয়াটসঅ্যাপের মতো কিছু অডিও/ভিডিও কনফারেন্স অ্যাপের সঠিকভাবে কাজ করার জন্য অন-ডিমান্ড বাইপাসের প্রয়োজন হতে পারে।</string>
     <string name="settings_lock_down_mode_desc">VPN যখন লকডাউন মোডে চলছে তখন বাইপাস, বা সেটআপ প্রক্সিগুলিকে অনুমতি দেওয়া যাবে না৷ <u>VPN সেটিংসে যান</u>।</string>
     <string name="settings_proxy_header">প্রক্সি</string>
-    <string name="orbot_stop_dialog_dns_message">Makas সেটআপ করা হয়েছে DNS প্রশ্নগুলি অরবটে ফরোয়ার্ড করার জন্য। প্রয়োজন অনুযায়ী পরিবর্তন করুন।</string>
+    <string name="orbot_stop_dialog_dns_message">Lanefork সেটআপ করা হয়েছে DNS প্রশ্নগুলি অরবটে ফরোয়ার্ড করার জন্য। প্রয়োজন অনুযায়ী পরিবর্তন করুন।</string>
     <string name="orbot_stop_dialog_negative">অরবট বন্ধ করুন</string>
     <string name="orbot_stop_dialog_neutral">DNS পরিবর্তন করুন</string>
     <string name="orbot_title">অরবট এবং প্রক্সি</string>
-    <string name="orbot_stop_dialog_message">Makas অরবোটে সংযোগ ফরওয়ার্ড করা বন্ধ করেছে, কিন্তু অরবট হয়তো পটভূমিতে চলছে।</string>
+    <string name="orbot_stop_dialog_message">Lanefork অরবোটে সংযোগ ফরওয়ার্ড করা বন্ধ করেছে, কিন্তু অরবট হয়তো পটভূমিতে চলছে।</string>
     <string name="dns_btm_sheet_chip_no_answer">উত্তর নেই</string>
     <string name="dns_btm_resolved_doh_no_server">সমাধান করা হয়েছে %1$s</string>
     <string name="settings_notification_desc3">কোনটি না</string>
     <string name="settings_dns_proxy_dialog_app_desc" translatable="false">নির্বাচিত অ্যাপটিকে আপনার পক্ষ থেকে প্রক্সি সংযোগ করতে দেওয়ার জন্য VPN থেকে বাদ দেওয়া হবে।</string>
     <string name="status_protected_with_http_private_dns">HTTP প্রক্সি এবং ব্যক্তিগত ডিএনএস দিয়ে সুরক্ষিত</string>
     <string name="status_protected_with_http">HTTP প্রক্সি দিয়ে সুরক্ষিত</string>
-    <string name="always_on_dialog_lockdown_stop_message">Makas <i>লকডাউন</i> মোডে VPN চালাচ্ছে। এটি বন্ধ করার ফলে এই ব্যবহারকারীর প্রোফাইলে ইন্টারনেট সংযোগ নষ্ট হবে৷ আপনি কি যাইহোক চালিয়ে যেতে চান?</string>
+    <string name="always_on_dialog_lockdown_stop_message">Lanefork <i>লকডাউন</i> মোডে VPN চালাচ্ছে। এটি বন্ধ করার ফলে এই ব্যবহারকারীর প্রোফাইলে ইন্টারনেট সংযোগ নষ্ট হবে৷ আপনি কি যাইহোক চালিয়ে যেতে চান?</string>
     <string name="dns_crypt_url_remove_success">DNSCrypt সমাধানকারী মুছে ফেলা হয়েছে।</string>
     <string name="hsf_start_dialog_message">আপনি নিরাপদ এবং সুরক্ষিত অ্যান্ড্রয়েড থেকে এক ধাপ দূরে: তাৎক্ষণিকভাবে নেটওয়ার্ক কার্যকলাপ, ওয়েবসাইট ব্লক করুন, আইপি এবং খারাপ আচরণকারী অ্যাপগুলি দেখুন৷</string>
     <string name="doh_custom_url_remove_dialog_message">সংরক্ষিত কনফিগারেশন থেকে Https এন্ডপয়েন্টের উপরে DNS মুছুন।</string>
@@ -147,7 +147,7 @@
     <string name="dns_proxy_remove_success">DNS প্রক্সি মুছে ফেলা হয়েছে৷</string>
     <string name="orbot_bs_status_4">টর-এ-এ-প্রক্সি (অরবট) সেটআপে এক-ক্লিক করুন।</string>
     <string name="orbot_bs_status_trying_connect">অরবট সেট আপ করা হচ্ছে…</string>
-    <string name="settings_socks5_vpn_disabled_error">এগিয়ে যেতে Makas শুরু করুন।</string>
+    <string name="settings_socks5_vpn_disabled_error">এগিয়ে যেতে Lanefork শুরু করুন।</string>
     <string name="settings_autostart_bootup_heading">পাওয়ার-আপে অটো-স্টার্ট (পরীক্ষামূলক)</string>
     <string name="settings_http_proxy_error_text3">হোস্টনাম খালি</string>
     <string name="settings_notification_dialog_title">বিজ্ঞপ্তি কর্ম চয়ন করুন</string>
@@ -194,7 +194,7 @@
     <string name="search_firewall_all_apps"><font size="12">অ্যাপগুলি অনুসন্ধান করুন</font></string>
     <string name="app_mode_dns_low_battery">DNS (ব্যাটারি সেভার)</string>
     <string name="settings_orbot_heading">অরবট সেটআপ করুন</string>
-    <string name="settings_network_all_networks_desc">সক্রিয় করা হলে, Makas ইন্টারনেটের সাথে সংযোগ করতে সমস্ত উপলব্ধ নেটওয়ার্ক ব্যবহার করে। যদি তা না হয়, তবে এটি Android দ্বারা <i>সক্রিয়</i> হিসাবে বিবেচিত যে কোনও নেটওয়ার্ক ব্যবহার করে৷</string>
+    <string name="settings_network_all_networks_desc">সক্রিয় করা হলে, Lanefork ইন্টারনেটের সাথে সংযোগ করতে সমস্ত উপলব্ধ নেটওয়ার্ক ব্যবহার করে। যদি তা না হয়, তবে এটি Android দ্বারা <i>সক্রিয়</i> হিসাবে বিবেচিত যে কোনও নেটওয়ার্ক ব্যবহার করে৷</string>
     <string name="settings_ip_dialog_title">আইপি সংস্করণ চয়ন করুন</string>
     <string name="settings_ip_dialog_ipv46">স্বয়ংক্রিয় (পরীক্ষামূলক)</string>
     <string name="settings_ip_text_ipv4">IPv4</string>
@@ -256,17 +256,17 @@
     <string name="settings_theme_dialog_themes_3">কাল</string>
     <string name="firewall_status_block_unmetered">মিটারবিহীন (ওয়াইফাই) নেটওয়ার্কগুলিতে অবরুদ্ধ</string>
     <string name="univ_firewall_rule_1">ডিভাইস লক হয়ে গেলে সমস্ত অ্যাপ ব্লক করুন</string>
-    <string name="app_name" translatable="false">Makas</string>
+    <string name="app_name" translatable="false">Lanefork</string>
     <string name="pause_title_desc">ঘুমানো…</string>
     <string name="app_name_small_case" translatable="false">rethink</string>
     <string name="title_settings">পছন্দসমূহ</string>
     <string name="title_about">বিস্তারিত</string>
     <string name="settings_title_desc">একটি অত্যন্ত কাস্টমাইজযোগ্য DNS এবং ফায়ারওয়াল</string>
     <string name="skip">এড়িয়ে যান</string>
-    <string name="slide_2_desc">Makas হল নেটওয়ার্ক কার্যকলাপ নিরীক্ষণ, ইন্টারনেট সেন্সরশিপ বাইপাস, এবং আপনার Android ডিভাইসে ফায়ারওয়াল অ্যাপ্লিকেশানগুলির সবচেয়ে সহজ উপায়৷</string>
+    <string name="slide_2_desc">Lanefork হল নেটওয়ার্ক কার্যকলাপ নিরীক্ষণ, ইন্টারনেট সেন্সরশিপ বাইপাস, এবং আপনার Android ডিভাইসে ফায়ারওয়াল অ্যাপ্লিকেশানগুলির সবচেয়ে সহজ উপায়৷</string>
     <string name="status_strict" description="This is similar to dns_on, but the protection is being provided by the operating system, not by Rethink.  It is not color-highlighted.">ব্যক্তিগত ডিএনএস সক্রিয় করা হয়েছে</string>
     <string name="exclude">বাদ</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification.">সতর্কতা: Makas নিষ্ক্রিয় করা হয়েছে</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification.">সতর্কতা: Lanefork নিষ্ক্রিয় করা হয়েছে</string>
     <string name="firewall_mode_notification_title">সুরক্ষিত ! ফায়ারওয়ালের সাথে সংযুক্ত।</string>
     <string name="status_protected_with_proxy_private_dns">প্রক্সি এবং ব্যক্তিগত ডিএনএস দিয়ে সুরক্ষিত</string>
     <string name="status_protected_with_socks5">মোজা প্রক্সি দিয়ে সুরক্ষিত</string>
@@ -306,17 +306,17 @@
     <string name="settings_socks5_dialog_hint_username">ব্যবহারকারীর নাম (ঐচ্ছিক)</string>
     <string name="firewall_status_whitelisted">সার্বজনীন ফায়ারওয়াল নিয়ম বাইপাস করে</string>
     <string name="orbot_install_dialog_message">অরবট অ্যান্ড্রয়েডে টরের বৈশিষ্ট্য এবং কার্যকারিতা নিয়ে আসে।</string>
-    <string name="orbot_explanation">Orbot হল একটি বিনামূল্যের প্রক্সি অ্যাপ যা অন্যান্য অ্যাপকে আরও বেশি &lt;u&gt;নিরাপদভাবে&lt;/u&gt; ইন্টারনেট ব্যবহার করার ক্ষমতা দেয়।অরবট আপনার ইন্টারনেট ট্র্যাফিক এনক্রিপ্ট করতে &lt;u&gt;Tor&lt;/u&gt; ব্যবহার করে যা আপনাকে &lt;u&gt;সেন্সরশিপ বাইপাস&lt;/u&gt; করতে এবং ব্যক্তিগত স্বাধীনতা এবং গোপনীয়তাকে হুমকিস্বরূপ &lt;u&gt;নেটওয়ার্ক নজরদারি &lt;/u&gt; এর রূপগুলি থেকে রক্ষা করতে সহায়তা করে৷ \n&lt;u&gt;TCP প্রক্সি&lt;/u&gt;: Makas অরবোটে বাদ দেওয়া অ্যাপ ছাড়া শুধুমাত্র TCP কানেকশন ফরোয়ার্ড করে। \n&lt;u&gt;HTTP প্রক্সি&lt;/u&gt;: Makas &lt;i&gt;সেট&lt;/i&gt; HTTP প্রক্সি কিন্তু প্রয়োগ করে না যে অ্যাপগুলি এটি ব্যবহার করে। সাধারণত, Chrome এবং Firefox এর মতো ব্রাউজারগুলি এটি ব্যবহার করে। HTTP(S) প্রক্সি ব্যবহার করা অ্যাপগুলি ফায়ারওয়াল এবং DNS উভয় নিয়মকে বাইপাস করবে।</string>
+    <string name="orbot_explanation">Orbot হল একটি বিনামূল্যের প্রক্সি অ্যাপ যা অন্যান্য অ্যাপকে আরও বেশি &lt;u&gt;নিরাপদভাবে&lt;/u&gt; ইন্টারনেট ব্যবহার করার ক্ষমতা দেয়।অরবট আপনার ইন্টারনেট ট্র্যাফিক এনক্রিপ্ট করতে &lt;u&gt;Tor&lt;/u&gt; ব্যবহার করে যা আপনাকে &lt;u&gt;সেন্সরশিপ বাইপাস&lt;/u&gt; করতে এবং ব্যক্তিগত স্বাধীনতা এবং গোপনীয়তাকে হুমকিস্বরূপ &lt;u&gt;নেটওয়ার্ক নজরদারি &lt;/u&gt; এর রূপগুলি থেকে রক্ষা করতে সহায়তা করে৷ \n&lt;u&gt;TCP প্রক্সি&lt;/u&gt;: Lanefork অরবোটে বাদ দেওয়া অ্যাপ ছাড়া শুধুমাত্র TCP কানেকশন ফরোয়ার্ড করে। \n&lt;u&gt;HTTP প্রক্সি&lt;/u&gt;: Lanefork &lt;i&gt;সেট&lt;/i&gt; HTTP প্রক্সি কিন্তু প্রয়োগ করে না যে অ্যাপগুলি এটি ব্যবহার করে। সাধারণত, Chrome এবং Firefox এর মতো ব্রাউজারগুলি এটি ব্যবহার করে। HTTP(S) প্রক্সি ব্যবহার করা অ্যাপগুলি ফায়ারওয়াল এবং DNS উভয় নিয়মকে বাইপাস করবে।</string>
     <string name="settings_socks_forwarding_desc_no_app">ফরোয়ার্ড করা হচ্ছে %1$s:%2$s</string>
-    <string name="settings_notification_dialog_option_1">\n\nপজ/স্টপ (ডিফল্ট):\n\nদুটি বোতাম দেখায়, দ্রুত বিরাম দিতে এবং Makas বন্ধ করতে।</string>
+    <string name="settings_notification_dialog_option_1">\n\nপজ/স্টপ (ডিফল্ট):\n\nদুটি বোতাম দেখায়, দ্রুত বিরাম দিতে এবং Lanefork বন্ধ করতে।</string>
     <string name="settings_orbot_notification_content">Tor-as-a-Proxy শুরু করতে ব্যর্থ হয়েছে৷ ম্যানুয়ালি শুরু করতে Orbot অ্যাপটি খুলুন।</string>
     <string name="settings_autostart_bootup_desc">ডিভাইস পাওয়ার-আপে, যদি এটি বন্ধ করার আগে চলমান থাকে তবে রিথিঙ্কডিএনএস শুরু করুন।</string>
     <string name="settings_ip_dialog_ipv4">IPv4 (ডিফল্ট)</string>
     <string name="settings_protocol_translation_dns_inactive">এই সেটিং সক্ষম করতে DNS/DNS+ফায়ারওয়াল মোডে স্যুইচ করুন</string>
     <string name="settings_notification_dialog_option_2">\n\nDNS / DNS + ফায়ারওয়াল:\n\nব্যাটারি-সেভার DNS মোড এবং নিয়মিত DNS + ফায়ারওয়াল মোডের মধ্যে দ্রুত স্যুইচ করতে দুটি বোতাম দেখায়৷</string>
     <string name="dc_dns_leaks_heading">DNS ফাঁস প্রতিরোধ করুন</string>
-    <string name="dc_dns_leaks_desc">সক্রিয় করা হলে, Makas পোর্ট 53-এ সমস্ত প্যাকেট ক্যাপচার করে এবং এটি একটি ব্যবহারকারী-সেট DNS এন্ডপয়েন্টে ফরোয়ার্ড করে</string>
-    <string name="hsf_vpn_dialog_message">ডিভাইসের DNS অনুরোধগুলি এনক্রিপ্ট করতে, একটি নেটওয়ার্ক মনিটর প্রয়োগ করতে এবং ফায়ারওয়াল নিয়মগুলি প্রয়োগ করতে একটি স্থানীয় VPN সেট আপ করার জন্য Makas-এর অনুমতি প্রয়োজন৷Makas কোনো তথ্য সংগ্রহ করে না বা কোনোভাবেই আপনার উপর গুপ্তচরবৃত্তি করে না।</string>
+    <string name="dc_dns_leaks_desc">সক্রিয় করা হলে, Lanefork পোর্ট 53-এ সমস্ত প্যাকেট ক্যাপচার করে এবং এটি একটি ব্যবহারকারী-সেট DNS এন্ডপয়েন্টে ফরোয়ার্ড করে</string>
+    <string name="hsf_vpn_dialog_message">ডিভাইসের DNS অনুরোধগুলি এনক্রিপ্ট করতে, একটি নেটওয়ার্ক মনিটর প্রয়োগ করতে এবং ফায়ারওয়াল নিয়মগুলি প্রয়োগ করতে একটি স্থানীয় VPN সেট আপ করার জন্য Lanefork-এর অনুমতি প্রয়োজন৷Lanefork কোনো তথ্য সংগ্রহ করে না বা কোনোভাবেই আপনার উপর গুপ্তচরবৃত্তি করে না।</string>
     <string name="hsf_downtime">(%1$s থেকে নিষ্ক্রিয়)</string>
     <string name="hsf_vpn_prepare_failure">হয় VPN অনুমতি অনুপস্থিত, অথবা অন্য একটি অ্যাপ সবসময়-চালু VPN মোডে আছে।</string>
     <string name="about_settings_vpn_profile">ভিপিএন প্রোফাইল</string>
@@ -393,7 +393,7 @@
     <string name="firewall_rule_no_rule_desc">কোন ফায়ারওয়াল নিয়ম এই সংযোগ মেলে না.</string>
     <string name="firewall_rule_foreground_desc"><![CDATA[এই সংযোগটি ফায়ারওয়াল করা হয়েছে কারণ সোর্স অ্যাপটি <i>ফোরগ্রাউন্ডে ছিল না</i>।]]></string>
     <string name="notif_dialog_pause_dialog_positive">পুনরারম্ভ</string>
-    <string name="notif_channel_desc_vpn_notification">Makas সক্রিয় এবং ব্যাকগ্রাউন্ডে চলমান থাকলে তা জানান</string>
+    <string name="notif_channel_desc_vpn_notification">Lanefork সক্রিয় এবং ব্যাকগ্রাউন্ডে চলমান থাকলে তা জানান</string>
     <string name="cd_remove_dialog_message">সংরক্ষিত কনফিগারেশন থেকে ডোমেন মুছুন।</string>
     <string name="ada_ip_no_connection">এই অ্যাপের জন্য কোনো নেটওয়ার্ক লগ নেই।</string>
     <string name="ada_app_status_unknown">অজানা</string>
@@ -432,7 +432,7 @@
     <string name="firewall_rule_block_app_new_install">নতুন অ্যাপ</string>
     <string name="firewall_rule_device_lock">ডিভাইস লক করা হয়েছে</string>
     <string name="firewall_rule_block_dns_bypass_desc"><![CDATA[এই সংযোগটি ব্লক করা হয়েছে কারণ <i>সোর্স অ্যাপ</i> ব্যবহারকারী-পছন্দের DNS বাইপাস করেছে।]]></string>
-    <string name="new_app_notification_content">Makas ব্লক করা হয়েছে সম্প্রতি ইনস্টল করা অ্যাপ, %1$s।</string>
+    <string name="new_app_notification_content">Lanefork ব্লক করা হয়েছে সম্প্রতি ইনস্টল করা অ্যাপ, %1$s।</string>
     <string name="notif_channel_vpn_notification">সক্রিয় ভিপিএন</string>
     <string name="cd_blocked_initial">নীল</string>
     <string name="ci_no_rule_txt">কোন নিয়ম নেই</string>
@@ -450,7 +450,7 @@
     <string name="notif_channel_desc_firewall_alerts">ফায়ারওয়াল ত্রুটি এবং অসঙ্গতির বিষয়ে সতর্কতা</string>
     <string name="ci_dialog_error_invalid_ip">অবৈধ IP ঠিকানা, সাবনেট বা পোর্ট।</string>
     <string name="dc_doh" translatable="false">HTTPS এর উপর Dns</string>
-    <string name="new_app_bulk_notification_content">Makas ব্লক করেছে %1$s নতুন অ্যাপ। দেখতে বা পরিবর্তন করতে আলতো চাপুন।</string>
+    <string name="new_app_bulk_notification_content">Lanefork ব্লক করেছে %1$s নতুন অ্যাপ। দেখতে বা পরিবর্তন করতে আলতো চাপুন।</string>
     <string name="category_name_installed">ইনস্টল করা অ্যাপস</string>
     <string name="ci_blocked_initial">নীল</string>
     <string name="settings_local_blocklist_in_use">%1$s ব্লকলিস্ট ব্যবহার করা হচ্ছে</string>
@@ -485,7 +485,7 @@
     <string name="firewall_rule_trusted_ip">বাইপাসড আইপি (অ্যাপ)</string>
     <string name="firewall_rule_block_ip_univ_desc"><![CDATA[একটি ব্যবহারকারী-সেট ফায়ারওয়াল নিয়ম <i>গন্তব্য আইপি / পোর্ট</i>কে ব্লক করেছে।<br/><br/> পরিবর্তন করতে <i>ইউনিভার্সাল</i> ট্যাবে যান]]></string>
     <string name="firewall_rule_trusted_ip_desc"><![CDATA[এই সংযোগের অনুমতি দেওয়া হয়েছিল কারণ <i>গন্তব্য IP</i> অ্যাপ-নির্দিষ্ট নিয়মগুলিকে বাইপাস করার জন্য সেট করা হয়েছে।<br/><br/> পরিবর্তন করতে <i>অ্যাপ-নির্দিষ্ট ফায়ারওয়াল</i> স্ক্রিনে যান।]]></string>
-    <string name="notif_channel_desc_vpn_failure">Android বা অন্য VPN অ্যাপ দ্বারা Makas বন্ধ করা হলে জানান</string>
+    <string name="notif_channel_desc_vpn_failure">Android বা অন্য VPN অ্যাপ দ্বারা Lanefork বন্ধ করা হলে জানান</string>
     <string name="brbs_restore_complete_toast">পুনরুদ্ধার সম্পন্ন হয়েছে, অ্যাপ পুনরায় চালু হচ্ছে…</string>
     <string name="brbs_backup_complete_toast">ব্যাকআপ সম্পন্ন</string>
     <string name="fapps_firewall_filter_desc"><![CDATA[<u>%1$s</u> %2$s অ্যাপ দেখানো হচ্ছে]]></string>

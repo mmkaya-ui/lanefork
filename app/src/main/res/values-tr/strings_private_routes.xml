@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright 2026 mmkaya-ui
-     Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
-     see LICENSE-ADDITIONS.md. -->
+     Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
+     permission, see LICENSE. -->
 <!-- Strings of the features this build adds on top of Rethink. -->
 <resources>
     <string name="route_heading">Bu adres için VPN</string>
@@ -51,7 +51,7 @@
     <string name="guest_proxy_password">Parola: %1$s</string>
     <string name="guest_sharing">%1$s paylaşılıyor</string>
     <string name="guest_notification">%1$s ağındaki misafirler %2$s üzerinden çıkıyor</string>
-    <string name="guest_err_vpn_off">Makas veya seçilen VPN kapalı.</string>
+    <string name="guest_err_vpn_off">Lanefork veya seçilen VPN kapalı.</string>
     <string name="guest_err_permission">Yakındaki cihazlar ve yerel ağ erişimine izin verin, sonra yeniden deneyin.</string>
     <string name="guest_err_wifi">Android, Wi-Fi ağını başlatamadı. Normal erişim noktasını kapatın, konumu açın ve yeniden deneyin.</string>
     <string name="guest_err_proxy">Proxy başlatılamadı.</string>

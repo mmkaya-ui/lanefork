@@ -1,4 +1,4 @@
-// Changed for Rethink Multi in 2026, see NOTICE.
+// Changed for Lanefork in 2026, see NOTICE.
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
 buildscript {

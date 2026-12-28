@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright 2026 mmkaya-ui
-     Rethink Multi additions, all rights reserved. Ask before you use this, and name the source:
-     see LICENSE-ADDITIONS.md. -->
+     Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
+     permission, see LICENSE. -->
 <!-- Strings of the features this build adds on top of Rethink. -->
 <resources>
-    <string name="app_label" translatable="false">Makas</string>
+    <string name="app_label" translatable="false">Lanefork</string>
     <!-- where an address goes -->
     <string name="route_heading">VPN for this address</string>
     <string name="route_auto">Same as the app</string>
@@ -61,7 +61,7 @@
     <string name="guest_proxy_password">Password: %1$s</string>
     <string name="guest_sharing">Sharing %1$s</string>
     <string name="guest_notification">Guests on %1$s go through %2$s</string>
-    <string name="guest_err_vpn_off">Makas or the chosen VPN is off.</string>
+    <string name="guest_err_vpn_off">Lanefork or the chosen VPN is off.</string>
     <string name="guest_err_permission">Allow nearby devices and local network access, then try again.</string>
     <string name="guest_err_wifi">Android could not start the Wi-Fi network. Turn off the normal hotspot and turn on location, then try again.</string>
     <string name="guest_err_proxy">The proxy could not start.</string>

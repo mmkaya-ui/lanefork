@@ -1,12 +1,29 @@
-Makas (earlier called Rethink Multi)
-Copyright 2026 mmkaya-ui
+Lanefork (earlier called Rethink Multi and Makas)
+Copyright 2026 mmkaya-ui. All rights reserved, see LICENSE.
 
-Based on Rethink DNS + Firewall + VPN, https://github.com/celzero/rethink-app
-Version v059, commit 26c9c49. Copyright its authors, Apache License 2.0 (see LICENSE).
-Files that were changed for Rethink Multi say so at the top.
-The changes and the new files are under LICENSE-ADDITIONS.md: ask before you use them, and name the source.
+This product contains the work of others:
 
-Contains Firestack, https://github.com/celzero/firestack, Mozilla Public License 2.0.
-Source code of the version used here: engine/build.sh and engine/firestack.patch.
+Rethink DNS + Firewall + VPN, version v059, commit 26c9c49
+  https://github.com/celzero/rethink-app
+  Copyright RethinkDNS and its authors. Parts: copyright Jigsaw Operations LLC, copyright WireGuard LLC.
+  Apache License 2.0, see licenses/Apache-2.0.txt.
+  Files that were changed for Lanefork say so at the top. The changes are under LICENSE.
 
-Makas is not affiliated with Celzero or the Rethink Open Source Project.
+Firestack, commit 390ee9e6a7, changed as described in engine/README.md
+  https://github.com/celzero/firestack
+  Copyright RethinkDNS and its authors. Parts: copyright The Go Authors, copyright WireGuard LLC, copyright Cloudflare.
+  Mozilla Public License 2.0, see licenses/MPL-2.0.txt.
+  Source code of the version used here, with all changes: the address above, engine/build.sh and engine/firestack.patch, at
+  https://github.com/mmkaya-ui/lanefork/tree/main/engine
+
+IP Geolocation by DB-IP, https://db-ip.com
+  Creative Commons Attribution 4.0 (app/src/main/assets/dbip.v4 and dbip.v6)
+
+app/src/main/assets/blocklists/popular.bin
+  An order of hashed names, made from the Cisco Umbrella Popularity List, the Chrome UX Report (Google, Creative Commons
+  Attribution 4.0) and the public blocklists named in the app. No rights to this data are claimed here.
+
+The blocklists themselves are not part of Lanefork. The phone downloads them from their makers, under their makers' licences.
+
+Lanefork is an independent project. It is not affiliated with or endorsed by Celzero, the Rethink Open Source Project or any VPN
+service that it names. WireGuard is a registered trademark of Jason A. Donenfeld. Other names belong to their owners.

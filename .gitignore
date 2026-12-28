@@ -21,7 +21,6 @@ app/src/headless/assets
 /*.patch
 /build-tools
 /emulator
-/licenses
 /patcher
 /platform-tools
 /platforms

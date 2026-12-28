@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
+<!-- Changed for Lanefork in 2026, see NOTICE. -->
 <resources>
     <string name="orbot_socks5_desc">將所有 TCP 連線轉發去 Orbot。</string>
     <string name="orbot_bs_status_1">將 %1$s 條連線轉發去 Orbot。</string>
@@ -15,10 +15,10 @@
     <string name="settings_socks5_dialog_hint_ip">IP 地址</string>
     <string name="settings_socks5_dialog_hint_port">埠</string>
     <string name="settings_socks5_dialog_hint_username">帳號（可選）</string>
-    <string name="hsf_vpn_dialog_message">Makas 需要設定本地 VPN 嘅權限，以加密裝置嘅 DNS 請求、實現網絡監測同執行防火牆規則。 \n \nMakas 並唔會收集任何資料，同埋唔會以任何方式監視您。</string>
+    <string name="hsf_vpn_dialog_message">Lanefork 需要設定本地 VPN 嘅權限，以加密裝置嘅 DNS 請求、實現網絡監測同執行防火牆規則。 \n \nLanefork 並唔會收集任何資料，同埋唔會以任何方式監視您。</string>
     <string name="about_settings_vpn_profile">VPN 配置</string>
     <string name="dns_mode_info_title">DNS</string>
-    <string name="orbot_explanation">Orbot 係一款能夠畀其他程式更&lt;u&gt;安全&lt;/u&gt;咁連線去互聯網嘅免費代理應用程式。 \nOrbot 會用到 &lt;u&gt;Tor&lt;/u&gt; 嚟加密您嘅網絡流量，幫您&lt;u&gt;繞過網絡審查&lt;/u&gt;，同埋抵禦威脅個人自由同隱私嘅&lt;u&gt;網絡監視&lt;/u&gt;。 \n&lt;u&gt;TCP 代理&lt;/u&gt;：Makas 只會將&lt;i&gt;包含嘅&lt;/i&gt;應用程式嘅 TCP 連線轉發去 Orbot。 \n&lt;u&gt;HTTP 代理&lt;/u&gt;：Makas 會同 Orbot &lt;i&gt;起一條&lt;/i&gt; HTTP CONNECT 隧道，並且只會轉發&lt;i&gt;包含嘅&lt;/i&gt;應用程式嘅 TCP 連線。</string>
+    <string name="orbot_explanation">Orbot 係一款能夠畀其他程式更&lt;u&gt;安全&lt;/u&gt;咁連線去互聯網嘅免費代理應用程式。 \nOrbot 會用到 &lt;u&gt;Tor&lt;/u&gt; 嚟加密您嘅網絡流量，幫您&lt;u&gt;繞過網絡審查&lt;/u&gt;，同埋抵禦威脅個人自由同隱私嘅&lt;u&gt;網絡監視&lt;/u&gt;。 \n&lt;u&gt;TCP 代理&lt;/u&gt;：Lanefork 只會將&lt;i&gt;包含嘅&lt;/i&gt;應用程式嘅 TCP 連線轉發去 Orbot。 \n&lt;u&gt;HTTP 代理&lt;/u&gt;：Lanefork 會同 Orbot &lt;i&gt;起一條&lt;/i&gt; HTTP CONNECT 隧道，並且只會轉發&lt;i&gt;包含嘅&lt;/i&gt;應用程式嘅 TCP 連線。</string>
     <string name="settings_import_export_heading">備份同恢復</string>
     <string name="settings_import_export_desc">手動備份或者恢復程式資料同設定。</string>
     <string name="settings_socks_forwarding_desc_no_app">轉發緊去 %1$s:%2$s</string>
@@ -55,7 +55,7 @@
     <string name="ada_app_unmetered">唔收費嘅網絡</string>
     <string name="ada_app_metered">收費嘅網絡</string>
     <string name="ada_app_exclude">排除</string>
-    <string name="app_name" translatable="false">Makas</string>
+    <string name="app_name" translatable="false">Lanefork</string>
     <string name="app_name_small_case" translatable="false">rethink</string>
     <string name="title_about">關於</string>
     <string name="title_settings">設定</string>
@@ -64,7 +64,7 @@
     <string name="txt_home">首頁</string>
     <string name="next">下一步</string>
     <string name="slide_2_title">歡迎</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification.">警告： Makas 已被停用</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification.">警告： Lanefork 已被停用</string>
     <string name="dns_mode_notification_title">保護緊！連線咗去快速而且安全嘅 DNS。</string>
     <string name="firewall_mode_notification_title">保護緊！連線咗去防火牆。</string>
     <string name="hybrid_mode_notification_title">保護緊！連線咗去 DNS 同防火牆。</string>
@@ -129,7 +129,7 @@
     <string name="settings_ip_network_heading">揀 IP 版本</string>
     <string name="settings_ip_network_desc">喺唔同嘅互聯網協定版本之間揀。</string>
     <string name="settings_allow_bypass_heading">啓用網絡可見性</string>
-    <string name="settings_allow_bypass_desc">允許應用程式請求訪問所有用得嘅網絡。呢些 app 可能會按需要繞過 Makas 嘅 VPN 隧道。一啲例如 Zoom 同 Meet 嘅音訊／視訊會議應用程式可能會需要呢個功能嚟正常運行。</string>
+    <string name="settings_allow_bypass_desc">允許應用程式請求訪問所有用得嘅網絡。呢些 app 可能會按需要繞過 Lanefork 嘅 VPN 隧道。一啲例如 Zoom 同 Meet 嘅音訊／視訊會議應用程式可能會需要呢個功能嚟正常運行。</string>
     <string name="settings_lock_down_mode_desc">某啲選項喺 VPN 處於閉關模式時唔用得。<u>請去 VPN 設定</u>。</string>
     <string name="settings_proxy_header">代理</string>
     <string name="settings_socks5_heading">設定 SOCKS5 代理</string>
@@ -145,8 +145,8 @@
     <string name="orbot_bs_status_trying_connect">設定緊 Orbot…</string>
     <string name="orbot_stop_dialog_title">要手動干預</string>
     <string name="orbot_stop_dialog_message_combo" translatable="false">%1$s \n \n%2$s</string>
-    <string name="orbot_stop_dialog_message">Makas 已經停止向 Orbot 轉發連線，但 Orbot 可能仲係背景度行緊。</string>
-    <string name="orbot_stop_dialog_dns_message">已經將 Makas 設定咗做將 DNS 請求轉發去 Orbot。請按需更改。</string>
+    <string name="orbot_stop_dialog_message">Lanefork 已經停止向 Orbot 轉發連線，但 Orbot 可能仲係背景度行緊。</string>
+    <string name="orbot_stop_dialog_dns_message">已經將 Lanefork 設定咗做將 DNS 請求轉發去 Orbot。請按需更改。</string>
     <string name="orbot_stop_dialog_negative">停止 Orbot</string>
     <string name="orbot_stop_dialog_neutral">更改 DNS</string>
     <string name="orbot_title">Orbot 同代理</string>
@@ -160,14 +160,14 @@
     <string name="settings_orbot_header">Orbot\t❯</string>
     <string name="settings_orbot_desc">喺非 VPN 模式下用 HTTPS/SOCKS5 嘅 Orbot。</string>
     <string name="settings_orbot_install_desc">㩒一下呢度安裝 Orbot</string>
-    <string name="settings_socks5_vpn_disabled_error">啓動 Makas 以繼續。</string>
+    <string name="settings_socks5_vpn_disabled_error">啓動 Lanefork 以繼續。</string>
     <string name="settings_orbot_notification_content">啓動唔到 Tor 代理。請手動開啓 Orbot 程式。</string>
     <string name="settings_orbot_notification_action">打開 Orbot</string>
     <string name="settings_general_header">一般設定</string>
     <string name="settings_network_all_networks">用所有用得嘅網絡（實驗性）</string>
-    <string name="settings_network_all_networks_desc">如果開咗呢個，Makas 就會用所有用得嘅網絡嚟上網。如果冇開，就會用 Android 認爲<i>活躍</i>嘅網絡。</string>
+    <string name="settings_network_all_networks_desc">如果開咗呢個，Lanefork 就會用所有用得嘅網絡嚟上網。如果冇開，就會用 Android 認爲<i>活躍</i>嘅網絡。</string>
     <string name="settings_autostart_bootup_heading">開機時自動開啓（實驗性）</string>
-    <string name="settings_autostart_bootup_desc">Makas 如果喺熄機嘅時候仲行緊，咁喺下次開機嘅時候就自動開。</string>
+    <string name="settings_autostart_bootup_desc">Lanefork 如果喺熄機嘅時候仲行緊，咁喺下次開機嘅時候就自動開。</string>
     <string name="settings_theme_heading">外觀</string>
     <string name="settings_theme_desc">暗色／亮色主題</string>
     <string name="settings_http_proxy_error_text2">冇效嘅埠</string>
@@ -196,12 +196,12 @@
     <string name="settings_ip_text_ipv46">自動</string>
     <string name="settings_selected_ip_desc" translatable="false">%1$s</string>
     <string name="settings_notification_heading">揀通知</string>
-    <string name="settings_notification_desc">同 Makas 嘅通知一齊顯示嘅行爲掣：%1$s</string>
+    <string name="settings_notification_desc">同 Lanefork 嘅通知一齊顯示嘅行爲掣：%1$s</string>
     <string name="settings_notification_desc1">暫停／停止（默認）</string>
     <string name="settings_notification_desc2">DNS / DNS + 防火牆</string>
     <string name="settings_notification_desc3">冇</string>
     <string name="settings_notification_dialog_title">揀通知行爲</string>
-    <string name="settings_notification_dialog_option_1">\n\n暫停／停止（默認）：\n\n比兩粒掣嚟快速暫停同停止 Makas。</string>
+    <string name="settings_notification_dialog_option_1">\n\n暫停／停止（默認）：\n\n比兩粒掣嚟快速暫停同停止 Lanefork。</string>
     <string name="settings_notification_dialog_option_2">\n\nDNS / DNS + 防火牆：\n\n比兩粒掣嚟快速咁喺慳電嘅 DNS 模式同普通嘅 DNS + 防火牆模式之間轉。</string>
     <string name="settings_notification_dialog_option_3">\n\n冇：\n\n唔比任何掣。\n\n</string>
     <string name="settings_selected_theme">而家嘅主題：%1$s</string>
@@ -224,11 +224,11 @@
     <string name="hsf_start_dialog_positive">啓動</string>
     <string name="hsf_exclude_error">VPN 閉關模式下冇得排除</string>
     <string name="hsf_proxy_chip_removed_toast">移除咗代理</string>
-    <string name="hsf_pause_vpn_failure">暫停唔到：Makas 未啓用</string>
+    <string name="hsf_pause_vpn_failure">暫停唔到：Lanefork 未啓用</string>
     <string name="dc_block_heading">規則</string>
     <string name="dc_custom_dns_radio">其他 DNS</string>
     <string name="dc_dns_leaks_heading">防止 DNS 洩漏</string>
-    <string name="dc_dns_leaks_desc">如果啓用，Makas 將捕獲埠 53 上嘅所有數據包，並將佢轉發去您設定嘅 DNS 端點</string>
+    <string name="dc_dns_leaks_desc">如果啓用，Lanefork 將捕獲埠 53 上嘅所有數據包，並將佢轉發去您設定嘅 DNS 端點</string>
     <string name="about_bug_report">漏洞報告</string>
     <string name="about_bug_no_log_dialog_title">漏洞報告</string>
     <string name="about_bug_no_log_dialog_positive_btn">發送電郵</string>
@@ -363,8 +363,8 @@
     <string name="firewall_rule_block_http">唔安全嘅 HTTP</string>
     <string name="firewall_rule_global_lockdown">閉關模式</string>
     <string name="new_app_bulk_notification_title">注意</string>
-    <string name="new_app_bulk_notification_content">Makas 攔截咗 %1$s 款新應用程式。㩒一下睇下或者更改。</string>
-    <string name="new_app_notification_content">Makas 攔截咗新安裝嘅應用程式，%1$s。</string>
+    <string name="new_app_bulk_notification_content">Lanefork 攔截咗 %1$s 款新應用程式。㩒一下睇下或者更改。</string>
+    <string name="new_app_notification_content">Lanefork 攔截咗新安裝嘅應用程式，%1$s。</string>
     <string name="new_app_notification_action_deny">繼續攔截</string>
     <string name="notif_dialog_pause_dialog_positive">恢復</string>
     <string name="notif_dialog_pause_dialog_negative">忽略</string>
@@ -373,8 +373,8 @@
     <string name="notif_channel_vpn_failure">VPN 未啓用</string>
     <string name="notif_channel_firewall_alerts">防火牆警報</string>
     <string name="notif_channel_proxy_failure">代理警報</string>
-    <string name="notif_channel_desc_vpn_notification">喺 Makas 啓用而且喺背景時提我</string>
-    <string name="notif_channel_desc_vpn_failure">喺 Makas 被 Android 或者其他 VPN 程式停咗嘅時候提我</string>
+    <string name="notif_channel_desc_vpn_notification">喺 Lanefork 啓用而且喺背景時提我</string>
+    <string name="notif_channel_desc_vpn_failure">喺 Lanefork 被 Android 或者其他 VPN 程式停咗嘅時候提我</string>
     <string name="build__flavor_website">網站</string>
     <string name="notif_channel_desc_firewall_alerts">喺防火牆錯誤同異常時提我</string>
     <string name="notif_channel_desc_proxy_failure">喺代理錯誤或者異常時提我</string>
@@ -443,14 +443,14 @@
     <string name="brbs_restore_complete_toast">恢復完，重啓緊 app……</string>
     <string name="cd_remove_dialog_message">喺儲存咗嘅配置入面刪除呢個網域。</string>
     <string name="pause_title_desc">瞌陣先…</string>
-    <string name="slide_2_desc">Makas 係而家喺 Android 裝置度最易用嘅監測網絡活動、繞過互聯網審查同攔截應用程式嘅防火牆軟件。</string>
+    <string name="slide_2_desc">Lanefork 係而家喺 Android 裝置度最易用嘅監測網絡活動、繞過互聯網審查同攔截應用程式嘅防火牆軟件。</string>
     <string name="bypass_universal">無條件放行</string>
     <string name="exclude">排除</string>
     <string name="isolate">隔離</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification.">㩒一下呢度改防護設定</string>
     <string name="firewall_mode_info_explanation_new">監測網絡活動同攔截任何應用程式或者 IP 地址。</string>
-    <string name="always_on_dialog_lockdown_stop_message">Makas 用緊<i>閉關</i>模式行緊 VPN。停咗佢會令到而家嘅使用者上唔到網。您係咪仲要繼續？</string>
-    <string name="always_on_dialog_stop_message">永久連線 VPN 已對 Makas 啓用。您係咪仲想停止 Makas？</string>
+    <string name="always_on_dialog_lockdown_stop_message">Lanefork 用緊<i>閉關</i>模式行緊 VPN。停咗佢會令到而家嘅使用者上唔到網。您係咪仲要繼續？</string>
+    <string name="always_on_dialog_stop_message">永久連線 VPN 已對 Lanefork 啓用。您係咪仲想停止 Lanefork？</string>
     <string name="app_mode_choose">揀模式</string>
     <string name="dc_custom_block_heading">網域規則</string>
     <string name="new_app_notification_action_toast_allow">放行應用程式網絡連線</string>
@@ -462,7 +462,7 @@
     <string name="block">攔截</string>
     <string name="firewall_mode_info_title">防火牆</string>
     <string name="universal_firewall_explanation">根據裝置事件應用防火牆規則，例如喺在裝置鎖定時或者某個 app 唔係用緊時進行攔截。</string>
-    <string name="always_on_dialog">呢部電話嘅「永久連線 VPN」已經開着咗。要開 Makas 嘅話，請去系統設定禁用咗「永久連線 VPN」先。</string>
+    <string name="always_on_dialog">呢部電話嘅「永久連線 VPN」已經開着咗。要開 Lanefork 嘅話，請去系統設定禁用咗「永久連線 VPN」先。</string>
     <string name="bsct_block_ip">對&lt;u&gt;呢個 app&lt;/u&gt; 攔截、信任&lt;u&gt;呢個 IP&lt;/u&gt;</string>
     <string name="bsct_conn_desc_allowed">%2$s 放行 %1$s</string>
     <string name="bsct_conn_desc_blocked">%2$s 攔截 %1$s</string>
@@ -528,13 +528,13 @@
     <string name="private_dns_dialog_positive">去設定</string>
     <string name="ci_trust_txt">信任</string>
     <string name="ada_delete_logs_dialog_title" description="Appears as dialog title to clear the logs in app specific screen">清除日誌</string>
-    <string name="private_dns_dialog_desc">Makas 嘅 DNS 設定被 Android 嘅私人 DNS 冚咗。 \n \n要用 Makas 嘅 DNS，請去 Android 設定度熄咗「私人 DNS」佢。</string>
+    <string name="private_dns_dialog_desc">Lanefork 嘅 DNS 設定被 Android 嘅私人 DNS 冚咗。 \n \n要用 Lanefork 嘅 DNS，請去 Android 設定度熄咗「私人 DNS」佢。</string>
     <string name="ci_trust_initial">信</string>
     <string name="settings_locale_heading">更改語言</string>
     <string name="settings_locale_desc">揀您嘅語言</string>
     <string name="settings_biometeric_heading">啓用應用鎖</string>
     <string name="settings_biometric_desc">用螢幕鎖保護呢個 app</string>
-    <string name="hs_biometeric_desc">用生物認證解鎖 Makas</string>
+    <string name="hs_biometeric_desc">用生物認證解鎖 Lanefork</string>
     <string name="fapps_info_metered_msg">喺收錢嘅網絡（流動數據）放行／攔截。</string>
     <string name="fapps_info_bypass_msg">繞過全局防火牆規則。</string>
     <string name="fapps_info_isolate_msg">除信任嘅 IP 之外一律攔截。</string>
@@ -544,12 +544,12 @@
     <string name="ssv_most_contacted_domain_heading" description="This label will appear on the stats screen as a header for most visited domains" translatable="true">連線最多嘅網域</string>
     <string name="ssv_most_contacted_ips_heading" description="This label will appear on the stats screen as a header for most visited ips" translatable="true">連線最多嘅 IP</string>
     <string name="ssv_most_blocked_ips_heading" description="This label will appear on the stats screen as a header for most blocked ips" translatable="true">攔截最多嘅 IP</string>
-    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app">啓動 Makas 以繼續</string>
+    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app">啓動 Lanefork 以繼續</string>
     <string name="ssv_see_more">冚唪唥睇哂</string>
     <string name="fapps_unblock_dialog_message">係咪放行嚟自<i>列出嘅</i>應用程式嘅連接？</string>
     <string name="fapps_info_unmetered_msg">喺唔收錢嘅網絡（WiFi）放行／攔截。</string>
     <string name="title_statistics">統計</string>
-    <string name="hs_biometeric_title">解鎖 Makas</string>
+    <string name="hs_biometeric_title">解鎖 Lanefork</string>
     <string name="fapps_bypass_block_dialog_title">繞行應用程式</string>
     <string name="settings_locale_dialog_title">揀您嘅語言</string>
     <string name="fapps_bypass_block_dialog_message">係咪對<i>列出嘅</i>應用程式繞過全局防火牆規則？</string>
@@ -613,7 +613,7 @@
     <string name="brbs_backup_restore_desc" translatable="true">冇得跨版本用</string>
     <string name="lbl_maybe_blocked" translatable="true">或已攔截</string>
     <string name="lbl_network" translatable="true">網絡</string>
-    <string name="settings_allow_lan_desc" translatable="true">將 LAN、環回、多播同本地鏈路路由排除喺 Makas 嘅 VPN 隧道外面。</string>
+    <string name="settings_allow_lan_desc" translatable="true">將 LAN、環回、多播同本地鏈路路由排除喺 Lanefork 嘅 VPN 隧道外面。</string>
     <string name="settings_allow_lan_heading" translatable="true">唔好路由專有 IP（實驗性）</string>
     <string name="lbl_create" translatable="true">整</string>
     <string name="status_protected_with_wg" translatable="true">被 WireGuard 保護緊</string>
@@ -747,8 +747,8 @@
     <string name="wireguard_apps_proxy_map_desc" translatable="true">%1$s 嘅一部分</string>
     <string name="orbot_no_app_toast" translatable="true">添加至少一個應用程式以啓用 Orbot</string>
     <string name="settings_rinr_heading" translatable="true">回送（實驗性）</string>
-    <string name="settings_rinr_desc_enabled" translatable="true">將 Makas 自身嘅流量路由入隧道。如果您不清楚您喺度做緊乜嘢，請唔好啓用。</string>
-    <string name="settings_rinr_desc_disabled" translatable="true">將 Makas 自身嘅流量（例如下載攔截清單、連線檢查同 DNS 連接）路由入隧道。</string>
+    <string name="settings_rinr_desc_enabled" translatable="true">將 Lanefork 自身嘅流量路由入隧道。如果您不清楚您喺度做緊乜嘢，請唔好啓用。</string>
+    <string name="settings_rinr_desc_disabled" translatable="true">將 Lanefork 自身嘅流量（例如下載攔截清單、連線檢查同 DNS 連接）路由入隧道。</string>
     <string name="cd_toast_edit" translatable="true">改咗</string>
     <string name="one_wg_apps_added" translatable="true">路由緊所有應用程式</string>
     <string name="one_wg_dialog_desc" translatable="true">包括 DNS 在內嘅來自所有應用程式嘅流量將被單個活躍嘅 WireGuard VPN 路由。其他活躍嘅 WireGuard VPN 將被停止。</string>

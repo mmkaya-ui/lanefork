@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
+<!-- Changed for Lanefork in 2026, see NOTICE. -->
 <resources>
-    <string name="app_name_small_case" translatable="false">MAKAS</string>
+    <string name="app_name_small_case" translatable="false">LANEFORK</string>
     <string name="title_about">Hakkında</string>
     <string name="pause_title_desc">ara veriliyor…</string>
     <string name="settings_title_desc">Son derece özelleştirilebilir bir DNS ve güvenlik duvarı</string>
     <string name="txt_home">Ana sayfa</string>
     <string name="next">İleri</string>
     <string name="skip">Atla</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification.">Uyarı: Makas devre dışı bırakıldı</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification.">Uyarı: Lanefork devre dışı bırakıldı</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification.">Koruma ayarını değiştirmek için dokunun</string>
     <string name="dns_mode_notification_title">Korunuyor! Hızlı ve Güvenli DNS\'e Bağlandı.</string>
     <string name="firewall_mode_notification_title">Korunuyor! Güvenlik Duvarına Bağlandı.</string>
-    <string name="app_name" translatable="false">Makas</string>
+    <string name="app_name" translatable="false">Lanefork</string>
     <string name="hybrid_mode_notification_title">Korunuyor! DNS ve Güvenlik Duvarına Bağlandı.</string>
     <string name="title_settings">Ayarlar</string>
     <string name="about_title_desc">Ağ güvenliği tehditlerini tespit edin ve engelleyin</string>
@@ -21,7 +21,7 @@
     <string name="isolate">İzole Et</string>
     <string name="slide_2_title">Hoş Geldiniz</string>
     <string name="exclude">Hariç tut</string>
-    <string name="slide_2_desc">Makas, Android aygıtınızda ağ etkinliğini izlemenin, İnternet sansürünü ve güvenlik duvarı uygulamalarını atlamanın en kolay yoludur.</string>
+    <string name="slide_2_desc">Lanefork, Android aygıtınızda ağ etkinliğini izlemenin, İnternet sansürünü ve güvenlik duvarı uygulamalarını atlamanın en kolay yoludur.</string>
     <string name="allow">İzin ver</string>
     <string name="pause_mode_notification_title">Duraklatıldı! Engellenen uygulamalar güvenlik duvarıyla korunmaya devam edecek.</string>
     <string name="status_waiting" description="This text appears during the connection process if Intra needs user permission or the phone is offline.">bekliyor</string>
@@ -68,7 +68,7 @@
     <string name="firewall_card_status_active">%1$s uygulamalar</string>
     <string name="settings_dns_proxy_dialog_username">Kullanıcı adı</string>
     <string name="univ_view_blocked_ip_desc">Engellenen veya güvenilen Etki Alanı, IP / Port kurallarını değiştirin.</string>
-    <string name="notif_channel_desc_vpn_failure">Makas Android veya başka bir VPN uygulaması tarafından durdurulduğunda bilgilendirin</string>
+    <string name="notif_channel_desc_vpn_failure">Lanefork Android veya başka bir VPN uygulaması tarafından durdurulduğunda bilgilendirin</string>
     <string name="settings_dns_proxy_dialog_app">Uygulama</string>
     <string name="about_email">Bize e-posta gönderin</string>
     <string name="univ_firewall_dialog_message">Bu kuralın silinmesi, herhangi bir uygulamanın bu IP\'ye bağlanmasına izin verecektir. Devam etmek istiyor musunuz?</string>
@@ -106,7 +106,7 @@
     <string name="app_mode_firewall">Güvenlik Duvarı</string>
     <string name="settings_enable_logs_desc">DNS ve Güvenlik Duvarı günlüklerini aygıt üzerinde yerel olarak depolayın.</string>
     <string name="settings_ip_network_heading">IP sürümünü seçin</string>
-    <string name="orbot_stop_dialog_dns_message">Makas, DNS sorgularını Orbot\'a iletecek şekilde ayarlanmıştır. Gerektiği gibi değiştirin.</string>
+    <string name="orbot_stop_dialog_dns_message">Lanefork, DNS sorgularını Orbot\'a iletecek şekilde ayarlanmıştır. Gerektiği gibi değiştirin.</string>
     <string name="settings_autostart_bootup_heading">Açılışta otomatik başlatma (deneysel)</string>
     <string name="settings_ip_text_ipv4">IPv4</string>
     <string name="settings_notification_desc2">DNS / DNS + Güvenlik Duvarı</string>
@@ -166,7 +166,7 @@
     <string name="orbot_stop_dialog_neutral">DNS Değiştir</string>
     <string name="orbot_title">Orbot ve Proxy\'ler</string>
     <string name="orbot_install_dialog_message">Orbot, Tor\'un özelliklerini ve işlevselliğini Android\'e getiriyor.</string>
-    <string name="settings_socks5_vpn_disabled_error">Devam etmek için Makas’ı başlatın.</string>
+    <string name="settings_socks5_vpn_disabled_error">Devam etmek için Lanefork’u başlatın.</string>
     <string name="settings_dns_proxy_dialog_password">Parola</string>
     <string name="settings_socks_forwarding_default_desc">Bağlantıları SOCKS5 uç noktasına yönlendirin.</string>
     <string name="settings_socks5_dialog_hint_ip">IP Adresi</string>
@@ -181,7 +181,7 @@
     <string name="network_log_app_name_unnamed">İsimsiz (%1$s)</string>
     <string name="firewall_rule_isolate">İzole et</string>
     <string name="notif_channel_vpn_failure">Etkin Olmayan VPN</string>
-    <string name="notif_channel_desc_vpn_notification">Makas aktif olduğunda ve arka planda çalıştığında bilgilendirin</string>
+    <string name="notif_channel_desc_vpn_notification">Lanefork aktif olduğunda ve arka planda çalıştığında bilgilendirin</string>
     <string name="ci_bypass_universal_txt">Bypass Evrensel</string>
     <string name="brbs_restore_dialog_message">Uygulama ayarlarını, ağ, ve dns günlüklerini bir yedekleme dosyasından geri yükleyin. Bu, uygulamayı yeniden başlatacaktır.</string>
     <string name="brbs_restore_dialog_failure_positive">Yeniden Dene Geri Yükle</string>
@@ -232,19 +232,19 @@
     <string name="settings_http_proxy_error_text3">Ana bilgisayar adı boş</string>
     <string name="settings_selected_ip_desc" translatable="false">%1$s</string>
     <string name="hsf_vpn_dialog_header">Dikkat!</string>
-    <string name="dc_dns_leaks_desc">Etkinleştirildiğinde, Makas 53 numaralı bağlantı noktasındaki tüm paketleri yakalar ve kullanıcı tarafından ayarlanan bir DNS uç noktasına iletir</string>
+    <string name="dc_dns_leaks_desc">Etkinleştirildiğinde, Lanefork 53 numaralı bağlantı noktasındaki tüm paketleri yakalar ve kullanıcı tarafından ayarlanan bir DNS uç noktasına iletir</string>
     <string name="cd_custom_dns_proxy_default_app">Hiçbiri</string>
     <string name="cd_dns_proxy_mode_internal">Dahili</string>
     <string name="system_dns_connection_failure">Geçerli DNS sunucusu belirlenemiyor</string>
     <string name="copy_clipboard_label">Adres</string>
-    <string name="new_app_bulk_notification_content">Makas %1$s yeni uygulamaları engelledi. Görüntülemek veya değiştirmek için dokunun.</string>
+    <string name="new_app_bulk_notification_content">Lanefork %1$s yeni uygulamaları engelledi. Görüntülemek veya değiştirmek için dokunun.</string>
     <string name="notif_channel_desc_proxy_failure">Proxy hataları ve anomalileri hakkında uyarı</string>
     <string name="brbs_restore_title">Geri Yükle</string>
     <string name="about_github_link" translatable="false">https://github.com/celzero/rethink-app</string>
     <string name="brbs_restore_dialog_title">Yedeği geri yükle</string>
     <string name="dns_proxy_desc" translatable="false">%1$s:%2$s, %3$s</string>
     <string name="dns_query_clear_logs_title">Tüm DNS kayıtları silinsin mi?</string>
-    <string name="always_on_dialog_stop_message">Makas için her zaman açık VPN etkinleştirildi. Yine de Makas\'ı durdurmak istediğinizden emin misiniz?</string>
+    <string name="always_on_dialog_stop_message">Lanefork için her zaman açık VPN etkinleştirildi. Yine de Lanefork\'ı durdurmak istediğinizden emin misiniz?</string>
     <string name="firewall_act_network_monitor_tab">Ağ</string>
     <string name="dns_crypt_custom_url_remove_dialog_title">DNSCrypt çözümleyicisi silinsin mi?</string>
     <string name="dns_crypt_relay_remove_success">DNSCrypt Aktarıcısı silindi.</string>
@@ -286,7 +286,7 @@
     <string name="settings_socks5_dialog_hint_username">Kullanıcı adı (isteğe bağlı)</string>
     <string name="settings_theme_dialog_themes_2">Açık</string>
     <string name="settings_ip_text_ipv6">IPv6</string>
-    <string name="settings_notification_desc">Makas bildirimiyle birlikte gösterilecek eylem düğmeleri: %1$s</string>
+    <string name="settings_notification_desc">Lanefork bildirimiyle birlikte gösterilecek eylem düğmeleri: %1$s</string>
     <string name="settings_notification_dialog_title">Bildirim eylemini seçin</string>
     <string name="about_github">GitHub üzerinden katkıda bulunun</string>
     <string name="ctbs_dialog_negative_btn">Geri dön</string>
@@ -337,7 +337,7 @@
     <string name="settings_enable_logs">Aygıt üzerinde günlük kaydını etkinleştirme</string>
     <string name="connection_http3">HTTP3</string>
     <string name="settings_lock_down_mode_desc">VPN kilitlenme modundayken bazı ayarlar devre dışıdır. <u>VPN ayarlarına gidin</u>.</string>
-    <string name="orbot_stop_dialog_message">Makas, bağlantıları Orbot\'a yönlendirmeyi durdurdu, ancak Orbot arka planda çalışıyor olabilir.</string>
+    <string name="orbot_stop_dialog_message">Lanefork, bağlantıları Orbot\'a yönlendirmeyi durdurdu, ancak Orbot arka planda çalışıyor olabilir.</string>
     <string name="settings_dns_proxy_dialog_port_number">Liman Numarası</string>
     <string name="settings_dns_proxy_dialog_positive_btn">Set</string>
     <string name="settings_ip_dialog_ipv6">IPv6</string>
@@ -371,9 +371,9 @@
     <string name="cd_doh_dialog_resolver_name">Çözümleyici Adı</string>
     <string name="univ_delete_firewall_dialog_title">Tüm IP Kuralları silinsin mi?</string>
     <string name="fapps_metered_block_dialog_message"><i>Listelenen</i> uygulamalar için kotalı (mobil) ağda bağlantılar engellensin mi?</string>
-    <string name="new_app_notification_content">Makas son yüklenen %1$s uygulamasını engelledi.</string>
+    <string name="new_app_notification_content">Lanefork son yüklenen %1$s uygulamasını engelledi.</string>
     <string name="category_name_others">Diğer</string>
-    <string name="settings_notification_dialog_option_1">\nDuraklat / Durdur (varsayılan):\nMakas\'ı hızlı bir şekilde duraklatmak ve durdurmak için iki düğme gösterir.</string>
+    <string name="settings_notification_dialog_option_1">\nDuraklat / Durdur (varsayılan):\nLanefork\'ı hızlı bir şekilde duraklatmak ve durdurmak için iki düğme gösterir.</string>
     <string name="ada_noapp_dialog_title">Böyle bir uygulama yok</string>
     <string name="brbs_title">Yedekle &amp; Geri Yükle</string>
     <string name="settings_theme_dialog_themes_1">Sistem tarafından ayarlanır</string>
@@ -392,7 +392,7 @@
     <string name="cd_dns_crypt_relay_name">DNSRelay %1$s</string>
     <string name="lbl_add">Ekle</string>
     <string name="dns_mode_info_explanation_new">DNS isteklerini izleyin, engelleyin ve şifreleyin.</string>
-    <string name="hsf_pause_vpn_failure">Duraklatılamıyor: Makas etkin değil</string>
+    <string name="hsf_pause_vpn_failure">Duraklatılamıyor: Lanefork etkin değil</string>
     <string name="about_settings_notification">Bildirim ayarları</string>
     <string name="dns_connected">Bağlandı</string>
     <string name="fapps_filter_categories_heading">Kategoriler</string>
@@ -415,8 +415,8 @@
     <string name="dns_query_clear_logs_message">Bu, aygıt üzerindeki DNS günlüklerini siler. Bu işlem geri döndürülemez. Devam etmek istiyor musunuz?</string>
     <string name="always_on_dialog_neutral">Ayarlar</string>
     <string name="bsct_block_ip">Engelle, &lt;u&gt;bu IP\'ye&lt;/u&gt; &lt;u&gt;bu uygulama&lt;/u&gt; için güven</string>
-    <string name="always_on_dialog">Bu cihazda \"Her Zaman Açık VPN\" etkinleştirilmiştir. Makas\'ı başlatmak için lütfen Ayarlar uygulamasına gidin ve \"Her Zaman Açık VPN \"i devre dışı bırakın.</string>
-    <string name="always_on_dialog_lockdown_stop_message">Makas, VPN\'i <i>Lockdown</i> modunda çalıştırıyor. Durdurulması, bu kullanıcı profilinde İnternet bağlantısının kaybına neden olur. Yine de devam etmek istiyor musunuz?</string>
+    <string name="always_on_dialog">Bu cihazda \"Her Zaman Açık VPN\" etkinleştirilmiştir. Lanefork\'ı başlatmak için lütfen Ayarlar uygulamasına gidin ve \"Her Zaman Açık VPN \"i devre dışı bırakın.</string>
+    <string name="always_on_dialog_lockdown_stop_message">Lanefork, VPN\'i <i>Lockdown</i> modunda çalıştırıyor. Durdurulması, bu kullanıcı profilinde İnternet bağlantısının kaybına neden olur. Yine de devam etmek istiyor musunuz?</string>
     <string name="dns_crypt_url_remove_dialog_message">DNSCrypt çözümleyicisini kayıtlı yapılandırmadan silin.</string>
     <string name="show_logs_disabled_network_message">Bağlantı günlükleme devre dışı bırakıldı. Yeniden etkinleştirmek için <i>Ayarlar</i>\'a gidin ve <i>Bağlantı Günlükleme</i>\'yi etkin hale getirin.</string>
     <string name="univ_firewall_dialog_title">IP Kuralı Silinsin mi?</string>
@@ -425,7 +425,7 @@
     <string name="doh_custom_url_remove_success">Uç nokta silindi.</string>
     <string name="blocklist_update_check_failure">Bir şeyler ters gitti. Daha sonra tekrar deneyin!</string>
     <string name="dns_crypt_url_remove_success">DNSCrypt çözümleyici silindi.</string>
-    <string name="settings_allow_bypass_desc">İsteyen uygulamaların bütün kullanılabilir ağlara bağlanmasına izin verin. Bu uygulamalar Makas’ın VPN tünelini isteğe bağlı olarak atlayabilir. Zoom ve Meet gibi bazı sesli/görüntülü konferans uygulamalarının düzgün çalışması için gerekebilir.</string>
+    <string name="settings_allow_bypass_desc">İsteyen uygulamaların bütün kullanılabilir ağlara bağlanmasına izin verin. Bu uygulamalar Lanefork’un VPN tünelini isteğe bağlı olarak atlayabilir. Zoom ve Meet gibi bazı sesli/görüntülü konferans uygulamalarının düzgün çalışması için gerekebilir.</string>
     <string name="info_dialog_url_copy_toast_msg">URL kopyalandı</string>
     <string name="settings_ip_network_desc">İnternet Protokolü sürümleri arasından seçim yapın.</string>
     <string name="orbot_http">HTTP Vekili</string>
@@ -433,16 +433,16 @@
     <string name="orbot_stop_dialog_title">Manuel müdahale gerekli</string>
     <string name="orbot_app_issue">Orbot başlatılamadı. Yüklü mü?</string>
     <string name="orbot_bs_status_trying_connect">Orbot kurulumu…</string>
-    <string name="orbot_explanation">Orbot, diğer uygulamaların İnterneti daha &lt;u&gt;güvenli&lt;/u&gt; kullanmasını sağlayan ücretsiz bir proxy uygulamasıdır.\nOrbot, İnternet trafiğinizi şifrelemek için &lt;u&gt;Tor&lt;/u&gt; kullanır ve böylece &lt;u&gt;sansürü aşmanıza&lt;/u&gt; yardımcı olur ve kişisel özgürlük ile mahremiyeti tehdit eden &lt;u&gt;ağ gözetimi&lt;/u&gt; türlerine karşı savunma sağlar.\n&lt;u&gt;TCP Proxy&lt;/u&gt;: Makas, yalnızca &lt;i&gt;dahil edilen&lt;/i&gt; uygulamaların TCP bağlantılarını Orbot\'a yönlendirir.\n&lt;u&gt;HTTP Proxy&lt;/u&gt;: Makas, Orbot\'a &lt;i&gt;HTTP CONNECT tüneli kurar&lt;/i&gt; ve yalnızca &lt;i&gt;dahil edilen&lt;/i&gt; uygulamaların TCP bağlantılarını yönlendirir.</string>
+    <string name="orbot_explanation">Orbot, diğer uygulamaların İnterneti daha &lt;u&gt;güvenli&lt;/u&gt; kullanmasını sağlayan ücretsiz bir proxy uygulamasıdır.\nOrbot, İnternet trafiğinizi şifrelemek için &lt;u&gt;Tor&lt;/u&gt; kullanır ve böylece &lt;u&gt;sansürü aşmanıza&lt;/u&gt; yardımcı olur ve kişisel özgürlük ile mahremiyeti tehdit eden &lt;u&gt;ağ gözetimi&lt;/u&gt; türlerine karşı savunma sağlar.\n&lt;u&gt;TCP Proxy&lt;/u&gt;: Lanefork, yalnızca &lt;i&gt;dahil edilen&lt;/i&gt; uygulamaların TCP bağlantılarını Orbot\'a yönlendirir.\n&lt;u&gt;HTTP Proxy&lt;/u&gt;: Lanefork, Orbot\'a &lt;i&gt;HTTP CONNECT tüneli kurar&lt;/i&gt; ve yalnızca &lt;i&gt;dahil edilen&lt;/i&gt; uygulamaların TCP bağlantılarını yönlendirir.</string>
     <string name="orbot_status_arg_3">DNS ve TCP</string>
-    <string name="settings_autostart_bootup_desc">Cihaz açıldığında, kapatılmadan önce çalışıyorsa Makas’ı başlatın.</string>
+    <string name="settings_autostart_bootup_desc">Cihaz açıldığında, kapatılmadan önce çalışıyorsa Lanefork’u başlatın.</string>
     <string name="settings_http_proxy_error_text2">Kapı Geçersiz</string>
     <string name="settings_notification_dialog_option_3">\nHiçbiri:\nHiçbir düğme göstermez.\n</string>
     <string name="firewall_status_block_metered">ölçülü (mobil) ağlarda engellendi</string>
-    <string name="settings_network_all_networks_desc">Etkinleştirildiğinde, Makas internete bağlanmak için mevcut tüm ağları kullanır. Değilse, Android tarafından <i>aktif</i> olarak kabul edilen ağı kullanır.</string>
+    <string name="settings_network_all_networks_desc">Etkinleştirildiğinde, Lanefork internete bağlanmak için mevcut tüm ağları kullanır. Değilse, Android tarafından <i>aktif</i> olarak kabul edilen ağı kullanır.</string>
     <string name="firewall_status_whitelisted">evrensel güvenlik duvarı kurallarını atlar</string>
     <string name="hsf_start_btn_state">başlat</string>
-    <string name="hsf_vpn_dialog_message">Makas, cihazın DNS isteklerini şifrelemek, bir ağ izleyicisi uygulamak ve güvenlik duvarı kurallarını uygulamak için yerel bir VPN kurma iznine ihtiyaç duyar.\n\nWi-Fi tabanlı proxy otomasyonu, bağlı Wi-Fi ağını (SSID) tanımlamak için Konum izni gerektirir. Bu izin, yalnızca bu özelliği etkinleştirdiğinizde istenir.\n \nMakas herhangi bir şekilde bilgi toplamaz veya sizi gözetlemez.</string>
+    <string name="hsf_vpn_dialog_message">Lanefork, cihazın DNS isteklerini şifrelemek, bir ağ izleyicisi uygulamak ve güvenlik duvarı kurallarını uygulamak için yerel bir VPN kurma iznine ihtiyaç duyar.\n\nWi-Fi tabanlı proxy otomasyonu, bağlı Wi-Fi ağını (SSID) tanımlamak için Konum izni gerektirir. Bu izin, yalnızca bu özelliği etkinleştirdiğinizde istenir.\n \nLanefork herhangi bir şekilde bilgi toplamaz veya sizi gözetlemez.</string>
     <string name="contributors_list"><![CDATA[<i>Rethink Açık Kaynak Projesi</i> varlığını, geliştirilmesi için sayısız saatler harcayan bu gönüllülere borçludur.\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020🛡️ Android uygulaması \n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/anthonyryan1">Anthony Ryan</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/BayLee4">BayLee4</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/Ch4t4r">Ch4t4r</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/samthesamman">CodingAttack</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/HrBDev">HrBDev</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/hussainmohd-a">hussainmohd-a</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/ignoramous">ignoramous</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/ironveil">ironveil</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/markwmuller">markwmuller</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/mohammaduvez">Mohammaduvez</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/Mygod">Mygod</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/Poussinou">Poussinou</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/pjosingh">pjosingh</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/RohitSurwase">RohitSurwase</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/ShantanuVichare">Shantanu</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/Uldiniad">Uldiniad</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/yurtpage">yurtpage</a>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020🚂 Ağ motoru \n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/alalamav">alalamav</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/bemasc">bemasc</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/dmcardle">dmcardle</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/fortuna">fortuna</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/ignoramous">ignoramous</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/PeterDaveHello">PeterDaveHello</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/santhosh-ponnusamy">santhosh-ponnusamy</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/SeanBurford">SeanBurford</a>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020📚 Çözümleyici \n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/ahmed-tasaly">ahmed-tasaly</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/amithm7">amithm7</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/arfshl">arfshl</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/badmojr">badmojr</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/bongochong">bongochong</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/elliotwutingfeng">elliotwutingfeng</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/georgyo">georgyo</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/GiddyGoatGaming">GiddyGoatGaming</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/Harish-Narayan">Harish-Narayan</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/ignoramous">ignoramous</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/JakeChampion">JakeChampion</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/MasterKia">MasterKia</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/mtxadmin">mtxadmin</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/neneeen">neneeen</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/PeterDaveHello">PeterDaveHello</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/santhosh-ponnusamy">santhosh-ponnusamy</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/shruuub">shruuub</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/shuvashish76">shuvashish76</a>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020⚜ Topluluk moderatörleri \n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://t.me/amithm7">amithm7</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://t.me/TronSlayer">Andersen</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://t.me/ppatra">ppatra</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 <a href="https://t.me/InFamous23">InFamous23</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://t.me/TheTr1ckst3r">TheTr1ckst3r</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://t.me/Ch4t4r">Ch4t4r</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://t.me/Billi_ance">Billi_ance</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://t.me/kaliangel">kaliangel</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/PoneyClairDeLune">PoneyClairDeLune</a>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020📌 Coğrafi-IP \n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://db-ip.com">db-ip.com</a> / <a href="https://ipinfo.io/lite">IPinfo Lite</a>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020❇ Çeviriler \n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://weblate.org/en/">Weblate</a>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020🦆 Simgeler \n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/celzero/rethink-app/issues/346">Simgeler</a>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020📦 Derleme sunucuları \n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://jitpack.io/">JitPack</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://github.com/">GitHub</a> /\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020<a href="https://central.sonatype.com/">Sonatype</a>\n \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020 \u0020]]></string>
     <string name="about_bug_report">Hata raporu</string>
     <string name="collecting_logs_progress_text">Yakalanıyor…</string>
@@ -523,7 +523,7 @@
     <string name="firewall_rule_block_univ_ip">IP / Bağlantı Noktası (Evrensel)</string>
     <string name="relative_time_yesterday">Dün</string>
     <string name="private_dns_dialog_heading">Özel DNS\'yi kapatın</string>
-    <string name="private_dns_dialog_desc">Makas\'ın DNS ayarları Android\'in Özel DNS\'i tarafından geçersiz kılınır. \n \nMakas\'ın DNS\'sini kullanmak için Android Ayarları\'na gidin ve Özel DNS\'i kapatın.</string>
+    <string name="private_dns_dialog_desc">Lanefork\'ın DNS ayarları Android\'in Özel DNS\'i tarafından geçersiz kılınır. \n \nLanefork\'ın DNS\'sini kullanmak için Android Ayarları\'na gidin ve Özel DNS\'i kapatın.</string>
     <string name="private_dns_dialog_positive">Ayarlara git</string>
     <string name="ada_delete_logs_dialog_title" description="Appears as dialog title to clear the logs in app specific screen">Günlükleri temizleyin</string>
     <string name="ada_delete_logs_dialog_desc" description="Appears as dialog description to clear the logs in app specific screen">Bu uygulamayla ilgili tüm günlükleri temizleyin.</string>
@@ -597,7 +597,7 @@
     <string name="settings_go_log_desc" translatable="true">Hata ayıklama için</string>
     <string name="settings_biometric_desc" translatable="true">Ekran kilidinizi kullanarak bu uygulamayı güvenli hale getirin</string>
     <string name="cleanbrowsing_family_dns_desc" translatable="true">Aile filtresi, tüm yetişkin, pornografik ve açık sitelere erişimi engeller. Ayrıca filtrelerimizi atlamak için kullanılabilecek proxy ve VPN alan adlarını da engeller. Karışık içerikli siteler (örneğin Reddit) de engellenir. Google, Bing ve Youtube Güvenli Mod\'a ayarlanmıştır.</string>
-    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">Devam etmek için Makas\'ı başlatın</string>
+    <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">Devam etmek için Lanefork\'ı başlatın</string>
     <string name="settings_locale_heading" translatable="true">Dili değiştir</string>
     <string name="public_key_copy_toast_msg" translatable="true">Ortak anahtar kopyalandı.</string>
     <string name="ssv_app_network_activity_heading" description="This label will appear on the stats screen as a header for allowed apps." translatable="true">En Çok İzin Verilmiş Uygulamalar</string>
@@ -639,7 +639,7 @@
     <string name="lbl_auto" translatable="true">(otomatik)</string>
     <string name="bad_config_explanation_udp_port" translatable="true">: Geçerli bir UDP bağlantı noktası numarası olmalıdır</string>
     <string name="google_dns_desc" translatable="true">Herhangi bir DNS isteğini engellemez. Google\'ın DNS uç noktasını kullanır.</string>
-    <string name="settings_allow_lan_desc" translatable="true">LAN, geri döngü, çok noktaya yayın, bağlantı yerel yollarını Makas\'ın VPN tünelinden hariç tutun.</string>
+    <string name="settings_allow_lan_desc" translatable="true">LAN, geri döngü, çok noktaya yayın, bağlantı yerel yollarını Lanefork\'ın VPN tünelinden hariç tutun.</string>
     <string name="bad_config_reason_invalid_value" translatable="true">Geçersiz değer</string>
     <string name="firewall_rule_trusted_domain_desc" translatable="true"><![CDATA[Bu bağlantıya izin verildi çünkü <i>alan adı</i> Güvenilir alan adı olarak ayarlandı. Değiştirmek için <i>Uygulamaya Özel Güvenlik Duvarı</i> ekranına gidin.]]></string>
     <string name="ssv_most_contacted_domain_heading" description="This label will appear on the stats screen as a header for most visited domains" translatable="true">En Çok İletişim Kurulan Alan Adları</string>
@@ -677,7 +677,7 @@
     <string name="bad_config_reason_unknown_section" translatable="true">Bilinmeyen Bölüm</string>
     <string name="lbl_applications" translatable="true">Uygulamalar</string>
     <string name="lbl_include" translatable="true">Dahil et</string>
-    <string name="hs_biometeric_title" translatable="true">Makas\'ın Kilidini Açın</string>
+    <string name="hs_biometeric_title" translatable="true">Lanefork\'ın Kilidini Açın</string>
     <string name="crypt_relay_netherlands" translatable="true">Hollanda\'da barındırılan anonimleştirilmiş DNS aktarıcısı</string>
     <string name="invalid_file_error" translatable="true">geçersiz dosya</string>
     <string name="include_all_app_wg_dialog_desc">Tüm uygulamaları bu tünelden mi geçirelim?</string>
@@ -712,7 +712,7 @@
     <string name="status_protected_with_wg_private_dns" translatable="true">wireguard &amp; özel dns i̇le korunuyor</string>
     <string name="crypt_adguard_family_desc" translatable="true">Güvenli arama ve yetişkinlere yönelik içerik engelleme özellikli Adguard DNS.</string>
     <string name="bad_config_reason_syntax_error" translatable="true">Sözdizimi hatası</string>
-    <string name="hs_biometeric_desc" translatable="true">Makas\'ın kilidini açmak için biyometrik kimlik doğrulamayı kullanın</string>
+    <string name="hs_biometeric_desc" translatable="true">Lanefork\'ın kilidini açmak için biyometrik kimlik doğrulamayı kullanın</string>
     <string name="fapps_unblock_dialog_message" translatable="true"><i>Listelenen</i> uygulamalar için bağlantılara izin ver?</string>
     <string name="crypt_relay_france" translatable="true">Paris, Fransa\'da barındırılan ve https://cryptostrom.is/ tarafından sağlanan anonimleştirilmiş DNS aktarıcısı.</string>
     <string name="ssv_see_more" translatable="true">Tümünü Göster</string>
@@ -745,8 +745,8 @@
     <string name="one_wg_apps_added" translatable="true">Bütün uygulamalar yönlendiriliyor</string>
     <string name="catch_all_wg_dialog_title" translatable="true">Her zaman açık</string>
     <string name="routing_remaining_apps" translatable="true">Kalan uygulamalar yönlendiriliyor</string>
-    <string name="settings_rinr_desc_disabled" translatable="true">Blok listesi indirmeleri, bağlantı kontrolleri, DNS bağlantıları gibi Makas\'ın kendi trafiğini tünele geri yönlendirin.</string>
-    <string name="settings_rinr_desc_enabled" translatable="true">Makas\'ın kendi trafiğini tünel üzerinden yönlendirmek. Ne yaptığınızı bilmiyorsanız, kapatın.</string>
+    <string name="settings_rinr_desc_disabled" translatable="true">Blok listesi indirmeleri, bağlantı kontrolleri, DNS bağlantıları gibi Lanefork\'ın kendi trafiğini tünele geri yönlendirin.</string>
+    <string name="settings_rinr_desc_enabled" translatable="true">Lanefork\'ın kendi trafiğini tünel üzerinden yönlendirmek. Ne yaptığınızı bilmiyorsanız, kapatın.</string>
     <string name="catch_all_wg_dialog_desc" translatable="true">Diğer WireGuard VPN\'ler tarafından yönlendirilmeyen tüm bağlantılar ve uygulamalar bu VPN tarafından yönlendirilecektir.</string>
     <string name="one_wg_dialog_desc" translatable="true">DNS dahil olmak üzere tüm uygulamalardan gelen tüm bağlantılar tek bir aktif WireGuard VPN\'e yönlendirilecektir. Varsa diğer aktif WireGuard VPN\'ler durdurulacaktır.</string>
     <string name="wireguard_apps_proxy_map_desc" translatable="true">%1$s in bölümü</string>
@@ -760,13 +760,13 @@
     <string name="lbl_on_device" translatable="true">Cihazda</string>
     <string name="hybrid_mode_with_proxy_notification_title" translatable="true">Koruma sağlandı! DNS + Güvenlik Duvarı + Proxy\'e bağlı.</string>
     <string name="settings_connectivity_checks" translatable="true">Bağlantı kontrollerini gerçekleştir</string>
-    <string name="settings_exclude_proxy_apps_desc" translatable="true">Devre dışı bırakıldığında, Makas\'ın VPN tünelinden proxy (SOCKS5, HTTP, DNS) yönlendirme uygulamaları hariç tutulur.</string>
+    <string name="settings_exclude_proxy_apps_desc" translatable="true">Devre dışı bırakıldığında, Lanefork\'ın VPN tünelinden proxy (SOCKS5, HTTP, DNS) yönlendirme uygulamaları hariç tutulur.</string>
     <string name="battery_optimization_dialog_heading" translatable="true">%1$s\'i devre dışı bırak</string>
-    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> bağlantı kaybına neden olabilir. Makas\'ın arka planda veri ve diğer kaynakları kullanabilmesi için ayarı değiştirin.</string>
+    <string name="restrict_dialog_message" translatable="true"><i>%1$s</i> bağlantı kaybına neden olabilir. Lanefork\'ın arka planda veri ve diğer kaynakları kullanabilmesi için ayarı değiştirin.</string>
     <string name="dc_proxy_dns_heading" translatable="true">DNS\'i asla proxy üzerinden yönlendirme</string>
     <string name="dc_proxy_dns_desc" translatable="true">Her Zaman Açık WireGuard, SOCKS5, HTTP proxy\'leri üzerinden DNS proxy\'si oluşturmayın.</string>
     <string name="lbl_notification" translatable="true">Bildirim</string>
-    <string name="memory_notification_text">Makas düşük bellekle çalışıyor. Sistem eylemleri sınırlı olabilir.</string>
+    <string name="memory_notification_text">Lanefork düşük bellekle çalışıyor. Sistem eylemleri sınırlı olabilir.</string>
     <string name="settings_exclude_proxy_apps_heading" translatable="true">Loopback proxy yönlendirme uygulamaları</string>
     <string name="lbl_battery_optimization" translatable="true">Pil optimizasyonu</string>
     <string name="settings_connectivity_checks_desc" translatable="true">Bağlantı kontrolleri, erişilebilirliği doğrulamak için gönderilir.</string>
@@ -855,19 +855,19 @@
     <string name="wg_setting_use_on_mobile" translatable="true">Yalnızca mobil</string>
     <string name="wg_setting_use_on_mobile_desc" translatable="true">Bu WireGuard VPN\'ini mobil veri üzerinden kullan.</string>
     <string name="hop_add_remove_title" translatable="true">Aktarım Ekle / Kaldır</string>
-    <string name="bypasses_network_restrictions" translatable="true">Erişilebilirlik kontrolleri tüm ağ kısıtlamalarını atlar. <i>Otomatik</i> modda, Makas daha önce bağlandığı IP\'leri ve ana bilgisayar adlarını rastgele kullanır.</string>
+    <string name="bypasses_network_restrictions" translatable="true">Erişilebilirlik kontrolleri tüm ağ kısıtlamalarını atlar. <i>Otomatik</i> modda, Lanefork daha önce bağlandığı IP\'leri ve ana bilgisayar adlarını rastgele kullanır.</string>
     <string name="most_contacted_asn" translatable="true">en çok iletişime geçilen sağlayıcılar</string>
     <string name="most_blocked_asn" translatable="true">en çok engellenen sağlayıcılar</string>
-    <string name="adv_tasker_dialog_msg" translatable="true">Makas\'ı başlatmasına veya durdurmasına izin verilen paket adlarını girin (virgülle ayrılmış).</string>
+    <string name="adv_tasker_dialog_msg" translatable="true">Lanefork\'ı başlatmasına veya durdurmasına izin verilen paket adlarını girin (virgülle ayrılmış).</string>
     <string name="adv_tasker_dialog_instructions" translatable="true">Talimatlar:\n Yayında gerekli ekstralar:\n • Anahtar: sender\n • Değer: Çağıran uygulamanın paket adı\n\nÖrnek: anahtar:sender değer:com.termux\n\n Desteklenen eylemler:\n • VPN Başlat – com.celzero.bravedns.intent.action.VPN_START\n • VPN Durdur – com.celzero.bravedns.intent.action.VPN_STOP</string>
     <string name="adv_tasker_dialog_edit_hint" translatable="true">Paket adını girin (örnek: net.dinglisch.android.taskerm)</string>
     <string name="adv_taster_title" translatable="true">Otomasyon</string>
-    <string name="adv_taster_desc" translatable="true">Makas\'ı başlatabilecek veya durdurabilecek uygulamaları yapılandırın.</string>
+    <string name="adv_taster_desc" translatable="true">Lanefork\'ı başlatabilecek veya durdurabilecek uygulamaları yapılandırın.</string>
     <string name="top_active_conns" translatable="true">en aktif bağlantılar</string>
     <string name="close_conns_dialog_title" translatable="true">Bağlantıları Kapat</string>
     <string name="close_conns_dialog_desc" translatable="true">%1$s için tüm bağlantıları kapatmak ister misiniz?</string>
     <string name="fail_open_network_title" translatable="true">Ağ kaybında durma</string>
-    <string name="fail_open_network_desc" translatable="true">Etkinleştirildiğinde, Makas <i>Uçak Modu</i>\'nda olduğu gibi bağlantı bulunmadığında tüm veriyi durdurur.</string>
+    <string name="fail_open_network_desc" translatable="true">Etkinleştirildiğinde, Lanefork <i>Uçak Modu</i>\'nda olduğu gibi bağlantı bulunmadığında tüm veriyi durdurur.</string>
     <string name="about_license" translatable="true">Apache-2.0 altında lisanslanmıştır</string>
     <string name="close_all" translatable="true">Hepsini Kapat</string>
     <string name="smart_dns" translatable="true">Akıllı DNS</string>
@@ -886,7 +886,7 @@
     <string name="copied_clipboard" translatable="true">Kopyalandı</string>
     <string name="wg_setting_ssid_title" translatable="true">Yalnızca Wi-Fi</string>
     <string name="wg_setting_ssid_desc" translatable="true">Bu WireGuard VPN\'ini yalnızca Wi-Fi\'ye veya belirtilen WiFi tanımlayıcılarına (%1$s) bağlıyken etkinleştir.</string>
-    <string name="ssid_permission_explanation" translatable="true">Makas\'ın Wi‑Fi tanımlayıcılarına (%1$s) erişmek için konum iznine ihtiyacı var.</string>
+    <string name="ssid_permission_explanation" translatable="true">Lanefork\'ın Wi‑Fi tanımlayıcılarına (%1$s) erişmek için konum iznine ihtiyacı var.</string>
     <string name="location_enable_explanation" translatable="true">Wi‑Fi tanımlayıcılarına (%1$s) erişmek için Konum servisini açın.</string>
     <string name="ssid_location_error" translatable="true">Konum servisini etkinleştir</string>
     <string name="ssid_permission_error_action" translatable="true">İzin ver</string>
@@ -903,9 +903,9 @@
     <string name="settings_allow_incoming_wg_packets" translatable="true">WireGuard P2P</string>
     <string name="settings_allow_incoming_wg_packets_desc" translatable="true">Etkinleştirildiğinde, WireGuard eşleri tarafından başlatılan gelen bağlantılara izin ver.</string>
     <string name="settings_jumbo_packets" translatable="true">Bant genişliği güçlendirici</string>
-    <string name="settings_jumbo_packets_desc" translatable="true">Makas\'ın VPN tüneli içinde <i>jumbo paketleri</i> kullanır.</string>
+    <string name="settings_jumbo_packets_desc" translatable="true">Lanefork\'ın VPN tüneli içinde <i>jumbo paketleri</i> kullanır.</string>
     <string name="settings_tunnel_metered" translatable="true">Her zaman ölçülmüş</string>
-    <string name="settings_tunnel_metered_desc" translatable="true">Uygulamalara daha az veri tüketme talimatı vermek için Makas\'ın VPN tünelini ölçülmüş olarak işaretle. Dikkat: Bu, uygulamaların yedeklemeler gibi büyük yüklemeleri ve indirmeleri duraklatmasına neden olabilir.</string>
+    <string name="settings_tunnel_metered_desc" translatable="true">Uygulamalara daha az veri tüketme talimatı vermek için Lanefork\'ın VPN tünelini ölçülmüş olarak işaretle. Dikkat: Bu, uygulamaların yedeklemeler gibi büyük yüklemeleri ve indirmeleri duraklatmasına neden olabilir.</string>
     <string name="search_event_logs" translatable="false"><font size="12">Olayları, mesajları ara</font></string>
     <string name="bug_report_files_desc" translatable="false">Bug raporu e-postasına dahil etmek istediğiniz dosyaları seçin</string>
     <string name="bug_report_deselect_all" translatable="false">Tümünün Seçimini Kaldır</string>
@@ -938,8 +938,8 @@
     <string name="dns_crypt_empty_state_title" translatable="true">DNSCrypt endpoint\'i yok</string>
     <string name="dns_crypt_empty_state_desc" translatable="true">Bir DNSCrypt endpoint\'i ekleyerek başla.</string>
     <string name="settings_rinr_btmsht_title" translatable="true">Geri döngü (deneysel)</string>
-    <string name="settings_rinr_btmsht_desc" translatable="true">Geri döngü modunda Makas kendi ağ trafiğini kendisine yönlendirir. Demek oluyor ki, Makas kendi trafiğine (IP ve Domain kuralları, güvenlik duvarı kurallar vb.) aynı diğer uygulamalar gibi kuralları uygular. Geri döngü modu fazlaca kontrol sağlasada sonuçları pek beklendiği gibi olmayabilir.\n\n\nMakas\'ı güvenlik duvarı, DNS ve proxy kurallarından muaf tutmanız önerilir. Bu işlem, ağ izleme veya günlük kaydı işlemlerini etkilemez; yalnızca kuralları etkiler.\n\n\nGeri döngü modunda, Proxy Lockdown özelliği şimdilik uygulanmayacaktır.</string>
-    <string name="settings_rinr_exempt_btn" translatable="true">Makas\'ı muaf tut</string>
+    <string name="settings_rinr_btmsht_desc" translatable="true">Geri döngü modunda Lanefork kendi ağ trafiğini kendisine yönlendirir. Demek oluyor ki, Lanefork kendi trafiğine (IP ve Domain kuralları, güvenlik duvarı kurallar vb.) aynı diğer uygulamalar gibi kuralları uygular. Geri döngü modu fazlaca kontrol sağlasada sonuçları pek beklendiği gibi olmayabilir.\n\n\nLanefork\'ı güvenlik duvarı, DNS ve proxy kurallarından muaf tutmanız önerilir. Bu işlem, ağ izleme veya günlük kaydı işlemlerini etkilemez; yalnızca kuralları etkiler.\n\n\nGeri döngü modunda, Proxy Lockdown özelliği şimdilik uygulanmayacaktır.</string>
+    <string name="settings_rinr_exempt_btn" translatable="true">Lanefork\'ı muaf tut</string>
     <string name="app_info_rethink_warning_title" translatable="true">Uyarı</string>
     <string name="lbl_notes" translatable="true">Notlar</string>
     <string name="hint_notes" translatable="true">Bu uygulama için not ekle</string>
@@ -948,7 +948,7 @@
     <string name="ctbs_app_notes_save_failed" translatable="true">Notlar kaydedilemedi</string>
     <string name="settings_log_lifespan_heading" translatable="true">Log Ömrü</string>
     <string name="settings_log_lifespan_desc_default" translatable="true">7 gün (varsayılan)</string>
-    <string name="app_info_rethink_warning_desc" translatable="true">Makas\'ın firewall ayarlarını değiştirmeye çalışıyorsun. Makas tüm VPN yönetimini üstlendiği için kendisinin internet trafiğine izin/yasak vermek internete erişiminizi bozabilir.</string>
+    <string name="app_info_rethink_warning_desc" translatable="true">Lanefork\'ın firewall ayarlarını değiştirmeye çalışıyorsun. Lanefork tüm VPN yönetimini üstlendiği için kendisinin internet trafiğine izin/yasak vermek internete erişiminizi bozabilir.</string>
     <string name="app_info_rethink_warning_proceed" translatable="true">Anladım</string>
     <string name="rethink_home_screen_warning" translatable="true">bağlantıyı etkileyebilir ⚠️</string>
     <string name="settings_log_lifespan_dialog_option_0" translatable="true">1 saat</string>
@@ -985,7 +985,7 @@
     <string name="brbs_backup_in_progress">Yedek oluşturuluyor…</string>
     <string name="brbs_restore_in_progress">Yedek geri yükleniyor…</string>
     <string name="settings_exclude_carrier_ips_heading">Operatör IP\'lerini yönlendirme</string>
-    <string name="settings_exclude_carrier_ips_desc">SIM operatörünüzün Wi-Fi araması IP aralıklarını Makas\'ın VPN tünelinden hariç tut.</string>
+    <string name="settings_exclude_carrier_ips_desc">SIM operatörünüzün Wi-Fi araması IP aralıklarını Lanefork\'ın VPN tünelinden hariç tut.</string>
     <string name="settings_notification_activity_summary_heading">Etkinlik özeti</string>
     <string name="settings_notification_activity_summary_desc">VPN bildiriminde son veri kullanımını ve engelleme sayılarını göster</string>
     <string name="hsf_dns_mode_off_indicator">DNS · kapalı</string>
@@ -1038,5 +1038,5 @@
     <string name="location_disclosure_positive">Devam</string>
     <string name="location_disclosure_negative">Şimdi değil</string>
     <string name="welcome_grant_and_start">İzin ver ve başla</string>
-    <string name="hsf_vpn_lockdown_prepare_failure">Başka bir uygulama \"VPN olmadan bağlantıları engelle\" ile Her zaman açık VPN olarak ayarlıyken Makas başlayamaz. Devam etmek için VPN ayarlarını değiştirin.</string>
+    <string name="hsf_vpn_lockdown_prepare_failure">Başka bir uygulama \"VPN olmadan bağlantıları engelle\" ile Her zaman açık VPN olarak ayarlıyken Lanefork başlayamaz. Devam etmek için VPN ayarlarını değiştirin.</string>
 </resources>

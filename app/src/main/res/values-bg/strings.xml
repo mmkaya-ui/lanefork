@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Changed for Rethink Multi in 2026, see NOTICE. -->
+<!-- Changed for Lanefork in 2026, see NOTICE. -->
 <resources>
-    <string name="app_name" translatable="false">Makas</string>
+    <string name="app_name" translatable="false">Lanefork</string>
     <string name="settings_title_desc">DNS и Firewall с много възможности за персонализиране</string>
-    <string name="slide_2_desc">Makas е най-лесният начин да наблюдавате мрежовата активност, да заобикаляте интернет цензурата и приложенията за защитна стена на вашето устройство с Android.</string>
+    <string name="slide_2_desc">Lanefork е най-лесният начин да наблюдавате мрежовата активност, да заобикаляте интернет цензурата и приложенията за защитна стена на вашето устройство с Android.</string>
     <string name="notification_content" description="Indicates what will happen if the user taps the notification.">Натисни за промяна на настройките за защита</string>
     <string name="pause_mode_notification_title">На пауза! Блокираните приложения ще продължат да бъдат защитени със защитна стена.</string>
     <string name="dns_mode_notification_title">Защитен! Свързан към Бърз и Сигурен DNS.</string>
@@ -19,7 +19,7 @@
     <string name="firewall_mode_info_title">Защитна стена</string>
     <string name="firewall_mode_info_explanation_new">Наблюдавайте мрежовата активност и защитната стена за всяко приложение или IP адрес.</string>
     <string name="app_name_small_case" translatable="false">rethink</string>
-    <string name="title_about">За Makas</string>
+    <string name="title_about">За Lanefork</string>
     <string name="title_settings">Настройки</string>
     <string name="title_statistics">Статистики</string>
     <string name="pause_title_desc">на пауза…</string>
@@ -33,7 +33,7 @@
     <string name="bypass_universal">универсален байпас</string>
     <string name="exclude">изключение</string>
     <string name="isolate">изолирай</string>
-    <string name="warning_title" description="Status indicator text shown in a warning notification.">Внимание: Makas бе деактивиран</string>
+    <string name="warning_title" description="Status indicator text shown in a warning notification.">Внимание: Lanefork бе деактивиран</string>
     <string name="firewall_mode_notification_title">Защитен! Свързан към Firewall.</string>
     <string name="hybrid_mode_notification_title">Защитен! Свързан към DNS + Firewall.</string>
     <string name="status_waiting" description="This text appears during the connection process if Intra needs user permission or the phone is offline.">чакане</string>
@@ -67,9 +67,9 @@
     <string name="lbl_anonymous" translatable="true">анонимен</string>
     <string name="bsct_block_domain" translatable="true">Блокирайте, доверете се на &lt;u&gt;домейн(и)&lt;/u&gt; за &lt;u&gt;това приложение&lt;/u&gt;</string>
     <string name="always_on_dialog_heading" translatable="true">Деактивиране на винаги включената VPN услуга</string>
-    <string name="always_on_dialog" translatable="true">\"Always-On VPN\" е активирана на това устройство. За да стартирате Makas, моля, отидете в приложението \"Настройки\" и деактивирайте \"Always-on VPN\".</string>
+    <string name="always_on_dialog" translatable="true">\"Always-On VPN\" е активирана на това устройство. За да стартирате Lanefork, моля, отидете в приложението \"Настройки\" и деактивирайте \"Always-on VPN\".</string>
     <string name="always_on_dialog_positive_btn" translatable="true">Отидете в настройките</string>
-    <string name="always_on_dialog_stop_message" translatable="true">Винаги включената VPN услуга е активирана за Makas. Сигурни ли сте, че все пак искате да спрете Makas?</string>
+    <string name="always_on_dialog_stop_message" translatable="true">Винаги включената VPN услуга е активирана за Lanefork. Сигурни ли сте, че все пак искате да спрете Lanefork?</string>
     <string name="private_dns_dialog_heading" translatable="true">Изключване на Private DNS</string>
     <string name="firewall_act_universal_tab" translatable="true">Универсален</string>
     <string name="firewall_act_network_monitor_tab" translatable="true">Мрежови дневници</string>
@@ -151,11 +151,11 @@
     <string name="dns_query_clear_logs_message" translatable="true">По този начин се изтриват DNS дневниците на устройството. Тази операция не може да бъде върната. Искате ли да продължите?</string>
     <string name="bsct_conn_desc_allowed" translatable="true">разрешено на %1$s %2$s</string>
     <string name="bsct_conn_desc_blocked" translatable="true">блокирани на %1$s %2$s</string>
-    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Makas работи с VPN в режим <i>Lockdown</i>. Спирането му ще доведе до загуба на интернет свързаност на този потребителски профил. Искате ли все пак да продължите?</string>
-    <string name="private_dns_dialog_desc" translatable="true">DNS настройките на Makas са заменени от Private DNS на Android. \n \nЗа да използвате DNS на Makas, отидете в Настройки на Android и изключете \"Private DNS\".</string>
+    <string name="always_on_dialog_lockdown_stop_message" translatable="true">Lanefork работи с VPN в режим <i>Lockdown</i>. Спирането му ще доведе до загуба на интернет свързаност на този потребителски профил. Искате ли все пак да продължите?</string>
+    <string name="private_dns_dialog_desc" translatable="true">DNS настройките на Lanefork са заменени от Private DNS на Android. \n \nЗа да използвате DNS на Lanefork, отидете в Настройки на Android и изключете \"Private DNS\".</string>
     <string name="doh_custom_url_remove_success" translatable="true">Крайната точка е изтрита.</string>
     <string name="connection_http3" translatable="true">HTTP3</string>
-    <string name="settings_allow_bypass_desc" translatable="true">Позволете на заявяващите приложения да заобикалят защитната стена на Makas при поискване. Някои приложения за аудио/видеоконференции, като Zoom и WhatsApp, може да изискват заобикаляне при поискване, за да функционират правилно.</string>
+    <string name="settings_allow_bypass_desc" translatable="true">Позволете на заявяващите приложения да заобикалят защитната стена на Lanefork при поискване. Някои приложения за аудио/видеоконференции, като Zoom и WhatsApp, може да изискват заобикаляне при поискване, за да функционират правилно.</string>
     <string name="info_dialog_copy_toast_msg" translatable="true">Копиран IP адрес.</string>
     <string name="orbot_http_desc" translatable="true">Установява HTTP CONNECT тунел към Orbot.</string>
     <string name="settings_connectivity_checks" translatable="true">Извършете проверки за свързаност</string>
@@ -166,7 +166,7 @@
     <string name="app_mode_firewall" translatable="true">Защитна стена</string>
     <string name="app_mode_dns_firewall" translatable="true">DNS и защитна стена (по подразбиране)</string>
     <string name="app_mode_wireguard" translatable="true">VPN</string>
-    <string name="settings_allow_lan_desc" translatable="true">Изключете маршрутите LAN, loopback и link-local от VPN тунела на Makas.</string>
+    <string name="settings_allow_lan_desc" translatable="true">Изключете маршрутите LAN, loopback и link-local от VPN тунела на Lanefork.</string>
     <string name="info_dialog_url_copy_toast_msg" translatable="true">Копиран URL адрес</string>
     <string name="orbot_status_arg_3" translatable="true">DNS и TCP</string>
     <string name="settings_allow_bypass_heading" translatable="true">Активирайте видимостта на мрежата</string>
@@ -200,7 +200,7 @@
     <string name="blocklist_update_check_failure" translatable="true">Нещо се е объркало. Опитайте отново по-късно!</string>
     <string name="relative_time_yesterday" translatable="true">Вчера</string>
     <string name="settings_allow_lan_heading" translatable="true">Не маршрутизирайте частни IP адреси (експериментално)</string>
-    <string name="orbot_stop_dialog_message" translatable="true">Makas е спрял да препраща връзки към Orbot, но Orbot може да работи във фонов режим.</string>
+    <string name="orbot_stop_dialog_message" translatable="true">Lanefork е спрял да препраща връзки към Orbot, но Orbot може да работи във фонов режим.</string>
     <string name="refresh_complete" translatable="true"><!-- use dc_refresh_toast --> Повторното синхронизиране на списъка с приложения е завършено.</string>
     <string name="configure_dns_connected_doh_status" translatable="true">DNS през HTTPS</string>
     <string name="status_protected_with_wg_private_dns" translatable="true">защитен с wireguard и частен dns</string>
@@ -212,12 +212,12 @@
     <string name="app_mode_choose" translatable="true">Изберете режим</string>
     <string name="orbot_none" translatable="true">Няма (по подразбиране)</string>
     <string name="orbot_none_desc" translatable="true">Нито едно от изброените.</string>
-    <string name="memory_notification_text">Makas има недостатъчна памет. Системните действия може да са ограничени.</string>
+    <string name="memory_notification_text">Lanefork има недостатъчна памет. Системните действия може да са ограничени.</string>
     <string name="dns_proxy_remove_dialog_title" translatable="true">Изтриване на DNS прокси?</string>
     <string name="search_firewall_network_log" translatable="true"><font size="12">Търсене на приложения, IP адреси, домейни</font></string>
     <string name="search_custom_domains" translatable="true"><font size="12">Търсене на имена на домейни</font></string>
     <string name="settings_enable_logs_desc" translatable="true">Съхранявайте логовете на DNS и защитната стена локално в устройството.</string>
-    <string name="settings_exclude_proxy_apps_desc" translatable="true">Когато е деактивирано, изключва прокси (SOCKS5, HTTP, DNS) пренасочващи приложения от VPN тунела на Makas.</string>
+    <string name="settings_exclude_proxy_apps_desc" translatable="true">Когато е деактивирано, изключва прокси (SOCKS5, HTTP, DNS) пренасочващи приложения от VPN тунела на Lanefork.</string>
     <string name="settings_proxy_header" translatable="true">прокси</string>
     <string name="settings_socks5_heading" translatable="true">Настройка на прокси сървър SOCKS5</string>
     <string name="settings_socks5_desc" translatable="true">Препращане на връзки към крайна точка SOCKS5.</string>
@@ -225,7 +225,7 @@
     <string name="settings_https_desc" translatable="true">Препращайте връзките към крайната точка HTTP(S) CONNECT.</string>
     <string name="orbot_socks5" translatable="true">Прокси само за TCP</string>
     <string name="orbot_bs_status_3" translatable="true">Пренасочване %1$s към Orbot, зададено е и HTTP Proxy.</string>
-    <string name="orbot_stop_dialog_dns_message" translatable="true">Makas е настроена да препраща DNS заявки към Orbot. Променете го, както е необходимо.</string>
+    <string name="orbot_stop_dialog_dns_message" translatable="true">Lanefork е настроена да препраща DNS заявки към Orbot. Променете го, както е необходимо.</string>
     <string name="orbot_stop_dialog_negative" translatable="true">Спиране на Orbot</string>
     <string name="lbl_unselected" translatable="true">Неизбрано</string>
     <string name="lbl_on_device" translatable="true">на устройството</string>

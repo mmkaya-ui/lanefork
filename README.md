@@ -1,21 +1,20 @@
-# Makas
+# Lanefork
 
-<img src="docs/brand/icon-512.png" width="96" align="right" alt="The Makas logo: one line that forks in two">
+<img src="docs/brand/icon-512.png" width="96" align="right" alt="The Lanefork logo: one line that forks in two">
 
 **Every app and every website gets its own line. If a line breaks, its traffic waits instead of leaking.**
 
 Most VPN apps give you one switch: everything through the tunnel, or nothing. But you may want your bank outside the VPN, one
 streaming site through Sweden and your home network through your router, all at the same time, on a phone that is not rooted.
 
-*Makas* is the Turkish word for the points on a railway: the piece of track that decides where the train goes. That is what this app does
-with your traffic. It is free and has no ads, no account and no server behind it.
+Your traffic forks into lanes, and you decide what goes down which. Lanefork is free and has no ads, no account and no server behind it.
 
 It starts from [Rethink](https://github.com/celzero/rethink-app) v059 by celzero, which is a firewall, a DNS filter and a WireGuard client in
-one, and which can already run several VPNs side by side and assign apps to them. This page is about what Makas adds. (It used to be
+one, and which can already run several VPNs side by side and assign apps to them. This page is about what Lanefork adds. (It used to be
 called Rethink Multi.)
 
 **Status: young.** It has more than 1,750 automated tests, but few hours on real phones so far. If something looks wrong, a
-screenshot in an [issue](https://github.com/mmkaya-ui/rethink-multi-vpn-extended/issues) is the most useful thing you can send.
+screenshot in an [issue](https://github.com/mmkaya-ui/lanefork/issues) is the most useful thing you can send.
 
 | Five choices | Your lines | What was stopped, and why | Leak test |
 | :-: | :-: | :-: | :-: |
@@ -41,7 +40,7 @@ this list, you blocked it yourself, or its VPN is down. Allow it for an hour, or
 
 ### A kill switch you can test
 
-Any VPN app can say that nothing leaks. Here you press a button: Makas shuts each VPN for a moment, checks that nothing gets
+Any VPN app can say that nothing leaks. Here you press a button: Lanefork shuts each VPN for a moment, checks that nothing gets
 through it, checks that every app and website on that line would wait, and shows you the result.
 
 ### Say what you want
@@ -111,7 +110,7 @@ Wi-Fi whose name Android does not reveal counts as a strange one.
 
 ### Update watch
 
-An app was updated on Tuesday and talks to two companies it never talked to before. Makas works that out from the log on your phone and tells you
+An app was updated on Tuesday and talks to two companies it never talked to before. Lanefork works that out from the log on your phone and tells you
 who they are.
 
 ### Rule packs
@@ -121,7 +120,7 @@ pack holds names of apps and websites, never keys or anything else of a VPN.
 
 ### And the small things
 
-- Share a page from your browser to Makas and pick a line for that website. A WireGuard file can be shared the same way.
+- Share a page from your browser to Lanefork and pick a line for that website. A WireGuard file can be shared the same way.
 - Quick settings tiles for three VPNs, and a widget with your status and lines.
 - The notification says which website is allowed for a while, and until when.
 - `nflxvideo.net` is shown as Netflix. Known owners of cryptic addresses get their real names.
@@ -157,7 +156,7 @@ public checker. When you start the leak test, it asks Quad9 for one address thro
 
 You need a 64-bit ARM phone, which is nearly every phone of the last years. The app is developed with Pixels and Android 17 in mind.
 
-1. Download the APK from [Releases](https://github.com/mmkaya-ui/rethink-multi-vpn-extended/releases) and open it.
+1. Download the APK from [Releases](https://github.com/mmkaya-ui/lanefork/releases) and open it.
 2. Allow the VPN when Android asks.
 3. In Android's settings, make it the *Always-on VPN* and turn on *Block connections without VPN*. Without this, traffic can leak
    while the app itself is not running.
@@ -179,7 +178,9 @@ wildcard beats a wide one.
 - **Notifications** of apps behind a VPN can be late, because idle VPNs stay silent. You can turn that saving off.
 - **A backup file** holds your VPN keys in plain text, so that another phone can restore it. Keep it somewhere safe.
 
-## Build it yourself
+## Build it
+
+To check the published app, as the [licence](LICENSE) allows.
 
 You need JDK 17 or newer and Android SDK 37. Put `keystore.properties` in the root folder and never commit it:
 
@@ -207,14 +208,12 @@ engine has its own build script in [engine](engine), and
 
 ## Licence
 
-You can read all of the source here, but not all of it is open source:
+**Lanefork is proprietary. All rights reserved.** You can read the source and use the published app privately. Copying, changing, sharing
+or reusing any of it, in whatever project, needs written permission first, and credit in any case. See [LICENSE](LICENSE).
 
-- **What this project adds: all rights reserved.** Ask first, and name the source in any case. See
-  [LICENSE-ADDITIONS.md](LICENSE-ADDITIONS.md).
-- What comes from Rethink: [Apache License 2.0](LICENSE).
-- The network engine: Mozilla Public License 2.0.
-
-[NOTICE](NOTICE) has the details.
+Two parts belong to others and stay under their own licences: the code that comes from Rethink
+([Apache License 2.0](licenses/Apache-2.0.txt)) and the network engine, including the changes made to it here
+([Mozilla Public License 2.0](licenses/MPL-2.0.txt)). [NOTICE](NOTICE) names everyone whose work is in here.
 
 Thank you to [celzero](https://github.com/celzero) and everyone who built Rethink. This is an independent project, not affiliated with
 or endorsed by them, or by any VPN service named here.

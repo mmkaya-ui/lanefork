@@ -1,4 +1,4 @@
-// Changed for Rethink Multi in 2026, see NOTICE.
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -166,7 +166,7 @@ class Constants {
             )
 
         // pcap folder name
-        const val PCAP_FOLDER_NAME = "Makas"
+        const val PCAP_FOLDER_NAME = "Lanefork"
 
         // pcap file name
         const val PCAP_FILE_NAME_PART = "rethink_pcap_"
