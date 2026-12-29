@@ -242,6 +242,16 @@
     <string name="help_temp_allow_label">Lets a blocked app through for a quarter of an hour, then blocks it again by itself.</string>
     <string name="help_about">What does \"%1$s\" mean?</string>
     <string name="help_close">Got it</string>
+    <string name="vpn_notice_title">Before the VPN starts</string>
+    <string name="vpn_notice_why_title">Why Lanefork needs the VPN permission</string>
+    <string name="vpn_notice_why">Lanefork uses Android\'s VPN function (VpnService) to send each app and website the way you choose. The internet traffic of your apps passes through Lanefork on this phone. From here it goes directly to the internet or, encrypted, through a VPN that you added.</string>
+    <string name="vpn_notice_shared_title">What is shared, and with whom</string>
+    <string name="vpn_notice_shared">The names of the websites and servers that your apps open are sent to a DNS server, which answers with their addresses. At first this is Quad9, a free service of a Swiss foundation. It also sees your IP address. These lookups are normally encrypted, and you can choose another server at any time.\n\nApps that go through a VPN can use the DNS server of that VPN instead. A few names, such as the sign-in page of a public Wi-Fi, are asked at the server of the network you are in, usually without encryption.</string>
+    <string name="vpn_notice_kept_title">What stays on this phone</string>
+    <string name="vpn_notice_kept">Lanefork keeps a log of connections and lookups, so that you can see what your apps did. You can turn it off. The developer of Lanefork receives nothing.</string>
+    <string name="vpn_notice_privacy">Read the privacy policy</string>
+    <string name="vpn_notice_agree">I agree</string>
+    <string name="vpn_notice_later">Not now</string>
     <plurals name="bl_count">
         <item quantity="one">%1$d list, %2$s entries</item>
         <item quantity="other">%1$d lists, %2$s entries</item>

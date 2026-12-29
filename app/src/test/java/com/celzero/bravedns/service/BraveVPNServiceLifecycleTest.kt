@@ -523,6 +523,24 @@ class BraveVPNServiceLifecycleTest : KoinTest {
     }
 
     @Test
+    fun `a start without an answer to the notice ends at once, also one by Android itself`() {
+        every { persistentState.vpnNoticeOwed } returns true
+        val service = serviceController.create().get()
+        preResolveEventLogger(service)
+        // what always-on sends
+        val result = service.onStartCommand(Intent(android.net.VpnService.SERVICE_INTERFACE), 0, 1)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+        if (com.celzero.bravedns.BuildConfig.VPN_NOTICE) {
+            assertEquals(android.app.Service.START_NOT_STICKY, result)
+            assertFalse(service.isStartCommandInProgress())
+            assertTrue(Shadows.shadowOf(service).isStoppedBySelf)
+            coVerify(exactly = 0) { rdb.refresh(any(), any()) }
+        } else {
+            assertEquals(android.app.Service.START_STICKY, result)
+        }
+    }
+
+    @Test
     fun `VpnController start skips autoAttempt only while start command is in progress`() {
         unmockkObject(VpnController)
         val mockService = mockk<BraveVPNService>(relaxed = true)

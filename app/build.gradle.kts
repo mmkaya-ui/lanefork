@@ -188,6 +188,7 @@ android {
             dimension = "releaseChannel"
             buildConfigField("boolean", "AD_BLOCKING", "true")
             buildConfigField("boolean", "WIFI_NAMES", "true")
+            buildConfigField("boolean", "VPN_NOTICE", "false")
         }
         create("play") {
             dimension = "releaseChannel"
@@ -198,6 +199,8 @@ android {
             buildConfigField("boolean", "AD_BLOCKING", "false")
             // rules by the name of a Wi-Fi need the location in the background, which Google Play hardly allows
             buildConfigField("boolean", "WIFI_NAMES", "false")
+            // Google Play wants people to agree before the VPN passes on what they open
+            buildConfigField("boolean", "VPN_NOTICE", "true")
         }
         create("full") {
             dimension = "releaseType"

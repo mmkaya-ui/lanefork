@@ -8,7 +8,7 @@
     <string name="home_dns_intro">If your router answers DNS itself or names your devices (a Flint 2, for example), the phone can ask it instead of a server on the internet.</string>
     <string name="home_dns_help_text">• Apps that you send through another VPN keep that VPN\'s DNS, so your home network does not learn what they open.\n• On a GL.iNet router, the address is http://192.168.8.1. Create the WireGuard server under VPN, then scan its QR code on the VPNs tab.\n• The home VPN must be on, and its allowed addresses must include the router.</string>
     <string name="welcome_dns_title">Safer DNS</string>
-    <string name="welcome_dns_text">Looked-up names are encrypted. Free, open lists stop malware, phishing and scam sites.</string>
+    <string name="welcome_dns_text">Names are normally looked up encrypted. Free, open lists stop malware, phishing and scam sites.</string>
     <string name="bl_settings_desc">Block dangerous sites and whole topics with free, open lists</string>
     <string name="bl_start_text">HaGeZi Threats Medium stops most known malware, phishing and scam sites, and rarely breaks anything.</string>
     <string name="bl_start_button">Turn on HaGeZi Threats Medium</string>

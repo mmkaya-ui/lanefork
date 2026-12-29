@@ -156,7 +156,9 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
             "remote_svc_socks5_user",
             "remote_svc_socks5_password",
             "remote_svc_http_user",
-            "remote_svc_http_password"
+            "remote_svc_http_password",
+            // agreeing on one phone is not agreeing on another
+            "vpn_notice_owed"
         )
 
         internal fun isBackupablePref(key: String): Boolean {

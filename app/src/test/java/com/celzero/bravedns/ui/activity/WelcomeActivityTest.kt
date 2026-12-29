@@ -54,6 +54,7 @@ class WelcomeActivityTest {
         persistent = mockk()
         every { persistent.shouldRequestNotificationPermission } returns false
         every { persistent.homeStyle } returns "advanced"
+        every { persistent.vpnNoticeOwed } returns false
         every { persistent.theme } answers { themeId }
         every { persistent.firstTimeLaunch } answers { firstLaunch }
         every { persistent.firstTimeLaunch = any() } answers {

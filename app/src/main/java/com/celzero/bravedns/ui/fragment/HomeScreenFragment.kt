@@ -94,6 +94,7 @@ import com.celzero.bravedns.service.LogActivityState
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.ProxyManager
 import com.celzero.bravedns.service.VpnController
+import com.celzero.bravedns.service.VpnNotice
 import com.celzero.bravedns.service.WireguardManager
 import com.celzero.bravedns.service.WireguardManager.WG_UPTIME_THRESHOLD
 import com.celzero.bravedns.ui.activity.AlertsActivity
@@ -104,6 +105,7 @@ import com.celzero.bravedns.ui.activity.DnsDetailActivity
 import com.celzero.bravedns.ui.activity.FirewallActivity
 import com.celzero.bravedns.ui.activity.NetworkLogsActivity
 import com.celzero.bravedns.ui.activity.PauseActivity
+import com.celzero.bravedns.ui.activity.VpnNoticeActivity
 import com.celzero.bravedns.ui.activity.ProxySettingsActivity
 import com.celzero.bravedns.ui.activity.UniversalFirewallSettingsActivity
 import com.celzero.bravedns.ui.activity.WgMainActivity
@@ -271,6 +273,7 @@ class HomeScreenFragment : Fragment() {
 
     private lateinit var themeNames: Array<String>
     private lateinit var startForResult: ActivityResultLauncher<Intent>
+    private lateinit var noticeResult: ActivityResultLauncher<Intent>
     private lateinit var notificationPermissionResult: ActivityResultLauncher<String>
     private lateinit var localNetworkPermissionResult: ActivityResultLauncher<String>
 
@@ -2757,6 +2760,8 @@ class HomeScreenFragment : Fragment() {
     }
 
     private fun handleVpnActivation() {
+        // before always-on, which is no reason to skip it
+        if (askForVpnNotice()) return
         if (handleAlwaysOnVpn()) return
 
         if (isVpnActivated) {
@@ -3009,6 +3014,13 @@ class HomeScreenFragment : Fragment() {
             // this case will happen when the app is updated or crashed
             // generate the bug report and start the vpn
             triggerBugReport()
+            if (VpnNotice.isOwed(persistentState)) {
+                // off until the user agrees; otherwise each return to this screen would ask again
+                VpnController.stop("vpn-notice", requireContext())
+                persistentState.setVpnEnabled(false)
+                askForVpnNotice()
+                return
+            }
             Logger.i(LOG_TAG_VPN, "start VPN (previous state)")
             prepareAndStartVpn()
         }
@@ -3146,6 +3158,13 @@ class HomeScreenFragment : Fragment() {
             }
         intent.putExtra(Constants.VIEW_PAGER_SCREEN_TO_LOAD, screenToLoad)
         startActivity(intent)
+    }
+
+    /** True if the user has to agree first. The VPN then starts from [noticeResult]. */
+    private fun askForVpnNotice(): Boolean {
+        if (!VpnNotice.isOwed(persistentState)) return false
+        noticeResult.launch(VpnNoticeActivity.intent(requireContext()))
+        return true
     }
 
     private fun prepareAndStartVpn() {
@@ -3349,6 +3368,11 @@ class HomeScreenFragment : Fragment() {
     }
 
     private fun registerForActivityResult() {
+        noticeResult =
+            registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+                if (it.resultCode == Activity.RESULT_OK) prepareAndStartVpn()
+            }
+
         startForResult =
             registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->
                 when (result.resultCode) {

@@ -1,6 +1,6 @@
 # Lanefork privacy policy
 
-*Last changed: 28 December 2026. For the Android app Lanefork, in both editions: the whole app (`mmkaya.app.multivpn`) and the one for
+*Last changed: 29 December 2026. For the Android app Lanefork, in both editions: the whole app (`mmkaya.app.multivpn`) and the one for
 Google Play (`mmkaya.app.lanefork`). Developer: mmkaya-ui.*
 
 **In short: Lanefork has no servers, no accounts, no ads and no analytics. The developer receives no data from the app. The names that your
@@ -38,7 +38,8 @@ why the app's page there lists "web browsing history": it means the lookups at t
 
 ## Permissions
 
-- **VPN.** This is what the app is for. Without it, it could not send apps through different VPNs.
+- **VPN.** This is what the app is for. Without it, it could not send apps through different VPNs. The edition for Google Play first shows
+  on a screen of its own what is shared, and starts no VPN before you agree.
 - **Installed apps.** To let you set a rule for each app.
 - **Location.** The whole app asks for it only if you use rules by the name of a Wi-Fi, because Android ties that name to the location. The
   edition for Google Play has no such rules. On Android 12 and older, both ask before you share a VPN with guests, because Android requires it

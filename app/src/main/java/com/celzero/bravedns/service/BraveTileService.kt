@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
 Copyright 2020 RethinkDNS and its authors
 
@@ -119,6 +120,8 @@ class BraveTileService : TileService(), KoinComponent {
     }
 
     private fun isVpnPrepared(): Boolean {
+        // the app has something to ask first
+        if (VpnNotice.isOwed(persistentState)) return false
         return try {
             VpnService.prepare(this) == null
         } catch (e: NullPointerException) {

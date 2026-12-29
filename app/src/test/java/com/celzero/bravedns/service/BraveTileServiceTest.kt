@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -210,6 +211,19 @@ class BraveTileServiceTest {
         val started = Shadows.shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
         assertNotNull(started)
         assertEquals(AppLockActivity::class.java.name, started.component?.className)
+    }
+
+    @Test
+    fun `onClick opens app while the notice of the Google Play edition has no answer`() {
+        every { persistentState.vpnNoticeOwed } returns true
+        ShadowVpnService.setPrepareResult(null)
+
+        service.onClick()
+
+        val asks = com.celzero.bravedns.BuildConfig.VPN_NOTICE
+        verify(exactly = if (asks) 0 else 1) { VpnController.start(any(), any()) }
+        val started = Shadows.shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+        assertEquals(if (asks) AppLockActivity::class.java.name else null, started?.component?.className)
     }
 
     @Test

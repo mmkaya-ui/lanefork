@@ -256,6 +256,7 @@
             <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
         </service>
         <activity android:name=".ui.activity.LeakTestActivity" />
+        <activity android:name=".ui.activity.VpnNoticeActivity" />
         <activity android:name=".ui.activity.VpnServersActivity"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.activity.BlocklistsActivity"

@@ -1756,6 +1756,14 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
             Logger.e(LOG_TAG_VPN, "err updating fg notification: ${e.message}", e)
         }
 
+        // every start comes through here, also the one by Android itself (always-on)
+        if (VpnNotice.isOwed(persistentState)) {
+            Logger.w(LOG_TAG_VPN, "the user has not agreed to the vpn notice, stopping service")
+            signalStopService("vpnNotice: not agreed", userInitiated = false) // notify and stop
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+
         // A fresh onStartCommand cancels any pending stop state on a reused Service instance.
         val gen = startGeneration.incrementAndGet()
         val hadPendingStop = vpnStopRequested.getAndSet(false)

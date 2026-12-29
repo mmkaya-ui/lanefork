@@ -37,6 +37,7 @@ import androidx.lifecycle.lifecycleScope
 import com.celzero.bravedns.R
 import com.celzero.bravedns.database.RefreshDatabase
 import com.celzero.bravedns.service.PersistentState
+import com.celzero.bravedns.service.VpnNotice
 import com.celzero.bravedns.service.SimpleMode
 import com.celzero.bravedns.ui.BaseActivity
 import com.celzero.bravedns.ui.HomeScreenActivity
@@ -89,6 +90,15 @@ class WelcomeActivity : BaseActivity() {
                 continueAutoStartFlow()
             } else {
                 pendingAutoStartAfterGrant = false
+            }
+        }
+
+    private val noticeLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            when {
+                result.resultCode != RESULT_OK -> pendingAutoStartAfterGrant = false
+                pendingAutoStartAfterGrant -> continueAutoStartFlow()
+                else -> requestVpnConsent(autoStartAfterGrant = false)
             }
         }
 
@@ -208,6 +218,10 @@ class WelcomeActivity : BaseActivity() {
 
     private fun continueAutoStartFlow() {
         if (!pendingAutoStartAfterGrant) return
+        if (VpnNotice.isOwed(persistentState)) {
+            noticeLauncher.launch(VpnNoticeActivity.intent(this))
+            return
+        }
 
         val step = resolveNextOnboardingStep(
             otherVpnAlwaysOn = isOtherVpnHasAlwaysOn(this),
@@ -246,6 +260,11 @@ class WelcomeActivity : BaseActivity() {
     }
 
     private fun requestVpnConsent(autoStartAfterGrant: Boolean) {
+        if (VpnNotice.isOwed(persistentState)) {
+            pendingAutoStartAfterGrant = autoStartAfterGrant
+            noticeLauncher.launch(VpnNoticeActivity.intent(this))
+            return
+        }
         if (isOtherVpnHasAlwaysOn(this)) {
             pendingAutoStartAfterGrant = false
             showAlwaysOnVpnConflictDialog()

@@ -133,6 +133,7 @@ class AllScreensTest {
             "countries" to { ProxyCountriesSheetContent(ProxyCountriesSheetState(c)) },
             "vpn-wifi" to { WgSsidContent(WgSsidState(c), null) },
             "welcome" to { WelcomeScreen(WelcomeUiState(), {}, {}) },
+            "vpn-notice" to { VpnNoticeContent({}, {}, {}) },
         )
     }
 

@@ -8,7 +8,7 @@
     <string name="home_dns_intro">Yönlendiriciniz DNS\'i kendisi yanıtlıyorsa veya cihazlarınıza ad veriyorsa (örneğin bir Flint 2), telefon internetteki bir sunucu yerine ona sorabilir.</string>
     <string name="home_dns_help_text">• Başka bir VPN üzerinden gönderdiğiniz uygulamalar o VPN\'in DNS\'ini kullanır; ev ağınız ne açtıklarını öğrenmez.\n• GL.iNet yönlendiricide adres http://192.168.8.1 şeklindedir. VPN altında WireGuard sunucusu oluşturun, sonra QR kodunu VPN\'ler sekmesinde tarayın.\n• Ev VPN\'i açık olmalı ve izin verilen adresleri yönlendiriciyi içermelidir.</string>
     <string name="welcome_dns_title">Daha güvenli DNS</string>
-    <string name="welcome_dns_text">Aranan adlar şifrelenir. Ücretsiz, açık listeler kötü amaçlı yazılım, kimlik avı ve dolandırıcı siteleri durdurur.</string>
+    <string name="welcome_dns_text">Adlar normalde şifreli olarak sorulur. Ücretsiz, açık listeler kötü amaçlı yazılım, kimlik avı ve dolandırıcı siteleri durdurur.</string>
     <string name="bl_settings_desc">Tehlikeli siteleri ve istemediğiniz konuları ücretsiz, açık listelerle engelleyin</string>
     <string name="bl_start_text">HaGeZi Threats Medium, bilinen kötü amaçlı yazılım, kimlik avı ve dolandırıcı sitelerin çoğunu durdurur ve nadiren bir şeyi bozar.</string>
     <string name="bl_start_button">HaGeZi Threats Medium\'u aç</string>

@@ -166,6 +166,9 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
     // launches the app for the very first time (after install or post clear-data)
     var firstTimeLaunch by booleanPref("is_first_time_launch").withDefault<Boolean>(true)
 
+    // until the user has agreed to what the VPN passes on; only asked by the edition for Google Play, see VpnNotice
+    var vpnNoticeOwed by booleanPref("vpn_notice_owed").withDefault<Boolean>(true)
+
     // One among AppConfig.BraveMode enum; 2's default, which is BraveMode.DNS_FIREWAL
     var braveMode by intPref("brave_mode").withDefault<Int>(AppConfig.BraveMode.DNS_FIREWALL.mode)
 
