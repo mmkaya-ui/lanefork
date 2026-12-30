@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.ui.activity
 
+import com.celzero.bravedns.ui.compose.lines.Moving
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,6 +49,8 @@ class RouteMapActivity : PlainActivity(), RoadActions {
         change { Roads.moveSite(name, road) }
         return true
     }
+
+    override suspend fun past(what: Moving) = what.past()
 
     override fun moveRest(road: String) = change { SimpleMode.moveRest(road) }
 

@@ -64,6 +64,21 @@ class ConnectionTrackerDAOTest {
     }
 
     @Test
+    fun `ways are counted per app, name and road, since the given time`() = runBlocking {
+        fun seen(app: Int, name: String?, road: String, at: Long, held: Boolean = false) = dao.insert(ConnectionTracker().apply {
+            uid = app; dnsQuery = name; proxyDetails = road; timeStamp = at; isBlocked = held
+        })
+        seen(1, "a.com", "wg1", 100)
+        seen(1, "a.com", "wg1", 200)
+        seen(1, "a.com", "wg2", 200)
+        seen(2, null, "", 200)
+        seen(1, "a.com", "wg1", 50)
+        seen(1, "b.com", "", 200, held = true)
+        assertEquals(setOf(SeenWay("a.com", 1, "wg1", 2), SeenWay("a.com", 1, "wg2", 1), SeenWay("", 2, "", 1)), dao.waysSince(100, false).toSet())
+        assertEquals(listOf(SeenWay("b.com", 1, "", 1)), dao.waysSince(100, true))
+    }
+
+    @Test
     fun `merged logs with matching timestamps and ids have deterministic order`() = runBlocking {
         val timestamp = System.currentTimeMillis()
         dao.insert(

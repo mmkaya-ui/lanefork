@@ -696,4 +696,35 @@
         <item quantity="one">%1$s stays outside</item>
         <item quantity="other">%1$s stay outside</item>
     </plurals>
+    <string name="mk_say_all_waits">Everything waits until %1$s is back</string>
+    <string name="mk_say_all_around">Everything goes outside while %1$s is down</string>
+    <string name="mk_past_none">With this, nothing would have been different in the last 24 hours.</string>
+    <plurals name="mk_say_some_wait">
+        <item quantity="one">%1$s waits until %2$s is back</item>
+        <item quantity="other">%1$s wait until %2$s is back</item>
+    </plurals>
+    <plurals name="mk_say_some_around">
+        <item quantity="one">%1$s goes outside while %2$s is down</item>
+        <item quantity="other">%1$s go outside while %2$s is down</item>
+    </plurals>
+    <plurals name="mk_past_block">
+        <item quantity="one">With this, %1$d connection would have been blocked in the last 24 hours.</item>
+        <item quantity="other">With this, %1$d connections would have been blocked in the last 24 hours.</item>
+    </plurals>
+    <plurals name="mk_past_allow">
+        <item quantity="one">With this, %1$d blocked request would have got through in the last 24 hours.</item>
+        <item quantity="other">With this, %1$d blocked requests would have got through in the last 24 hours.</item>
+    </plurals>
+    <plurals name="mk_past_send">
+        <item quantity="one">With this, %1$d connection would have gone another way in the last 24 hours.</item>
+        <item quantity="other">With this, %1$d connections would have gone another way in the last 24 hours.</item>
+    </plurals>
+    <plurals name="mk_past_apps">
+        <item quantity="one">They came from %1$d app.</item>
+        <item quantity="other">They came from %1$d apps.</item>
+    </plurals>
+    <plurals name="mk_past_made">
+        <item quantity="one">%1$d connection in the last 24 hours</item>
+        <item quantity="other">%1$d connections in the last 24 hours</item>
+    </plurals>
 </resources>

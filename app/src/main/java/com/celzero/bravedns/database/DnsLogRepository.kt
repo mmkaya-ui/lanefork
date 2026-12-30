@@ -98,6 +98,8 @@ class DnsLogRepository(private val dnsLogDAO: DnsLogDAO) {
 
     suspend fun countBlockedDnsSince(since: Long): Int = dnsLogDAO.countBlockedDnsSince(since)
 
+    suspend fun blockedSince(since: Long): List<SeenWay> = dnsLogDAO.blockedSince(since)
+
     suspend fun latestNames(uid: Int, limit: Int): List<AskedName> = dnsLogDAO.latestNames(uid, limit)
 
     suspend fun latestApps(limit: Int): List<Int> = dnsLogDAO.latestApps(limit)

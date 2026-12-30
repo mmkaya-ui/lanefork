@@ -5,6 +5,9 @@
  */
 package com.celzero.bravedns.ui.activity
 
+import kotlinx.coroutines.delay
+import com.celzero.bravedns.service.Preview
+import androidx.compose.runtime.produceState
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,10 +43,20 @@ class MoreActivity : PlainActivity() {
             weekly = persistentState.weeklyNote
             if (apps.isEmpty()) apps = Roads.apps()
         }
-        MoreContent(reading, done, map, weekly, ::read, ::carryOut, ::open) { on ->
+        val orders = reading?.orders.orEmpty()
+        val past by produceState(emptyMap<PlainWords.Order, Preview.Effect>(), orders) {
+            // not for every letter that is typed
+            if (orders.isNotEmpty()) delay(PAUSE_IN_TYPING_MS)
+            value = orders.mapNotNull { o -> Preview.of(o, map)?.let { o to it } }.toMap()
+        }
+        MoreContent(reading, done, map, weekly, ::read, ::carryOut, ::open, past) { on ->
             weekly = on
             WeeklyNote.turn(this, on)
         }
+    }
+
+    private companion object {
+        const val PAUSE_IN_TYPING_MS = 300L
     }
 
     private fun read(text: String) {

@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.ui.compose.simple
 
+import androidx.compose.ui.test.assertTextContains
 import com.celzero.bravedns.service.CulpritSearch
 import com.celzero.bravedns.service.Culprit
 import android.app.Application
@@ -59,13 +60,13 @@ class SimpleScreensTest {
     fun `the home screen says in one sentence where everything goes`() {
         val r = compose.activity.resources
         fun said(m: RoadMap) = sentenceOf(r, m).joinToString("") { it.text }
-        assertEquals("Everything goes through Sweden. Television, nas.example.net and 2 more go through Home (Flint 2). My Bank stays outside.", said(Samples.map))
+        assertEquals("Everything goes through Sweden. Television, nas.example.net and 2 more wait until Home (Flint 2) is back. My Bank stays outside.", said(Samples.map))
         val sweden = Samples.sweden.copy(apps = emptyList(), sites = emptyList())
         val home = Samples.home.copy(sites = emptyList())
         val out = Samples.outside
-        assertEquals("Everything goes through Sweden, Television goes through Home (Flint 2) and My Bank stays outside.", said(RoadMap(true, listOf(sweden, home, out))))
+        assertEquals("Everything goes through Sweden, Television waits until Home (Flint 2) is back and My Bank stays outside.", said(RoadMap(true, listOf(sweden, home, out))))
         assertEquals("Everything goes through Sweden.", said(RoadMap(true, listOf(sweden, out.copy(apps = emptyList())))))
-        assertEquals("Television goes through Home (Flint 2) and everything else goes straight to the internet.", said(RoadMap(true, listOf(home, out.copy(takesRest = true)))))
+        assertEquals("Television goes outside while Home (Flint 2) is down and everything else goes straight to the internet.", said(RoadMap(true, listOf(home.copy(waits = false), out.copy(takesRest = true)))))
         assertEquals("Everything goes straight to the internet.", said(RoadMap(true, listOf(out.copy(takesRest = true)))))
     }
 
@@ -77,13 +78,22 @@ class SimpleScreensTest {
             val link = words.getLinkAnnotations(0, words.length).first { words.substring(it.start, it.end) == name }.item
             link.linkInteractionListener!!.onClick(link)
         }
+        io.mockk.coEvery { simple.past(any()) } returns com.celzero.bravedns.service.Preview.Effect(42, 1)
         tapWord("My Bank")
+        compose.onNodeWithTag("move_past").assertTextEquals("42 connections in the last 24 hours")
         compose.onNodeWithTag("move_wg1").performClick()
         tapWord("Sweden")
         compose.onNodeWithTag("move_wg2").performClick()
         tap("pause")
         tap("layers")
         verify { simple.moveApps(setOf(Samples.bank.uid), "wg1"); simple.moveRest("wg2"); simple.pause(); simple.openLayers() }
+    }
+
+    @Test
+    fun `an order in plain words says what it would have changed`() {
+        val o = Samples.words.orders.first()
+        compose.setContent { RethinkTheme { MoreContent(Samples.words, false, Samples.map, false, {}, {}, {}, mapOf(o to com.celzero.bravedns.service.Preview.Effect(214, 3))) {} } }
+        compose.onNodeWithTag("words_past").assertExists().assertTextContains("214", substring = true)
     }
 
     @Test

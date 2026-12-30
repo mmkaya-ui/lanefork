@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.ui.compose.simple
 
+import com.celzero.bravedns.service.Preview
 import com.celzero.bravedns.ui.compose.lines.MoveDialog
 import com.celzero.bravedns.ui.compose.lines.Moving
 import android.content.res.Resources
@@ -43,6 +44,8 @@ import com.celzero.bravedns.ui.compose.lines.lineColor
 import com.celzero.bravedns.ui.compose.themeColor
 
 interface SimpleActions {
+    /** Its connections in the last 24 hours, null when unknown. */
+    suspend fun past(what: Moving): Preview.Effect?
     fun pause()
     /** Shows what happens to a connection, step by step. */
     fun openLayers()
@@ -163,7 +166,7 @@ private fun Status(state: SimpleMode.State, running: Boolean, act: SimpleActions
             Button(act::startOrStop, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("start_stop")) { Text(stringResource(R.string.mk_start)) }
         }
     }
-    moving?.let { m -> MoveDialog(m, state.map, { moving = null }) { to -> moving = null; move(m, to, act) } }
+    moving?.let { m -> MoveDialog(m, state.map, act::past, { moving = null }) { to -> moving = null; move(m, to, act) } }
 }
 
 private fun move(what: Moving, to: String?, act: SimpleActions) {

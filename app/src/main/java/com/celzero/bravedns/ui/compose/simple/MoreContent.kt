@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.ui.compose.simple
 
+import com.celzero.bravedns.service.Preview
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
@@ -76,7 +77,7 @@ internal fun find(query: String, wordsOf: (Place) -> String): List<Place> {
 }
 
 @Composable
-fun MoreContent(reading: PlainWords.Reading?, done: Boolean, map: RoadMap, weekly: Boolean, onType: (String) -> Unit, onDo: () -> Unit, onOpen: (Place) -> Unit, onWeekly: (Boolean) -> Unit) {
+fun MoreContent(reading: PlainWords.Reading?, done: Boolean, map: RoadMap, weekly: Boolean, onType: (String) -> Unit, onDo: () -> Unit, onOpen: (Place) -> Unit, past: Map<PlainWords.Order, Preview.Effect> = emptyMap(), onWeekly: (Boolean) -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     val words = Place.entries.associateWith { stringResource(it.title) + " " + stringResource(it.words) }
     PlainScreen(R.string.mk_more) {
@@ -85,7 +86,10 @@ fun MoreContent(reading: PlainWords.Reading?, done: Boolean, map: RoadMap, weekl
         val orders = reading?.orders.orEmpty()
         if (orders.isNotEmpty()) {
             PlainCard {
-                orders.forEach { Text(say(it, map), Modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.bodyLarge) }
+                orders.forEach { o ->
+                    Text(say(o, map), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyLarge)
+                    past[o]?.takeIf { !done }?.let { Quiet(sayPast(o, it), Modifier.padding(bottom = 8.dp).testTag("words_past")) }
+                }
                 reading?.unclear?.forEach { Quiet(stringResource(R.string.mk_words_unclear, it)) }
                 if (done) Text(stringResource(R.string.mk_words_done), Modifier.testTag("words_done"), color = com.celzero.bravedns.ui.compose.themeColor(R.attr.chipTextPositive))
                 else Button(onDo, Modifier.padding(top = 8.dp).testTag("words_do")) { Text(stringResource(R.string.mk_words_do)) }
@@ -122,6 +126,19 @@ private fun PlaceCard(p: Place, onOpen: (Place) -> Unit) {
         }
         if (about != null) Quiet(stringResource(about))
     }
+}
+
+/** What the order would have changed in the last 24 hours. */
+@Composable
+private fun sayPast(o: PlainWords.Order, e: Preview.Effect): String {
+    if (e.times == 0) return stringResource(R.string.mk_past_none)
+    val said = pluralStringResource(
+        when (o.verb) {
+            Verb.BLOCK -> R.plurals.mk_past_block
+            Verb.ALLOW -> R.plurals.mk_past_allow
+            Verb.SEND -> R.plurals.mk_past_send
+        }, e.times, e.times)
+    return if (o.what is What.App || e.apps < 2) said else said + " " + pluralStringResource(R.plurals.mk_past_apps, e.apps, e.apps)
 }
 
 @Composable

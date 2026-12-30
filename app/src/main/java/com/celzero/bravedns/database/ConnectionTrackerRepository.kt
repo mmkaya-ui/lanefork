@@ -27,6 +27,8 @@ class ConnectionTrackerRepository(private val connectionTrackerDAO: ConnectionTr
         connectionTrackerDAO.insert(connectionTracker)
     }
 
+    suspend fun waysSince(since: Long, blocked: Boolean): List<SeenWay> = connectionTrackerDAO.waysSince(since, blocked)
+
     suspend fun insertBatch(conns: List<ConnectionTracker>) {
         connectionTrackerDAO.insertBatch(conns)
     }

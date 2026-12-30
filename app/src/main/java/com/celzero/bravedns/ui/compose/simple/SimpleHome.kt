@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.ui.compose.simple
 
+import com.celzero.bravedns.ui.compose.lines.Moving
 import com.celzero.bravedns.ui.activity.LayersActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -127,6 +128,7 @@ fun SimpleHome(running: Boolean, onStartOrStop: () -> Unit, onPause: () -> Unit)
         object : SimpleActions {
             override fun startOrStop() = onStartOrStop()
             override fun pause() = onPause()
+            override suspend fun past(what: Moving) = what.past()
             override fun openLayers() = context.startActivity(LayersActivity.intent(context))
             override fun moveRest(road: String) = home.change { SimpleMode.moveRest(road) }
             override fun setBlocking(level: SimpleMode.Blocking) = home.change { SimpleMode.setBlocking(level); true }

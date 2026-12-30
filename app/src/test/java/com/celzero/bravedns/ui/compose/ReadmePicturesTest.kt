@@ -170,7 +170,7 @@ class ReadmePicturesTest {
     @Test
     fun words() = picture("words") {
         val said = PlainWords.read("TV through Sweden, my bank never", listOf(chat, tv, bank, mail), map)
-        MoreContent(said, false, map, true, {}, {}, {}, {})
+        MoreContent(said, false, map, true, {}, {}, {}, said.orders.associateWith { com.celzero.bravedns.service.Preview.Effect(214, 3) }) {}
     }
 
     private companion object {

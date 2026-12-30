@@ -497,9 +497,15 @@ interface ConnectionTrackerDAO {
     )
     fun getBlockedConnectionsCountLiveData(windowMs: Long): LiveData<Int>
 
+    @Query("select coalesce(dnsQuery, '') as name, uid, proxyDetails as road, count(*) as times from ConnectionTracker where isBlocked = :blocked and timeStamp >= :since group by dnsQuery, uid, proxyDetails")
+    suspend fun waysSince(since: Long, blocked: Boolean): List<SeenWay>
+
     @Query("select * from ConnectionTracker where connId = :cid order by id desc limit 1")
     suspend fun getByConnId(cid: String): ConnectionTracker?
 }
+
+/** Connections of one app to one name, over one road. */
+data class SeenWay(val name: String, val uid: Int, val road: String, val times: Int)
 
 data class BlockedAppResult(
     val uid: Int,

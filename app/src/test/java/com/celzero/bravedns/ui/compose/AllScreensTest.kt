@@ -91,7 +91,7 @@ class AllScreensTest {
             "leak-test" to { LeakTestContent(Samples.leakTest, Samples.map.vpns, true, false, {}, {}, gap = true) },
             "share-site" to { ShareContent(Shared.Site("example.com"), Samples.map, "example.com now goes: Sweden", { _, _ -> }, {}, {}, {}, {}) },
             "share-vpn" to { ShareContent(Shared.Config(""), Samples.map, null, { _, _ -> }, {}, {}, {}, {}) },
-            "more" to { MoreContent(Samples.words, false, Samples.map, true, {}, {}, {}, {}) },
+            "more" to { MoreContent(Samples.words, false, Samples.map, true, {}, {}, {}, Samples.past) {} },
             "updates" to { UpdateWatchContent(Samples.updates, true) {} },
             "places" to { PlacesContent(Samples.places, "Cafe", false, mockk(relaxed = true)) },
             "packs" to { PacksContent(Samples.map, null, RulePacks.Group(null, listOf("com.example.bank"), emptyList()), Samples.apps.associate { it.packageName to it.name }, null, true, emptySet(), mockk(relaxed = true)) },

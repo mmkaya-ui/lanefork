@@ -5,6 +5,9 @@
  */
 package com.celzero.bravedns.ui.compose.lines
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.runtime.produceState
+import com.celzero.bravedns.service.Preview
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -43,6 +46,8 @@ import com.celzero.bravedns.ui.compose.themeColor
 import kotlinx.coroutines.launch
 
 interface RoadActions {
+    /** Its connections in the last 24 hours, null when unknown. */
+    suspend fun past(what: Moving): Preview.Effect?
     /** [road] is null for "with everything else". */
     fun moveApps(uids: Set<Int>, road: String?)
     /** False when [site] is no name of a website. */
@@ -132,7 +137,7 @@ fun RouteMapContent(map: RoadMap, apps: List<RoadApp>, act: RoadActions) {
     }
 
     moving?.let { m ->
-        MoveDialog(m, map, { moving = null }) { to ->
+        MoveDialog(m, map, act::past, { moving = null }) { to ->
             moving = null
             if (to == m.from) return@MoveDialog
             when (m) {
@@ -162,8 +167,14 @@ fun RouteMapContent(map: RoadMap, apps: List<RoadApp>, act: RoadActions) {
     }
 }
 
-internal sealed interface Moving {
+sealed interface Moving {
     val from: String
+
+    suspend fun past(): Preview.Effect? = when (this) {
+        is App -> Preview.ofApp(app.uid)
+        is Site -> Preview.ofSite(name)
+        is Rest -> null
+    }
 
     data class App(val app: RoadApp, override val from: String) : Moving
     data class Site(val name: String, override val from: String) : Moving
@@ -171,7 +182,8 @@ internal sealed interface Moving {
 }
 
 @Composable
-internal fun MoveDialog(m: Moving, map: RoadMap, onDismiss: () -> Unit, onMove: (String?) -> Unit) {
+internal fun MoveDialog(m: Moving, map: RoadMap, past: suspend (Moving) -> Preview.Effect?, onDismiss: () -> Unit, onMove: (String?) -> Unit) {
+    val before by produceState<Preview.Effect?>(null, m) { value = past(m) }
     val what = when (m) {
         is Moving.App -> m.app.name
         is Moving.Site -> m.name
@@ -182,6 +194,8 @@ internal fun MoveDialog(m: Moving, map: RoadMap, onDismiss: () -> Unit, onMove: 
         title = { Text(stringResource(R.string.mk_move_title, what)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                val n = before?.times ?: 0
+                if (n > 0) Quiet(pluralStringResource(R.plurals.mk_past_made, n, n), Modifier.padding(bottom = 8.dp).testTag("move_past"))
                 map.roads.forEach { r ->
                     Answer("move_${r.id}", r.id == m.from, roadName(r), roadState(r).takeIf { r.id != Roads.OUTSIDE }, { LineDot(r.id) }) { onMove(r.id) }
                 }

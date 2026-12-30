@@ -40,12 +40,12 @@ internal fun sentenceOf(r: Resources, map: RoadMap): List<Word> {
     val rest = map.roads.firstOrNull { it.takesRest } ?: map.outside ?: return emptyList()
     val special = map.roads.filter { it.id != rest.id && (it.id == Roads.OUTSIDE || it.state != Road.State.OFF) && (it.apps.isNotEmpty() || it.sites.isNotEmpty()) }.sortedBy { it.id == Roads.OUTSIDE }
     val said = mutableListOf<List<Word>>()
-    if (rest.id != Roads.OUTSIDE) said += fill(r.getString(R.string.mk_say_all), listOf(Word(rest.name, rest, Moving.Rest(rest.id))))
+    if (rest.id != Roads.OUTSIDE) said += fill(r.getString(by(rest, R.string.mk_say_all, R.string.mk_say_all_waits, R.string.mk_say_all_around)), listOf(Word(rest.name, rest, Moving.Rest(rest.id))))
     special.forEach { road ->
         val n = road.apps.size + road.sites.size
         val who = names(r, road)
         said += if (road.id == Roads.OUTSIDE) fill(r.getQuantityString(R.plurals.mk_say_outside, n), who)
-        else fill(r.getQuantityString(R.plurals.mk_say_some, n), who, listOf(Word(road.name, road)))
+        else fill(r.getQuantityString(by(road, R.plurals.mk_say_some, R.plurals.mk_say_some_wait, R.plurals.mk_say_some_around), n), who, listOf(Word(road.name, road)))
     }
     if (rest.id == Roads.OUTSIDE) {
         val direct = listOf(Word(r.getString(R.string.mk_say_straight), rest, Moving.Rest(rest.id).takeIf { map.vpns.isNotEmpty() }))
@@ -59,6 +59,9 @@ internal fun sentenceOf(r: Resources, map: RoadMap): List<Word> {
         (if (i == 0) emptyList() else listOf(Word(" "))) + start + Word(".")
     }
 }
+
+/** What is said of a road that works, of one that is down and holds its traffic, and of one that lets it go outside meanwhile. */
+private fun by(road: Road, works: Int, waits: Int, around: Int): Int = if (road.state != Road.State.DOWN) works else if (road.waits) waits else around
 
 private fun names(r: Resources, road: Road): List<Word> {
     val all = road.apps.map { Word(it.name, road, Moving.App(it, road.id)) } + road.sites.map { Word(it, road, Moving.Site(it, road.id)) }

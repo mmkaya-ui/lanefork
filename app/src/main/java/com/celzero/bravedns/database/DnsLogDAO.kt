@@ -204,6 +204,9 @@ interface DnsLogDAO {
     @Query("select queryStr as name, max(isBlocked) as held from DNSLogs where uid = :uid and queryStr != '' group by queryStr order by max(time) desc limit :limit")
     suspend fun latestNames(uid: Int, limit: Int): List<AskedName>
 
+    @Query("select queryStr as name, uid, '' as road, count(*) as times from DNSLogs where isBlocked = 1 and time >= :since group by queryStr, uid")
+    suspend fun blockedSince(since: Long): List<SeenWay>
+
     @Query("select uid from DNSLogs where uid > 0 group by uid order by max(time) desc limit :limit")
     suspend fun latestApps(limit: Int): List<Int>
 

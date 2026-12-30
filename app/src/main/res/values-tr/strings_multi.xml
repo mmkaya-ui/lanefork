@@ -694,4 +694,35 @@
         <item quantity="one">%1$s dışarıda kalıyor</item>
         <item quantity="other">%1$s dışarıda kalıyor</item>
     </plurals>
+    <string name="mk_say_all_waits">%1$s geri gelene kadar her şey bekliyor</string>
+    <string name="mk_say_all_around">%1$s çalışmadığı için her şey dışarıdan gidiyor</string>
+    <string name="mk_past_none">Bununla son 24 saatte hiçbir şey değişmezdi.</string>
+    <plurals name="mk_say_some_wait">
+        <item quantity="one">%1$s, %2$s geri gelene kadar bekliyor</item>
+        <item quantity="other">%1$s, %2$s geri gelene kadar bekliyor</item>
+    </plurals>
+    <plurals name="mk_say_some_around">
+        <item quantity="one">%1$s, %2$s çalışmadığı için dışarıdan gidiyor</item>
+        <item quantity="other">%1$s, %2$s çalışmadığı için dışarıdan gidiyor</item>
+    </plurals>
+    <plurals name="mk_past_block">
+        <item quantity="one">Bununla son 24 saatte %1$d bağlantı engellenirdi.</item>
+        <item quantity="other">Bununla son 24 saatte %1$d bağlantı engellenirdi.</item>
+    </plurals>
+    <plurals name="mk_past_allow">
+        <item quantity="one">Bununla son 24 saatte engellenen %1$d istek geçerdi.</item>
+        <item quantity="other">Bununla son 24 saatte engellenen %1$d istek geçerdi.</item>
+    </plurals>
+    <plurals name="mk_past_send">
+        <item quantity="one">Bununla son 24 saatte %1$d bağlantı başka yoldan giderdi.</item>
+        <item quantity="other">Bununla son 24 saatte %1$d bağlantı başka yoldan giderdi.</item>
+    </plurals>
+    <plurals name="mk_past_apps">
+        <item quantity="one">Bunlar %1$d uygulamadan geldi.</item>
+        <item quantity="other">Bunlar %1$d uygulamadan geldi.</item>
+    </plurals>
+    <plurals name="mk_past_made">
+        <item quantity="one">Son 24 saatte %1$d bağlantı</item>
+        <item quantity="other">Son 24 saatte %1$d bağlantı</item>
+    </plurals>
 </resources>
