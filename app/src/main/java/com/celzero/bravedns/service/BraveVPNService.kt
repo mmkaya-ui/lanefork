@@ -1008,7 +1008,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         // prefer view of underlying networks over vpn service lockdown state for being consistent
         // with onNetworksChanged()
         val vpnLockdown = if (isAtleastQ()) {
-            underlyingNetworks?.vpnLockdown ?: isLockdownEnabled
+            underlyingNetworks?.vpnLockdown ?: (isLockdown() || isLockdownEnabled)
         } else {
             false
         }
@@ -1841,6 +1841,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
                     // this should always be set before ConnectionMonitor is init-d
                     // see restartVpn and updateTun which expect this to be the case
                     persistentState.setVpnEnabled(true)
+                    recallLock()
 
                     // periodic health-check that re-adds proxies missing from the tunnel
                     GlobalProxyHandler.start(vpnScope)
@@ -2016,6 +2017,17 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         }
         return minMtu
     }
+
+    /**
+     * The size of the largest packet apps may send. It leaves room for every VPN there is, also those
+     * that are off: another size needs another tunnel, and while android puts one in the place of the
+     * other, packets go outside for some milliseconds.
+     */
+    internal fun tunSize(underlying: Int = underlyingNetworks?.minMtu ?: VPN_INTERFACE_MTU, overlay: Int = overlayNetworks.mtu): Int =
+        max(MIN_MTU, minOf(underlying, overlay, WireguardManager.smallestMtu()))
+
+    /** Whether the tunnel has to be made again. With a kill switch, one that is only smaller than it could be stays. */
+    internal fun needsOtherSize(now: Int, wanted: Int): Boolean = wanted < now || wanted > now && !isKillSwitchInUse()
 
     private fun startOrbotAsyncIfNeeded() {
         if (!appConfig.isOrbotProxyEnabled()) return
@@ -2986,7 +2998,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
                 val mtu = if (persistentState.useMaxMtu && !persistentState.routeRethinkInRethink) {
                     MAX_MTU
                 } else {
-                    mtu()
+                    tunSize()
                 }
                 val nwMtu = mtu()
                 // attempt seamless hand-off as described in VpnService.Builder.establish() docs
@@ -3704,9 +3716,9 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         }
 
         // mark mtu changed if any tunMtu differs from min mtu of new underlying & overlay network
-        // the tunnel's own is never below the least an ipv6 network has, see mtu()
-        val mtuChanged = !useMaxMtu && tunMtu != max(MIN_MTU, min(new.minMtu, aux.mtu))
-        val mtuChangedReason = "max{$useMaxMtu} tun{$tunMtu} net[${old.minMtu}->${new.minMtu}] aux[${overlayNetworks.mtu}->${aux.mtu}] chg = !useMaxMtu && tunMtu != min(new.minMtu, aux.mtu)"
+        val wanted = tunSize(new.minMtu, aux.mtu)
+        val mtuChanged = !useMaxMtu && needsOtherSize(tunMtu, wanted)
+        val mtuChangedReason = "max{$useMaxMtu} tun{$tunMtu} net[${old.minMtu}->${new.minMtu}] aux[${overlayNetworks.mtu}->${aux.mtu}] wanted{$wanted}"
 
         // val auxHas4 = aux.has4 || aux.failOpen
         // val auxHas6 = aux.has6 || aux.failOpen
@@ -3947,8 +3959,17 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         val set = isLockDownPrevious.compareAndSet(prev, curr)
         if (set) {
             underlyingNetworks?.vpnLockdown = curr
+            persistentState.androidLockWasOn = curr
         }
         return set
+    }
+
+    /**
+     * Android tells whether its lock is on only once the tunnel is up. Without the last answer the first tunnel is built as if it were
+     * off, and thrown away seconds later: with the lock on, android itself sends the names that apps ask for outside in that gap.
+     */
+    private fun recallLock() {
+        if (isAtleastQ() && !hasTunnel()) isLockDownPrevious.set(persistentState.androidLockWasOn)
     }
 
     private fun notifyUserOnVpnFailure() {
@@ -4430,18 +4451,22 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
 
     private fun startPauseTimer() {
         PauseTimer.start(PauseTimer.DEFAULT_PAUSE_TIME_MS)
+        PauseAlarm.set(this, PauseTimer.end())
     }
 
     private fun stopPauseTimer() {
         PauseTimer.stop()
+        PauseAlarm.cancel(this)
     }
 
     fun increasePauseDuration(durationMs: Long) {
         PauseTimer.addDuration(durationMs)
+        PauseAlarm.set(this, PauseTimer.end())
     }
 
     fun decreasePauseDuration(durationMs: Long) {
         PauseTimer.subtractDuration(durationMs)
+        PauseAlarm.set(this, PauseTimer.end())
     }
 
     fun getPauseCountDownObserver(): MutableLiveData<Long> {

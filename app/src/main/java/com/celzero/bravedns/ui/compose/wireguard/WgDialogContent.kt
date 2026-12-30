@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.wireguard
 
@@ -7,6 +8,8 @@ import androidx.compose.ui.unit.dp
 import android.app.Dialog
 import android.view.View
 import androidx.compose.runtime.Composable
+import com.celzero.bravedns.R
+import com.celzero.bravedns.ui.compose.simple.SwitchCard
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.LifecycleOwner
@@ -32,6 +35,7 @@ fun WgHopContent(b: WgHopState) {
         androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
             WgText(b.wgHopDialogHeading)
             b.wgHopRecyclerView.adapter?.Content(androidx.compose.ui.Modifier.weight(1f))
+            SwitchCard("wait_for_hop", R.string.mk_hop_wait_title, R.string.mk_hop_wait_about, b.waits) { b.waits = it; b.onWaits(it) }
             WgAction(b.wgHopDialogOkButton, source = "dialog_wg_hop:wg_hop_dialog_ok_button")
         }
     }

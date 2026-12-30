@@ -77,8 +77,9 @@ internal fun find(query: String, wordsOf: (Place) -> String): List<Place> {
     }
 }
 
+/** [versions]: whether new versions are told, null where the app does not look for them. */
 @Composable
-fun MoreContent(reading: PlainWords.Reading?, done: Boolean, map: RoadMap, weekly: Boolean, onType: (String) -> Unit, onDo: () -> Unit, onOpen: (Place) -> Unit, past: Map<PlainWords.Order, Preview.Effect> = emptyMap(), onWeekly: (Boolean) -> Unit) {
+fun MoreContent(reading: PlainWords.Reading?, done: Boolean, map: RoadMap, weekly: Boolean, onType: (String) -> Unit, onDo: () -> Unit, onOpen: (Place) -> Unit, past: Map<PlainWords.Order, Preview.Effect> = emptyMap(), versions: Boolean? = null, onVersions: (Boolean) -> Unit = {}, onWeekly: (Boolean) -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     val words = Place.entries.associateWith { stringResource(it.title) + " " + stringResource(it.words) }
     PlainScreen(R.string.mk_more) {
@@ -101,15 +102,21 @@ fun MoreContent(reading: PlainWords.Reading?, done: Boolean, map: RoadMap, weekl
         found.forEach { PlaceCard(it, onOpen) }
         if (text.isBlank()) {
             Place.FEATURED.forEach { PlaceCard(it, onOpen) }
-            PlainCard {
-                Row(Modifier.fillMaxWidth().toggleable(weekly, role = Role.Switch, onValueChange = onWeekly).testTag("weekly"), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.mk_weekly_title), style = MaterialTheme.typography.titleMedium)
-                        Quiet(stringResource(R.string.mk_weekly_about))
-                    }
-                    Switch(weekly, null)
-                }
+            SwitchCard("weekly", R.string.mk_weekly_title, R.string.mk_weekly_about, weekly, onWeekly)
+            if (versions != null) SwitchCard("versions", R.string.mk_version_title, R.string.mk_version_about, versions, onVersions)
+        }
+    }
+}
+
+@Composable
+fun SwitchCard(tag: String, @StringRes title: Int, @StringRes about: Int, on: Boolean, onTurn: (Boolean) -> Unit) {
+    PlainCard {
+        Row(Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = onTurn).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+                Quiet(stringResource(about))
             }
+            Switch(on, null)
         }
     }
 }

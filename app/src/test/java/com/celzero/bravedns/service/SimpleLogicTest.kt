@@ -107,6 +107,20 @@ class SimpleLogicTest {
     }
 
     @Test
+    fun `apps that waited for one vpn also wait for the next, even if that one ran without waiting`() = runBlocking {
+        vpns(vpn(1, true, catchAll = true, lockdown = true), vpn(2, true), stop = false)
+        assertTrue(SimpleMode.moveRest("wg2"))
+        coVerify(exactly = 1) { WireguardManager.setUses(mapOf(1 to Use(false, false, true), 2 to Use(true, true, true))) }
+    }
+
+    @Test
+    fun `where nothing waited, nothing waits afterwards`() = runBlocking {
+        vpns(vpn(1, true, catchAll = true), vpn(2, true), vpn(3, true, lockdown = true), stop = false)
+        assertTrue(SimpleMode.moveRest("wg2"))
+        coVerify(exactly = 1) { WireguardManager.setUses(mapOf(1 to Use(false, false, false), 2 to Use(true, true, false))) }
+    }
+
+    @Test
     fun `none switches off all vpns, also their kill switch`() = runBlocking {
         vpns(vpn(1, true, lockdown = true), vpn(2, false))
         assertTrue(SimpleMode.setVpnFor(VpnFor.NOTHING, null))

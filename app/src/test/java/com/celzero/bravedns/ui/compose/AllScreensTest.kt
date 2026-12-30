@@ -43,6 +43,9 @@ import com.celzero.bravedns.service.BlocklistCatalog
 import com.celzero.bravedns.service.Blocklists
 import com.celzero.bravedns.service.GuestShare
 import com.celzero.bravedns.service.HomeDns
+import com.celzero.bravedns.service.LeakTest
+import com.celzero.bravedns.service.Roads
+import com.celzero.bravedns.service.RouteWatch
 import com.celzero.bravedns.service.RulePacks
 import com.celzero.bravedns.service.SimpleMode
 import com.celzero.bravedns.ui.compose.about.*
@@ -82,7 +85,7 @@ class AllScreensTest {
         val vpns = listOf(RouteTunnel("wg1", "Home (Flint 2)", true), RouteTunnel("wg2", "Provider, Sweden", false))
         val main = WgMainState(c).apply { listOf(wgGeneralInterfaceList, oneWgInterfaceList, wgEmptyView).forEach { it.visibility = View.GONE } }
         return linkedMapOf(
-            "simple" to { SimpleHomeContent(Samples.simple, true, Samples.apps, Samples.apps.take(2), "192.168.8.1", mockk(relaxed = true)) },
+            "simple" to { SimpleHomeContent(Samples.simple, true, Samples.apps, Samples.apps.take(2), "192.168.8.1", mockk(relaxed = true), newer = "0.91") },
             "simple-new" to { SimpleHomeContent(SimpleMode.State(), false, Samples.apps, emptyList(), null, mockk(relaxed = true)) },
             "lines" to { RouteMapContent(Samples.map, Samples.apps, mockk(relaxed = true)) },
             "days" to { EarlierContent(Samples.days, EarlierDays.State(), true, mockk(relaxed = true)) },
@@ -92,10 +95,12 @@ class AllScreensTest {
             "layers" to { LayersContent(Samples.layers, mockk(relaxed = true)) },
             "layers-stopped" to { LayersContent(Samples.layersStopped, mockk(relaxed = true)) },
             "layers-waits" to { LayersContent(Samples.layersWaits, mockk(relaxed = true)) },
-            "leak-test" to { LeakTestContent(Samples.leakTest, Samples.map.vpns, true, false, {}, {}, gap = true) },
+            "leak-test" to { LeakTestContent(Samples.leakTest, Samples.map.vpns, true, false, {}, {}, gap = true, watch = RouteWatch.State(System.currentTimeMillis(), 1204)) },
+            "leak-watch" to { LeakTestContent(LeakTest.State.Idle, Samples.map.vpns, true, true, {}, {}, gap = false, watch = RouteWatch.State(1, 12, listOf(RouteWatch.Wrong(1, "Chat", "video.example.com", Roads.OUTSIDE, setOf("wg1")), RouteWatch.Wrong(1, "Bank", "203.0.113.7", "wg1", emptySet())))) },
+            "export" to { VpnExportContent("Sweden", qrCode("[Interface]")) {} },
             "share-site" to { ShareContent(Shared.Site("example.com"), Samples.map, "example.com now goes: Sweden", { _, _ -> }, {}, {}, {}, {}) },
             "share-vpn" to { ShareContent(Shared.Config(""), Samples.map, null, { _, _ -> }, {}, {}, {}, {}) },
-            "more" to { MoreContent(Samples.words, false, Samples.map, true, {}, {}, {}, Samples.past) {} },
+            "more" to { MoreContent(Samples.words, false, Samples.map, true, {}, {}, {}, Samples.past, true) {} },
             "updates" to { UpdateWatchContent(Samples.updates, true) {} },
             "places" to { PlacesContent(Samples.places, "Cafe", false, mockk(relaxed = true)) },
             "packs" to { PacksContent(Samples.map, null, RulePacks.Group(null, listOf("com.example.bank"), emptyList()), Samples.apps.associate { it.packageName to it.name }, null, true, emptySet(), mockk(relaxed = true)) },

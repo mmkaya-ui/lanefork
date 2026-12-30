@@ -184,7 +184,9 @@ object Roads {
         // while a single VPN takes everything, no other road counts
         val uses = WireguardManager.getAllMappings().filter { it.isActive && it.oneWireGuard && it.id != id }
             .associate { it.id to Use(active = true, catchAll = true, lockdown = it.isLockdown || !it.isSplitProxy) }
-        WireguardManager.setUses(if (m.isActive) uses else uses + (id to Use(active = true, catchAll = m.isCatchAll, lockdown = m.isLockdown)))
+        // the simple screens have one answer for all VPNs to what happens when one drops
+        val waits = m.isLockdown || SimpleMode.isOn() && SimpleMode.stopsOnDrop()
+        WireguardManager.setUses(if (m.isActive) uses else uses + (id to Use(active = true, catchAll = m.isCatchAll, lockdown = waits)))
         return true
     }
 }

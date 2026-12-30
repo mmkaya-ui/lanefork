@@ -2728,6 +2728,19 @@ index 0dad2c75..00000000
 -		t.Fatal(err)
 -	}
 -}
+diff --git a/intra/dnsx/alg.go b/intra/dnsx/alg.go
+index 7a22e3ce..ad8d981b 100644
+--- a/intra/dnsx/alg.go
++++ b/intra/dnsx/alg.go
+@@ -37,6 +37,8 @@ const (
+ 	timeout = 15 * time.Second
+ 	// 2m ttl extension for alg/nat ip on each use
+ 	ttl2m = 2 * time.Minute
++	// how long an answered dns-over-udp conn waits for another query; see: transport.go:reply
++	udplinger = 250 * time.Millisecond
+ 	// 8s min ttl for alg/nat ip; chosen to be closer to transport timeouts
+ 	ttl8s = 8 * time.Second
+ 	// 3s timeout to undo dns64/nat64
 diff --git a/intra/dnsx/rank.go b/intra/dnsx/rank.go
 index 3de47924..f0f75ca3 100644
 --- a/intra/dnsx/rank.go
@@ -2965,8 +2978,55 @@ index 519bd2ac..de93de53 100644
  	// fresh client ranks within thresholds: no fetch, no block
  	dom = &x.DomainOpts{
  		Rank: 113260, RankBig: 113260,
+diff --git a/intra/dnsx/reply_test.go b/intra/dnsx/reply_test.go
+new file mode 100644
+index 00000000..445429ce
+--- /dev/null
++++ b/intra/dnsx/reply_test.go
+@@ -0,0 +1,41 @@
++// Copyright 2026 mmkaya-ui / Lanefork
++//
++// This Source Code Form is subject to the terms of the Mozilla Public
++// License, v. 2.0. If a copy of the MPL was not distributed with this
++// file, You can obtain one at http://mozilla.org/MPL/2.0/.
++
++package dnsx
++
++import (
++	"net"
++	"testing"
++	"time"
++)
++
++// A port that is held on to passes the queries of whoever gets it next off as those of its first owner.
++func TestReplyLetsGoOfAnsweredConn(t *testing.T) {
++	app, tun := net.Pipe()
++	defer app.Close()
++	r := &resolver{}
++	done := make(chan int64, 1)
++	go func() {
++		_, tx, _ := r.reply(tun, "10001", "test")
++		done <- tx
++	}()
++
++	time.Sleep(2 * udplinger) // waits for the first query longer than that
++	for range 3 {             // and for more, if they come soon
++		if _, err := app.Write([]byte("abc")); err != nil {
++			t.Fatal("let go too early: ", err)
++		}
++		time.Sleep(udplinger / 4)
++	}
++	select {
++	case tx := <-done:
++		if tx != 9 {
++			t.Fatal("not all queries were read: ", tx)
++		}
++	case <-time.After(4 * udplinger):
++		t.Fatal("still held")
++	}
++}
 diff --git a/intra/dnsx/transport.go b/intra/dnsx/transport.go
-index 9ede6e7f..927803ae 100644
+index 9ede6e7f..87c12798 100644
 --- a/intra/dnsx/transport.go
 +++ b/intra/dnsx/transport.go
 @@ -13,7 +13,6 @@ import (
@@ -3005,6 +3065,59 @@ index 9ede6e7f..927803ae 100644
  	rank, rankbig, rankerr, rankblock, rankreason := r.resolveRank(domopts, qname)
  	ogsmm.Rank, ogsmm.RankBig, ogsmm.RankError = rank, rankbig, rankerr
  
+@@ -1112,6 +1106,9 @@ func (r *resolver) dnsudp(q []byte, w io.Writer, uid, fid string) (written int,
+ }
+ 
+ // reply DNS-over-UDP from a stub resolver.
++// Changed for Lanefork: c is let go of soon after all queries on it are answered. Stub resolvers use
++// another port for each query, and what comes next from this one may be from another app: on c, it
++// would be taken for a query of uid.
+ func (r *resolver) reply(c protect.Conn, uid, fid string) (rx, tx int64, errs []error) {
+ 	defer clos(c)
+ 
+@@ -1121,6 +1118,21 @@ func (r *resolver) reply(c protect.Conn, uid, fid string) (rx, tx int64, errs []
+ 	var wg sync.WaitGroup
+ 	start := time.Now()
+ 	cnt := 0
++
++	var pendingMu sync.Mutex
++	pending := 0
++	settle := func(by int) {
++		pendingMu.Lock()
++		defer pendingMu.Unlock()
++		pending += by
++		hold := ttl2m
++		if pending <= 0 {
++			hold = udplinger
++		}
++		_ = c.SetDeadline(time.Now().Add(hold)) // also for a c.Read in progress
++	}
++	_ = c.SetDeadline(time.Now().Add(ttl2m)) // for the first query
++
+ 	for {
+ 		qptr := core.Alloc()
+ 		q := *qptr
+@@ -1130,9 +1142,6 @@ func (r *resolver) reply(c protect.Conn, uid, fid string) (rx, tx int64, errs []
+ 			core.Recycle(qptr)
+ 		}
+ 
+-		tm := time.Now().Add(ttl2m)
+-		_ = c.SetDeadline(tm)
+-
+ 		if n, err := c.Read(q); err != nil {
+ 			log.VV4(fid, "dns: udp: for %s (fid: %s) done; tot: %d, t: %s, err: %v",
+ 				uid, fid, cnt, core.FmtTimeAsPeriod(start), err)
+@@ -1145,8 +1154,10 @@ func (r *resolver) reply(c protect.Conn, uid, fid string) (rx, tx int64, errs []
+ 			frees := free
+ 			cnts := cnt
+ 			wg.Add(1)
++			settle(1)
+ 			core.Gx("r.reply.do."+fid, func() {
+ 				defer wg.Done()
++				defer settle(-1)
+ 				defer frees()
+ 				m, err := r.dnsudp(qs, c, uid, fid)
+ 				logeif4(fid, err != nil)("dns: udp: for %s (fid: %s) err! tot: %d, t: %s, %v",
 diff --git a/intra/ipn/auto.go b/intra/ipn/auto.go
 index 9696c655..e0e117f5 100644
 --- a/intra/ipn/auto.go
@@ -3946,6 +4059,71 @@ index 7b5ba28b..00000000
 -	}
 -	return log.I
 -}
+diff --git a/intra/ipn/hop_test.go b/intra/ipn/hop_test.go
+new file mode 100644
+index 00000000..ae3751ce
+--- /dev/null
++++ b/intra/ipn/hop_test.go
+@@ -0,0 +1,59 @@
++// Copyright 2026 mmkaya-ui / Lanefork
++//
++// This Source Code Form is subject to the terms of the Mozilla Public
++// License, v. 2.0. If a copy of the MPL was not distributed with this
++// file, You can obtain one at http://mozilla.org/MPL/2.0/.
++
++package ipn
++
++import (
++	"errors"
++	"net"
++	"strings"
++	"testing"
++
++	"github.com/celzero/firestack/intra/protect"
++)
++
++type directDialer struct {
++	protect.RDialer
++	used int
++}
++
++func (d *directDialer) Announce(network, local string) (protect.PacketConn, error) {
++	d.used++
++	return net.ListenPacket("udp4", "127.0.0.1:0")
++}
++
++// A proxy that must go over a hop shows its server our own address if it connects without one.
++func TestNoDirectConnWithoutRequiredHop(t *testing.T) {
++	for _, required := range []bool{true, false} {
++		d := &directDialer{}
++		h := &wgtun{id: "wg1", direct: d}
++		h.status.Store(TUP)
++		h.needsVia.Store(required)
++		pc, err := h.serve("udp", "0.0.0.0:0")
++		if pc != nil {
++			defer pc.Close()
++		}
++		if required && (!errors.Is(err, errNoHop) || pc != nil || d.used != 0) {
++			t.Fatalf("connected without the hop: %v, %v, %d", pc, err, d.used)
++		}
++		if !required && (err != nil || pc == nil || d.used != 1) {
++			t.Fatalf("no direct conn: %v, %v, %d", pc, err, d.used)
++		}
++	}
++}
++
++func TestHopKeyIsReadAndNotPassedOn(t *testing.T) {
++	const cfg = "private_key=00\naddress=10.0.0.2/32\ndns=10.0.0.1\nmtu=1280\nreplace_peers=true\n"
++	for txt, want := range map[string]bool{cfg: false, "hop=required\n" + cfg: true, "hop=\n" + cfg: false} {
++		opts, err := wgIfConfigOf("wg1", &txt)
++		if err != nil || opts.needsvia != want {
++			t.Fatalf("want %t, got %t; %v", want, opts.needsvia, err)
++		}
++		if strings.Contains(txt, "hop") || !strings.Contains(txt, "private_key") {
++			t.Fatalf("wireguard would be given %q", txt)
++		}
++	}
++}
 diff --git a/intra/ipn/piph2.go b/intra/ipn/piph2.go
 deleted file mode 100644
 index 914780ea..00000000
@@ -10701,6 +10879,205 @@ index 2d8c6792..00000000
 -	}
 -	return b[:2048]
 -}
+diff --git a/intra/ipn/wgproxy.go b/intra/ipn/wgproxy.go
+index 295a76c4..2ff498e0 100644
+--- a/intra/ipn/wgproxy.go
++++ b/intra/ipn/wgproxy.go
+@@ -101,6 +101,7 @@ type wgifopts struct {
+ 	eps              *multihost.MHMap
+ 	mtu              int
+ 	amnezia          *wg.Amnezia
++	needsvia         bool // never connect without a hop
+ }
+ 
+ type wgtun struct {
+@@ -130,6 +131,9 @@ type wgtun struct {
+ 	via    atomic.Pointer[core.WeakRef[Proxy]]
+ 	viaUp  atomic.Bool // using via?
+ 	direct protect.RDialer
++	// set if this proxy must reach its endpoint over a hop, and must
++	// not connect at all for as long as there is none
++	needsVia atomic.Bool
+ 
+ 	hasV4, hasV6 atomic.Bool // interface has ipv4/ipv6 routes?
+ 
+@@ -565,6 +569,9 @@ func (w *wgproxy) update(id, txt string) (ok bool) {
+ 	}
+ 	// wgconn, if paused, must remain paused
+ 	// w.Device is assumed to be Up? Send an EventDown first?
++	if w.needsVia.Swap(opts.needsvia) != opts.needsvia && w.getVia() == nil {
++		w.events <- tun.EventDown // was direct and may not be, or the other way round
++	}
+ 	w.events <- tun.EventUp // re-apply interface config to wg device
+ 	w.uapicfg.Store(txt)    // persist the updated UAPI peer config
+ 
+@@ -686,6 +693,8 @@ func wgIfConfigOf(id string, txtptr *string) (opts wgifopts, err error) {
+ 			// a public_key line points to a transition to a new peer
+ 			// github.com/WireGuard/wireguard-go/blob/12269c2761/device/uapi.go#L295
+ 			currentPeer = multihost.New(id + ":" + v) // next peer
++		case "hop": // "required": see wgtun.needsVia
++			opts.needsvia = v == "required"
+ 		case "client_id":
+ 			// only for warp: blog.cloudflare.com/warp-technical-challenges
+ 			// When we begin a WireGuard session we include our clientid field
+@@ -1012,6 +1021,7 @@ func makeWgTun(pctx context.Context, id, cfg string, ctl protect.Controller, px
+ 	t.remote.Store(ifopts.eps) // may be nil
+ 	t.allowed.Store(&ifopts.allowed)
+ 	t.amnezia.Store(ifopts.amnezia)
++	t.needsVia.Store(ifopts.needsvia)
+ 	t.hdl = core.Loc(t)
+ 	t.idhdl = id2 + ":" + core.LocStr(t)
+ 	t.latestRefresh.Store(t.since.Load())
+@@ -1467,7 +1477,7 @@ func (h *wgtun) Probe(network, local string) (pc net.PacketConn, err error) {
+ 
+ 	var addr netip.AddrPort
+ 	if addr, err = netip.ParseAddrPort(local); err == nil {
+-		pc, err = h.ListenUDPAddrPort(addr)
++		pc, err = h.ListenPing(addr.Addr()) // a udp conn would send the ping as udp, to port 0
+ 		defer h.listener(wg.Con, err)
+ 	} // else: expect local to always be ipaddr
+ 
+@@ -1552,12 +1562,16 @@ func (h *wgproxy) Hop(via *core.WeakRef[Proxy], dryrun bool) (err error) {
+ 		logei(err)("wg: %s hop: set via-ref; err? %v", h.id, err)
+ 
+ 		if err == nil {
++			// a refresh is skipped when the last one (or the start) was only seconds ago,
++			// and this proxy would then go on without the hop that it was just given
++			h.latestRefresh.Store(0)
+ 			core.Gxe("wg.hop.refresh."+h.id, h.Refresh) // reconnect
+ 		}
+ 	}()
+ 
+ 	if via == nil {
+ 		if !dryrun {
++			h.needsVia.Store(false) // the client wants no hop any more
+ 			old = h.via.Swap(nil)
+ 			// undo MTU enforced due to any prior hops
+ 			if rerr := h.resetMtu(nil); rerr != nil {
+@@ -1775,6 +1789,9 @@ func (h *wgtun) serve(network, local string) (pc net.PacketConn, err error) {
+ 			usingvia = false
+ 			err = errNoHop
+ 		}
++	} else if h.needsVia.Load() { // not direct: the endpoint would see our own address
++		hasvia = true
++		err = errNoHop
+ 	} else { // dial direct
+ 		pc, err = h.direct.Announce(network, local)
+ 	}
+diff --git a/intra/netstack/icmpconn.go b/intra/netstack/icmpconn.go
+index 867f0509..9a94655e 100644
+--- a/intra/netstack/icmpconn.go
++++ b/intra/netstack/icmpconn.go
+@@ -75,7 +75,7 @@ func DialPingAddr(s *stack.Stack, nic tcpip.NICID, laddr, raddr netip.Addr) (*GI
+ 		return nil, errors.New("ping dial: invalid address")
+ 	}
+ 	v6 := laddr.Is6() || raddr.Is6()
+-	bind := laddr.IsValid()
++	bind := laddr.IsValid() && !laddr.IsUnspecified() // the stack has no address that is "any"
+ 	if !bind {
+ 		if v6 {
+ 			laddr = netip.IPv6Unspecified()
+@@ -190,17 +190,22 @@ func (pc *GICMPConn) ReadFrom(p []byte) (n int, addr net.Addr, err error) {
+ 	pc.wq.EventRegister(&e)
+ 	defer pc.wq.EventUnregister(&e)
+ 
+-	select {
+-	case <-pc.deadline.C:
+-		return 0, nil, os.ErrDeadlineExceeded
+-	case <-notifyCh:
++	var res tcpip.ReadResult
++	var tcpipErr tcpip.Error
++	for { // the reply may be here already
++		w := tcpip.SliceWriter(p)
++		res, tcpipErr = pc.ep.Read(&w, tcpip.ReadOptions{
++			NeedRemoteAddr: true,
++		})
++		if _, wait := tcpipErr.(*tcpip.ErrWouldBlock); !wait {
++			break
++		}
++		select {
++		case <-pc.deadline.C:
++			return 0, nil, os.ErrDeadlineExceeded
++		case <-notifyCh:
++		}
+ 	}
+-
+-	w := tcpip.SliceWriter(p)
+-
+-	res, tcpipErr := pc.ep.Read(&w, tcpip.ReadOptions{
+-		NeedRemoteAddr: true,
+-	})
+ 	if tcpipErr != nil {
+ 		return 0, nil, fmt.Errorf("ping read: %s", tcpipErr)
+ 	}
+diff --git a/intra/netstack/icmpconn_test.go b/intra/netstack/icmpconn_test.go
+new file mode 100644
+index 00000000..64fc76f4
+--- /dev/null
++++ b/intra/netstack/icmpconn_test.go
+@@ -0,0 +1,62 @@
++// Copyright 2026 mmkaya-ui / Lanefork
++//
++// This Source Code Form is subject to the terms of the Mozilla Public
++// License, v. 2.0. If a copy of the MPL was not distributed with this
++// file, You can obtain one at http://mozilla.org/MPL/2.0/.
++
++package netstack
++
++import (
++	"bytes"
++	"net"
++	"net/netip"
++	"testing"
++	"time"
++
++	"gvisor.dev/gvisor/pkg/tcpip"
++	"gvisor.dev/gvisor/pkg/tcpip/header"
++	"gvisor.dev/gvisor/pkg/tcpip/link/loopback"
++	"gvisor.dev/gvisor/pkg/tcpip/network/ipv4"
++	"gvisor.dev/gvisor/pkg/tcpip/stack"
++	"gvisor.dev/gvisor/pkg/tcpip/transport/icmp"
++)
++
++func TestPingFromAnyAddressIsAnswered(t *testing.T) {
++	s := stack.New(stack.Options{
++		NetworkProtocols:   []stack.NetworkProtocolFactory{ipv4.NewProtocol},
++		TransportProtocols: []stack.TransportProtocolFactory{icmp.NewProtocol4},
++	})
++	defer s.Close()
++	if err := s.CreateNIC(1, loopback.New()); err != nil {
++		t.Fatal(err)
++	}
++	at := tcpip.AddrFrom4([4]byte{10, 0, 0, 1})
++	if err := s.AddProtocolAddress(1, tcpip.ProtocolAddress{Protocol: ipv4.ProtocolNumber, AddressWithPrefix: at.WithPrefix()}, stack.AddressProperties{}); err != nil {
++		t.Fatal(err)
++	}
++	s.SetRouteTable([]tcpip.Route{{Destination: header.IPv4EmptySubnet, NIC: 1}})
++
++	c, err := DialPingAddr(s, 1, netip.IPv4Unspecified(), netip.Addr{})
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer c.Close()
++
++	for _, wait := range []time.Duration{0, 50 * time.Millisecond} { // a reply that is here before anyone reads counts, too
++		ping := append([]byte{byte(header.ICMPv4Echo), 0, 0, 0, 0, 0, 0, 7}, "hello"...)
++		if _, err = c.WriteTo(ping, &net.UDPAddr{IP: net.IP{10, 0, 0, 1}}); err != nil {
++			t.Fatal(err)
++		}
++		time.Sleep(wait)
++		_ = c.SetDeadline(time.Now().Add(2 * time.Second))
++		b := make([]byte, 100)
++		n, from, err := c.ReadFrom(b)
++		if err != nil || from.String() != "10.0.0.1" || b[0] != byte(header.ICMPv4EchoReply) || !bytes.HasSuffix(b[:n], []byte("hello")) {
++			t.Fatal(wait, b[:n], from, err)
++		}
++	}
++	_ = c.SetDeadline(time.Now().Add(50 * time.Millisecond))
++	if _, _, err = c.ReadFrom(make([]byte, 100)); err == nil {
++		t.Fatal("answered without a ping")
++	}
++}
 diff --git a/intra/proxy_test.go b/intra/proxy_test.go
 deleted file mode 100644
 index 4f705b19..00000000

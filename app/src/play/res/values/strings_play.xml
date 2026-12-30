@@ -35,4 +35,5 @@
         <item quantity="other">%1$d lookups blocked in %2$d days.</item>
     </plurals>
     <string name="home_dns_where_text">The app recognises home by the address of the router.</string>
+    <string name="mk_layer_lists">Blocklists</string>
 </resources>

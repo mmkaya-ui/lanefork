@@ -744,4 +744,33 @@
     <string name="mk_days_ask_about">Rules, apps, VPNs and settings become what they were then. The VPN stops for a moment and the app restarts. How things are now is saved first, so you can return.</string>
     <string name="mk_days_go">Go back</string>
     <string name="mk_days_why">It worked before? Go back to an earlier day</string>
+    <string name="mk_version_title">New versions</string>
+    <string name="mk_version_about">Asks GitHub once a week whether there is a newer Lanefork. The app never installs it by itself.</string>
+    <string name="mk_version_out">Lanefork %1$s is out.</string>
+    <string name="mk_version_have">You have %1$s.</string>
+    <string name="mk_version_see">See what is new</string>
+    <string name="mk_version_later">Not now</string>
+    <string name="mk_version_no_browser">No app on this phone opens web pages.</string>
+    <string name="mk_watch_title">Constant check</string>
+    <string name="mk_watch_about">Lanefork compares the way each new connection really took with your rules, and warns you if they differ. Lookups of names, and other proxies such as Orbot, are not compared.</string>
+    <string name="mk_watch_none">No connection to compare yet.</string>
+    <plurals name="mk_watch_fine">
+        <item quantity="one">%1$d connection compared, the first %2$s. It took a way that your rules allow.</item>
+        <item quantity="other">%1$d connections compared, the first %2$s. All took a way that your rules allow.</item>
+    </plurals>
+    <string name="mk_watch_wrong">A connection took a wrong way</string>
+    <string name="mk_watch_said">%1$s to %2$s. It went: %3$s. Your rules say: %4$s.</string>
+    <string name="mk_watch_wait">wait for the VPN</string>
+    <string name="mk_watch_unknown_app">Unknown app</string>
+    <string name="mk_hop_wait_title">Wait for the VPN in between</string>
+    <string name="mk_hop_wait_about">If the VPN in between does not run, this VPN waits. With this off, it connects directly, and its server sees your real address.</string>
+    <string name="mk_hop_waits">%1$s is waiting, because the VPN in between, %2$s, does not work.</string>
+    <string name="mk_hop_direct">%1$s connects directly, because the VPN in between, %2$s, does not work.</string>
+    <string name="mk_export_title">Use on another device</string>
+    <string name="mk_export_key">The file and the QR code hold the private key. Whoever has it can use this VPN as if they were you, so do not send it to anyone.</string>
+    <string name="mk_export_one">Most providers allow one device per file. If two devices use the same one at the same time, both lose their connection again and again.</string>
+    <string name="mk_export_qr">Scan this with the WireGuard app or with Lanefork.</string>
+    <string name="mk_export_save">Save as a file</string>
+    <string name="mk_export_saved">Saved. Delete the file when the other device has it.</string>
+    <string name="mk_export_failed">The file could not be written.</string>
 </resources>

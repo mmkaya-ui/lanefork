@@ -17,6 +17,8 @@ import com.celzero.bravedns.R
 import com.celzero.bravedns.service.LeakTest
 import com.celzero.bravedns.service.RoadMap
 import com.celzero.bravedns.service.Roads
+import com.celzero.bravedns.service.RouteWatch
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.ui.compose.simple.LeakTestContent
 import com.celzero.bravedns.ui.compose.simple.WhileVisible
@@ -31,7 +33,8 @@ class LeakTestActivity : PlainActivity() {
     @Composable
     override fun Content() {
         WhileVisible { map = Roads.read() }
-        map?.let { LeakTestContent(state, LeakTest.testable(it), it.running, VpnController.isVpnLockdown(), ::run, ::openVpnSettings) }
+        val watch by RouteWatch.state.collectAsStateWithLifecycle()
+        map?.let { LeakTestContent(state, LeakTest.testable(it), it.running, VpnController.isVpnLockdown(), ::run, ::openVpnSettings, watch = watch) }
     }
 
     private fun run() {

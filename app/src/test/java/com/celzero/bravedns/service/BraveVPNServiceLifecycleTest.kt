@@ -234,6 +234,32 @@ class BraveVPNServiceLifecycleTest : KoinTest {
         assertEquals(1400, result)
     }
 
+    @Test
+    fun `the tunnel has the size every vpn can carry from the start`() {
+        val service = serviceController.create().get()
+        mockkObject(WireguardManager)
+        every { WireguardManager.smallestMtu() } returns 1420
+        assertEquals(1420, service.tunSize(1500, Int.MAX_VALUE))
+        assertEquals(1400, service.tunSize(1400, Int.MAX_VALUE))
+        assertEquals(1280, service.tunSize(1500, 900))
+        every { WireguardManager.smallestMtu() } returns Int.MAX_VALUE
+        assertEquals(1500, service.tunSize(1500, Int.MAX_VALUE))
+    }
+
+    @Test
+    fun `with a kill switch the tunnel is only rebuilt when packets would not fit`() {
+        val service = serviceController.create().get()
+        mockkObject(WireguardManager)
+        every { persistentState.wgGlobalLockdown } returns false
+        every { persistentState.vpnOnlyApps } returns ""
+        every { WireguardManager.isAnyLockdownActive() } returns true
+        assertTrue(service.needsOtherSize(1420, 1400))
+        assertFalse(service.needsOtherSize(1420, 1420))
+        assertFalse(service.needsOtherSize(1420, 1500))
+        every { WireguardManager.isAnyLockdownActive() } returns false
+        assertTrue(service.needsOtherSize(1420, 1500))
+    }
+
     private fun networkWithHandle(handle: Long): Network {
         return mockk {
             every { networkHandle } returns handle
@@ -516,6 +542,26 @@ class BraveVPNServiceLifecycleTest : KoinTest {
         Shadows.shadowOf(Looper.getMainLooper()).idle()
         refreshGate.complete(Unit)
         assertFalse(service.isStartCommandInProgress())
+    }
+
+    @Test
+    @Config(shadows = [ShadowBackend::class, LenientResourcesShadow::class], sdk = [33])
+    fun `the first tunnel is built for android's lock if it was on the last time`() {
+        val isLockdown = BraveVPNService::class.java.getDeclaredMethod("isLockdown").apply { isAccessible = true }
+        val gate = CompletableDeferred<Unit>()
+        coEvery { rdb.refresh(any(), any()) } coAnswers { gate.await() }
+        for (was in listOf(true, false)) {
+            every { persistentState.androidLockWasOn } returns was
+            val controller = Robolectric.buildService(BraveVPNService::class.java)
+            val service = controller.create().get()
+            preResolveEventLogger(service)
+            service.onStartCommand(Intent(service, BraveVPNService::class.java), 0, 1)
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+            assertEquals(was, isLockdown.invoke(service))
+            controller.destroy()
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+        }
+        gate.complete(Unit)
     }
 
     @Test

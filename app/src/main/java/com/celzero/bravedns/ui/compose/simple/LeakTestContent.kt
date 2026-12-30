@@ -6,6 +6,9 @@
 package com.celzero.bravedns.ui.compose.simple
 
 import android.os.Build
+import android.text.format.DateUtils
+import androidx.compose.ui.platform.LocalContext
+import com.celzero.bravedns.service.RouteWatch
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
@@ -33,12 +36,13 @@ private const val CLOSE_GAP = "adb shell device_config put tethering close_quic_
 
 /**
  * [roads]: those that will be tested. [locked]: Android itself also holds back what is outside a
- * VPN. [gap]: this Android sends a last packet for any app, past every VPN.
+ * VPN. [gap]: this Android sends a last packet for any app, past every VPN. [watch]: what the
+ * constant check has seen so far.
  */
 @Composable
 fun LeakTestContent(
     state: LeakTest.State, roads: List<Road>, running: Boolean, locked: Boolean, onRun: () -> Unit, onAndroidSettings: () -> Unit,
-    gap: Boolean = Build.VERSION.SDK_INT >= 36
+    gap: Boolean = Build.VERSION.SDK_INT >= 36, watch: RouteWatch.State = RouteWatch.State()
 ) {
     PlainScreen(R.string.mk_prove_title) {
         Quiet(stringResource(R.string.mk_prove_about))
@@ -54,6 +58,7 @@ fun LeakTestContent(
                 Text(stringResource(if (state is LeakTest.State.Done) R.string.mk_prove_again else R.string.mk_prove_run))
             }
         }
+        if (running) Watch(watch)
         PlainCard {
             Text(stringResource(R.string.mk_prove_limits), style = MaterialTheme.typography.titleSmall)
             Quiet(stringResource(if (locked) R.string.mk_prove_limits_locked else R.string.mk_prove_limits_open))
@@ -64,6 +69,25 @@ fun LeakTestContent(
             Quiet(stringResource(R.string.mk_prove_gap_about))
             SelectionContainer(Modifier.padding(top = 8.dp)) { Text(CLOSE_GAP, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) }
         }
+    }
+}
+
+/** The constant check: how many connections it compared, and those that went a wrong way. */
+@Composable
+private fun Watch(s: RouteWatch.State) {
+    val context = LocalContext.current
+    PlainCard(Modifier.testTag("watch")) {
+        Text(stringResource(R.string.mk_watch_title), style = MaterialTheme.typography.titleSmall)
+        val n = s.compared.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        when {
+            s.wrong.isNotEmpty() -> {
+                Text(stringResource(R.string.mk_watch_wrong), Modifier.testTag("watch_wrong"), color = themeColor(R.attr.accentBad))
+                s.wrong.forEach { Quiet(DateUtils.formatDateTime(context, it.at, DateUtils.FORMAT_SHOW_TIME) + "  " + RouteWatch.say(context, it), Modifier.padding(top = 4.dp)) }
+            }
+            n == 0 -> Quiet(stringResource(R.string.mk_watch_none))
+            else -> Quiet(pluralStringResource(R.plurals.mk_watch_fine, n, n, DateUtils.getRelativeTimeSpanString(s.since).toString()))
+        }
+        Quiet(stringResource(R.string.mk_watch_about), Modifier.padding(top = 4.dp))
     }
 }
 

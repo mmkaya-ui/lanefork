@@ -805,6 +805,7 @@ class WgConfigDetailActivity : BaseActivity() {
         }
 
         b.deleteBtn.setOnClickListener { showDeleteInterfaceDialog() }
+        b.onExport = { startActivity(VpnExportActivity.of(this, configId)) }
 
         /*b.newConfLayout.setOnClickListener {
             b.newConfProgressBar.visibility = View.VISIBLE

@@ -1,6 +1,8 @@
 // Changed for Lanefork in 2026, see NOTICE.
 package com.celzero.bravedns.tunnel
 
+import com.celzero.bravedns.service.Roads
+import com.celzero.bravedns.service.Road
 import android.app.KeyguardManager
 import android.net.ConnectivityManager
 import com.celzero.bravedns.RethinkDnsApplication.Companion.DEBUG
@@ -521,11 +523,9 @@ object TunDnsManager: KoinComponent {
         val avoid =
             when (val d = addressDecision(uid, domain, isIfaceCellular, ssid, isWifiActive, hasActiveNetwork)) {
                 is RouteDecision.Use -> {
-                    val withDns = d.ids.filter(::hasTunnelDns)
-                    logd { "(onQuery) fid: $fid, address rule, via ${d.ids}, tunnel dns: $withDns" }
-                    // without a dns server in the tunnel's config, the user's own dns is used and
-                    // proxyIdForOnQuery sends the query to it through the tunnel
-                    return Pair(withDns.joinToString(",").ifEmpty { defaultTid }, "")
+                    val asked = answering(d.ids, defaultTid)
+                    logd { "(onQuery) fid: $fid, address rule, via ${d.ids}, asks $asked" }
+                    return Pair(asked, "")
                 }
                 RouteDecision.Direct -> {
                     logd { "(onQuery) fid: $fid, address rule, direct, returning $defaultTid" }
@@ -584,9 +584,9 @@ object TunDnsManager: KoinComponent {
                 if (updatedWgIds.any { it == Backend.BlockAll }) {
                     logd { "(onQuery) fid: $fid, proxy block rule present, return BlockAll for uid: $uid" }
                     Backend.BlockAll
-                } else if (updatedWgIds.isNotEmpty() && isAnyWgDns(updatedWgIds)) {
+                } else if (isAnyWgDns(updatedWgIds)) {
                     logd { "(onQuery-pid) fid: $fid, wg ids($updatedWgIds) found for uid: $uid" }
-                    updatedWgIds.joinToString(",")
+                    answering(updatedWgIds, defaultTid)
                 } else if (globalProxyLockdown && persistentState.proxyDns && isAppRoutedByLocalProxy(uid)) {
                     logd { "(onQuery) fid: $fid, local proxy routes uid: $uid under global-proxy-lockdown, return $defaultTid" }
                     defaultTid
@@ -613,6 +613,22 @@ object TunDnsManager: KoinComponent {
         return AddressRoutes.decide(route, persistentState.wgGlobalLockdown, AppKillSwitch.isOn(uid)) {
             WireguardManager.isUsable(it, isIfaceCellular, ssid.orEmpty(), isWifiActive, hasActiveNetwork)
         }
+    }
+
+    /**
+     * Who is asked for a name: the first VPN of [ids] that is up, which is also the one that gets the
+     * connection. From several, the engine would take any, and tell one VPN what is meant for another.
+     * The [usual] server is asked when that VPN has none, and proxyIdForOnQuery then sends the query to
+     * it through the VPN; or when all are down and [ids] says that they need not be waited for.
+     */
+    private suspend fun answering(ids: List<String>, usual: String): String {
+        val vpns = ids.filter { it.startsWith(ID_WG_BASE, ignoreCase = true) }
+        val mustWait = vpns.size == ids.size
+        val vpn =
+            if (mustWait && vpns.size == 1) vpns.first()
+            else vpns.firstOrNull { Roads.stateOf(VpnController.getProxyStatusById(it).first) != Road.State.DOWN }
+                ?: if (mustWait) vpns.first() else return usual
+        return if (hasTunnelDns(vpn)) vpn else usual
     }
 
     private fun hasTunnelDns(proxyId: String): Boolean {

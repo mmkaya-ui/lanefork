@@ -488,6 +488,17 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
     /** Once a week, a silent notification says what was blocked. */
     var weeklyNote by booleanPref("weekly_note").withDefault<Boolean>(true)
 
+    // whether android's "block connections without VPN" was on, see BraveVPNService.recallLock
+    var androidLockWasOn by booleanPref("android_lock_was_on").withDefault<Boolean>(false)
+
+    // a vpn that runs through another one waits for that one, and never goes to its server directly
+    var waitForHop by booleanPref("wait_for_hop").withDefault<Boolean>(true)
+
+    // says when GitHub has a newer version, see NewVersion; the last one found, and the last one the user put off
+    var versionNote by booleanPref("version_note").withDefault<Boolean>(true)
+    var newestVersion by stringPref("newest_version").withDefault<String>("")
+    var versionLater by stringPref("version_later").withDefault<String>("")
+
     // a copy of all settings per day, see EarlierDays
     var keepDays by booleanPref("keep_days").withDefault<Boolean>(true)
 

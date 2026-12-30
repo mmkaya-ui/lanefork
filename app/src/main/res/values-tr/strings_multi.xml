@@ -742,4 +742,33 @@
     <string name="mk_days_ask_about">Kurallar, uygulamalar, VPN’ler ve ayarlar o günkü haline döner. VPN kısa süre durur ve uygulama yeniden başlar. Şimdiki durum önce kaydedilir, yani geri gelebilirsin.</string>
     <string name="mk_days_go">Geri dön</string>
     <string name="mk_days_why">Önceden çalışıyor muydu? Önceki bir güne dön</string>
+    <string name="mk_version_title">Yeni sürümler</string>
+    <string name="mk_version_about">Haftada bir GitHub’a daha yeni bir Lanefork olup olmadığını sorar. Uygulama onu asla kendiliğinden kurmaz.</string>
+    <string name="mk_version_out">Lanefork %1$s çıktı.</string>
+    <string name="mk_version_have">Sendeki sürüm: %1$s.</string>
+    <string name="mk_version_see">Yenilikleri gör</string>
+    <string name="mk_version_later">Şimdi değil</string>
+    <string name="mk_version_no_browser">Bu telefonda web sayfası açan bir uygulama yok.</string>
+    <string name="mk_watch_title">Sürekli denetim</string>
+    <string name="mk_watch_about">Lanefork her yeni bağlantının gerçekte izlediği yolu kurallarınla karşılaştırır ve farklıysa seni uyarır. Ad sorguları ve Orbot gibi diğer vekil sunucular karşılaştırılmaz.</string>
+    <string name="mk_watch_none">Henüz karşılaştırılacak bağlantı yok.</string>
+    <plurals name="mk_watch_fine">
+        <item quantity="one">%1$d bağlantı karşılaştırıldı, ilki %2$s. Kurallarının izin verdiği yoldan gitti.</item>
+        <item quantity="other">%1$d bağlantı karşılaştırıldı, ilki %2$s. Hepsi kurallarının izin verdiği yoldan gitti.</item>
+    </plurals>
+    <string name="mk_watch_wrong">Bir bağlantı yanlış yoldan gitti</string>
+    <string name="mk_watch_said">%1$s, hedef %2$s. Gittiği yol: %3$s. Kurallarına göre: %4$s.</string>
+    <string name="mk_watch_wait">VPN’i beklemeliydi</string>
+    <string name="mk_watch_unknown_app">Bilinmeyen uygulama</string>
+    <string name="mk_hop_wait_title">Aradaki VPN’i bekle</string>
+    <string name="mk_hop_wait_about">Aradaki VPN çalışmıyorsa bu VPN bekler. Bu kapalıyken doğrudan bağlanır ve sunucusu gerçek adresini görür.</string>
+    <string name="mk_hop_waits">%1$s bekliyor, çünkü aradaki VPN (%2$s) çalışmıyor.</string>
+    <string name="mk_hop_direct">%1$s doğrudan bağlanıyor, çünkü aradaki VPN (%2$s) çalışmıyor.</string>
+    <string name="mk_export_title">Başka cihazda kullan</string>
+    <string name="mk_export_key">Dosyada ve QR kodunda özel anahtar var. Onu ele geçiren, bu VPN’i senmişsin gibi kullanabilir. Kimseye gönderme.</string>
+    <string name="mk_export_one">Çoğu sağlayıcı dosya başına bir cihaza izin verir. İki cihaz aynı dosyayı aynı anda kullanırsa ikisinin de bağlantısı sürekli kopar.</string>
+    <string name="mk_export_qr">Bunu WireGuard uygulamasıyla ya da Lanefork ile tara.</string>
+    <string name="mk_export_save">Dosya olarak kaydet</string>
+    <string name="mk_export_saved">Kaydedildi. Diğer cihaz dosyayı alınca onu sil.</string>
+    <string name="mk_export_failed">Dosya yazılamadı.</string>
 </resources>

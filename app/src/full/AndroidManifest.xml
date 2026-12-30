@@ -226,6 +226,8 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/status_widget" />
         </receiver>
         <receiver android:name=".service.WeeklyNote$Off" android:exported="false" />
+        <receiver android:name=".service.NewVersion$Off" android:exported="false" />
+        <receiver android:name=".service.PauseAlarm$Ring" android:exported="false" />
         <service android:name=".service.VpnTileService$First"
             android:exported="true"
             android:icon="@drawable/ic_notification_icon"
@@ -260,6 +262,7 @@
             <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
         </service>
         <activity android:name=".ui.activity.LeakTestActivity" />
+        <activity android:name=".ui.activity.VpnExportActivity" />
         <activity android:name=".ui.activity.VpnNoticeActivity" />
         <activity android:name=".ui.activity.VpnServersActivity"
             android:windowSoftInputMode="adjustResize" />

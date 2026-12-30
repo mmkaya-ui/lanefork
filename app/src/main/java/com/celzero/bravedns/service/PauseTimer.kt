@@ -73,6 +73,8 @@ object PauseTimer {
         return left
     }
 
+    fun end(): Long = end.get()
+
     fun addDuration(duration: Long) {
         end.addAndGet(duration)
         tell()

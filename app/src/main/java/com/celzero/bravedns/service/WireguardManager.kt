@@ -292,6 +292,10 @@ object WireguardManager : KoinComponent {
         return mappings.toList()
     }
 
+    /** The smallest packet size any VPN asks for, whether it is on or off. */
+    fun smallestMtu(): Int =
+        configs.mapNotNull { it.getInterface()?.mtu?.orElse(null) }.filter { it > 0 }.minOrNull() ?: Int.MAX_VALUE
+
     fun getNumberOfMappings(): Int {
         return mappings.size
     }
@@ -348,6 +352,16 @@ object WireguardManager : KoinComponent {
      * Switches a VPN on that another one goes through, unless it is on. Does not wait: it is
      * called while the tunnel adds that other one, which holds up all other changes.
      */
+    /** Whether a VPN that runs through another one waits for that one. Takes effect at once. */
+    fun setWaitForHop(on: Boolean) {
+        persistentState.waitForHop = on
+        io {
+            WgHopManager.getMaps().map { it.src }.distinct()
+                .filter { src -> mappings.any { it.isActive && ID_WG_BASE + it.id == src } }
+                .forEach { VpnController.addWireGuardProxy(it, force = true) }
+        }
+    }
+
     fun enableHop(id: Int) {
         val hop = getConfigFilesById(id) ?: return
         if (!hop.isActive) io { enableConfig(hop) }
@@ -522,6 +536,9 @@ object WireguardManager : KoinComponent {
     /** Whether the user counts on some VPN to block what cannot go through it. */
     fun isAnyLockdownActive(): Boolean =
         mappings.any { it.isActive && (it.isLockdown || (it.oneWireGuard && !it.isSplitProxy)) }
+
+    /** Whether an app has a VPN of its own that it waits for, also while that VPN is off. */
+    fun anyAppWaits(): Boolean = mappings.any { it.isLockdown && ProxyManager.isAnyAppSelected(ID_WG_BASE + it.id) }
 
     fun isOneWgSplitProxy(id: Int): Boolean {
         return mappings.find { it.id == id }?.isSplitProxy ?: false

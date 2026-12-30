@@ -798,6 +798,33 @@ class GoVpnAdapterTest : KoinTest {
     }
 
     @Test
+    fun `only a vpn whose hop will come is told to wait for it`() = runTest {
+        /** What the tunnel gets for [id]: whether it waits. [one]: wg1 is the only vpn. */
+        suspend fun waits(id: String, wanted: Boolean = true, hopRuns: Boolean = true, one: Boolean = false): Boolean {
+            val proxies = mockk<Proxies>(relaxed = true)
+            every { proxies.getProxy(any()) } throws Exception("not there yet")
+            val texts = mutableListOf<String>()
+            every { proxies.addProxy(id, capture(texts)) } returns mockk(relaxed = true)
+            val adapter = hopSetUp(proxies)
+            every { persistentState.waitForHop } returns wanted
+            every { WireguardManager.getConfigFilesById(2) } returns mockk(relaxed = true) { every { isActive } returns hopRuns }
+            every { WireguardManager.getConfigById(any()) } returns mockk(relaxed = true) {
+                coEvery { toWgUserspaceString(any(), any(), any()) } returns "private_key=00\n"
+            }
+            if (one) every { WireguardManager.getOneWireGuardProxyId() } returns 1
+            adapter.addWgProxy(id)
+            assertTrue(texts.single().endsWith("private_key=00\n"))
+            return texts.single().startsWith("hop=required\n")
+        }
+        assertTrue(waits("wg1"))
+        assertTrue("its hop is started with it", waits("wg1", hopRuns = false))
+        assertFalse("switched off", waits("wg1", wanted = false))
+        assertFalse("goes through no other", waits("wg2"))
+        assertTrue(waits("wg1", one = true))
+        assertFalse("a single vpn does not start its hop", waits("wg1", hopRuns = false, one = true))
+    }
+
+    @Test
     fun `a hop that starts later takes the vpns that wait for it, once`() = runTest {
         val proxies = mockk<Proxies>(relaxed = true)
         val origin = mockk<Proxy>(relaxed = true)

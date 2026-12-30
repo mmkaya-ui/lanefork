@@ -77,6 +77,9 @@ import com.celzero.bravedns.ui.compose.help.HelpIcon
                     }
                     FlowRow(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) { WgAction(b.editBtn, source = "activity_wg_detail:edit_btn"); WgAction(b.deleteBtn, source = "activity_wg_detail:delete_btn") }
                 }
+                b.onExport?.let { export ->
+                    OutlinedButton(export, Modifier.fillMaxWidth().testTag("export")) { Text(stringResource(R.string.mk_export_title)) }
+                }
                 b.onChangeServer?.let { change ->
                     Button(change, Modifier.fillMaxWidth().testTag("change_server")) { Text(stringResource(R.string.srv_change)) }
                 }

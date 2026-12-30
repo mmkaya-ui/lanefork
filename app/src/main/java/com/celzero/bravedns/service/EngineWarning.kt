@@ -46,7 +46,7 @@ object EngineWarning : KoinComponent {
         VpnController.onEngineFailure("goNotif($via): $detail")
     }
 
-    fun notify(context: Context, id: Int, title: String) {
+    fun notify(context: Context, id: Int, title: String, text: String? = null) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         ensureChannel(context, manager)
         val open =
@@ -60,6 +60,8 @@ object EngineWarning : KoinComponent {
             NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification_icon)
                 .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(text?.let { NotificationCompat.BigTextStyle().bigText(it) })
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .setColor(ContextCompat.getColor(context, getAccentColor(Themes.SYSTEM_DEFAULT.id)))

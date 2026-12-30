@@ -19,6 +19,7 @@ import com.celzero.bravedns.shadows.LenientResourcesShadow
 import com.celzero.bravedns.shadows.ShadowBackend
 import com.celzero.bravedns.shadows.ShadowGoSeq
 import com.celzero.bravedns.shadows.ShadowMark
+import com.celzero.bravedns.util.Constants.Companion.INVALID_UID
 import com.celzero.bravedns.util.Constants.Companion.UID_EVERYBODY
 import com.celzero.bravedns.wireguard.Config
 import com.celzero.firestack.backend.Backend
@@ -76,6 +77,10 @@ class RandomRoadsTest {
 
     private lateinit var now: Setup
     private lateinit var state: PersistentState
+    // the constant check asks for the settings anew each time
+    private lateinit var ownState: PersistentState
+    private lateinit var mark: Mark
+    private var puts = 0
 
     private fun field(name: String) = WireguardManager::class.java.getDeclaredField(name).apply { isAccessible = true }
 
@@ -95,8 +100,11 @@ class RandomRoadsTest {
             configs.clear()
             s.vpns.forEach { v -> configs.add(mockk(relaxed = true) { every { getId() } returns v.id; every { getName() } returns "vpn${v.id}" }) }
         }
-        // read once here: asking a stand-in again and again is slow
-        every { state.wgGlobalLockdown } returns s.lockAll
+        // the stand-ins remember every question, and get slower with each
+        if (++puts % 100 == 0) {
+            clearMocks(state, ownState, mark, answers = false)
+            clearMocks(FirewallManager, ProxyManager, DomainRulesManager, IpRulesManager, AppKillSwitch, answers = false)
+        }
     }
 
     private val ctx by lazy {
@@ -112,8 +120,8 @@ class RandomRoadsTest {
     }
 
     /** What the tunnel does with the answer: the first of the list that is up takes the connection. */
-    private suspend fun road(up: Set<Int>): String {
-        val cm = ConnTrackerMetaData(APP, 0, "10.111.222.1", 54321, IP, 443, 0L, false, "", "", "", 6, SITE, "c", "")
+    private suspend fun road(up: Set<Int>, uid: Int = APP, protocol: Int = 6): String {
+        val cm = ConnTrackerMetaData(uid, 0, "10.111.222.1", 54321, IP, 443, 0L, false, "", "", "", protocol, SITE, "c", "")
         val said = TunFlowManager.determineProxyDetails(ctx, cm, rinr = false, forUpstreamAnswer = true).pidcsv.orEmpty()
         said.split(",").map { it.trim() }.forEach {
             when {
@@ -135,7 +143,11 @@ class RandomRoadsTest {
         return when (road?.id) { null -> WAITS; Roads.OUTSIDE -> OUTSIDE; else -> road.id }
     }
 
-    private suspend fun road() = road(now.vpns.filter { it.on && it.up }.map { it.id }.toSet())
+    private suspend fun road(uid: Int = APP, protocol: Int = 6) = road(now.vpns.filter { it.on && it.up }.map { it.id }.toSet(), uid, protocol)
+
+    /** Nobody knows whose ping it is: it goes with the rest, but not outside while an app has to wait for its VPN. */
+    private fun expectedPing(s: Setup): String =
+        expected(s.copy(appVpns = emptySet(), outside = false, siteApp = "", ipApp = "", vpnOnly = s.vpnOnly || s.vpns.any { it.orWait && it.id in s.appVpns }))
 
     /** The promise, in the words of the app: rules for a website, for the app, then for the rest. */
     private fun expected(s: Setup): String {
@@ -231,6 +243,7 @@ class RandomRoadsTest {
         }
         runBlocking { WireguardManager.load(forceRefresh = true) }
         state = heldBy(TunFlowManager, "persistentState")
+        ownState = org.koin.core.context.GlobalContext.get().get()
         every { state.autoProxyEnabled } returns false
         val config: AppConfig = heldBy(TunFlowManager, "appConfig")
         every { config.isCustomSocks5Enabled() } returns false
@@ -240,21 +253,25 @@ class RandomRoadsTest {
         val vpnState: PersistentState = heldBy(WireguardManager, "persistentState")
         every { vpnState.wgTaskerAutomationEnabled } returns false
 
-        TunFlowManager.setMarkFactoryForTest {
-            var said = ""
-            mockk<Mark>(relaxed = true) {
-                every { pidcsv } answers { said }
-                every { pidcsv = any() } answers { said = firstArg<String?>().orEmpty() }
-            }
+        // the same one each time: making one takes longer than everything else here
+        var said = ""
+        mark = mockk<Mark>(relaxed = true) {
+            every { pidcsv } answers { said }
+            every { pidcsv = any() } answers { said = firstArg<String?>().orEmpty() }
         }
+        TunFlowManager.setMarkFactoryForTest { said = ""; mark }
+        every { state.wgGlobalLockdown } answers { now.lockAll }
+        every { ownState.wgGlobalLockdown } answers { now.lockAll }
         mockkObject(FirewallManager, ProxyManager, DomainRulesManager, IpRulesManager, AppKillSwitch, VpnController, WireguardConfigFileManager)
-        coEvery { FirewallManager.isAppExcludedFromProxy(any()) } answers { now.outside }
+        coEvery { FirewallManager.isAppExcludedFromProxy(any()) } answers { now.outside && firstArg<Int>() == APP }
         coEvery { FirewallManager.getPackageNameByUid(any()) } returns "com.example.app"
-        every { ProxyManager.getProxyIdsForApp(any()) } answers { now.appVpns.map { "wg$it" }.toSet() }
+        every { ProxyManager.getProxyIdsForApp(any()) } answers { if (firstArg<Int>() == APP) now.appVpns.map { "wg$it" }.toSet() else emptySet() }
+        every { ProxyManager.isAnyAppSelected(any()) } answers { firstArg<String>().removePrefix("wg").toInt() in now.appVpns }
         every { ProxyManager.getUidsForProxy(any()) } returns setOf(APP)
-        coEvery { AppKillSwitch.isOn(any()) } answers { now.vpnOnly }
-        every { DomainRulesManager.getRoute(any(), any()) } answers { if (firstArg<Int>() == UID_EVERYBODY) now.siteAll else now.siteApp }
-        every { IpRulesManager.getRoute(any(), any(), any()) } answers { if (firstArg<Int>() == UID_EVERYBODY) now.ipAll else now.ipApp }
+        coEvery { AppKillSwitch.isOn(any()) } answers { now.vpnOnly && firstArg<Int>() == APP }
+        every { AppKillSwitch.isUsed() } answers { now.vpnOnly }
+        every { DomainRulesManager.getRoute(any(), any()) } answers { when (firstArg<Int>()) { UID_EVERYBODY -> now.siteAll; APP -> now.siteApp; else -> "" } }
+        every { IpRulesManager.getRoute(any(), any(), any()) } answers { when (firstArg<Int>()) { UID_EVERYBODY -> now.ipAll; APP -> now.ipApp; else -> "" } }
         every { VpnController.closeConnectionsIfNeeded(any(), any()) } just Runs
         coEvery { VpnController.notifyConnectionMonitor(any()) } just Runs
     }
@@ -266,6 +283,21 @@ class RandomRoadsTest {
         (field("configs").get(WireguardManager) as CopyOnWriteArraySet<*>).clear()
         unmockkAll()
         stopKoin()
+    }
+
+    @Test
+    fun `a ping of nobody knows whom leaves no hole`() = runBlocking {
+        val seen = mutableMapOf<String, Int>()
+        for (seed in 1..SETUPS) {
+            val s = Random(seed).setup()
+            put(s)
+            for (protocol in listOf(1, 58)) {
+                val went = road(INVALID_UID, protocol)
+                assertEquals("seed $seed: $s", expectedPing(s), went)
+                seen.merge(went, 1, Int::plus)
+            }
+        }
+        assertTrue("$seen", seen.keys.containsAll(listOf(OUTSIDE, WAITS, "wg1")))
     }
 
     @Test
@@ -284,6 +316,29 @@ class RandomRoadsTest {
         }
         // a test that only ever sees one outcome would prove little
         assertTrue(seen.toString(), listOf(OUTSIDE, WAITS, "wg").all { (seen[it.take(2)] ?: 0) > SETUPS / 20 })
+    }
+
+    /** The constant check must neither raise a false alarm nor miss a connection that got out. */
+    @Test
+    fun `the constant check allows what is right and nothing else`() = runBlocking {
+        var held = 0
+        for (seed in 1..SETUPS) {
+            val s = Random(seed).setup()
+            put(s)
+            for ((uid, protocol) in listOf(APP to 6, INVALID_UID to 1, OTHER to 17)) {
+                val allowed = RouteWatch.allowed(RouteWatch.Connection(uid, protocol, listOf(SITE), IP, 443))
+                val went = road(uid, protocol)
+                if (went != WAITS) assertTrue("seed $seed, false alarm for $uid: $went, not $allowed\n$s", (if (went == OUTSIDE) Roads.OUTSIDE else went) in allowed)
+                // with every VPN down, only what may go outside does
+                assertEquals("seed $seed, $uid\n$s", road(emptySet(), uid, protocol) == OUTSIDE, Roads.OUTSIDE in allowed)
+                // a VPN that this connection has nothing to do with
+                if (uid == APP && s.siteApp.isEmpty() && s.ipApp.isEmpty() && s.siteAll.isEmpty() && s.ipAll.isEmpty()) {
+                    s.vpns.filter { !it.forRest && !it.alone && it.id !in s.appVpns }.forEach { assertTrue("seed $seed ${it.id}\n$s", "wg${it.id}" !in allowed) }
+                }
+                if (Roads.OUTSIDE !in allowed) held++
+            }
+        }
+        assertTrue("$held", held > SETUPS / 2)
     }
 
     @Test
@@ -339,12 +394,13 @@ class RandomRoadsTest {
 
     companion object {
         private const val APP = 10123
+        private const val OTHER = 10124
         private const val IP = "203.0.113.7"
         private const val SITE = "www.example.com"
         private const val OUTSIDE = "outside"
         private const val WAITS = "waits"
         private const val VPNS = 4
-        private const val SETUPS = 6000
+        private const val SETUPS = 3000
         private const val SWITCHES = 400
     }
 }

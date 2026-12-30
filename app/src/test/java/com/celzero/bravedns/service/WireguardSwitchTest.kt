@@ -5,10 +5,13 @@
  */
 package com.celzero.bravedns.service
 
+import com.celzero.bravedns.wireguard.WgInterface
+import java.util.Optional
 import com.celzero.bravedns.wireguard.WgHopManager
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.database.WgConfigFilesImmutable
 import com.celzero.bravedns.database.WgConfigFilesRepository
+import com.celzero.bravedns.database.WgHopMap
 import com.celzero.bravedns.database.WgHopMapRepository
 import com.celzero.bravedns.service.WireguardManager.Use
 import com.celzero.bravedns.util.Constants.Companion.UID_EVERYBODY
@@ -195,6 +198,48 @@ class WireguardSwitchTest {
             FirewallManager.setProxyExcluded(10001, false)
         }
         coVerify(exactly = 0) { ProxyManager.removeProxyFromApp(any(), any(), "wg2") }
+    }
+
+    @Test
+    fun `a vpn started for one app waits when the owner wants vpns to wait`() = runBlocking {
+        mockkObject(SimpleMode, WireguardManager)
+        every { WireguardManager.canEnableProxy(1, any()) } returns true
+        for ((simple, stop) in listOf(true to true, true to false, false to true)) {
+            every { SimpleMode.isOn() } returns simple
+            every { SimpleMode.stopsOnDrop() } returns stop
+            vpns(vpn(1))
+            assertTrue(Roads.turnOn("wg1"))
+            // the detailed screens have a switch for each vpn, which stays as it is
+            assertEquals("$simple $stop", simple && stop, WireguardManager.getAllMappings().single().isLockdown)
+        }
+    }
+
+    @Test
+    fun `the smallest packet size counts, also of a vpn that is off`() {
+        vpns(vpn(1, active = true), vpn(2), vpn(3))
+        fun size(id: Int, mtu: Optional<Int>) {
+            val iface = mockk<WgInterface>(relaxed = true) { every { this@mockk.mtu } returns mtu }
+            val config = WireguardManager.getConfigById(id)!!
+            every { config.getInterface() } returns iface
+        }
+        size(1, Optional.of(1420))
+        size(2, Optional.of(1320))
+        size(3, Optional.empty())
+        assertEquals(1320, WireguardManager.smallestMtu())
+        vpns(vpn(3))
+        size(3, Optional.empty())
+        assertEquals(Int.MAX_VALUE, WireguardManager.smallestMtu())
+    }
+
+    @Test
+    fun `waiting for the vpn in between reaches those that run through one, and only them`() {
+        vpns(vpn(1, active = true), vpn(2, active = true), vpn(3), vpn(4, active = true))
+        mockkObject(WgHopManager)
+        every { WgHopManager.getMaps() } returns listOf(WgHopMap(1, "wg1", "wg2", true, ""), WgHopMap(2, "wg3", "wg2", true, ""))
+        WireguardManager.setWaitForHop(false)
+        coVerify(timeout = 5000, exactly = 1) { VpnController.addWireGuardProxy("wg1", force = true) }
+        coVerify(exactly = 0) { VpnController.addWireGuardProxy(neq("wg1"), any()) }
+        verify { org.koin.core.context.GlobalContext.get().get<PersistentState>().waitForHop = false }
     }
 
     @Test

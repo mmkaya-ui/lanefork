@@ -46,8 +46,8 @@ object Layers : KoinComponent {
     }
 
     /**
-     * [roads]: the ways out in the order in which they are tried. A VPN that is down is passed
-     * over; when nothing is left, the connection waits.
+     * [roads]: the ways out in the order in which they are tried. A VPN that is down or off is
+     * passed over; when nothing is left, the connection waits.
      */
     data class Way(
         val app: RoadApp,
@@ -60,7 +60,7 @@ object Layers : KoinComponent {
     ) {
         /** Where it goes while the VPN [broken] does not work; null when it waits. */
         fun road(broken: String? = null): Road? =
-            roads.firstOrNull { it.id == Roads.OUTSIDE || (it.id != broken && it.state != Road.State.DOWN) }
+            roads.firstOrNull { it.id == Roads.OUTSIDE || (it.id != broken && (it.state == Road.State.RUNS || it.state == Road.State.STARTING)) }
 
         val step: Step get() = when {
             past != null -> Step.INTERNET

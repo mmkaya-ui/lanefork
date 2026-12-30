@@ -5,16 +5,10 @@
  */
 package com.celzero.bravedns.service
 
-import android.Manifest
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -24,7 +18,6 @@ import androidx.work.WorkerParameters
 import com.celzero.bravedns.R
 import com.celzero.bravedns.database.DnsLogRepository
 import com.celzero.bravedns.ui.activity.AppLockActivity
-import com.celzero.bravedns.util.Utilities
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.util.concurrent.TimeUnit
@@ -72,21 +65,9 @@ object WeeklyNote : KoinComponent {
     }
 
     private suspend fun show(context: Context) {
-        if (Utilities.isAtleastT() && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val text = text(context) ?: return
-        val manager = context.getSystemService(NotificationManager::class.java)
-        if (Utilities.isAtleastO()) {
-            manager.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.mk_weekly_title), NotificationManager.IMPORTANCE_LOW))
-        }
-        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        manager.notify(ID, NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notification_icon)
-            .setContentTitle(context.getString(R.string.mk_weekly_title))
-            .setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setSilent(true).setAutoCancel(true).setLocalOnly(true)
-            .setContentIntent(PendingIntent.getActivity(context, 0, Intent(context, AppLockActivity::class.java), flags))
-            .addAction(0, context.getString(R.string.mk_weekly_off), PendingIntent.getBroadcast(context, 0, Intent(context, Off::class.java), flags))
-            .build())
+        val open = PendingIntent.getActivity(context, 0, Intent(context, AppLockActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        QuietNote.show(context, CHANNEL, ID, context.getString(R.string.mk_weekly_title), text, open, Off::class.java)
     }
 
     class Worker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -99,7 +80,7 @@ object WeeklyNote : KoinComponent {
     class Off : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             turn(context, false)
-            context.getSystemService(NotificationManager::class.java).cancel(ID)
+            QuietNote.remove(context, ID)
         }
     }
 }

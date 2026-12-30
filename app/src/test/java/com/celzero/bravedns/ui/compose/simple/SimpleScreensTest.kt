@@ -156,6 +156,29 @@ class SimpleScreensTest {
     }
 
     @Test
+    fun `a newer version can be looked at or put off, and the search for it turned off`() {
+        var newer by mutableStateOf<String?>("99.1")
+        val turned = mutableListOf<Boolean>()
+        var more by mutableStateOf(false)
+        compose.setContent {
+            RethinkTheme {
+                if (more) MoreContent(null, false, Samples.map, false, {}, {}, {}, versions = true, onVersions = { turned += it }) {}
+                else SimpleHomeContent(Samples.simple, true, Samples.apps, emptyList(), null, simple, newer = newer)
+            }
+        }
+        tap("version_yes")
+        tap("version_no")
+        verify { simple.newVersion(true); simple.newVersion(false) }
+        newer = null
+        compose.waitForIdle()
+        compose.onNodeWithTag("version_card").assertDoesNotExist()
+        more = true
+        compose.waitForIdle()
+        compose.onNodeWithTag("versions").performScrollTo().performClick()
+        assertEquals(listOf(false), turned)
+    }
+
+    @Test
     fun `a level of blocking is one tap away and the current one is marked`() {
         home(Samples.simple)
         tap("choice_blocking")

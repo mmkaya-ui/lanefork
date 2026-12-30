@@ -45,6 +45,7 @@ import com.celzero.bravedns.util.AndroidUidConfig
 import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.Constants.Companion.INVALID_UID
 import com.celzero.bravedns.util.InternetProtocol
+import com.celzero.bravedns.util.Protocol
 import com.celzero.bravedns.util.KnownPorts
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_VPN
@@ -474,6 +475,10 @@ object TunFlowManager : KoinComponent {
             activeCids.add(key)
         }
 
+        // lookups that the engine answers itself, and those of the network, go no way of their own
+        if (uid != rethinkUid && cm.blockedByRule != FirewallRuleset.RULE9.id && !isSystemDnsIpFromExpectedUid(ctx, uid, cm.destIP)) {
+            RouteWatch.before(connId, RouteWatch.Connection(uid, protocol, domains, cm.destIP, cm.destPort, guesses))
+        }
         val rs = determineProxyDetails(ctx, cm, rinr, names = domains, guesses = guesses)
         if (cm.uid == rethinkUid) {
             val blockedRule = FirewallRuleset.getFirewallRule(cm.blockedByRule)?.title
@@ -575,6 +580,7 @@ object TunFlowManager : KoinComponent {
             Logger.e(LOG_TAG_VPN, "postFlow: received null mark")
             return
         }
+        RouteWatch.after(m.cid, m.pidcsv.orEmpty())
         val cm = getConnTrackerMetaData(m.cid)
         if (cm == null) {
             // usual: only connections with more than one road to choose from are kept for this
@@ -630,6 +636,7 @@ object TunFlowManager : KoinComponent {
         activeCids.clear()
         activeClosableCids.clear()
         trackedConnMetaData.invalidateAll()
+        RouteWatch.clear()
         lastRxTrafficTime = elapsedRealtime()
         lastRethinkBlockReason = -1
         Logger.i(LOG_TAG_VPN, "$TAG cleared connection-tracking state")
@@ -1078,6 +1085,8 @@ object TunFlowManager : KoinComponent {
         return mark
     }
 
+    private fun isPing(protocol: Int) = protocol == Protocol.ICMP.protocolType || protocol == Protocol.ICMPV6.protocolType
+
     suspend fun determineProxyDetails(
         ctx: FlowContext,
         connTracker: ConnTrackerMetaData,
@@ -1128,7 +1137,10 @@ object TunFlowManager : KoinComponent {
         // treat the forwarder apps as spl apps and use auto/exit based on the below setting
         // block those traffic when the global lockdown is enabled
         val splAppProxy = if (persistentState.autoProxyEnabled) Backend.Auto else if (isGlobalLockdown) Backend.Block else Backend.Exit
-        val strictApp = AppKillSwitch.isOn(uid)
+        // Android tells nobody whose ping it is. It may be from an app that has to wait for its VPN.
+        val strictApp =
+            AppKillSwitch.isOn(uid) ||
+                uid == INVALID_UID && isPing(connTracker.protocol) && (AppKillSwitch.isUsed() || WireguardManager.anyAppWaits())
         // proxied dns (rule#9) is routed when the query itself is handled, see TunDnsManager
         val addressRoute =
             if (uid == rethinkUid || connTracker.blockedByRule == FirewallRuleset.RULE9.id) null

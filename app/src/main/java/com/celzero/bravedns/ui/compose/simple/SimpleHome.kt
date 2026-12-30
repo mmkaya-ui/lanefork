@@ -14,6 +14,8 @@ import org.koin.core.context.GlobalContext
 import com.celzero.bravedns.ui.activity.MoveInActivity
 import com.celzero.bravedns.service.PersistentState
 import android.Manifest
+import android.content.ActivityNotFoundException
+import com.celzero.bravedns.service.NewVersion
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -123,6 +125,7 @@ fun SimpleHome(running: Boolean, onStartOrStop: () -> Unit, onPause: () -> Unit)
     }
     val settings = remember { GlobalContext.get().get<PersistentState>() }
     var offerMove by remember { mutableStateOf(!settings.moveInOver && MoveInActivity.rethink(context) != null) }
+    val newer = rememberNewer()
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) useRouter() }
     val act = remember(home, onStartOrStop, onPause) {
         object : SimpleActions {
@@ -151,6 +154,7 @@ fun SimpleHome(running: Boolean, onStartOrStop: () -> Unit, onPause: () -> Unit)
             }
             override fun openMap() = context.startActivity(Intent(context, RouteMapActivity::class.java))
             override fun openWhy() = context.startActivity(Intent(context, WhyActivity::class.java))
+            override fun newVersion(yes: Boolean) = newer.answer(yes)
             override fun moveIn(yes: Boolean) {
                 if (yes) context.startActivity(Intent(context, MoveInActivity::class.java))
                 else { settings.moveInOver = true; offerMove = false }
@@ -161,7 +165,30 @@ fun SimpleHome(running: Boolean, onStartOrStop: () -> Unit, onPause: () -> Unit)
     }
     val state = home.state ?: return
     val suggestions = remember(home.apps) { home.apps.filter { SimpleMode.dislikesVpns(it.packageName) } }
-    SimpleHomeContent(state, running, home.apps, suggestions, home.router?.substringBeforeLast(':'), act, offerMove)
+    SimpleHomeContent(state, running, home.apps, suggestions, home.router?.substringBeforeLast(':'), act, offerMove, newer.version)
+}
+
+private class Newer(private val context: Context) {
+    var version by mutableStateOf<String?>(null)
+
+    fun answer(yes: Boolean) {
+        if (!yes) {
+            NewVersion.later()
+            version = null
+        } else try {
+            context.startActivity(NewVersion.page())
+        } catch (_: ActivityNotFoundException) {
+            Utilities.showToastUiCentered(context, context.getString(R.string.mk_version_no_browser), Toast.LENGTH_LONG)
+        }
+    }
+}
+
+@Composable
+private fun rememberNewer(): Newer {
+    val context = LocalContext.current
+    val newer = remember { Newer(context) }
+    WhileVisible { newer.version = NewVersion.waiting() }
+    return newer
 }
 
 /** What the advanced home screen shows above its own cards. */
@@ -169,7 +196,9 @@ fun SimpleHome(running: Boolean, onStartOrStop: () -> Unit, onPause: () -> Unit)
 fun AdvancedHomeTop() {
     val context = LocalContext.current
     var map by remember { mutableStateOf(RoadMap()) }
+    val newer = rememberNewer()
     WhileVisible { map = Roads.read() }
+    newer.version?.let { v -> Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) { NewVersionCard(v, newer::answer) } }
     AdvancedHomeTopContent(map, { SimpleMode.turn(true) }, { context.startActivity(Intent(context, WhyActivity::class.java)) }, { context.startActivity(Intent(context, MoreActivity::class.java)) }) {
         context.startActivity(Intent(context, RouteMapActivity::class.java))
     }

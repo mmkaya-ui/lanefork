@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -23,8 +24,11 @@ import android.view.WindowManager
 import androidx.lifecycle.LifecycleOwner
 import com.celzero.bravedns.adapter.GenericHopAdapter
 import com.celzero.bravedns.adapter.HopItem
+import com.celzero.bravedns.service.PersistentState
+import com.celzero.bravedns.service.WireguardManager
 import com.celzero.bravedns.ui.compose.wireguard.*
 import com.celzero.bravedns.util.UIUtils
+import org.koin.core.context.GlobalContext
 
 /**
  * Generic dialog for hopping between different proxy types
@@ -46,7 +50,7 @@ open class GenericHopDialog(
         super.onCreate(savedInstanceState)
 
         requestWindowFeature(Window.FEATURE_NO_TITLE)
-        b = WgHopState(context)
+        b = WgHopState(context, GlobalContext.get().get<PersistentState>().waitForHop, WireguardManager::setWaitForHop)
         setWgContent(activity) { WgHopContent(b) }
         initView()
     }

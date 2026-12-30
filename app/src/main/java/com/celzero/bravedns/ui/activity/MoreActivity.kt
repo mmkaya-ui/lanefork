@@ -15,7 +15,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.celzero.bravedns.service.DomainRulesManager
+import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.service.FirewallManager
+import com.celzero.bravedns.service.NewVersion
 import com.celzero.bravedns.service.PlainWords
 import com.celzero.bravedns.service.RoadApp
 import com.celzero.bravedns.service.RoadMap
@@ -35,12 +37,14 @@ class MoreActivity : PlainActivity() {
     private var reading by mutableStateOf<PlainWords.Reading?>(null)
     private var done by mutableStateOf(false)
     private var weekly by mutableStateOf(false)
+    private var versions by mutableStateOf<Boolean?>(null)
 
     @Composable
     override fun Content() {
         WhileVisible {
             map = Roads.read()
             weekly = persistentState.weeklyNote
+            versions = persistentState.versionNote.takeIf { BuildConfig.UPDATE_NOTICE }
             if (apps.isEmpty()) apps = Roads.apps()
         }
         val orders = reading?.orders.orEmpty()
@@ -49,7 +53,11 @@ class MoreActivity : PlainActivity() {
             if (orders.isNotEmpty()) delay(PAUSE_IN_TYPING_MS)
             value = orders.mapNotNull { o -> Preview.of(o, map)?.let { o to it } }.toMap()
         }
-        MoreContent(reading, done, map, weekly, ::read, ::carryOut, ::open, past) { on ->
+        val turnVersions = { on: Boolean ->
+            versions = on
+            NewVersion.turn(this, on)
+        }
+        MoreContent(reading, done, map, weekly, ::read, ::carryOut, ::open, past, versions, turnVersions) { on ->
             weekly = on
             WeeklyNote.turn(this, on)
         }

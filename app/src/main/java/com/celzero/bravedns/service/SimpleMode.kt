@@ -87,6 +87,9 @@ object SimpleMode : KoinComponent {
     /** Whoever used the app before it had a simple view keeps the view they know. */
     fun isOn(): Boolean = persistentState.homeStyle == SIMPLE
 
+    /** What the owner answered to "when the VPN drops", for VPNs that are switched on from now on. */
+    fun stopsOnDrop(): Boolean = persistentState.stopWhenVpnDrops
+
     fun turn(on: Boolean) {
         persistentState.homeStyle = if (on) SIMPLE else ADVANCED
         changes.update { it + 1 }
@@ -182,7 +185,9 @@ object SimpleMode : KoinComponent {
         // asked before anything is switched off: a VPN that cannot start must not end the one that runs
         val leaving = uses.filterValues { !it.active }.keys
         if (!chosen.isActive && !WireguardManager.canEnableProxy(id, leaving)) return@uninterrupted false
-        val stop = if (chosen.isActive) chosen.isLockdown || chosen.oneWireGuard else persistentState.stopWhenVpnDrops
+        // what waited for the VPN it had goes on waiting for the new one
+        val waited = all.any { it.isActive && (it.oneWireGuard || it.isLockdown && (it.id == id || it.isCatchAll)) }
+        val stop = waited || !chosen.isActive && persistentState.stopWhenVpnDrops
         // all in one step, so that there is no moment without a VPN
         WireguardManager.setUses(uses + (id to Use(active = true, catchAll = what == VpnFor.EVERYTHING, lockdown = stop)))
         true

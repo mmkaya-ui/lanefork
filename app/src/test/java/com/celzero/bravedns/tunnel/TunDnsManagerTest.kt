@@ -1425,6 +1425,46 @@ class TunDnsManagerTest {
         )
     }
 
+    /** The answer for an app with the VPN wg2 of its own, while wg1 takes all other apps. */
+    private suspend fun ownVpnQuery(up: Set<String> = setOf("wg1", "wg2"), withDns: Set<Int> = setOf(1, 2), waits: Boolean = true): String {
+        routedQuery("", up, withDns)
+        every { persistentState.splitDns } returns true
+        every { WireguardManager.getOneWireGuardProxyId() } returns null
+        every { com.celzero.bravedns.service.ProxyManager.getProxyIdsForApp(10123) } returns setOf("wg2")
+        coEvery {
+            WireguardManager.getAllPossibleConfigIdsForApp(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } returns listOf("wg2", "wg1") + if (waits) emptyList() else listOf(Backend.Preferred)
+        coEvery { VpnController.getProxyStatusById(any()) } answers {
+            Pair(if (firstArg<String>() in up) Backend.TOK else Backend.TNT, "")
+        }
+        // what follows the server's name is the way to it, which a server inside a VPN does not need
+        return TunDnsManager.handleOnQuery(createQueryParams(isCaptivePortal = false)).tidcsv.also { assertFalse(it, "," in it) }.substringBefore(':')
+    }
+
+    @Test
+    fun `own vpn - its names are told to no other vpn`() = runTest {
+        assertEquals("wg2", ownVpnQuery())
+        assertEquals("wg2", ownVpnQuery(waits = false))
+    }
+
+    @Test
+    fun `own vpn - another one is asked only while its own is down`() = runTest {
+        assertEquals("wg1", ownVpnQuery(up = setOf("wg1")))
+        assertEquals("wg1", ownVpnQuery(up = setOf("wg1"), waits = false))
+    }
+
+    @Test
+    fun `own vpn - with all down a name waits, or takes the usual way if it may`() = runTest {
+        assertEquals("wg2", ownVpnQuery(up = emptySet()))
+        assertEquals(Backend.Preferred, ownVpnQuery(up = emptySet(), waits = false))
+    }
+
+    @Test
+    fun `own vpn - without a dns server it carries the query to the usual one`() = runTest {
+        assertEquals(Backend.Preferred, ownVpnQuery(withDns = setOf(1)))
+        assertTrue(TunDnsManager.handleOnQuery(createQueryParams(isCaptivePortal = false)).tidcsv.startsWith("${Backend.Preferred}:wg2:"))
+    }
+
     private suspend fun routedQuery(spec: String, up: Set<String>, withDns: Set<Int>, uid: Int = 10123): String {
         TunDnsManager.setDnsOptsFactoryForTest(::DNSOpts)
         stubDfModeDefaults()

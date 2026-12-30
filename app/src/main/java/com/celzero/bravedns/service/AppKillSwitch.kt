@@ -22,6 +22,8 @@ object AppKillSwitch : KoinComponent {
     private fun packages(): Set<String> =
         persistentState.vpnOnlyApps.split(SEP).filter { it.isNotEmpty() }.toSet()
 
+    fun isUsed(): Boolean = packages().isNotEmpty()
+
     suspend fun isOn(uid: Int): Boolean {
         val pkgs = packages()
         if (pkgs.isEmpty()) return false

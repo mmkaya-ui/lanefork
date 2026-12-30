@@ -1,6 +1,6 @@
 # Lanefork privacy policy
 
-*Last changed: 29 December 2026. For the Android app Lanefork, in both editions: the whole app (`mmkaya.app.multivpn`) and the one for
+*Last changed: 30 December 2026. For the Android app Lanefork, in both editions: the whole app (`mmkaya.app.multivpn`) and the one for
 Google Play (`mmkaya.app.lanefork`). Developer: mmkaya-ui.*
 
 **In short: Lanefork has no servers, no accounts, no ads and no analytics. The developer receives no data from the app. The names that your
@@ -24,6 +24,7 @@ Android does not include the app's data in its cloud backup, nor when you move t
 | An app looks up a name | The name is asked at the DNS server you chose, at first [Quad9](https://quad9.net/privacy/policy/). For a few names, such as the sign-in page of a public Wi-Fi, the DNS server of the network you are in is asked. Lookups at Quad9 are normally encrypted, those at the server of a network usually are not |
 | The DNS server does not answer | The app tries to reach one address each of Google and Cloudflare, to tell you whether the DNS server or the internet is down |
 | You turn on blocklists | The app downloads the lists from GitHub, where their makers publish them, and looks for updates there. If you added a list of your own, it is downloaded from the address you entered |
+| Once a week, only in the edition from GitHub | The app asks GitHub for the number of the latest version. It sends nothing about you or your phone. You can turn this off under "More", "New versions" |
 | You tap *Change server* | The app asks that VPN's service for its public list of servers, without your account and without your key |
 | You tap to see your public IP address | The app asks Mullvad's public checker |
 | You start the leak test | The app asks Quad9 for one address through each of your VPNs |

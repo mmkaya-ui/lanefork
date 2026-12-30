@@ -1023,9 +1023,9 @@ class GoVpnAdapter : KoinComponent {
                 notificationManager.createNotificationChannel(channel)
             }
             val msg = context.getString(
-                R.string.hop_failure_toast,
-                src,
-                hop
+                if (persistentState.waitForHop) R.string.mk_hop_waits else R.string.mk_hop_direct,
+                nameOfWg(src),
+                nameOfWg(hop)
             ) + if (!err.isNullOrEmpty()) " ($err)" else ""
             showToastUiCentered(context.applicationContext, msg, Toast.LENGTH_LONG)
             val pendingIntent =
@@ -1402,13 +1402,16 @@ class GoVpnAdapter : KoinComponent {
             // one whose file cannot be read stays unknown to the tunnel, which then blocks its traffic
             val wgConfig = WireguardManager.getConfigById(proxyId) ?: return
             val isOneWg = WireguardManager.getOneWireGuardProxyId() == proxyId
-            val isHopRunning = isActiveWg(WgHopManager.getHop(id))
+            val hop = WgHopManager.getHop(id)
+            val isHopRunning = isActiveWg(hop)
             if (!isOneWg) checkAndAddProxyForHopIfNeeded(id)
             val skipListenPort = !isOneWg && persistentState.randomizeListenPort
             val wgUserSpaceString = wgConfig.toWgUserspaceString(skipListenPort, ignoreKeepalive = persistentState.wgIgnoreKeepalive)
-            val p = getProxies()?.addProxy(id, wgUserSpaceString)
-            // at once: without the hop, it reaches its server directly and shows it the real address.
-            // A hop that only starts now is set once it runs, see handleOnWgAdded
+            // without its hop, it would reach its server directly and show it the real address. A single
+            // vpn does not start its hop, so it can only wait for one that runs
+            val waits = persistentState.waitForHop && hop.isNotEmpty() && (isHopRunning || !isOneWg)
+            val p = getProxies()?.addProxy(id, if (waits) NEEDS_HOP + wgUserSpaceString else wgUserSpaceString)
+            // at once, for one that does not wait. A hop that only starts now is set once it runs, see handleOnWgAdded
             if (p != null && isHopRunning) addHopIfAny(id)
             // track the add so that the global proxy handler can re-add if it goes missing
             if (p != null) {
@@ -1439,6 +1442,9 @@ class GoVpnAdapter : KoinComponent {
         // those that go through this one, and may have started before it
         WgHopManager.getMapByHop(id).map { it.src }.filter { isActiveWg(it) && isInTunnel(it) }.forEach { addHopIfAny(it) }
     }
+
+    private fun nameOfWg(id: String): String =
+        id.removePrefix(ID_WG_BASE).toIntOrNull()?.let { WireguardManager.getConfigFilesById(it)?.name } ?: id
 
     private fun isActiveWg(id: String): Boolean {
         val wgId = id.removePrefix(ID_WG_BASE).toIntOrNull() ?: return false
@@ -2330,6 +2336,9 @@ class GoVpnAdapter : KoinComponent {
     companion object {
 
         private const val TAG = "TunAdapter;"
+
+        // a key of our own engine: it never connects this vpn without the one in between
+        private const val NEEDS_HOP = "hop=required\n"
 
         // go-side remote service status values; null handle means gone/unknown (stopped)
         const val SVC_OK = Backend.SOK

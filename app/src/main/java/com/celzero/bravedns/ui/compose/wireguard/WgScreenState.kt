@@ -210,6 +210,7 @@ class WgDetailState(context: Context) : WgFormState() {
     }
     /** set when the VPN is from a service whose servers can be changed */
     var onChangeServer by mutableStateOf<(() -> Unit)?>(null)
+    var onExport by mutableStateOf<(() -> Unit)?>(null)
     /** the id of the VPN, which decides its line colour */
     var line by mutableStateOf<String?>(null)
     val configIdText = WgControlState(context, textSource = "activity_wg_detail:config_id_text").apply {
@@ -586,7 +587,9 @@ class WgSsidState(context: Context) : WgFormState() {
     }
 }
 
-class WgHopState(context: Context) : WgFormState() {
+class WgHopState(context: Context, waits: Boolean = true, val onWaits: (Boolean) -> Unit = {}) : WgFormState() {
+    /** Whether a VPN waits for the one in between. */
+    var waits by mutableStateOf(waits)
     val wgHopDialogHeading = WgControlState(context, textSource = "dialog_wg_hop:wg_hop_dialog_heading").apply {
         applyTextAppearance(context, this, androidx.appcompat.R.style.TextAppearance_AppCompat_Subhead)
         text = context.getString(R.string.hop_add_remove_title)

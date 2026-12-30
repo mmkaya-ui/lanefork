@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.R
 import com.celzero.bravedns.service.Road
 import com.celzero.bravedns.service.RoadApp
@@ -51,6 +52,8 @@ interface SimpleActions {
     fun openLayers()
     /** Sends what was not given a road over [road]. */
     fun moveRest(road: String)
+    /** Shows the page of the newer version, or puts it off until the next one. */
+    fun newVersion(yes: Boolean)
     /** Shows how to take over from Rethink, or never offers it again. */
     fun moveIn(yes: Boolean)
     fun startOrStop()
@@ -82,7 +85,9 @@ fun SimpleHomeContent(
     router: String?,
     act: SimpleActions,
     /** Rethink is on this phone, and nobody has said yet whether to take over from it */
-    fromRethink: Boolean = false
+    fromRethink: Boolean = false,
+    /** a newer version, see NewVersion */
+    newer: String? = null
 ) {
     var open by rememberSaveable { mutableStateOf("") }
     fun toggle(card: String) { open = if (open == card) "" else card }
@@ -99,6 +104,7 @@ fun SimpleHomeContent(
                     TextButton(act::openAdvanced, Modifier.testTag("to_advanced")) { Text(stringResource(R.string.mk_advanced)) }
                 }
                 Status(state, running, act)
+                if (newer != null) NewVersionCard(newer, act::newVersion)
                 OutlinedButton(act::openLayers, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("layers")) { Text(stringResource(R.string.mk_layers_title)) }
                 if (fromRethink) {
                     PlainCard(Modifier.testTag("move_card")) {
@@ -205,6 +211,18 @@ internal fun statusOf(r: Resources, s: SimpleMode.State, running: Boolean, roads
     // with nothing blocked and no vpn there is nothing that protects
     val head = if (s.blocking == Blocking.OFF && road == null) R.string.mk_status_plain else R.string.mk_status_on
     return Status(r.getString(head), said.joinToString(" "))
+}
+
+@Composable
+internal fun NewVersionCard(version: String, onAnswer: (Boolean) -> Unit) {
+    PlainCard(Modifier.testTag("version_card")) {
+        Text(stringResource(R.string.mk_version_out, version), style = MaterialTheme.typography.titleMedium)
+        Quiet(stringResource(R.string.mk_version_have, BuildConfig.VERSION_NAME))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton({ onAnswer(true) }, Modifier.testTag("version_yes")) { Text(stringResource(R.string.mk_version_see)) }
+            TextButton({ onAnswer(false) }, Modifier.testTag("version_no")) { Text(stringResource(R.string.mk_version_later)) }
+        }
+    }
 }
 
 @Composable

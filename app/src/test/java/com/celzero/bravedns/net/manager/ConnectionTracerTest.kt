@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 package com.celzero.bravedns.net.manager
 
 import android.content.Context
@@ -101,5 +102,54 @@ class ConnectionTracerTest {
 
         assertEquals(expectedUid, uid)
         verify(exactly = 2) { connectivityManager.getConnectionOwnerUid(any(), any(), any()) }
+    }
+
+    private val udp = Protocol.UDP.protocolType
+    private val tcp = Protocol.TCP.protocolType
+
+    /** What android knows: the app behind a port of this phone, as long as the connection is open. */
+    private fun open(vararg ports: Pair<Int, Int>) {
+        every { connectivityManager.getConnectionOwnerUid(any(), any(), any()) } answers {
+            ports.toMap()[secondArg<InetSocketAddress>().port] ?: Constants.INVALID_UID
+        }
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.Q])
+    fun `a closed connection belongs to the only app that talks to its address`() = runTest {
+        open(1 to 10001)
+        assertEquals(10001, connectionTracer.getUidQ(tcp, "10.1.1.1", 1, "8.8.8.8", 443))
+        assertEquals(10001, connectionTracer.getUidQ(tcp, "10.1.1.1", 9, "8.8.8.8", 443))
+        assertEquals(Constants.INVALID_UID, connectionTracer.getUidQ(tcp, "10.1.1.1", 9, "8.8.4.4", 443))
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.Q])
+    fun `a closed connection is not given to one of several apps`() = runTest {
+        open(1 to 10001, 2 to 10002)
+        for (port in listOf(1, 2, 1)) connectionTracer.getUidQ(tcp, "10.1.1.1", port, "8.8.8.8", 443)
+        assertEquals(Constants.INVALID_UID, connectionTracer.getUidQ(tcp, "10.1.1.1", 9, "8.8.8.8", 443))
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.Q])
+    fun `a name lookup is never given to the app that asked before`() = runTest {
+        open(1 to 10001)
+        for (server in listOf("10.111.222.3", "fd66:f83a:c650::3")) {
+            assertEquals(10001, connectionTracer.getUidQ(udp, "10.1.1.1", 1, server, 53))
+            assertEquals(Constants.INVALID_UID, connectionTracer.getUidQ(udp, "10.1.1.1", 9, server, 53))
+        }
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.Q])
+    fun `an open socket counts more than what was seen before`() = runTest {
+        open(1 to 10001)
+        assertEquals(10001, connectionTracer.getUidQ(udp, "10.1.1.1", 1, "8.8.8.8", 443))
+        // sends without having connected, so android knows it without the other side only
+        every { connectivityManager.getConnectionOwnerUid(any(), any(), any()) } answers {
+            if (secondArg<InetSocketAddress>().port == 2 && thirdArg<InetSocketAddress>().address.isAnyLocalAddress) 10002 else Constants.INVALID_UID
+        }
+        assertEquals(10002, connectionTracer.getUidQ(udp, "10.1.1.1", 2, "8.8.8.8", 443))
     }
 }
