@@ -120,7 +120,6 @@ class WireguardManagerTest : KoinTest {
         coEvery { mockDb.getWgConfigs() } returns emptyList()
         coEvery { mockDb.getWarpSecWarpConfig() } returns emptyList()
         coEvery { mockDb.update(any()) } just Runs
-        coEvery { mockDb.disableConfig(any()) } just Runs
         coEvery { mockDb.delete(any()) } just Runs
         coEvery { mockDb.insert(any()) } returns 1L
 
@@ -146,8 +145,7 @@ class WireguardManagerTest : KoinTest {
         try {
             val mappingsField = WireguardManager::class.java.getDeclaredField("mappings")
             mappingsField.isAccessible = true
-            val mappings = mappingsField.get(WireguardManager) as java.util.concurrent.CopyOnWriteArraySet<WgConfigFilesImmutable>
-            mappings.clear()
+            mappingsField.set(WireguardManager, emptyList<WgConfigFilesImmutable>())
 
             val configsField = WireguardManager::class.java.getDeclaredField("configs")
             configsField.isAccessible = true
@@ -206,8 +204,7 @@ class WireguardManagerTest : KoinTest {
         try {
             val mappingsField = WireguardManager::class.java.getDeclaredField("mappings")
             mappingsField.isAccessible = true
-            val mappings = mappingsField.get(WireguardManager) as java.util.concurrent.CopyOnWriteArraySet<WgConfigFilesImmutable>
-            mappings.add(configFiles)
+            mappingsField.set(WireguardManager, mappingsField.get(WireguardManager) as List<WgConfigFilesImmutable> + configFiles)
 
             val configsField = WireguardManager::class.java.getDeclaredField("configs")
             configsField.isAccessible = true
@@ -1696,7 +1693,7 @@ class WireguardManagerTest : KoinTest {
 
     // DISABLE CONFIG TESTS
     @Test
-    fun `test disableConfig - happy case with valid active config`() {
+    fun `test disableConfig - happy case with valid active config`() = runBlocking {
         println("🧪 Testing disableConfig() - valid active config")
 
         // Setup
@@ -1714,7 +1711,7 @@ class WireguardManagerTest : KoinTest {
     }
 
     @Test
-    fun `test disableConfig - sad case with non-existing config`() {
+    fun `test disableConfig - sad case with non-existing config`() = runBlocking {
         println("🧪 Testing disableConfig() - non-existing config")
 
         // Setup

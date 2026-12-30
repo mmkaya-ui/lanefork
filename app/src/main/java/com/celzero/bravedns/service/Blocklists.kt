@@ -10,6 +10,7 @@ import com.celzero.bravedns.database.DnsLogRepository
 import com.celzero.bravedns.scheduler.WorkScheduler
 import com.celzero.bravedns.util.DomainHash
 import com.celzero.bravedns.util.Logger
+import com.google.common.io.ByteStreams
 import com.celzero.bravedns.util.Logger.LOG_TAG_DNS
 import java.io.File
 import java.io.IOException
@@ -321,7 +322,8 @@ object Blocklists : KoinComponent {
     private fun parse(conn: HttpURLConnection): DomainSet {
         val parser = BlocklistParser()
         var bytes = 0L
-        conn.inputStream.bufferedReader().useLines { lines ->
+        // the limit also holds for a "line" that never ends
+        ByteStreams.limit(conn.inputStream, MAX_BYTES + 1).bufferedReader().useLines { lines ->
             for (line in lines) {
                 bytes += line.length + 1
                 if (bytes > MAX_BYTES || parser.count >= BlocklistParser.MAX_ENTRIES) throw ListProblem(Problem.TOO_LONG)

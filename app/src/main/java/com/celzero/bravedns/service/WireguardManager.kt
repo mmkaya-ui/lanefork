@@ -27,9 +27,11 @@ import com.celzero.bravedns.database.WgConfigFiles
 import com.celzero.bravedns.database.WgConfigFilesImmutable
 import com.celzero.bravedns.database.WgConfigFilesRepository
 import com.celzero.bravedns.service.ProxyManager.ID_WG_BASE
+import com.celzero.bravedns.util.Constants.Companion.UID_EVERYBODY
 import com.celzero.bravedns.util.Constants.Companion.WIREGUARD_FOLDER_NAME
 import com.celzero.bravedns.util.UIUtils.getRelativeTimeSpan
 import com.celzero.bravedns.util.Utilities
+import com.celzero.bravedns.util.uninterrupted
 import com.celzero.bravedns.wireguard.Config
 import com.celzero.bravedns.wireguard.Peer
 import com.celzero.bravedns.wireguard.WgHopManager
@@ -38,7 +40,10 @@ import com.celzero.firestack.backend.Backend
 import com.celzero.firestack.backend.RouterStats
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -46,6 +51,8 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.CopyOnWriteArraySet
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 object WireguardManager : KoinComponent {
 
@@ -54,32 +61,88 @@ object WireguardManager : KoinComponent {
     private val appConfig: AppConfig by inject()
     private val persistentState: PersistentState by inject()
 
-    // 120 sec + 5 sec buffer
-    const val WG_HANDSHAKE_TIMEOUT = 125 * DateUtils.SECOND_IN_MILLIS
     const val WG_UPTIME_THRESHOLD = 5 * DateUtils.SECOND_IN_MILLIS
 
-    const val NOTIF_CHANNEL_ID_WIREGUARD_ALERTS = "WireGuard_Alerts"
+    // contains db values of wg configs (db stores path of the config file). Replaced as a whole,
+    // never changed in place: connections are judged while a VPN is being changed, and must find
+    // it either as it was or as it will be. One that is missing for a moment lets them outside.
+    @Volatile
+    private var mappings: List<WgConfigFilesImmutable> = emptyList()
+    private val mappingsLock = Any()
 
-    // contains db values of wg configs (db stores path of the config file)
-    private var mappings: CopyOnWriteArraySet<WgConfigFilesImmutable> = CopyOnWriteArraySet()
+    /** Changes the entry of [id] in one step; the new entry, or null when there is none. */
+    private fun change(id: Int, how: (WgConfigFilesImmutable) -> WgConfigFilesImmutable): WgConfigFilesImmutable? =
+        synchronized(mappingsLock) {
+            val old = mappings.find { it.id == id } ?: return null
+            val new = how(old)
+            mappings = mappings.map { if (it.id == id) new else it }
+            new
+        }
+
+    private val settling = Mutex()
+
+    // one at a time: when the app starts, two may want to load, and the later one must not put
+    // back what was changed after the first
+    private val loading = Mutex()
+
+    /**
+     * Brings the database and the tunnel in line with how the VPNs [ids] are set now. One call at
+     * a time and always from the latest state: a slow "off" must not undo the "on" after it.
+     */
+    private suspend fun settle(ids: Collection<Int>) = settling.withLock {
+        val now = mappings
+        val (on, off) = now.filter { it.id in ids }.partition { it.isActive }
+        (on + off).forEach { db.update(WgConfigFiles.fromImmutable(it)) }
+        if (now.any { it.isActive }) {
+            appConfig.addProxy(AppConfig.ProxyType.WIREGUARD, AppConfig.ProxyProvider.WIREGUARD)
+        } else {
+            appConfig.removeProxy(AppConfig.ProxyType.WIREGUARD, AppConfig.ProxyProvider.WIREGUARD)
+        }
+        // first those that others go through
+        on.map { ID_WG_BASE + it.id }.sortedByDescending { WgHopManager.isAlreadyHop(it) }.forEach { VpnController.addWireGuardProxy(it) }
+        off.forEach { VpnController.removeWireGuardProxy(it.id) }
+    }
+
+    /** Changes the entry of [id] in memory and in the database; the new one, or null when there is none. */
+    private suspend fun edit(id: Int, how: (WgConfigFilesImmutable) -> WgConfigFilesImmutable): WgConfigFilesImmutable? =
+        settling.withLock { change(id, how)?.also { db.update(WgConfigFiles.fromImmutable(it)) } }
+
+    /** The same after VPNs changed from the first to the second of each pair. */
+    private fun closeOldRoads(changed: List<Pair<WgConfigFilesImmutable, WgConfigFilesImmutable>>) {
+        fun WgConfigFilesImmutable.takesRest() = isActive && (isCatchAll || oneWireGuard)
+        // which vpn takes the rest, and whether the others count at all while it does
+        val restMoves = changed.any { (old, new) ->
+            old.takesRest() != new.takesRest() || (old.isActive && old.oneWireGuard) != (new.isActive && new.oneWireGuard)
+        }
+        if (restMoves) VpnController.closeConnectionsIfNeeded(UID_EVERYBODY, "wg-rest-moves")
+        // what went outside while the vpn was off or down would otherwise go on doing so
+        else closeOldRoadsTo(changed.filter { (old, new) -> new.isActive && (!old.isActive || (new.isLockdown && !old.isLockdown)) }.map { it.second })
+    }
+
+    /** Connections keep the road they began on; those that should now use [started] begin anew. */
+    private fun closeOldRoadsTo(started: List<WgConfigFilesImmutable>) {
+        if (started.any { it.isCatchAll || it.oneWireGuard }) {
+            VpnController.closeConnectionsIfNeeded(UID_EVERYBODY, "wg-started")
+            return
+        }
+        started.flatMap { ProxyManager.getUidsForProxy(ID_WG_BASE + it.id) }.distinct()
+            .forEach { VpnController.closeConnectionsIfNeeded(it, "wg-started") }
+    }
 
     // contains parsed wg configs
     private val configs: CopyOnWriteArraySet<Config> = CopyOnWriteArraySet()
-
-    // mutex for the migration so that concurrent load() calls
-    // do not race while decrypting and overwriting the same files
 
     // retrieve last added config id
     private var lastAddedConfigId = 0
 
 
+    private val RETRY_READING_SEC = longArrayOf(5, 20, 60, 300)
+
     // invalid config id
     const val INVALID_CONF_ID = -1
 
-    const val WARP_ID = 1
     const val WARP_NAME = "WARP"
 
-    const val SEC_WARP_ID = 0
     const val SEC_WARP_NAME = "SEC_WARP"
 
     init {
@@ -92,59 +155,21 @@ object WireguardManager : KoinComponent {
         }
     }
 
-    suspend fun load(forceRefresh: Boolean): Int = withContext(Dispatchers.IO) {
+    suspend fun load(forceRefresh: Boolean): Int = withContext(Dispatchers.IO) { loading.withLock { loadLocked(forceRefresh) } }
+
+    private suspend fun loadLocked(forceRefresh: Boolean): Int {
+        WgHopManager.load(forceRefresh)
         if (!forceRefresh && configs.isNotEmpty()) {
-            Logger.i(LOG_TAG_PROXY, "configs already loaded; returning...")
-            return@withContext configs.size
+            readUnreadable()
+            return configs.size
         }
         // go through all files in the wireguard directory and load them
         // increment the id by 1, as the first config id is 0
         lastAddedConfigId = db.getLastAddedConfigId()
         val m = db.getWgConfigs().map { it.toImmutable() }
-        mappings = CopyOnWriteArraySet(m)
-        for (it in mappings) {
-            val path = it.configPath
-            val bytes = try {
-                WireguardConfigFileManager.read(File(path))
-            } catch (e: IOException) {
-                Logger.e(LOG_TAG_PROXY, "wg config missing or undecryptable: $path", e)
-                if (it.isActive) {
-                    val inactive = it.copy(isActive = false, oneWireGuard = false)
-                    mappings.remove(it)
-                    mappings.add(inactive)
-                    db.disableConfig(it.id)
-                    VpnController.removeWireGuardProxy(it.id)
-                }
-                continue
-            }
-            val config = try {
-                Config.parse(ByteArrayInputStream(bytes))
-            } catch (e: Exception) {
-                Logger.e(LOG_TAG_PROXY, "Config parse failure for wg config: $path", e)
-                continue
-            }
-            if (config == null) {
-                Logger.e(LOG_TAG_PROXY, "err loading wg config: $path, invalid config")
-                // TODO: delete the warp config from the wireguard directory
-                // below code should be removed post v055o
-                if ((it.id == WARP_ID && it.name == WARP_NAME) || (it.id == SEC_WARP_ID && it.name == SEC_WARP_NAME)) {
-                    deleteConfig(it.id)
-                }
-                continue
-            }
-            if (configs.none { i -> i.getId() == it.id }) {
-                val c =
-                    Config.Builder()
-                        .setId(it.id)
-                        .setName(it.name)
-                        .setInterface(config.getInterface())
-                        .addPeers(config.getPeers())
-                        .build()
-                Logger.d(LOG_TAG_PROXY, "read wg config: ${it.id}, ${it.name}")
-                configs.add(c)
-                WireguardConfigFileManager.sealIfPlain(File(path))
-            }
-        }
+        synchronized(mappingsLock) { mappings = m }
+        m.forEach { readConfig(it) }
+        if (unreadable().isNotEmpty()) retryUnreadable()
         // Recovery path above (and any other non-disableConfig deactivation) can leave the
         // persisted wireguard flag on with no config actually active; sync it to reality
         // so the proxy card and related UI do not report a WireGuard that is not running.
@@ -154,7 +179,68 @@ object WireguardManager : KoinComponent {
         } else if (mappings.any { it.isActive } && !persistentState.wireguardEnabled) {
             appConfig.addProxy(AppConfig.ProxyType.WIREGUARD, AppConfig.ProxyProvider.WIREGUARD)
         }
-        configs.size
+        return configs.size
+    }
+
+    private suspend fun readConfig(m: WgConfigFilesImmutable) {
+        val file = File(m.configPath)
+        val bytes = try {
+            WireguardConfigFileManager.read(file)
+        } catch (e: IOException) {
+            Logger.e(LOG_TAG_PROXY, "wg config missing or undecryptable: ${m.configPath}", e)
+            // Whoever waits for this VPN goes on waiting: switched off, it would let their
+            // traffic outside. A file that is there may be readable later, see retryUnreadable
+            val awaited = m.isLockdown || m.oneWireGuard
+            if (m.isActive && !awaited && !file.exists()) {
+                edit(m.id) { it.copy(isActive = false) }
+                VpnController.removeWireGuardProxy(m.id)
+            }
+            return
+        }
+        val config = try {
+            Config.parse(ByteArrayInputStream(bytes))
+        } catch (e: Exception) {
+            Logger.e(LOG_TAG_PROXY, "Config parse failure for wg config: ${m.configPath}", e)
+            return
+        }
+        // deleted in the meantime, or read by another call
+        if (getConfigFilesById(m.id) == null || configs.any { it.getId() == m.id }) return
+        configs.add(
+            Config.Builder().setId(m.id).setName(m.name).setInterface(config.getInterface()).addPeers(config.getPeers()).build()
+        )
+        WireguardConfigFileManager.sealIfPlain(file)
+    }
+
+    private fun unreadable(): List<WgConfigFilesImmutable> =
+        mappings.filter { m -> configs.none { it.getId() == m.id } && File(m.configPath).exists() }
+
+    /** Tries those VPNs again whose file could not be read, and starts the ones that are on. */
+    private suspend fun readUnreadable() {
+        val missing = unreadable()
+        missing.forEach { readConfig(it) }
+        val started = missing.mapNotNull { m -> getConfigFilesById(m.id) }
+            .filter { m -> m.isActive && configs.any { it.getId() == m.id } }
+        if (started.isEmpty()) return
+        settle(started.map { it.id })
+        closeOldRoadsTo(started)
+    }
+
+    private val retrying = AtomicBoolean(false)
+
+    // the keystore that opens the files can take a while after a restart of the phone
+    private fun retryUnreadable() {
+        if (!retrying.compareAndSet(false, true)) return
+        io {
+            try {
+                for (wait in RETRY_READING_SEC) {
+                    delay(TimeUnit.SECONDS.toMillis(wait))
+                    readUnreadable()
+                    if (unreadable().isEmpty()) break
+                }
+            } finally {
+                retrying.set(false)
+            }
+        }
     }
 
     // remove this post v055o,  sometimes the db update does not delete the entry, so adding this
@@ -175,7 +261,7 @@ object WireguardManager : KoinComponent {
 
     private fun clearLoadedConfigs() {
         configs.clear()
-        mappings.clear()
+        synchronized(mappingsLock) { mappings = emptyList() }
     }
 
     fun getConfigById(id: Int): Config? {
@@ -238,61 +324,41 @@ object WireguardManager : KoinComponent {
         return false
     }
 
-    suspend fun enableConfig(unmapped: WgConfigFilesImmutable) {
-        io {
-            val map = mappings.find { it.id == unmapped.id }
-            if (map == null) {
-                Logger.e(
-                    LOG_TAG_PROXY,
-                    "enableConfig: wg not found, id: ${unmapped.id}, ${mappings.size}"
-                )
-                return@io
-            }
-
-            val config = configs.find { it.getId() == map.id }
-            if (config == null) {
-                Logger.w(LOG_TAG_PROXY, "config not found: ${map.id}")
-                return@io
-            }
-
-            mappings.remove(map)
-            val newMap =
-                WgConfigFilesImmutable(
-                    map.id,
-                    map.name,
-                    map.configPath,
-                    map.serverResponse,
-                    true,
-                    map.isCatchAll,
-                    map.isLockdown,
-                    map.oneWireGuard,
-                    map.useOnlyOnMetered,
-                    map.isDeletable,
-                    map.ssidEnabled,
-                    map.ssids,
-                    map.isSplitProxy
-                )
-            mappings.add(newMap)
-            val dbMap = WgConfigFiles.fromImmutable(newMap)
-            db.update(dbMap)
-            val proxyType = AppConfig.ProxyType.WIREGUARD
-            val proxyProvider = AppConfig.ProxyProvider.WIREGUARD
-            appConfig.addProxy(proxyType, proxyProvider)
-            VpnController.addWireGuardProxy(ID_WG_BASE + map.id)
-            Logger.i(LOG_TAG_PROXY, "enable wg config: ${map.id}, ${map.name}")
+    /** Switches a VPN on; returns once the tunnel knows it. */
+    suspend fun enableConfig(unmapped: WgConfigFilesImmutable): Unit = uninterrupted {
+        if (configs.none { it.getId() == unmapped.id }) {
+            Logger.w(LOG_TAG_PROXY, "enableConfig: wg not found, id: ${unmapped.id}, ${configs.size}")
+            return@uninterrupted
         }
+        var wasActive = false
+        val new = change(unmapped.id) {
+            wasActive = it.isActive
+            it.copy(isActive = true)
+        }
+        if (new == null) {
+            Logger.e(LOG_TAG_PROXY, "enableConfig: wg not found, id: ${unmapped.id}, ${mappings.size}")
+            return@uninterrupted
+        }
+        settle(listOf(new.id))
+        if (!wasActive) closeOldRoadsTo(listOf(new))
+        Logger.i(LOG_TAG_PROXY, "enable wg config: ${new.id}, ${new.name}")
+    }
+
+    /**
+     * Switches a VPN on that another one goes through, unless it is on. Does not wait: it is
+     * called while the tunnel adds that other one, which holds up all other changes.
+     */
+    fun enableHop(id: Int) {
+        val hop = getConfigFilesById(id) ?: return
+        if (!hop.isActive) io { enableConfig(hop) }
     }
 
     fun canEnableProxy(): Boolean {
         return appConfig.canEnableProxy()
     }
 
-    // socks5 in simple mode already takes every app, so one-wg and catch-all can't be turned on
-    fun isSocks5AllAppsOn(): Boolean {
-        return appConfig.isCustomSocks5AllApps()
-    }
-
-    fun canEnableProxy(id: Int): Boolean {
+    /** Whether [id] can run next to the active VPNs, not counting [leaving], which are about to stop. */
+    fun canEnableProxy(id: Int, leaving: Set<Int> = emptySet()): Boolean {
         if (!canEnableProxy()) return false
 
         val config = getConfigById(id) ?: return false
@@ -304,7 +370,7 @@ object WireguardManager : KoinComponent {
             val peerKeys = peers?.map { it.getPublicKey().base64() }?.toSet() ?: emptySet()
 
             val duplicate = getActiveConfigs().any { active ->
-                if (active.getId() == id) return@any false
+                if (active.getId() == id || active.getId() in leaving) return@any false
                 val activePrivateKey =
                     active.getInterface()?.getKeyPair()?.getPrivateKey()?.base64()
                 val privateKeyMatches = privateKey != null && activePrivateKey == privateKey
@@ -340,18 +406,29 @@ object WireguardManager : KoinComponent {
         return mappings.any { it.oneWireGuard && it.isActive && it.id != id }
     }
 
-    // disables every active One-WireGuard config except the one with id == currentId
-    suspend fun disableOtherOneWireGuardConfigs(currentId: Int) {
-        val others = mappings.filter { it.oneWireGuard && it.isActive && it.id != currentId }
-        if (others.isEmpty()) return
-        Logger.i(
-            LOG_TAG_PROXY,
-            "disable other one-wg configs: ${others.map { it.id }}, keep: $currentId"
-        )
-        others.forEach {
-            disableConfig(it)
-            updateOneWireGuardConfig(it.id, false)
+    /**
+     * Makes [id] the one VPN that takes everything, in the place of any other that does. Both
+     * change in the same step: in between, connections would find no VPN and go outside.
+     */
+    suspend fun switchOneWireGuard(id: Int): Boolean = uninterrupted {
+        if (configs.none { it.getId() == id }) return@uninterrupted false
+        val changed = synchronized(mappingsLock) {
+            val old = mappings
+            if (old.none { it.id == id }) return@uninterrupted false
+            mappings = old.map {
+                when {
+                    // a VPN that starts is held to be a full one until the tunnel says otherwise
+                    it.id == id -> it.copy(isActive = true, oneWireGuard = true, isSplitProxy = it.isActive && it.isSplitProxy)
+                    it.oneWireGuard && it.isActive -> it.copy(isActive = false, oneWireGuard = false)
+                    else -> it
+                }
+            }
+            mappings - old.toSet()
         }
+        settle(changed.map { it.id } + id)
+        closeOldRoadsTo(changed.filter { it.isActive })
+        Logger.i(LOG_TAG_PROXY, "one-wg is now $id; stopped: ${changed.filter { !it.isActive }.map { it.id }}")
+        true
     }
 
     fun canDisableConfig(map: WgConfigFilesImmutable): Boolean {
@@ -380,61 +457,17 @@ object WireguardManager : KoinComponent {
         return config.getName()
     }
 
-    suspend fun disableAllActiveConfigs() {
-        val activeConfigs = mappings.filter { it.isActive }
-        activeConfigs.forEach {
-            disableConfig(it)
-            updateOneWireGuardConfig(it.id, false)
-        }
-    }
+    suspend fun disableAllActiveConfigs() = mappings.filter { it.isActive }.forEach { disableConfig(it) }
 
-    fun disableConfig(unmapped: WgConfigFilesImmutable) {
-        val m = mappings.find { it.id == unmapped.id }
-        if (m == null) {
-            Logger.e(
-                LOG_TAG_PROXY,
-                "disableConfig: wg not found, id: ${unmapped.id}, ${mappings.size}"
-            )
-            return
+    /** Switches a VPN off, also as the one that takes everything; returns once the tunnel knows. */
+    suspend fun disableConfig(unmapped: WgConfigFilesImmutable): Unit = uninterrupted {
+        val new = change(unmapped.id) { it.copy(isActive = false, oneWireGuard = false) }
+        if (new == null) {
+            Logger.e(LOG_TAG_PROXY, "disableConfig: wg not found, id: ${unmapped.id}, ${mappings.size}")
+            return@uninterrupted
         }
-
-        val config = configs.find { it.getId() == unmapped.id }
-        if (config == null) {
-            Logger.w(LOG_TAG_PROXY, "config not found: ${unmapped.id}")
-            return
-        }
-
-        // disable the config, update to db, cache and tunnel
-        // also update mappings https://pl.kotl.in/g0mVapn4x
-        mappings.remove(m)
-        val newMap =
-            WgConfigFilesImmutable(
-                m.id,
-                m.name,
-                m.configPath,
-                m.serverResponse,
-                false, // confirms with db.disableConfig query
-                m.isCatchAll,
-                m.isLockdown,
-                false, // confirms with db.disableConfig query
-                m.useOnlyOnMetered,
-                m.isDeletable,
-                m.ssidEnabled,
-                m.ssids,
-                m.isSplitProxy
-            )
-        mappings.add(newMap)
-
-        io { db.disableConfig(newMap.id) }
-        if (mappings.none { it.isActive }) {
-            val proxyType = AppConfig.ProxyType.WIREGUARD
-            val proxyProvider = AppConfig.ProxyProvider.WIREGUARD
-            appConfig.removeProxy(proxyType, proxyProvider)
-        }
-        // directly remove the proxy from the tunnel, instead of calling updateTun
-        io { VpnController.removeWireGuardProxy(newMap.id) }
-        Logger.i(LOG_TAG_PROXY, "disable wg config: ${newMap.id}, ${newMap.name}")
-        return
+        settle(listOf(new.id))
+        Logger.i(LOG_TAG_PROXY, "disable wg config: ${new.id}, ${new.name}")
     }
 
     // pair - first: proxyId, second - can proceed for next check
@@ -453,24 +486,24 @@ object WireguardManager : KoinComponent {
         val config = if (id == INVALID_CONF_ID) null else mappings.find { it.id == id }
 
         if (config == null) {
-            Logger.d(LOG_TAG_PROXY, "config null($idStr) no need to proceed, return empty")
+            Logger.debug(LOG_TAG_PROXY) { "config null($idStr) no need to proceed, return empty" }
             return false
         }
 
         val lockdown = config.isLockdown
 
         if (lockdown && isEligibleForNetwork(id, usesMobileNw, isWifiActive, hasActiveNetwork, ssid, config.useOnlyOnMetered, config.ssidEnabled, config.ssids)) {
-            Logger.d(LOG_TAG_PROXY, "lockdown wg for $type => return $idStr")
+            Logger.debug(LOG_TAG_PROXY) { "lockdown wg for $type => return $idStr" }
             return true // no need to proceed further for lockdown
         }
 
         // check if the config is active and if it can be used on this network
         if (config.isActive && isEligibleForNetwork(id, usesMobileNw, isWifiActive, hasActiveNetwork, ssid, config.useOnlyOnMetered, config.ssidEnabled, config.ssids)) {
-            Logger.d(LOG_TAG_PROXY, "active wg for $type => add $idStr")
+            Logger.debug(LOG_TAG_PROXY) { "active wg for $type => add $idStr" }
             return true
         }
 
-        Logger.v(LOG_TAG_PROXY, "wg for $type not active or not eligible nw, return empty, for id: $idStr, usesMtrdNw: $usesMobileNw, ssid: $ssid")
+        Logger.debug(LOG_TAG_PROXY) { "wg for $type not active or not eligible nw, return empty, for id: $idStr, usesMtrdNw: $usesMobileNw" }
         return false
     }
 
@@ -485,6 +518,10 @@ object WireguardManager : KoinComponent {
 
         return lockdown
     }
+
+    /** Whether the user counts on some VPN to block what cannot go through it. */
+    fun isAnyLockdownActive(): Boolean =
+        mappings.any { it.isActive && (it.isLockdown || (it.oneWireGuard && !it.isSplitProxy)) }
 
     fun isOneWgSplitProxy(id: Int): Boolean {
         return mappings.find { it.id == id }?.isSplitProxy ?: false
@@ -512,12 +549,9 @@ object WireguardManager : KoinComponent {
     ): List<String> {
         val proxyIds: MutableList<String> = mutableListOf()
 
-        if (oneWireGuardEnabled()) {
-            val id = getOneWireGuardProxyId()
-            if (id == null || id == INVALID_CONF_ID) {
-                Logger.e(LOG_TAG_PROXY, "canAdd: one-wg not found, id: $id, return empty")
-                return emptyList()
-            }
+        val one = mappings.find { it.oneWireGuard && it.isActive }
+        if (one != null) {
+            val id = one.id
             if (ID_WG_BASE + id in avoid) {
                 return if (default.isEmpty()) emptyList() else listOf(default)
             }
@@ -528,9 +562,8 @@ object WireguardManager : KoinComponent {
             // proxy but adding default without this check can cause ip leaks if the proxy is
             // not up and running.
             // now split proxy is calculated on every proxyAdded/updated callback
-            val isSplitProxy = mappings.find { it.id == id }?.isSplitProxy ?: false
-            if (isSplitProxy && default.isNotEmpty()) proxyIds.add(default)
-            Logger.i(LOG_TAG_PROXY, "one-wg enabled, return $proxyIds")
+            if (one.isSplitProxy && default.isNotEmpty()) proxyIds.add(default)
+            Logger.debug(LOG_TAG_PROXY) { "one-wg enabled, return $proxyIds" }
             return proxyIds
         }
 
@@ -552,13 +585,13 @@ object WireguardManager : KoinComponent {
         // used on this network, then the traffic must be blocked; lockdown overrides the
         // catch-all configs and the default proxy
         if (wgProxyIdsForApp.any { isLockdownConfig(it) } && proxyIds.none { isLockdownConfig(it) }) {
-            Logger.i(LOG_TAG_PROXY, "lockdown wg for app($uid) not eligible on this nw, return block")
+            Logger.debug(LOG_TAG_PROXY) { "lockdown wg for app($uid) not eligible on this nw, return block" }
             return listOf(Backend.Block)
         }
 
         // if any of the chosen proxy is lockdown, then no need to proceed further
         if (isAnyProxyLockdown(proxyIds)) {
-            Logger.i(LOG_TAG_PROXY, "lockdown wg for app($uid) => return $proxyIds")
+            Logger.debug(LOG_TAG_PROXY) { "lockdown wg for app($uid) => return $proxyIds" }
             return proxyIds
         }
 
@@ -570,18 +603,12 @@ object WireguardManager : KoinComponent {
                 !proxyIds.contains(ID_WG_BASE + it.id)
             ) {
                 proxyIds.add(ID_WG_BASE + it.id)
-                Logger.i(
-                    LOG_TAG_PROXY,
-                    "catch-all config is active: ${it.id}, ${it.name} => add ${ID_WG_BASE + it.id}"
-                )
+                Logger.debug(LOG_TAG_PROXY) { "catch-all config is active: ${it.id}, ${it.name} => add ${ID_WG_BASE + it.id}" }
             }
         }
 
         if (proxyIds.isEmpty()) {
-            Logger.i(
-                LOG_TAG_PROXY,
-                "no proxy ids found for $uid, $ip, $port, $domain; returning $default"
-            )
+            Logger.debug(LOG_TAG_PROXY) { "no proxy ids found for $uid, $ip, $port, $domain; returning $default" }
             return if (default.isEmpty()) emptyList() else listOf(default)
         }
 
@@ -598,7 +625,7 @@ object WireguardManager : KoinComponent {
         // the proxyIds list will contain the ip-app specific, domain-app specific, app specific,
         // universal ip, universal domain, catch-all and default configs in the order of priority
         // the go-tun will check the routing based on the order of the list
-        Logger.i(LOG_TAG_PROXY, "returning proxy ids for $uid, $ip, $port, $domain: $proxyIds")
+        Logger.debug(LOG_TAG_PROXY) { "returning proxy ids for $uid, $ip, $port, $domain: $proxyIds" }
         return proxyIds
     }
 
@@ -614,6 +641,10 @@ object WireguardManager : KoinComponent {
         return config.isActive &&
             canUseConfig(proxyId, "address", usesMobileNw, isWifiActive, hasActiveNetwork, ssid)
     }
+
+    /** Whether any VPN is only for certain networks; without one, nobody needs to know the network. */
+    fun dependsOnNetwork(): Boolean =
+        !persistentState.wgTaskerAutomationEnabled && mappings.any { it.useOnlyOnMetered || it.ssidEnabled }
 
     fun isWgProxyId(pid: String): Boolean {
         if (!pid.startsWith(ID_WG_BASE, ignoreCase = true)) return false
@@ -656,20 +687,23 @@ object WireguardManager : KoinComponent {
     }
 
     private fun matchesWildcard(pattern: String, text: String): Boolean {
-        // Convert wildcard pattern to regex
-        // * matches any sequence of characters
-        // ? matches any single character
-        val regexPattern = pattern
-            .replace(".", "\\.")  // Escape dots
-            .replace("*", ".*")   // Convert * to .*
-            .replace("?", ".")    // Convert ? to .
-
-        return try {
-            text.matches(Regex(regexPattern, RegexOption.IGNORE_CASE)) || text.contains(pattern, ignoreCase = true)
-        } catch (e: Exception) {
-            Logger.w(LOG_TAG_PROXY, "Invalid wildcard pattern: $pattern, error: ${e.message}")
-            false
+        if (text.contains(pattern, ignoreCase = true)) return true
+        // * is any sequence of characters, ? any single one, and everything else is itself: names
+        // of networks hold brackets and plus signs too
+        var p = 0
+        var t = 0
+        var star = -1
+        var from = 0
+        while (t < text.length) {
+            when {
+                p < pattern.length && pattern[p] == '*' -> { star = p++; from = t }
+                p < pattern.length && (pattern[p] == '?' || pattern[p].equals(text[t], ignoreCase = true)) -> { p++; t++ }
+                star >= 0 -> { p = star + 1; t = ++from }
+                else -> return false
+            }
         }
+        while (p < pattern.length && pattern[p] == '*') p++
+        return p == pattern.length
     }
 
     fun matchesSsidList(ssidList: String, ssid: String): Boolean {
@@ -749,7 +783,7 @@ object WireguardManager : KoinComponent {
                 .addPeers(config.getPeers())
                 .build()
         writeConfigAndUpdateDb(cfg)
-        Logger.d(LOG_TAG_PROXY, "config added: ${config.getId()}, ${config.getName()}")
+        Logger.debug(LOG_TAG_PROXY) { "config added: ${config.getId()}, ${config.getName()}" }
         return config
     }
 
@@ -772,7 +806,7 @@ object WireguardManager : KoinComponent {
         val name = configName.ifEmpty { "wg$id" }
         val cfg = Config.Builder().setId(id).setName(name).setInterface(wgInterface).build()
         writeConfigAndUpdateDb(cfg)
-        Logger.d(LOG_TAG_PROXY, "interface added for config: $id, $name")
+        Logger.debug(LOG_TAG_PROXY) { "interface added for config: $id, $name" }
         return cfg
     }
 
@@ -808,7 +842,7 @@ object WireguardManager : KoinComponent {
         return "wg$id.conf"
     }
 
-    suspend fun deleteConfig(id: Int) {
+    suspend fun deleteConfig(id: Int): Unit = uninterrupted {
         val cf = mappings.find { it.id == id }
         Logger.i(LOG_TAG_PROXY, "deleteConfig start: $id, ${cf?.name}, ${cf?.configPath}")
 
@@ -819,19 +853,15 @@ object WireguardManager : KoinComponent {
             disableConfig(cf)
         }
 
-        withContext(Dispatchers.IO) {
-            val fileName = getConfigFileName(id)
-            val file = File(getConfigFilePath(), fileName)
-            WireguardConfigFileManager.delete(file)
-            // delete the config from the database
-            db.deleteConfig(id)
-            val proxyId = ID_WG_BASE + id
-            ProxyManager.removeProxyId(proxyId)
-            AddressRoutes.onTunnelDeleted(proxyId)
-            mappings.remove(mappings.find { it.id == id })
-            if (config != null) configs.remove(config)
-            WgHopManager.handleWgDelete(id)
-        }
+        WireguardConfigFileManager.delete(File(getConfigFilePath(), getConfigFileName(id)))
+        // delete the config from the database
+        db.deleteConfig(id)
+        val proxyId = ID_WG_BASE + id
+        ProxyManager.removeProxyId(proxyId)
+        AddressRoutes.onTunnelDeleted(proxyId)
+        synchronized(mappingsLock) { mappings = mappings.filter { it.id != id } }
+        if (config != null) configs.remove(config)
+        WgHopManager.handleWgDelete(id)
     }
 
     suspend fun deleteAllConfigs() {
@@ -842,154 +872,88 @@ object WireguardManager : KoinComponent {
         appConfig.removeProxy(AppConfig.ProxyType.WIREGUARD, AppConfig.ProxyProvider.WIREGUARD)
     }
 
-    suspend fun updateLockdownConfig(id: Int, isLockdown: Boolean) {
+    suspend fun updateLockdownConfig(id: Int, isLockdown: Boolean): Unit = uninterrupted {
         val config = configs.find { it.getId() == id }
-        val map = mappings.find { it.id == id }
         if (config == null) {
             Logger.e(LOG_TAG_PROXY, "updateLockdownConfig: wg not found, id: $id, ${configs.size}")
-            return
+            return@uninterrupted
         }
-        Logger.i(LOG_TAG_PROXY, "updating lockdown for config: $id, ${config.getPeers()}")
-        db.updateLockdownConfig(id, isLockdown)
-        val m = mappings.find { it.id == id } ?: return
-        mappings.remove(m)
-        mappings.add(
-            WgConfigFilesImmutable(
-                id,
-                config.getName(),
-                m.configPath,
-                m.serverResponse,
-                m.isActive,
-                m.isCatchAll,
-                isLockdown, // just updating lockdown field
-                m.oneWireGuard,
-                m.useOnlyOnMetered,
-                m.isDeletable,
-                m.ssidEnabled,
-                m.ssids,
-                m.isSplitProxy
-            )
-        )
-        if (map?.isActive == true) {
+        Logger.i(LOG_TAG_PROXY, "updating lockdown for config: $id, ${config.getName()}")
+        val m = edit(id) { it.copy(isLockdown = isLockdown) } ?: return@uninterrupted
+        if (m.isActive) {
             VpnController.addWireGuardProxy(id = ID_WG_BASE + config.getId())
             VpnController.notifyConnectionMonitor()
+            // what was let out while the vpn was down must not stay outside
+            if (isLockdown) closeOldRoadsTo(listOf(m))
         }
     }
 
+    /** How a VPN is used. [catchAll]: also by apps without a road of their own. */
+    data class Use(val active: Boolean, val catchAll: Boolean, val lockdown: Boolean)
+
+    /** Sets how one VPN is used, see [setUses]. */
+    suspend fun setUse(id: Int, active: Boolean, catchAll: Boolean, lockdown: Boolean) =
+        setUses(mapOf(id to Use(active, catchAll, lockdown)))
 
     /**
-     * Sets how a VPN is used in one step, and returns once the tunnel knows. It leaves the mode
-     * in which a single VPN takes everything whatever else is set; [catchAll] does the same for
-     * apps without a road of their own.
+     * Sets how VPNs are used, and returns once the tunnel knows. They leave the mode in which a
+     * single VPN takes everything whatever else is set; [Use.catchAll] does the same.
+     *
+     * All of them change in the same step, and one that starts is in the tunnel before anything is
+     * sent to it: when one VPN takes over from another, no connection finds neither of them.
      */
-    suspend fun setUse(id: Int, active: Boolean, catchAll: Boolean, lockdown: Boolean) {
-        val old = mappings.find { it.id == id } ?: return
-        if (configs.none { it.getId() == id }) return
-        val new = old.copy(isActive = active, isCatchAll = catchAll, isLockdown = lockdown, oneWireGuard = false)
-        if (new == old) return
-        mappings.remove(old)
-        mappings.add(new)
-        db.update(WgConfigFiles.fromImmutable(new))
-        Logger.i(LOG_TAG_PROXY, "use of wg $id: active? $active, catch-all? $catchAll, lockdown? $lockdown")
-        if (active) {
-            appConfig.addProxy(AppConfig.ProxyType.WIREGUARD, AppConfig.ProxyProvider.WIREGUARD)
-            VpnController.addWireGuardProxy(ID_WG_BASE + id)
-        } else {
-            if (mappings.none { it.isActive }) {
-                appConfig.removeProxy(AppConfig.ProxyType.WIREGUARD, AppConfig.ProxyProvider.WIREGUARD)
-            }
-            VpnController.removeWireGuardProxy(id)
+    suspend fun setUses(uses: Map<Int, Use>): Unit = uninterrupted {
+        fun WgConfigFilesImmutable.used(): WgConfigFilesImmutable {
+            val use = uses[id] ?: return this
+            // one whose file cannot be read can only be switched off
+            if (use.active && configs.none { it.getId() == id }) return this
+            return copy(isActive = use.active, isCatchAll = use.catchAll, isLockdown = use.lockdown, oneWireGuard = false)
         }
+
+        val starting = mappings.filter { !it.isActive && it.used().isActive }
+        if (starting.isNotEmpty()) {
+            settling.withLock { starting.forEach { VpnController.addWireGuardProxy(ID_WG_BASE + it.id) } }
+        }
+        val changed = synchronized(mappingsLock) {
+            val old = mappings
+            mappings = old.map { it.used() }
+            old.zip(mappings).filter { (before, after) -> before != after }
+        }
+        if (changed.isEmpty()) return@uninterrupted
+        settle(changed.map { it.second.id })
+        closeOldRoads(changed)
+        changed.forEach { (_, it) -> Logger.i(LOG_TAG_PROXY, "use of wg ${it.id}: active? ${it.isActive}, catch-all? ${it.isCatchAll}, lockdown? ${it.isLockdown}") }
         VpnController.notifyConnectionMonitor()
     }
 
-    suspend fun updateCatchAllConfig(id: Int, isEnabled: Boolean) {
+    suspend fun updateCatchAllConfig(id: Int, isEnabled: Boolean): Unit = uninterrupted {
         val config = configs.find { it.getId() == id }
         if (config == null) {
             Logger.e(LOG_TAG_PROXY, "updateCatchAllConfig: wg not found, id: $id, ${configs.size}")
-            return
+            return@uninterrupted
         }
         Logger.i(LOG_TAG_PROXY, "updating catch all for config: $id, ${config.getName()}")
-        db.updateCatchAllConfig(id, isEnabled)
-        val m = mappings.find { it.id == id } ?: return
-        mappings.remove(m)
-        val newMap =
-            WgConfigFilesImmutable(
-                id,
-                config.getName(),
-                m.configPath,
-                m.serverResponse,
-                m.isActive,
-                isEnabled, // just updating catch all field
-                m.isLockdown,
-                m.oneWireGuard,
-                m.useOnlyOnMetered,
-                m.isDeletable,
-                m.ssidEnabled,
-                m.ssids,
-                m.isSplitProxy
-            )
-        mappings.add(newMap)
-
-        enableConfig(newMap) // catch all should be always enabled
-    }
-
-    suspend fun updateOneWireGuardConfig(id: Int, owg: Boolean) {
-        val config = configs.find { it.getId() == id }
-        if (config == null) {
-            Logger.e(LOG_TAG_PROXY, "update one wg: id($id) not found, size: ${configs.size}")
-            return
+        var wasActive = false
+        val new = edit(id) {
+            wasActive = it.isActive
+            it.copy(isCatchAll = isEnabled, oneWireGuard = false)
+        } ?: return@uninterrupted
+        when {
+            // connections of all apps may have to change over, to this vpn or away from it
+            wasActive -> VpnController.closeConnectionsIfNeeded(UID_EVERYBODY, "wg-catch-all")
+            // a vpn that takes all apps has to be on
+            isEnabled -> enableConfig(new)
         }
-        Logger.i(LOG_TAG_PROXY, "update one wg, id: $id, ${config.getName()} to $owg")
-        db.updateOneWireGuardConfig(id, owg)
-        val m = mappings.find { it.id == id } ?: return
-        mappings.remove(m)
-        mappings.add(
-            WgConfigFilesImmutable(
-                id,
-                config.getName(),
-                m.configPath,
-                m.serverResponse,
-                m.isActive,
-                m.isCatchAll,
-                m.isLockdown,
-                owg, // updating just one wireguard field
-                m.useOnlyOnMetered,
-                m.isDeletable,
-                m.ssidEnabled,
-                m.ssids,
-                m.isSplitProxy
-            )
-        )
     }
 
-    suspend fun updateUseOnMobileNetworkConfig(id: Int, useMobileNw: Boolean) {
+    suspend fun updateUseOnMobileNetworkConfig(id: Int, useMobileNw: Boolean): Unit = uninterrupted {
         val config = configs.find { it.getId() == id }
         if (config == null) {
             Logger.e(LOG_TAG_PROXY, "update useMobileNw: wg not found, id: $id, ${configs.size}")
-            return
+            return@uninterrupted
         }
         Logger.i(LOG_TAG_PROXY, "updating useMobileNw as $useMobileNw for config: $id, ${config.getName()}")
-        db.updateMobileConfig(id, useMobileNw)
-        val m = mappings.find { it.id == id } ?: return
-        mappings.remove(m)
-        val newMap =
-            WgConfigFilesImmutable(
-                id,
-                config.getName(),
-                m.configPath,
-                m.serverResponse,
-                m.isActive,
-                m.isCatchAll,
-                m.isLockdown,
-                m.oneWireGuard,
-                useMobileNw, // just updating useMobileNw
-                m.isDeletable,
-                m.ssidEnabled,
-                m.ssids,
-                m.isSplitProxy
-            )
-        mappings.add(newMap)
+        val m = edit(id) { it.copy(useOnlyOnMetered = useMobileNw) } ?: return@uninterrupted
         if (m.isActive) {
             VpnController.addWireGuardProxy(id = ID_WG_BASE + id)
             // Refresh proxies to immediately pause/resume based on new mobile-only setting and current network
@@ -1007,60 +971,24 @@ object WireguardManager : KoinComponent {
 
         // no need to update the database, maintain this only in mappings as the data is
         // calculated from firestack, required during request (flow) processing
-        val m = mappings.find { it.id == id } ?: return
-        mappings.remove(m)
-        val newMap =
-            WgConfigFilesImmutable(
-                id,
-                config.getName(),
-                m.configPath,
-                m.serverResponse,
-                m.isActive,
-                m.isCatchAll,
-                m.isLockdown,
-                m.oneWireGuard,
-                m.useOnlyOnMetered,
-                m.isDeletable,
-                m.ssidEnabled,
-                m.ssids,
-                isSplitProxy
-            )
-        mappings.add(newMap)
+        change(id) { it.copy(isSplitProxy = isSplitProxy) }
     }
 
-    suspend fun updateSsidEnabled(id: Int, ssidEnabled: Boolean) {
+    suspend fun updateSsidEnabled(id: Int, ssidEnabled: Boolean): Unit = uninterrupted {
         val config = configs.find { it.getId() == id }
         if (config == null) {
             Logger.e(LOG_TAG_PROXY, "update ssid: wg not found, id: $id, ${configs.size}")
-            return
+            return@uninterrupted
         }
-        val m = mappings.find { it.id == id } ?: return
+        val m = mappings.find { it.id == id } ?: return@uninterrupted
         // this can be disabled/enabled multiple times, based on the user permission so check
         // before updating
         if (m.ssidEnabled == ssidEnabled) {
             Logger.i(LOG_TAG_PROXY, "ssidEnabled is already $ssidEnabled for config: $id, ${config.getName()}")
-            return
+            return@uninterrupted
         }
 
-        db.updateSsidEnabled(id, ssidEnabled)
-        mappings.remove(m)
-        val newMap =
-            WgConfigFilesImmutable(
-                id,
-                config.getName(),
-                m.configPath,
-                m.serverResponse,
-                m.isActive,
-                m.isCatchAll,
-                m.isLockdown,
-                m.oneWireGuard,
-                m.useOnlyOnMetered,
-                m.isDeletable,
-                ssidEnabled, // just updating ssidEnabled
-                m.ssids,
-                m.isSplitProxy
-            )
-        mappings.add(newMap)
+        edit(id) { it.copy(ssidEnabled = ssidEnabled) }
         Logger.i(LOG_TAG_PROXY, "updated ssidEnabled as $ssidEnabled for config: $id, ${config.getName()}")
         if (m.isActive) {
             // trigger connection monitor to update the SSID info
@@ -1071,33 +999,14 @@ object WireguardManager : KoinComponent {
         }
     }
 
-    suspend fun updateSsids(id: Int, ssids: String) {
+    suspend fun updateSsids(id: Int, ssids: String): Unit = uninterrupted {
         val config = configs.find { it.getId() == id }
         if (config == null) {
             Logger.e(LOG_TAG_PROXY, "update ssids: wg not found, id: $id, ${configs.size}")
-            return
+            return@uninterrupted
         }
-        Logger.i(LOG_TAG_PROXY, "updating ssids as $ssids for config: $id, ${config.getName()}")
-        db.updateSsids(id, ssids)
-        val m = mappings.find { it.id == id } ?: return
-        mappings.remove(m)
-        val newMap =
-            WgConfigFilesImmutable(
-                id,
-                config.getName(),
-                m.configPath,
-                m.serverResponse,
-                m.isActive,
-                m.isCatchAll,
-                m.isLockdown,
-                m.oneWireGuard,
-                m.useOnlyOnMetered,
-                m.isDeletable,
-                m.ssidEnabled,
-                ssids, // just updating ssids
-                m.isSplitProxy
-            )
-        mappings.add(newMap)
+        Logger.i(LOG_TAG_PROXY, "updating ssids for config: $id, ${config.getName()}")
+        val m = edit(id) { it.copy(ssids = ssids) } ?: return@uninterrupted
         if (m.isActive) {
             VpnController.addWireGuardProxy(id = ID_WG_BASE + id)
             // Refresh proxies to immediately pause/resume based on new ssid setting and current network
@@ -1105,62 +1014,22 @@ object WireguardManager : KoinComponent {
         }
     }
 
-    suspend fun addPeer(id: Int, peer: Peer) {
-        // add the peer to the config
-        val cfg: Config
-        val config = configs.find { it.getId() == id }
-        if (config == null) {
-            Logger.e(LOG_TAG_PROXY, "addPeer: wg not found, id: $id, ${configs.size}")
-            return
-        }
-        val peers = config.getPeers() ?: mutableListOf()
-        val newPeers = peers.toMutableList()
-        newPeers.add(peer)
-        cfg =
-            Config.Builder()
-                .setId(config.getId())
-                .setName(config.getName())
-                .setInterface(config.getInterface())
-                .addPeers(newPeers)
-                .build()
-        Logger.i(LOG_TAG_PROXY, "adding peer for config: $id, ${cfg.getName()}, ${newPeers.size}")
-        writeConfigAndUpdateDb(cfg)
-    }
+    /** Adds [peer], in the place of [old] if given: in two steps, the VPN would have no server in between. */
+    suspend fun addPeer(id: Int, peer: Peer, old: Peer? = null) = changePeers(id) { all -> all.filterNot { it == old } + peer }
 
-    suspend fun deletePeer(id: Int, peer: Peer) {
-        // delete the peer from the config
-        val cfg: Config
+    suspend fun deletePeer(id: Int, peer: Peer) = changePeers(id) { all -> all.filterNot { it == peer } }
+
+    private suspend fun changePeers(id: Int, how: (List<Peer>) -> List<Peer>) {
         val config = configs.find { it.getId() == id }
         if (config == null) {
-            Logger.e(LOG_TAG_PROXY, "deletePeer: wg not found, id: $id, ${configs.size}")
+            Logger.e(LOG_TAG_PROXY, "changePeers: wg not found, id: $id, ${configs.size}")
             return
         }
-        val peers = config.getPeers()?.toMutableList()
-        if (peers == null) {
-            Logger.e(LOG_TAG_PROXY, "peers not found for config: $id")
-            return
-        }
-        val isRemoved =
-            peers.removeIf {
-                it.getPublicKey() == peer.getPublicKey() &&
-                    it.getEndpoint() == peer.getEndpoint() &&
-                    it.getAllowedIps() == peer.getAllowedIps() &&
-                    it.getPreSharedKey() == peer.getPreSharedKey() &&
-                    it.persistentKeepalive == peer.persistentKeepalive
-            }
-        Logger.d(
-            LOG_TAG_PROXY,
-            "new peers: ${peers.size}, ${peer.getPublicKey().base64()} is removed? $isRemoved"
+        val peers = how(config.getPeers().orEmpty())
+        Logger.i(LOG_TAG_PROXY, "changing peers of config: $id, ${config.getName()}, ${peers.size}")
+        writeConfigAndUpdateDb(
+            Config.Builder().setId(id).setName(config.getName()).setInterface(config.getInterface()).addPeers(peers).build()
         )
-        cfg =
-            Config.Builder()
-                .setId(config.getId())
-                .setName(config.getName())
-                .setInterface(config.getInterface())
-                .addPeers(peers)
-                .build()
-        Logger.i(LOG_TAG_PROXY, "deleting peer for config: $id, ${cfg.getName()}")
-        writeConfigAndUpdateDb(cfg)
     }
 
     /** Writes a changed config in the place of the one with its id; if that is on, it connects anew. */
@@ -1175,80 +1044,33 @@ object WireguardManager : KoinComponent {
         configs.add(cfg)
     }
 
-    private suspend fun writeConfigAndUpdateDb(cfg: Config, serverResponse: String = "") {
-        val parsedCfg = cfg.toWgQuickString()
-        val fileName = getConfigFileName(cfg.getId())
-        try {
-            WireguardConfigFileManager.write(applicationContext, parsedCfg, fileName)
-        } catch (e: java.io.IOException) {
-            // I/O failure - cannot save config
-            Logger.e(LOG_TAG_PROXY, "I/O failure writing wg config: ${cfg.getId()}", e)
-            throw e // Bubble up to caller
-        }
+    private suspend fun writeConfigAndUpdateDb(cfg: Config, serverResponse: String = ""): Unit = uninterrupted {
+        val id = cfg.getId()
+        val fileName = getConfigFileName(id)
         val path = getConfigFilePath() + fileName
         Logger.i(LOG_TAG_PROXY, "writing wg config to file: $path")
-        val file = db.isConfigAdded(cfg.getId())
-        if (file == null) {
-            val wgf =
-                WgConfigFiles(
-                    cfg.getId(),
-                    cfg.getName(),
-                    path,
-                    serverResponse,
-                    isActive = false,
-                    isCatchAll = false,
-                    isLockdown = false,
-                    oneWireGuard = false,
-                    useOnlyOnMetered = false,
-                    isDeletable = true,
-                    ssidEnabled = false,
-                    ssids = ""
-                )
-            db.insert(wgf)
-            addOrUpdateConfigFileMapping(cfg, null, path, serverResponse)
-        } else {
-            file.name = cfg.getName()
-            file.configPath = path
-            file.serverResponse = serverResponse
-            db.update(file)
-            addOrUpdateConfigFileMapping(cfg, file.toImmutable(), path, serverResponse)
+        val isActive = settling.withLock {
+            WireguardConfigFileManager.write(applicationContext, cfg.toWgQuickString(), fileName) // may throw
+            val row = db.isConfigAdded(id)
+            val entry = synchronized(mappingsLock) {
+                // how the VPN is set comes from memory, as it may just be changing
+                val old = mappings.find { it.id == id } ?: row?.toImmutable() ?: newEntry(id)
+                val new = old.copy(name = cfg.getName(), configPath = path, serverResponse = serverResponse)
+                mappings = if (mappings.any { it.id == id }) mappings.map { if (it.id == id) new else it } else mappings + new
+                WgConfigFiles.fromImmutable(new)
+            }
+            if (row == null) db.insert(entry) else db.update(entry)
+            addOrUpdateConfig(cfg)
+            entry.isActive
         }
-        addOrUpdateConfig(cfg)
-        if (file?.isActive == true) {
-            VpnController.addWireGuardProxy(id = ID_WG_BASE + cfg.getId(), force = true)
-        }
+        if (isActive) VpnController.addWireGuardProxy(id = ID_WG_BASE + id, force = true)
     }
 
-    private fun addOrUpdateConfigFileMapping(
-        cfg: Config,
-        file: WgConfigFilesImmutable?,
-        path: String,
-        serverResponse: String
-    ) {
-        if (file == null) {
-            val wgf =
-                WgConfigFilesImmutable(
-                    cfg.getId(),
-                    cfg.getName(),
-                    path,
-                    serverResponse,
-                    isActive = false,
-                    isCatchAll = false,
-                    isLockdown = false,
-                    oneWireGuard = false,
-                    isDeletable = true,
-                    useOnlyOnMetered = false,
-                    ssidEnabled = false,
-                    ssids = "",
-                    isSplitProxy = false
-                )
-            mappings.add(wgf)
-        } else {
-            val configFile = mappings.find { it.id == cfg.getId() }
-            mappings.remove(configFile)
-            mappings.add(file)
-        }
-    }
+    private fun newEntry(id: Int) =
+        WgConfigFilesImmutable(
+            id, name = "", configPath = "", serverResponse = "", isActive = false, isCatchAll = false, isLockdown = false,
+            oneWireGuard = false, useOnlyOnMetered = false, isDeletable = true, ssidEnabled = false, ssids = "", isSplitProxy = false
+        )
 
     data class WgStats(val routerStats: RouterStats?, val mtu: Long?, val ip4: Boolean?, val ip6: Boolean?, val addr: String?)
     suspend fun stats(): String {
@@ -1293,7 +1115,7 @@ object WireguardManager : KoinComponent {
             sb.append("   N/A\n")
         }
         val s = sb.toString()
-        Logger.d(LOG_TAG_PROXY, "wg stats: $s")
+        Logger.debug(LOG_TAG_PROXY) { "wg stats: $s" }
         return sb.toString()
     }
 

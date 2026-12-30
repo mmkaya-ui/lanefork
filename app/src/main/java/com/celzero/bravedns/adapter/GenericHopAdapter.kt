@@ -39,7 +39,6 @@ import com.celzero.bravedns.util.UIUtils.fetchColor
 import com.celzero.bravedns.util.Utilities
 import com.celzero.bravedns.wireguard.WgHopManager
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -313,25 +312,8 @@ class GenericHopAdapter(
             Logger.d(LOG_TAG_UI, "$TAG; init, hop: ${srcConfig.getId()} -> ${config.getId()}, isChecked? $isChecked")
             val src = ProxyManager.ID_WG_BASE + srcConfig.getId()
             val hop = ProxyManager.ID_WG_BASE + config.getId()
-            val currMap = WgHopManager.getMapBySrc(src)
-            if (currMap.isNotEmpty()) {
-                var res = false
-                currMap.forEach {
-                    if (it.hop != hop && it.hop.isNotEmpty()) {
-                        val id = it.hop.substring(ProxyManager.ID_WG_BASE.length).toIntOrNull() ?: return@forEach
-                        res = WgHopManager.removeHop(srcConfig.getId(), id).first
-                    }
-                }
-                if (res) {
-                    selectedId = -1
-                    uiCtx {
-                        if (!isAttached) return@uiCtx
-                        notifyDataSetChanged()
-                    }
-                }
-            }
-            delay(2000)
             if (isChecked) {
+                // the one in use stays until the new one is known to work
                 val hopTestRes = VpnController.testHop(src, hop)
                 if (!hopTestRes.first) {
                     uiCtx {
@@ -350,12 +332,11 @@ class GenericHopAdapter(
             }
 
             val res = if (!isChecked) {
-                selectedId = -1
                 WgHopManager.removeHop(srcConfig.getId(), config.getId())
             } else {
-                selectedId = config.getId()
                 WgHopManager.hop(srcConfig.getId(), config.getId())
             }
+            if (res.first) selectedId = if (isChecked) config.getId() else -1
             uiCtx {
                 if (!isAttached) return@uiCtx
 
@@ -365,8 +346,8 @@ class GenericHopAdapter(
                     b.wgHopListCheckbox.isChecked = false
                     setCardStroke(isSelected = false, isActive = false)
                 } else {
-                    b.wgHopListCheckbox.isChecked = true
-                    setCardStroke(isSelected = true, item.active)
+                    b.wgHopListCheckbox.isChecked = isChecked
+                    setCardStroke(isSelected = isChecked, item.active)
                     onHopChanged?.invoke(config.getId())
                 }
                 notifyDataSetChanged()

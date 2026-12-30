@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.service
 
+import com.celzero.bravedns.util.uninterrupted
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -75,8 +76,8 @@ object RulePacks {
         if (a == null) emptyList() else (0 until minOf(a.length(), MAX_ITEMS)).map { a.optString(it) }.filter { it.isNotEmpty() }
 
     /** Puts what is in [group] on [road]. Apps that are not installed are left out. */
-    suspend fun apply(group: Group, road: String): Boolean {
+    suspend fun apply(group: Group, road: String): Boolean = uninterrupted {
         val apps = group.apps.mapNotNull { FirewallManager.getAppInfoByPackage(it)?.uid }.filter { it > 0 }.distinct()
-        return apps.all { Roads.moveApp(it, road) } && group.sites.all { Roads.moveSite(it, road) }
+        apps.all { Roads.moveApp(it, road) } && group.sites.all { Roads.moveSite(it, road) }
     }
 }

@@ -83,7 +83,6 @@ class ConnTrackerBottomSheet : BaseBottomSheetDialogFragment(), KoinComponent {
 
     companion object {
         const val INSTANCE_STATE_IPDETAILS = "IPDETAILS"
-        const val INSTANCE_OBJ_RETHINKLOG = "RETHINKLOG"
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {

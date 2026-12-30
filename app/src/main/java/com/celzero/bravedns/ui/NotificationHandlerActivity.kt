@@ -32,6 +32,7 @@ import android.content.ActivityNotFoundException
 import android.widget.Toast
 import com.celzero.bravedns.util.Utilities.showToastUiCentered
 import com.celzero.bravedns.R
+import com.celzero.bravedns.service.AppLock
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.ui.activity.AppInfoActivity
@@ -53,12 +54,6 @@ import org.koin.android.ext.android.inject
 class NotificationHandlerActivity: BaseActivity() {
 
     private val persistentState by inject<PersistentState>()
-
-    companion object {
-        // Biometric authentication timeout durations (in milliseconds)
-        private const val BIOMETRIC_TIMEOUT_FIVE_MIN_MS = 5L * 60L * 1000L
-        private const val BIOMETRIC_TIMEOUT_FIFTEEN_MIN_MS = 15L * 60L * 1000L
-    }
 
     enum class TrampolineType {
         USAGE_ACCESS_DIALOG,
@@ -182,19 +177,7 @@ class NotificationHandlerActivity: BaseActivity() {
             finish()
         }
 
-    private fun isAppLocked(): Boolean {
-        val authType = persistentState.biometricAuthType
-        if (authType == BioMetricType.OFF.action) return false
-
-        val lastAuthTime = persistentState.biometricAuthTime
-        if (BioMetricType.FIVE_MIN.action == authType) {
-            if (System.currentTimeMillis() - lastAuthTime < BIOMETRIC_TIMEOUT_FIVE_MIN_MS) return false
-        } else if (BioMetricType.FIFTEEN_MIN.action == authType) {
-            if (System.currentTimeMillis() - lastAuthTime < BIOMETRIC_TIMEOUT_FIFTEEN_MIN_MS) return false
-        }
-
-        return true
-    }
+    private fun isAppLocked(): Boolean = !AppLock.isOpen(BioMetricType.fromValue(persistentState.biometricAuthType))
 
         private fun launchHomeScreenAndFinish() {
             // handle the app lock state then launch home screen

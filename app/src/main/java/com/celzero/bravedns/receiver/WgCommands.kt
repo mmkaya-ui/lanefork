@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -128,12 +129,7 @@ class WgCommands {
             return Failure(id, WgCommandError.INVALID_CONFIG)
         }
         // one-wg is mutually exclusive: swap out any other active one-wg config
-        if (mapping.oneWireGuard) {
-            if (WireguardManager.isAnyOtherOneWgEnabled(id)) {
-                Logger.i(LOG_TAG_VPN, "$TAG start: replacing other active one-wg config")
-                WireguardManager.disableOtherOneWireGuardConfigs(id)
-            }
-        } else if (WireguardManager.oneWireGuardEnabled()) {
+        if (!mapping.oneWireGuard && WireguardManager.oneWireGuardEnabled()) {
             Logger.w(LOG_TAG_VPN, "$TAG start: one-wg already enabled, cannot enable wg $id")
             return Failure(id, WgCommandError.ONE_WG_ACTIVE)
         }
@@ -144,7 +140,7 @@ class WgCommands {
                 "$TAG start: wg keys overlap with an active config, allowing anyway, id: $id"
             )
         }
-        WireguardManager.enableConfig(mapping)
+        if (mapping.oneWireGuard) WireguardManager.switchOneWireGuard(id) else WireguardManager.enableConfig(mapping)
         Logger.i(LOG_TAG_VPN, "$TAG started wg config: $id, ${mapping.name}")
         return null
     }
@@ -171,9 +167,6 @@ class WgCommands {
             } else {
                 Failure(id, WgCommandError.DISABLE_HOP)
             }
-        }
-        if (mapping.oneWireGuard) {
-            WireguardManager.updateOneWireGuardConfig(id, false)
         }
         WireguardManager.disableConfig(mapping)
         Logger.i(LOG_TAG_VPN, "$TAG stopped wg config: $id, ${mapping.name}")

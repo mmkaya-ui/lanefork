@@ -1,5 +1,8 @@
+// Changed for Lanefork in 2026, see NOTICE.
 package com.celzero.bravedns.database
 
+import org.robolectric.Shadows.shadowOf
+import android.os.Looper
 import android.content.Context
 import androidx.paging.PagingSource
 import androidx.room.Room
@@ -183,5 +186,23 @@ class ConnectionTrackerDAOTest {
         assertEquals(3, countsByRule["Rule #3"])
         assertEquals(1, countsByRule["Http block"])
         assertEquals(1, countsByRule["Universal Lockdown"])
+    }
+
+    // the bubble; with a time taken once, it would go on counting what is long past
+    @Test
+    fun `only what was blocked in the last minutes is counted`() {
+        val now = System.currentTimeMillis()
+        fun blocked(id: String, at: Long, block: Boolean = true) =
+            ConnectionTracker().apply { connId = id; uid = 1000; isBlocked = block; timeStamp = at }
+        dao.insertBatch(listOf(blocked("new", now), blocked("old", now - 10 * 60_000L), blocked("allowed", now, false)))
+
+        var count: Int? = null
+        dao.getBlockedConnectionsCountLiveData(5 * 60_000L).observeForever { count = it }
+        val end = now + 5000
+        while (count == null && System.currentTimeMillis() < end) {
+            Thread.sleep(20)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        assertEquals(1, count)
     }
 }

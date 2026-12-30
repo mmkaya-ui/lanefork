@@ -10,12 +10,13 @@
  */
 package com.celzero.bravedns.net.go
 
+import com.celzero.bravedns.wireguard.WgHopManager
+import com.celzero.bravedns.database.WgHopMap
 import android.content.Context
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.database.DoHEndpoint
 import com.celzero.bravedns.database.DoTEndpoint
-import com.celzero.bravedns.RethinkDnsApplication
 import com.celzero.bravedns.database.ConnectionTrackerRepository
 import com.celzero.bravedns.database.EventSource
 import com.celzero.bravedns.database.EventType
@@ -28,13 +29,11 @@ import com.celzero.bravedns.service.GlobalProxyHandler
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.ProxyManager
 import com.celzero.bravedns.service.WireguardManager
-import com.celzero.bravedns.util.Constants
 import com.celzero.firestack.backend.Backend
 import com.celzero.firestack.backend.DNSResolver
 import com.celzero.firestack.backend.DNSTransport
 import com.celzero.firestack.backend.Proxies
 import com.celzero.firestack.backend.Proxy
-import com.celzero.firestack.backend.RDNS
 import com.celzero.firestack.backend.Router
 import com.celzero.firestack.backend.Server
 import com.celzero.firestack.backend.Services
@@ -57,18 +56,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -81,7 +76,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.io.File
-import java.util.concurrent.ConcurrentHashMap
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -359,7 +353,7 @@ class GoVpnAdapterTest : KoinTest {
 
         val out = constructSocks5ViaReflection(adapter)
 
-        assertEquals("socks5://u%40ser:p+a%3Ass@127.0.0.1:9050", out)
+        assertEquals("socks5://u%40ser:p%20a%3Ass@127.0.0.1:9050", out)
     }
 
     @Test
@@ -770,6 +764,53 @@ class GoVpnAdapterTest : KoinTest {
         coVerify(exactly = 0) { appConfig.removeProxy(any(), any()) }
         assertTrue(GlobalProxyHandler.stats().contains("id: ${ProxyManager.ID_HTTP_BASE},"))
         GlobalProxyHandler.stop()
+    }
+
+    /** wg1 goes through wg2; both are on. */
+    private fun hopSetUp(proxies: Proxies): GoVpnAdapter {
+        val tunnel = mockk<Tunnel>(relaxed = true) {
+            every { isConnected } returns true
+            every { this@mockk.proxies } returns proxies
+        }
+        mockkObject(WireguardManager, WgHopManager, GlobalProxyHandler)
+        every { GlobalProxyHandler.track(any()) } just Runs
+        every { GlobalProxyHandler.trackIfAbsent(any()) } just Runs
+        every { WireguardManager.getConfigFilesById(any()) } returns mockk(relaxed = true) { every { isActive } returns true }
+        every { WireguardManager.getConfigById(any()) } returns mockk(relaxed = true)
+        every { WireguardManager.getOneWireGuardProxyId() } returns null
+        every { WireguardManager.enableHop(any()) } just Runs
+        coEvery { WgHopManager.getHop(any<String>()) } answers { if (firstArg<String>() == "wg1") "wg2" else "" }
+        every { WgHopManager.getMapByHop(any()) } answers {
+            if (firstArg<String>() == "wg2") listOf(WgHopMap(1, "wg1", "wg2", true, "")) else emptyList()
+        }
+        return newAdapter(tunnel)
+    }
+
+    @Test
+    fun `a vpn that goes through another gets that hop as soon as it is added`() = runTest {
+        val proxies = mockk<Proxies>(relaxed = true)
+        every { proxies.getProxy("wg1") } throws Exception("not there yet")
+        hopSetUp(proxies).addWgProxy("wg1")
+        verifyOrder {
+            proxies.addProxy("wg1", any())
+            proxies.hop("wg2", "wg1")
+        }
+    }
+
+    @Test
+    fun `a hop that starts later takes the vpns that wait for it, once`() = runTest {
+        val proxies = mockk<Proxies>(relaxed = true)
+        val origin = mockk<Proxy>(relaxed = true)
+        every { proxies.getProxy("wg2") } returns null
+        every { proxies.getProxy("wg1") } returns origin
+        every { origin.router().via() } throws Exception("no hop")
+        val adapter = hopSetUp(proxies)
+        adapter.handleOnWgAdded("wg2")
+        verify(exactly = 1) { proxies.hop("wg2", "wg1") }
+
+        every { origin.router().via().id() } returns "wg2"
+        adapter.handleOnWgAdded("wg2")
+        verify(exactly = 1) { proxies.hop(any(), any()) }
     }
 
     @Test

@@ -8,7 +8,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLocale
 import com.celzero.bravedns.ui.compose.controls.*
 import com.celzero.bravedns.ui.compose.fields.OriginalSpinner
-import com.celzero.bravedns.ui.compose.fields.OriginalTextField
 import com.celzero.bravedns.ui.compose.fields.OriginalFieldStyle
 import com.celzero.bravedns.ui.compose.fields.originalFieldFamily
 import android.os.Build
@@ -26,7 +25,6 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.text.KeyboardOptions
@@ -115,11 +113,6 @@ class NetworkSpinnerState {
     fun setSelection(index: Int) { selectedIndex = index }
     fun setOnTouchListener(listener: (NetworkSpinnerState, MotionEvent) -> Boolean) { touch = listener }
     fun dispatchTouch(event: MotionEvent): Boolean = touch?.invoke(this, event) ?: false
-    fun intercepted(): Boolean {
-        val listener = touch ?: return false
-        val event = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 0f, 0f, 0)
-        return try { listener(this, event) } finally { event.recycle() }
-    }
 }
 
 data class NetworkRefreshState(val generation: Int, val durationMs: Int, val interpolator: android.view.animation.Interpolator)
@@ -307,27 +300,6 @@ fun NetworkContent(node: NetworkNode, modifier: Modifier = Modifier, refreshing:
         }
         NetworkKind.DIVIDER -> HorizontalDivider(m, color = themeColor(com.google.android.material.R.attr.colorOutlineVariant))
         NetworkKind.PROGRESS -> CircularProgressIndicator(m.size(32.dp))
-    }
-}
-
-@Composable
-fun NetworkTaskerContent(context: android.content.Context, input: WgControlState) {
-    val density = LocalDensity.current
-    fun px(value: Int) = with(density) { value.toDp() }
-    Column(Modifier.fillMaxWidth().padding(start = px(40), top = px(10), end = px(40))) {
-        SelectionContainer {
-            Text(context.getString(R.string.adv_tasker_dialog_msg), Modifier.padding(start = px(50), top = px(40), end = px(50)), style = utilityTextStyle(size = 16f))
-        }
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            // The original multiline editor explicitly enabled horizontal scrolling and px padding.
-            OriginalTextField(input.text.toString(), { input.setText(it) },
-                Modifier.horizontalScroll(remember { ScrollState(0) }).widthIn(min = maxWidth),
-                style = OriginalFieldStyle.Tasker,
-                placeholder = { Text(input.hint.toString()) })
-        }
-        SelectionContainer {
-            Text(context.getString(R.string.adv_tasker_dialog_instructions), Modifier.padding(start = px(50), top = px(40), end = px(50)), style = utilityTextStyle(size = 16f))
-        }
     }
 }
 

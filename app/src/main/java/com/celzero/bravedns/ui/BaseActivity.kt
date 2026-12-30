@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -19,8 +20,6 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.os.Bundle
-import android.view.Gravity
-import android.widget.FrameLayout
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.LayoutRes
 import androidx.appcompat.app.AppCompatActivity
@@ -28,6 +27,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.celzero.bravedns.R
 import com.celzero.bravedns.backup.BackupHelper
 import com.celzero.bravedns.service.PersistentState
+import com.celzero.bravedns.ui.activity.MiscSettingsActivity.BioMetricType
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
 import com.celzero.bravedns.util.TextSelectionGuard
@@ -35,6 +35,7 @@ import com.celzero.bravedns.util.Themes
 import com.celzero.bravedns.util.Utilities
 import com.celzero.bravedns.util.Utilities.isAtleastQ
 import com.celzero.bravedns.util.Utilities.isAtleastS
+import com.celzero.bravedns.util.Utilities.isAtleastT
 import org.koin.android.ext.android.inject
 
 /**
@@ -70,9 +71,6 @@ abstract class BaseActivity(@LayoutRes contentLayoutId: Int = 0) :
 
     private val persistentState: PersistentState by inject()
 
-    /** Guards against installing the max-width layout-change listener more than once. */
-    private var isMaxWidthHooked = false
-
     /**
      * Returns true when the device is currently in dark (night) mode.
      * Defined as a Context extension so callers read naturally without needing a receiver.
@@ -106,12 +104,13 @@ abstract class BaseActivity(@LayoutRes contentLayoutId: Int = 0) :
 
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
-        // applyMaxContentWidth()
         TextSelectionGuard.apply(findViewById(android.R.id.content))
     }
 
     override fun onResume() {
         super.onResume()
+        // the overview of recent apps must not show what the app lock hides
+        if (isAtleastT()) setRecentsScreenshotEnabled(!BioMetricType.fromValue(persistentState.biometricAuthType).enabled())
         if (BackupHelper.isRestoreRestartPending && !BackupHelper.isRestoreRestartScheduled) {
             onPendingRestoreRestart()
         }
@@ -121,49 +120,6 @@ abstract class BaseActivity(@LayoutRes contentLayoutId: Int = 0) :
     protected open fun onPendingRestoreRestart() {
         BackupHelper.isRestoreRestartScheduled = true
         BackupHelper.restartApp(applicationContext)
-    }
-
-    /**
-     * Caps the app content to [MAX_CONTENT_WIDTH_DP] and centers it horizontally on
-     * expanded windows (foldables in the open state, tablets, split-screen).
-     *
-     * The width cap updates the existing content view's LayoutParams inside
-     * [android.R.id.content] without re-parenting the Compose root. Keeping its
-     * identity and owners intact preserves composition and saved-state ownership.
-     *
-     * Windows narrower than the cap (regular phones) keep `MATCH_PARENT` width; wider
-     * windows cap the child to [MAX_CONTENT_WIDTH_DP] and center it, so the window
-     * background keeps drawing edge-to-edge. Width is re-evaluated whenever the content
-     * frame's width changes (first layout, fold/unfold, split-screen resize) via an
-     * [android.view.View.OnLayoutChangeListener]; the mutation is a no-op when the target
-     * width is unchanged.
-     */
-    private fun applyMaxContentWidth() {
-        val content = findViewById<FrameLayout>(android.R.id.content) ?: return
-        if (!isMaxWidthHooked) {
-            isMaxWidthHooked = true
-            content.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
-                capContentChildWidth(view as FrameLayout, view.width)
-            }
-        }
-        // May be a no-op pre-layout (width 0); the layout-change listener covers first layout.
-        capContentChildWidth(content, content.width)
-    }
-
-    private fun capContentChildWidth(content: FrameLayout, contentWidth: Int) {
-        if (contentWidth <= 0) return
-        val child = content.getChildAt(0) ?: return
-        val lp = child.layoutParams as? FrameLayout.LayoutParams ?: return
-        val capPx = (MAX_CONTENT_WIDTH_DP * resources.displayMetrics.density).toInt()
-        val target = if (contentWidth <= capPx) {
-            FrameLayout.LayoutParams.MATCH_PARENT
-        } else {
-            capPx
-        }
-        if (lp.width == target && lp.gravity == Gravity.CENTER_HORIZONTAL) return
-        lp.width = target
-        lp.gravity = Gravity.CENTER_HORIZONTAL
-        child.layoutParams = lp
     }
 
     /**
@@ -211,12 +167,5 @@ abstract class BaseActivity(@LayoutRes contentLayoutId: Int = 0) :
     }
 
     companion object {
-        /**
-         * Maximum content width in dp. Keeps every screen rendered at phone proportions
-         * inside the centered column, so layouts with phone-tuned fixed sizes (square
-         * card grids, fixed margins) fit the screen exactly as they do on non-foldable
-         * phones.
-         */
-        private const val MAX_CONTENT_WIDTH_DP = 600
     }
 }

@@ -1473,13 +1473,6 @@ class WgConfigDetailActivity : BaseActivity() {
         locationErrorLayout.visibility = View.GONE
     }
 
-    private fun updateSsidPermissionState(hasPermissions: Boolean) {
-        // This method can be used to update UI state when permissions change
-        // Currently handled by setupSsidSection being called from callback
-        val cfg = WireguardManager.getConfigFilesById(configId)
-        setupSsidSection(cfg)
-    }
-
     private fun showPermissionDeniedDialog() {
         val builder = MaterialAlertDialogBuilder(this, R.style.App_Dialog_NoDim)
         builder.setTitle(getString(R.string.ssid_permission_error_action))

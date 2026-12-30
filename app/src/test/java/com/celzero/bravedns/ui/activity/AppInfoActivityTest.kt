@@ -120,6 +120,7 @@ class AppInfoActivityTest {
         logActivityAggregator = mockk()
         coEvery { logActivityAggregator.forceRestoreFromDatabase() } just Runs
         every { persistent.theme } returns 0
+        every { persistent.biometricAuthType } returns 0
         every { persistent.statsViewMode } answers { statsMode }
         every { persistent.statsViewMode = any() } answers { statsMode = firstArg() }
         every { config.getBraveMode() } returns AppConfig.BraveMode.DNS_FIREWALL

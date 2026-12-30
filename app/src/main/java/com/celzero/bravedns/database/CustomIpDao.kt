@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2021 RethinkDNS and its authors
  *
@@ -27,7 +28,6 @@ import androidx.room.RewriteQueriesToDropUnusedColumns
 import androidx.room.Transaction
 import androidx.room.Update
 import com.celzero.bravedns.util.Constants.Companion.UID_EVERYBODY
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CustomIpDao {
@@ -63,10 +63,6 @@ interface CustomIpDao {
     @Query("select * from CustomIp where ipAddress = :ipAddress and uid = :uid and port = :port")
     fun getCustomIpDetail(uid: Int, ipAddress: String, port: Int): CustomIp?
 
-    @Transaction
-    @Query("select uid,* from CustomIp where uid = :uid and isActive = 1")
-    fun getBlockedConnectionsByUID(uid: Int): List<CustomIp>
-
     @Query("delete from CustomIp where uid = :uid") fun clearIpRuleByUid(uid: Int)
 
     @Query(
@@ -79,11 +75,6 @@ interface CustomIpDao {
     )
     fun getUnivBlockedConnectionsByIP(query: String): PagingSource<Int, CustomIp>
 
-    @Query(
-        "delete from CustomIp where ipAddress = :ipAddress and uid = $UID_EVERYBODY and port = :port"
-    )
-    fun deleteIPRulesUniversal(ipAddress: String, port: Int)
-
     @Transaction
     @Query("delete from CustomIp where ipAddress = :ipAddress and uid = :uid and port = :port")
     fun deleteRule(uid: Int, ipAddress: String, port: Int): Int
@@ -93,14 +84,6 @@ interface CustomIpDao {
     @Query("delete from CustomIp where uid = $UID_EVERYBODY") fun deleteAllIPRulesUniversal()
 
     @Query("select * from CustomIp where uid = :uid") fun getRulesByUid(uid: Int): List<CustomIp>
-
-    @Query(
-        "select * from CustomIp where uid = :uid and isActive = 1 order by modifiedDateTime desc"
-    )
-    fun observeRulesByUid(uid: Int): Flow<List<CustomIp>>
-
-    @Query("select * from CustomIp where isActive = 1 order by modifiedDateTime desc")
-    fun observeAllActiveRules(): Flow<List<CustomIp>>
 
     @Query("select count(*) from CustomIp where uid = $UID_EVERYBODY and isActive = 1")
     fun getBlockedConnectionsCount(): Int

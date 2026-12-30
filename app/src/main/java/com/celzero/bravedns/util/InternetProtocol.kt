@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2022 RethinkDNS and its authors
  *
@@ -58,10 +59,6 @@ enum class InternetProtocol(val id: Int) {
 
         fun isAuto(id: Int): Boolean {
             return id == IPv46.id
-        }
-
-        fun isAlwaysV46(id: Int): Boolean {
-            return id == ALWAYSv46.id
         }
     }
 

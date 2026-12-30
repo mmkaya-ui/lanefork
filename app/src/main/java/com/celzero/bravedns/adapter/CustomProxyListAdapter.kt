@@ -145,11 +145,6 @@ class CustomProxyListAdapter(
         }
     }
 
-    fun stopPolling() {
-        statusTicker.cancel()
-        activeHolders.clear()
-    }
-
     private fun registerStatusHolder(holder: ProxyViewHolder) {
         if (!activeHolders.contains(holder)) {
             activeHolders.add(holder)

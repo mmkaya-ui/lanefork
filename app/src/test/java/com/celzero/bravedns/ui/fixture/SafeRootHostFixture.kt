@@ -86,6 +86,7 @@ abstract class SafeRootHostTest {
         val config = mockk<AppConfig>()
         val eventLogger = mockk<EventLogger>()
         every { preferences.theme } answers { themeId }
+        every { preferences.biometricAuthType } returns 0
         every { preferences.theme = any() } answers { themeId = firstArg(); calls += "theme:$themeId" }
         every { preferences.firstTimeLaunch } returns false
         every { preferences.homeStyle } returns "advanced"
@@ -113,6 +114,7 @@ abstract class SafeRootHostTest {
         startKoin { modules(module {
             single<Application> { ApplicationProvider.getApplicationContext() }
             single { preferences }; single { config }; single { statistics }
+            single { mockk<com.celzero.bravedns.scheduler.WorkScheduler>(relaxed = true) }
             single { eventLogger }
         }) }
         mockkObject(Logger)

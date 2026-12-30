@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -107,25 +108,4 @@ class EventsViewModel(private val eventDao: EventDao) : ViewModel() {
         filteredSeverity.value = severity
         filteredQuery.value = query.trim()
     }
-
-    fun setFilterType(type: TopLevelFilter) {
-        filterType = type
-    }
-
-    fun getFilterType(): TopLevelFilter {
-        return filterType
-    }
-
-    fun getCurrentSeverity(): Severity? {
-        return filteredSeverity.value
-    }
-
-    fun getCurrentSources(): Set<EventSource> {
-        return filteredSources.value ?: emptySet()
-    }
-
-    fun getCurrentQuery(): String {
-        return filteredQuery.value ?: ""
-    }
 }
-

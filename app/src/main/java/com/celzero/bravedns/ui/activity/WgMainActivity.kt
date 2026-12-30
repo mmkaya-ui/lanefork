@@ -373,7 +373,6 @@ class WgMainActivity :
     }
 
     private fun setupClickListeners() {
-        // see CustomIpFragment#setupClickListeners#bringToFront()
         b.wgAddFab.setOnClickListener {
             if (b.createFab.isVisible) {
                 collapseFab()

@@ -303,7 +303,6 @@ class HomeScreenFragment : Fragment() {
         // cap at MAX so the card never goes stale for too long.
         private const val MIN_POLL_DELAY_MS = 5000L
         private const val MAX_PROXY_POLL_DELAY_MS = 10_000L
-        private const val TEXT_FADE_DURATION_MS = 150L
 
         private const val UPTIME_REFRESH_INTERVAL_MS = 60_000L
 
@@ -347,12 +346,6 @@ class HomeScreenFragment : Fragment() {
 
         // activity grid intensity levels (empty + 4 logarithmic levels)
         private const val HEATMAP_INTENSITY_LEVELS = 5
-
-        private const val HEATMAP_GRID_ROWS = 6
-        private const val HEATMAP_GRID_HEIGHT_DP = 60
-
-        // fraction of the max cell size per intensity level
-        private val HEATMAP_CELL_SIZE_FRACTION = floatArrayOf(0.30f, 0.78f, 0.78f, 1f, 1f)
 
         // alpha of the unselected allowed/blocked header block; the block
         // matching the active toggle mode renders at full opacity

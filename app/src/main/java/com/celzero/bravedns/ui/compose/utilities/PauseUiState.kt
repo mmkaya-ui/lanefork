@@ -6,7 +6,6 @@ import androidx.compose.runtime.*
 import com.celzero.bravedns.R
 
 class PauseUiState(context: Context) {
-    val pacHeader = UtilityControl(context, "activity_pause.pac_header").apply { visibility = android.view.View.VISIBLE }
     val fhsTitleRethink = UtilityControl(context, "activity_pause.fhs_title_rethink").apply { text = context.getText(R.string.app_name_small_case); visibility = android.view.View.VISIBLE; textColor = com.celzero.bravedns.util.UIUtils.fetchColor(context, R.attr.primaryTextColor); textAppearance = R.style.TextAppearance_Heading_HomeScreen; centered = true; allCaps = true }
     val fhsTitleRethinkDesc = UtilityControl(context, "activity_pause.fhs_title_rethink_desc").apply { text = context.getText(R.string.pause_title_desc); visibility = android.view.View.VISIBLE; textColor = com.celzero.bravedns.util.UIUtils.fetchColor(context, R.attr.primaryTextColor); fontSize = utilityDimensionSp(context, R.dimen.small_font_subheading_text); centered = true }
     val pacTimerText = UtilityControl(context, "activity_pause.pac_timer_text").apply { text = context.getText(R.string.pause_text); textColor = com.celzero.bravedns.util.UIUtils.fetchColor(context, R.attr.primaryTextColor); fontSize = 40f; fontFamily = "sans-serif-smallcaps"; fontStyle = 1; textAppearance = androidx.appcompat.R.style.TextAppearance_AppCompat_Subhead; centered = true }

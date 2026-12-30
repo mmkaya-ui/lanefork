@@ -503,7 +503,7 @@ class DnsBlocklistBottomSheet : BaseBottomSheetDialogFragment() {
      * Sets up the app-specific domain rule row. The row is shown only when the
      * DNS request originates from a real app (i.e. the uid resolves to an app in
      * the FirewallManager cache). Rules added here are persisted against the app's uid and
-     * therefore appear under the app's CustomDomainFragment (app-specific rules) tab.
+     * therefore appear under the app's own rules.
      */
     private fun setupAppSpecificDomainRule() {
         val currentLog = log ?: return
@@ -823,12 +823,6 @@ class DnsBlocklistBottomSheet : BaseBottomSheetDialogFragment() {
         }
         b.dnsBlockHeaderFlag.text = currentLog.flag
         b.dnsBlockHeaderFlag.visibility = View.VISIBLE
-    }
-
-    private fun hideHeaderFlag() {
-        if (presentation == null) return
-
-        b.dnsBlockHeaderFlag.visibility = View.GONE
     }
 
     private fun logEvent(msg: String, details: String) {

@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -52,6 +53,8 @@ class WgAddPeerDialog(
         super.onCreate(savedInstanceState)
 
         requestWindowFeature(Window.FEATURE_NO_TITLE)
+        // it shows the preshared key
+        window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         b = WgPeerState(context)
         setWgContent(activity) { WgPeerContent(b) }
         initView()
@@ -94,12 +97,6 @@ class WgAddPeerDialog(
         }
     }
 
-
-
-
-
-
-
     private fun setupClickListener() {
         b.customDialogDismissButton.setOnClickListener { this.dismiss() }
 
@@ -139,9 +136,7 @@ class WgAddPeerDialog(
                 ui {
                     showSaving()
                     ioCtx {
-                        if (wgPeer != null && isEditing)
-                            WireguardManager.deletePeer(configId, wgPeer)
-                        WireguardManager.addPeer(configId, newPeer)
+                        WireguardManager.addPeer(configId, newPeer, old = wgPeer.takeIf { isEditing })
                     }
                     Utilities.showToastUiCentered(
                         activity,

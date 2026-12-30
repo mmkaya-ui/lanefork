@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.service
 
+import com.celzero.bravedns.util.AndroidUidConfig
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -24,7 +25,9 @@ object AppKillSwitch : KoinComponent {
     suspend fun isOn(uid: Int): Boolean {
         val pkgs = packages()
         if (pkgs.isEmpty()) return false
-        return FirewallManager.getPackageNamesByUid(uid).any { it in pkgs }
+        val names = FirewallManager.getPackageNamesByUid(uid)
+        // an app that is not known yet may be one of them, see TunFirewallManager#awaitNewApp
+        return if (names.isEmpty()) AndroidUidConfig.isUidAppRange(uid) else names.any { it in pkgs }
     }
 
     /** Apps that share a uid also share connections, so they are switched together. */

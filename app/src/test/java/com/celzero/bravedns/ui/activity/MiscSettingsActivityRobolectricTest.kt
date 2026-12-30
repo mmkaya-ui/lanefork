@@ -25,10 +25,8 @@ import com.celzero.bravedns.ui.bottomsheet.PcapFilesBottomSheet
 import com.celzero.bravedns.ui.LauncherSwitcher
 import com.celzero.bravedns.ui.compose.networksettings.MiscSettingsState
 import com.celzero.bravedns.ui.compose.networksettings.NetworkNativeDialog
-import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.PcapMode
-import com.celzero.bravedns.util.Utilities
 import io.mockk.*
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
@@ -90,7 +88,6 @@ class MiscSettingsActivityRobolectricTest {
     private var expectLogcatCallback = false
     private var notificationAction = 0
     private var biometricType = 0
-    private var biometricTime = 0L
     private var canAuthenticate = BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE
 
     @Before fun setUp() {
@@ -116,7 +113,6 @@ class MiscSettingsActivityRobolectricTest {
         every { persistent.notificationActionType } answers { notificationAction }
         every { persistent.biometricAuthType } answers { biometricType }
         every { persistent.biometricAuthType = any() } answers { biometricType = firstArg() }
-        every { persistent.biometricAuthTime = any() } answers { biometricTime = firstArg() }
         every { persistent.firewallBubbleEnabled } returns false
         every { persistent.goLoggerLevel } returns 4L
         every { persistent.logLifespan } returns 6L
@@ -505,7 +501,6 @@ class MiscSettingsActivityRobolectricTest {
         canAuthenticate = BiometricManager.BIOMETRIC_SUCCESS; launch(); click("settings_biometric_rl")
         dialogText(host().getString(R.string.settings_biometric_dialog_option_1)).performClick()
         verify(exactly = 1) { persistent.biometricAuthType = 1 }
-        assertEquals(Constants.INIT_TIME_MS, biometricTime)
         verify(exactly = 1) { LauncherSwitcher.switchLauncherAlias(any(), AppLockActivity.APP_LOCK_ALIAS, AppLockActivity.HOME_ALIAS) }
         node("settings_biometric_desc").assertTextContains(host().getString(R.string.settings_biometric_dialog_option_1), substring = true)
     }

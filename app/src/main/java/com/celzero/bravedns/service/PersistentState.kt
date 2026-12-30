@@ -27,7 +27,6 @@ import com.celzero.bravedns.ui.bottomsheet.BlockFreeDnsModeBottomSheet
 import com.celzero.bravedns.ui.stats.StatsViewMode
 import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.Constants.Companion.INIT_TIME_MS
-import com.celzero.bravedns.util.Constants.Companion.INVALID_PORT
 import com.celzero.bravedns.util.InternetProtocol
 import com.celzero.bravedns.util.LogLifespan
 import com.celzero.bravedns.util.PcapMode
@@ -49,9 +48,10 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
 
     companion object {
         const val BRAVE_MODE = "brave_mode"
+        const val AUTOMATION_KEY = "automation_key"
+        const val TIMED_RULES = "timed_rules"
+        const val VPN_ONLY_APPS = "vpn_only_apps"
         const val BACKGROUND_MODE = "background_mode"
-        const val LOCAL_BLOCK_LIST = "enable_local_list"
-        const val LOCAL_BLOCK_LIST_UPDATE = "local_block_list_downloaded_time"
         const val PROXY_TYPE = "proxy_proxytype"
         const val CUSTOM_SOCKS5_ENABLED = "proxy_custom_socks5_enabled"
         const val CUSTOM_HTTP_ENABLED = "proxy_custom_http_enabled"
@@ -66,7 +66,6 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
         const val PROTOCOL_TRANSLATION = "protocol_translation"
         const val DEFAULT_DNS_SERVER = "default_dns_query"
         const val PCAP_MODE = "pcap_mode"
-        const val PCAP_FILE_PATH = "pcap_file_path"
         const val PCAP_START_TIME = "pcap_start_time"
         const val DNS_ALG = "dns_alg"
         const val HOME_DNS = "home_dns"
@@ -172,9 +171,6 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
     // One among AppConfig.BraveMode enum; 2's default, which is BraveMode.DNS_FIREWAL
     var braveMode by intPref("brave_mode").withDefault<Int>(AppConfig.BraveMode.DNS_FIREWALL.mode)
 
-    // Default duration (in minutes) when pausing protection directly from Home
-    var pauseDurationMinutes by intPref("pause_duration_minutes").withDefault<Int>(15)
-
     // enable / disable logging dns and tcp/udp connections to db
     var logsEnabled by booleanPref(LOCAL_LOGS).withDefault<Boolean>(true)
 
@@ -190,13 +186,6 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
     // whether to drop packets when the source app originating the reqs couldn't be determined
     private var _blockUnknownConnections by
         booleanPref("block_unknown_connections").withDefault<Boolean>(false)
-
-    // user set http proxy port
-    var httpProxyPort by intPref("http_proxy_port").withDefault<Int>(INVALID_PORT)
-
-    // user set http proxy ip / hostname
-    var httpProxyHostAddress by
-        stringPref("http_proxy_ipaddress").withDefault<String>("http://127.0.0.1:8118")
 
     // whether the apps can bypass the tunnel on-demand
     // default: true for play store flavor
@@ -324,9 +313,6 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
     var showNotificationTrafficStats by
         booleanPref(SHOW_NOTIFICATION_TRAFFIC_STATS).withDefault<Boolean>(true)
 
-    // biometric authentication TODO: remove this
-    var biometricAuth by booleanPref("biometric_authentication").withDefault<Boolean>(false)
-
     // bio-metric authentication type
     var biometricAuthType by intPref("biometric_authentication_type").withDefault<Int>(0)
 
@@ -366,11 +352,9 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
     // do not route the sim carrier's wi-fi calling ip ranges, on by default only on play-store builds
     var excludeCarrierIps by booleanPref("exclude_carrier_ips").withDefault<Boolean>(false)
 
-    // biometric last auth time
-    var biometricAuthTime by longPref("biometric_auth_time").withDefault<Long>(INIT_TIME_MS)
-
-    // go logger level, default 3 -> info
-    var goLoggerLevel by longPref("go_logger_level").withDefault<Long>(3)
+    // go logger level, default 4 -> warnings; from 3 -> info on, the log of the phone also tells which
+    // names and addresses were asked for, and writing it takes power
+    var goLoggerLevel by longPref("go_logger_level").withDefault<Long>(4)
 
     // log lifespan, default 1 day
     var logLifespan by longPref("log_lifespan").withDefault<Long>(LogLifespan.ONE_DAY.id)
@@ -392,7 +376,7 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
     var proxyDns by booleanPref(PROXY_DNS).withDefault<Boolean>(true)
 
     // csv of package names that never connect outside a vpn tunnel, see AppKillSwitch
-    var vpnOnlyApps by stringPref("vpn_only_apps").withDefault<String>("")
+    var vpnOnlyApps by stringPref(VPN_ONLY_APPS).withDefault<String>("")
 
     // drop the PersistentKeepalive of every wireguard config, so that idle tunnels send nothing
     // and the radio can sleep
@@ -446,6 +430,9 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
 
     // user setting to allow only added packages can trigger the app
     var appTriggerPackages by stringPref(APP_TRIGGER_PACKAGES).withDefault<String>("")
+
+    // what a command must also carry when android does not tell who sent it, see VpnControlReceiver
+    var automationKey by stringPref(AUTOMATION_KEY).withDefault<String>("")
 
     // external automation for wireguard related actions (via broadcasts)
     var wgTaskerAutomationEnabled by booleanPref("wg_tasker_automation_enabled").withDefault<Boolean>(false)
@@ -501,7 +488,7 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
     var weeklyNote by booleanPref("weekly_note").withDefault<Boolean>(true)
 
     /** Websites that are allowed for a while only, see TimedRules. */
-    var timedRules by stringPref("timed_rules").withDefault<String>("")
+    var timedRules by stringPref(TIMED_RULES).withDefault<String>("")
 
     // global lockdown for wireguard proxy
     var wgGlobalLockdown by booleanPref("wg_global_lockdown").withDefault<Boolean>(false)

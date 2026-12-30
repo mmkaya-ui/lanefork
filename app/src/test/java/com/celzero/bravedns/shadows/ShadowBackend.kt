@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -41,6 +42,15 @@ class ShadowBackend {
 
     companion object {
 
+        /** Set these for a test that needs trees that remember something; call [reset] afterwards. */
+        var ipTrees: () -> IpTree = { NoOpIpTree() }
+        var radixTrees: () -> RadixTree = { NoOpRadixTree() }
+
+        fun reset() {
+            ipTrees = { NoOpIpTree() }
+            radixTrees = { NoOpRadixTree() }
+        }
+
         /** Suppress the native-library load that happens in Backend's static initializer. */
         @Implementation
         @JvmStatic
@@ -54,7 +64,7 @@ class ShadowBackend {
          */
         @Implementation
         @JvmStatic
-        fun newIpTree(): IpTree = NoOpIpTree()
+        fun newIpTree(): IpTree = ipTrees()
 
         /**
          * Returns a no-op [RadixTree] instead of going to native code.
@@ -62,7 +72,7 @@ class ShadowBackend {
          */
         @Implementation
         @JvmStatic
-        fun newRadixTree(): RadixTree = NoOpRadixTree()
+        fun newRadixTree(): RadixTree = radixTrees()
     }
 }
 

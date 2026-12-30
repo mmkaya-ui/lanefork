@@ -28,8 +28,6 @@ import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
-import android.system.Os
-import android.system.OsConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -100,7 +98,6 @@ import kotlinx.coroutines.withTimeout
 import org.koin.android.ext.android.inject
 import org.koin.core.component.KoinComponent
 import java.io.File
-import java.lang.reflect.Modifier
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -1011,64 +1008,6 @@ class AboutFragment : Fragment(), KoinComponent {
             }
         }
         return tables
-    }
-
-    private fun printSysEnvAndProps() {
-        if (!DEBUG) return
-
-        val environmentMap: Map<String, String> = System.getenv()
-
-        for ((key, value) in environmentMap) {
-            Logger.d("EnvVariables", "$key = $value")
-        }
-
-        val accessAllowed = SecurityManager().checkPropertiesAccess()
-        Logger.d("SysProp", "Access allowed? $accessAllowed")
-        val prop: List<String> = System.getProperties().map { it.key.toString() }
-        for (key in prop) {
-            val value = System.getProperty(key)
-            Logger.d("SysProp", "$key = $value")
-        }
-
-        printAllSysconfValues()
-    }
-
-    fun printAllSysconfValues() {
-        Logger.d("EnvVariables", "--- STARTING OS SYSCONF DUMP ---")
-
-        // Get all public static fields from OsConstants
-        val fields = OsConstants::class.java.declaredFields
-
-        var successCount = 0
-        var errorCount = 0
-
-        for (field in fields) {
-            // Filter for fields that start with "_SC_" (System Configuration constants)
-            if (field.name.startsWith("_SC_") && Modifier.isStatic(field.modifiers)) {
-                try {
-                    // Ensure the field is accessible and extract its integer value
-                    field.isAccessible = true
-                    val scConstantId = field.get(null) as Int
-
-                    // Query the system configuration using Os.sysconf
-                    val value = Os.sysconf(scConstantId)
-
-                    Logger.i("EnvVariables", "${field.name}: $value")
-                    successCount++
-                } catch (e: Exception) {
-                    // Some constants might not be supported on older kernel versions
-                    Logger.w("EnvVariables", "Failed to read ${field.name}: ${e.localizedMessage}")
-                    errorCount++
-                }
-            } else {
-                Logger.d("EnvVariables", "Skipping non-sysconf field: ${field.name}")
-            }
-        }
-
-        Logger.d(
-            "EnvVariables",
-            "--- DUMP COMPLETE (Success: $successCount, Failed/Unsupported: $errorCount) ---"
-        )
     }
 
     private fun buildTableDump(table: String): String {

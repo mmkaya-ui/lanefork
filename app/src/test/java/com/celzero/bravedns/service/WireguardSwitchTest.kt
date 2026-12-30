@@ -1,0 +1,214 @@
+/*
+ * Copyright 2026 mmkaya-ui
+ * Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
+ * permission, see LICENSE.
+ */
+package com.celzero.bravedns.service
+
+import com.celzero.bravedns.wireguard.WgHopManager
+import com.celzero.bravedns.data.AppConfig
+import com.celzero.bravedns.database.WgConfigFilesImmutable
+import com.celzero.bravedns.database.WgConfigFilesRepository
+import com.celzero.bravedns.database.WgHopMapRepository
+import com.celzero.bravedns.service.WireguardManager.Use
+import com.celzero.bravedns.util.Constants.Companion.UID_EVERYBODY
+import com.celzero.bravedns.wireguard.Config
+import io.mockk.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
+import org.koin.dsl.module
+import org.robolectric.RobolectricTestRunner
+import java.util.concurrent.CopyOnWriteArraySet
+
+/** One VPN taking over from another: no connection may find neither of them. */
+@RunWith(RobolectricTestRunner::class)
+@org.robolectric.annotation.Config(sdk = [28])
+class WireguardSwitchTest {
+    /** What the tunnel knows, and what was seen each time it changed. */
+    private val tunnel = linkedSetOf<Int>()
+    private val seen = mutableListOf<List<Int>>()
+
+    private fun field(name: String) = WireguardManager::class.java.getDeclaredField(name).apply { isAccessible = true }
+
+    private fun vpn(id: Int, active: Boolean = false, one: Boolean = false, catchAll: Boolean = false, split: Boolean = false) =
+        WgConfigFilesImmutable(id, "vpn$id", "/none", "", active, catchAll, false, one, false, true, false, "", split)
+
+    @Suppress("UNCHECKED_CAST")
+    private fun vpns(vararg all: WgConfigFilesImmutable) {
+        field("mappings").set(WireguardManager, all.toList())
+        val configs = field("configs").get(WireguardManager) as CopyOnWriteArraySet<Config>
+        configs.clear()
+        all.forEach { m -> configs.add(mockk(relaxed = true) { every { getId() } returns m.id; every { getName() } returns m.name }) }
+        tunnel.addAll(all.filter { it.isActive }.map { it.id })
+    }
+
+    private fun active() = WireguardManager.getAllMappings().filter { it.isActive }.map { it.id }
+
+    @Before
+    fun setUp() {
+        startKoin {
+            modules(module {
+                single { mockk<PersistentState>(relaxed = true) }
+                single { mockk<WgConfigFilesRepository>(relaxed = true) }
+                single { mockk<WgHopMapRepository>(relaxed = true) }
+                single { mockk<AppConfig>(relaxed = true) }
+                single<android.content.Context> { mockk(relaxed = true) }
+            })
+        }
+        // the first use reads the (empty) database in the background; done before the test begins
+        runBlocking { WireguardManager.load(forceRefresh = true) }
+        mockkObject(VpnController, ProxyManager)
+        every { ProxyManager.getUidsForProxy(any()) } returns setOf(10001)
+        every { VpnController.closeConnectionsIfNeeded(any(), any()) } just Runs
+        coEvery { VpnController.notifyConnectionMonitor(any()) } just Runs
+        coEvery { VpnController.addWireGuardProxy(any(), any()) } coAnswers {
+            delay(5)
+            tunnel.add(firstArg<String>().removePrefix("wg").toInt())
+            seen.add(active())
+        }
+        coEvery { VpnController.removeWireGuardProxy(any()) } coAnswers {
+            delay(5)
+            tunnel.remove(firstArg<Int>())
+            seen.add(active())
+        }
+    }
+
+    @After
+    fun tearDown() {
+        vpns()
+        unmockkAll()
+        stopKoin()
+    }
+
+    @Test
+    fun `the one vpn for everything is replaced in one step`() = runBlocking {
+        vpns(vpn(1, active = true, one = true, split = true), vpn(2, split = true))
+        assertTrue(WireguardManager.switchOneWireGuard(2))
+        assertEquals(2, WireguardManager.getOneWireGuardProxyId())
+        // held to be a full one until the tunnel knows better, so nothing is let outside meanwhile
+        assertFalse(WireguardManager.isOneWgSplitProxy(2))
+        assertEquals(setOf(2), tunnel)
+        assertTrue(seen.toString(), seen.isNotEmpty() && seen.all { it == listOf(2) })
+        coVerifyOrder {
+            VpnController.addWireGuardProxy("wg2", any())
+            VpnController.removeWireGuardProxy(1)
+            VpnController.closeConnectionsIfNeeded(UID_EVERYBODY, any())
+        }
+    }
+
+    @Test
+    fun `a vpn that another one goes through starts first`() = runBlocking {
+        vpns(vpn(1), vpn(2))
+        mockkObject(WgHopManager)
+        every { WgHopManager.isAlreadyHop(any()) } answers { firstArg<String>() == "wg2" }
+        WireguardManager.setUses(mapOf(1 to Use(true, false, false), 2 to Use(true, false, false)))
+        coVerifyOrder {
+            VpnController.addWireGuardProxy("wg2", any())
+            VpnController.addWireGuardProxy("wg1", any())
+        }
+    }
+
+    @Test
+    fun `a vpn that is not there replaces nothing`() = runBlocking {
+        vpns(vpn(1, active = true, one = true))
+        assertFalse(WireguardManager.switchOneWireGuard(9))
+        assertEquals(1, WireguardManager.getOneWireGuardProxyId())
+        assertEquals(setOf(1), tunnel)
+    }
+
+    @Test
+    fun `the new vpn is in the tunnel before anything is sent to it`() = runBlocking {
+        vpns(vpn(1, active = true, catchAll = true), vpn(2))
+        WireguardManager.setUses(mapOf(1 to Use(false, false, false), 2 to Use(true, true, true)))
+        assertEquals(listOf(1), seen.first())
+        assertTrue(seen.toString(), seen.drop(1).all { it == listOf(2) })
+        assertEquals(setOf(2), tunnel)
+        assertTrue(WireguardManager.getConfigFilesById(2)!!.run { isCatchAll && isLockdown })
+    }
+
+    @Test
+    fun `open connections begin anew when their vpn starts, but only then`() = runBlocking {
+        vpns(vpn(1), vpn(2, catchAll = true))
+        WireguardManager.enableConfig(WireguardManager.getConfigFilesById(1)!!)
+        verify(exactly = 1) { VpnController.closeConnectionsIfNeeded(10001, any()) }
+        verify(exactly = 0) { VpnController.closeConnectionsIfNeeded(UID_EVERYBODY, any()) }
+        WireguardManager.enableConfig(WireguardManager.getConfigFilesById(2)!!)
+        verify(exactly = 1) { VpnController.closeConnectionsIfNeeded(UID_EVERYBODY, any()) }
+        WireguardManager.enableConfig(WireguardManager.getConfigFilesById(2)!!)
+        verify(exactly = 1) { VpnController.closeConnectionsIfNeeded(UID_EVERYBODY, any()) }
+    }
+
+    @Test
+    fun `only connections that have to change their road are closed`() = runBlocking {
+        vpns(vpn(1), vpn(2, active = true, catchAll = true))
+        // its own apps went over vpn 2 until now
+        WireguardManager.setUses(mapOf(1 to Use(active = true, catchAll = false, lockdown = false)))
+        verify(exactly = 1) { VpnController.closeConnectionsIfNeeded(10001, any()) }
+        // nothing changed, so nothing is closed
+        WireguardManager.setUses(mapOf(1 to Use(active = true, catchAll = false, lockdown = false)))
+        verify(exactly = 1) { VpnController.closeConnectionsIfNeeded(any(), any()) }
+        // what went outside while the vpn was down has to stop
+        WireguardManager.setUses(mapOf(1 to Use(active = true, catchAll = false, lockdown = true)))
+        verify(exactly = 2) { VpnController.closeConnectionsIfNeeded(10001, any()) }
+        verify(exactly = 0) { VpnController.closeConnectionsIfNeeded(UID_EVERYBODY, any()) }
+        // the rest moves from one to the other
+        WireguardManager.setUses(mapOf(1 to Use(true, true, true), 2 to Use(true, false, false)))
+        verify(exactly = 1) { VpnController.closeConnectionsIfNeeded(UID_EVERYBODY, any()) }
+    }
+
+    @Test
+    fun `a switch is finished even when the tile or screen that asked for it is gone`() = runBlocking {
+        vpns(vpn(1, active = true, catchAll = true), vpn(2))
+        val asked = launch(Dispatchers.Default) {
+            WireguardManager.setUses(mapOf(1 to Use(false, false, false), 2 to Use(true, true, true)))
+        }
+        while (seen.isEmpty()) delay(1)
+        asked.cancelAndJoin()
+        assertEquals(listOf(2), active())
+        assertEquals(setOf(2), tunnel)
+        verify(exactly = 1) { VpnController.closeConnectionsIfNeeded(UID_EVERYBODY, any()) }
+    }
+
+    @Test
+    fun `an app gets its new vpn before it loses the old one`() = runBlocking {
+        vpns(vpn(1, active = true), vpn(2, active = true))
+        mockkObject(FirewallManager)
+        coEvery { FirewallManager.getPackageNamesByUid(10001) } returns listOf("a.b")
+        coEvery { FirewallManager.setProxyExcluded(any(), any()) } just Runs
+        every { ProxyManager.getProxyIdsForApp(10001, "a.b") } returns setOf("wg1", "wg2")
+        coEvery { ProxyManager.addProxyToApp(any(), any(), any(), any()) } returns true
+        coEvery { ProxyManager.removeProxyFromApp(any(), any(), any()) } just Runs
+        assertTrue(Roads.moveApp(10001, "wg2"))
+        coVerifyOrder {
+            ProxyManager.addProxyToApp(10001, "a.b", "wg2", any())
+            ProxyManager.removeProxyFromApp(10001, "a.b", "wg1")
+            FirewallManager.setProxyExcluded(10001, false)
+        }
+        coVerify(exactly = 0) { ProxyManager.removeProxyFromApp(any(), any(), "wg2") }
+    }
+
+    @Test
+    fun `whatever is asked last holds, however fast it is asked`() = runBlocking {
+        vpns(vpn(1), vpn(2))
+        repeat(15) { round ->
+            val jobs = (1..6).map { n ->
+                launch(Dispatchers.IO) {
+                    val m = WireguardManager.getConfigFilesById(1 + n % 2)!!
+                    if ((n + round) % 3 == 0) WireguardManager.disableConfig(m) else WireguardManager.enableConfig(m)
+                }
+            }
+            jobs.forEach { it.join() }
+            assertEquals("round $round", active().toSet(), tunnel.toSet())
+        }
+    }
+}

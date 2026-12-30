@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -21,6 +22,7 @@ import com.celzero.bravedns.ui.compose.RethinkTheme
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
@@ -54,7 +56,8 @@ class WgConfigEditorActivity : BaseActivity() {
     private var wgInterface: WgInterface? = null
     private var configId: Int = -1
     private var wgType: WgConfigDetailActivity.WgType = WgConfigDetailActivity.WgType.DEFAULT
-    private var isRestoredFromState = false
+    // what the user typed must outlast a look at another app
+    private var isFilled = false
 
     companion object {
         const val INTENT_EXTRA_WG_ID = "WIREGUARD_TUNNEL_ID"
@@ -66,13 +69,15 @@ class WgConfigEditorActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         theme.applyStyle(Themes.getCurrentTheme(isDarkThemeOn(), persistentState.theme), true)
         super.onCreate(savedInstanceState)
+        // it shows the private key
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         b = WgEditorState(this)
         b.restoreForm(savedInstanceState, "wg.editor.")
         setContent { RethinkTheme { WgEditorContent(b) } }
 
         handleFrostEffectIfNeeded(persistentState.theme)
 
-        isRestoredFromState = savedInstanceState != null
+        isFilled = savedInstanceState != null
 
         if (isAtleastQ()) {
             val controller = WindowInsetsControllerCompat(window, window.decorView)
@@ -112,7 +117,8 @@ class WgConfigEditorActivity : BaseActivity() {
             wgInterface = wgConfig?.getInterface()
 
             uiCtx {
-                if (!isRestoredFromState) {
+                if (!isFilled) {
+                    isFilled = true
                     b.interfaceNameText.setText(wgConfig?.getName())
 
                     b.privateKeyText.setText(wgInterface?.getKeyPair()?.getPrivateKey()?.base64())

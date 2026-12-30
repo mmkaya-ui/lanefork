@@ -40,7 +40,6 @@ class DnsLogFragment : Fragment() {
     private var filterValue = ""
     private var filterType = DnsLogFilter.ALL
     private var fromWireGuardScreen = false
-    private var fromRpnScreen = false
     private val dnsLogRepository by inject<DnsLogRepository>()
     private val persistentState by inject<PersistentState>()
     private val appConfig by inject<AppConfig>()
@@ -112,7 +111,6 @@ class DnsLogFragment : Fragment() {
     private fun hideSearchLayout() { state.showSearch = false }
     override fun onResume() { super.onResume(); state.resumeGeneration++; viewModel.setFilter(filterValue, filterType) }
     private fun showChipsUi() { state.showParentFilters = true }
-    private fun hideChipsUi() { state.showParentFilters = false }
     private fun toggleChipsUi() { state.showParentFilters = !state.showParentFilters }
     fun onQueryTextSubmit(query: String): Boolean {
         searchQuery.value = query

@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
 Copyright 2020 RethinkDNS developers
 
@@ -17,7 +18,6 @@ package com.celzero.bravedns.database
 
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_APP_DB
-import android.database.Cursor
 import android.database.sqlite.SQLiteConstraintException
 import com.celzero.bravedns.data.DataUsage
 
@@ -109,10 +109,6 @@ class AppInfoRepository(private val appInfoDAO: AppInfoDAO) {
         return appInfoDAO.getTempAllowedApps().filter { it.tempAllowExpiryTime > now }
     }
 
-    fun getAllTempAllowedAppsPaged(now: Long): androidx.paging.PagingSource<Int, AppInfo> {
-        return appInfoDAO.getTempAllowedAppsPaged(now)
-    }
-
     suspend fun clearTempAllowByUid(uid: Int) {
         appInfoDAO.clearTempAllowByUid(uid, System.currentTimeMillis())
     }
@@ -135,10 +131,6 @@ class AppInfoRepository(private val appInfoDAO: AppInfoDAO) {
     fun cpInsert(appInfo: AppInfo): Long {
         appInfo.modifiedTs = System.currentTimeMillis()
         return appInfoDAO.insert(appInfo)
-    }
-
-    fun getAppsCursor(): Cursor {
-        return appInfoDAO.getAllAppDetailsCursor()
     }
 
     fun cpDelete(uid: Int): Int {
@@ -165,15 +157,8 @@ class AppInfoRepository(private val appInfoDAO: AppInfoDAO) {
         return appInfoDAO.getAppInfoUidForPackageName(packageName)
     }
 
-    suspend fun exemptRethinkApp(): Int {
-        return appInfoDAO.exemptRethinkApp()
-    }
-
-    /**
-     * Blocking variant for use from non-coroutine contexts (eg: Guava cache removal listeners).
-     */
-    fun clearTempAllowByUidBlocking(uid: Int) {
-        appInfoDAO.clearTempAllowByUid(uid, System.currentTimeMillis())
+    suspend fun exemptRethinkApp(uid: Int): Int {
+        return appInfoDAO.exemptRethinkApp(uid)
     }
 
     /**
@@ -185,13 +170,6 @@ class AppInfoRepository(private val appInfoDAO: AppInfoDAO) {
 
     fun getNearestTempAllowExpiryBlocking(now: Long): Long? {
         return appInfoDAO.getNearestTempAllowExpiry(now)
-    }
-
-    /** Clears all expired temp-allow entries in a single statement; returns rows updated. */
-    fun clearAllExpiredTempAllowsBlocking(now: Long): Int {
-        // Clear any temp allow rows whose expiry has passed.
-        // (Requires a DAO query; if not present, keep this as best-effort per-uid in worker.)
-        return appInfoDAO.clearAllExpiredTempAllows(now, System.currentTimeMillis())
     }
 
     fun getExpiredTempAllowsBlocking(now: Long): List<ExpiredTempAllow> {

@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -45,16 +46,6 @@ interface RethinkLogDao {
         "select cast((timeStamp - :rangeStart)/:bucketMs as integer) as bucketIndex, isBlocked as blocked, count(id) as total from RethinkLog where timeStamp >= :rangeStart and timeStamp < :rangeEnd group by bucketIndex, blocked"
     )
     suspend fun getActivityBuckets(
-        rangeStart: Long,
-        rangeEnd: Long,
-        bucketMs: Long
-    ): List<ActivityBucketRow>
-
-    @Query(
-        "select cast((timeStamp - :rangeStart)/:bucketMs as integer) as bucketIndex, isBlocked as blocked, count(id) as total from RethinkLog where timeStamp >= :rangeStart and timeStamp < :rangeEnd and proxyDetails like :proxyIdFilter group by bucketIndex, blocked"
-    )
-    suspend fun getRpnActivityBuckets(
-        proxyIdFilter: String,
         rangeStart: Long,
         rangeEnd: Long,
         bucketMs: Long
@@ -131,16 +122,6 @@ interface RethinkLogDao {
         "select * from RethinkLog where  (appName like :query or ipAddress like :query or dnsQuery like :query or flag like :query) and isBlocked = 1 order by id desc LIMIT $MAX_LOGS"
     )
     fun getBlockedConnections(query: String): PagingSource<Int, RethinkLog>
-
-    @Query(
-        "select uid as uid, ipAddress as ipAddress, port as port, count(ipAddress) as count, flag, 0 as blocked, GROUP_CONCAT(DISTINCT dnsQuery) as appOrDnsName, SUM(downloadBytes) as downloadBytes, SUM(uploadBytes) as uploadBytes, SUM(downloadBytes + uploadBytes) as totalBytes from RethinkLog where uid = :uid group by ipAddress order by count desc"
-    )
-    fun getLogsForApp(uid: Int): PagingSource<Int, AppConnection>
-
-    @Query(
-        "select uid as uid, ipAddress as ipAddress, port as port, count(ipAddress) as count, flag, 0 as blocked, GROUP_CONCAT(DISTINCT dnsQuery) as appOrDnsName, SUM(downloadBytes) as downloadBytes, SUM(uploadBytes) as uploadBytes, SUM(downloadBytes + uploadBytes) as totalBytes from RethinkLog where uid = :uid and ipAddress like :ipAddress group by ipAddress order by count desc"
-    )
-    fun getLogsForAppFiltered(uid: Int, ipAddress: String): PagingSource<Int, AppConnection>
 
     @Query("select * from RethinkLog where isBlocked = 1 order by id desc LIMIT $MAX_LOGS")
     fun getBlockedConnectionsFiltered(): PagingSource<Int, RethinkLog>

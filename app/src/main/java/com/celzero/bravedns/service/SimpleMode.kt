@@ -17,7 +17,9 @@ import com.celzero.bravedns.database.CustomDomainRepository
 import com.celzero.bravedns.database.CustomIpRepository
 import com.celzero.bravedns.database.DnsLogRepository
 import com.celzero.bravedns.service.ProxyManager.ID_WG_BASE
+import com.celzero.bravedns.service.WireguardManager.Use
 import com.celzero.bravedns.util.Constants.Companion.UID_EVERYBODY
+import com.celzero.bravedns.util.uninterrupted
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -164,35 +166,36 @@ object SimpleMode : KoinComponent {
      * Uses [road] for nothing, for everything or for the chosen apps only. False when it cannot
      * be switched on, as when a VPN with the same key runs already.
      */
-    suspend fun setVpnFor(what: VpnFor, road: String?): Boolean = withContext(Dispatchers.IO) {
+    suspend fun setVpnFor(what: VpnFor, road: String?): Boolean = uninterrupted {
         val all = WireguardManager.getAllMappings()
         if (what == VpnFor.NOTHING) {
-            all.filter { it.isActive }.forEach { WireguardManager.setUse(it.id, active = false, catchAll = false, lockdown = false) }
-            closeAll()
-            return@withContext true
+            WireguardManager.setUses(all.filter { it.isActive }.associate { it.id to Use(active = false, catchAll = false, lockdown = false) })
+            return@uninterrupted true
         }
-        val id = road?.let(Roads::idOf) ?: return@withContext false
-        val chosen = all.find { it.id == id } ?: return@withContext false
+        val id = road?.let(Roads::idOf) ?: return@uninterrupted false
+        val chosen = all.find { it.id == id } ?: return@uninterrupted false
         // only one VPN can take everything that was not given a road; the others run on for those
         // that were given to them
         val busy = Roads.read().vpns.filter { it.apps.isNotEmpty() || it.sites.isNotEmpty() }.map { it.id }.toSet()
-        all.filter { it.isActive && it.id != id && (it.isCatchAll || it.oneWireGuard) }.forEach {
-            WireguardManager.setUse(it.id, active = ID_WG_BASE + it.id in busy, catchAll = false, lockdown = it.isLockdown)
-        }
-        if (!chosen.isActive && !WireguardManager.canEnableProxy(id)) return@withContext false
+        val uses = all.filter { it.isActive && it.id != id && (it.isCatchAll || it.oneWireGuard) }
+            .associate { it.id to Use(active = ID_WG_BASE + it.id in busy, catchAll = false, lockdown = it.isLockdown) }
+        // asked before anything is switched off: a VPN that cannot start must not end the one that runs
+        val leaving = uses.filterValues { !it.active }.keys
+        if (!chosen.isActive && !WireguardManager.canEnableProxy(id, leaving)) return@uninterrupted false
         val stop = if (chosen.isActive) chosen.isLockdown || chosen.oneWireGuard else persistentState.stopWhenVpnDrops
-        WireguardManager.setUse(id, active = true, catchAll = what == VpnFor.EVERYTHING, lockdown = stop)
-        closeAll()
+        // all in one step, so that there is no moment without a VPN
+        WireguardManager.setUses(uses + (id to Use(active = true, catchAll = what == VpnFor.EVERYTHING, lockdown = stop)))
         true
     }
 
     /** Sends what was not given a road over [road], which may be the open internet. */
-    suspend fun moveRest(road: String): Boolean = withContext(Dispatchers.IO) {
-        if (road != Roads.OUTSIDE) return@withContext setVpnFor(VpnFor.EVERYTHING, road)
-        WireguardManager.getAllMappings().filter { it.isActive && (it.isCatchAll || it.oneWireGuard) }.forEach {
-            WireguardManager.setUse(it.id, active = true, catchAll = false, lockdown = it.isLockdown || (it.oneWireGuard && !it.isSplitProxy))
-        }
-        closeAll()
+    suspend fun moveRest(road: String): Boolean = uninterrupted {
+        if (road != Roads.OUTSIDE) return@uninterrupted setVpnFor(VpnFor.EVERYTHING, road)
+        WireguardManager.setUses(
+            WireguardManager.getAllMappings().filter { it.isActive && (it.isCatchAll || it.oneWireGuard) }.associate {
+                it.id to Use(active = true, catchAll = false, lockdown = it.isLockdown || (it.oneWireGuard && !it.isSplitProxy))
+            }
+        )
         true
     }
 
@@ -202,11 +205,13 @@ object SimpleMode : KoinComponent {
         return parts.any { p -> p.endsWith("bank") || VPN_HATERS.any { p.startsWith(it) } }
     }
 
-    suspend fun setStopOnDrop(stop: Boolean) = withContext(Dispatchers.IO) {
+    suspend fun setStopOnDrop(stop: Boolean) = uninterrupted {
         persistentState.stopWhenVpnDrops = stop
-        WireguardManager.getAllMappings().filter { it.isActive }.forEach {
-            WireguardManager.setUse(it.id, active = true, catchAll = it.isCatchAll || it.oneWireGuard, lockdown = stop)
-        }
+        WireguardManager.setUses(
+            WireguardManager.getAllMappings().filter { it.isActive }.associate {
+                it.id to Use(active = true, catchAll = it.isCatchAll || it.oneWireGuard, lockdown = stop)
+            }
+        )
     }
 
     fun setRouterFilter(server: String?) {
@@ -215,9 +220,6 @@ object SimpleMode : KoinComponent {
             if (server == null) old.copy(enabled = false) else old.copy(enabled = true, server = old.server.ifEmpty { server })
         )
     }
-
-    // connections that are open keep the road they began on
-    private fun closeAll() = VpnController.closeConnectionsIfNeeded(UID_EVERYBODY, "simple-mode")
 
     private suspend fun extras(otherVpns: Int): Int {
         val p = persistentState

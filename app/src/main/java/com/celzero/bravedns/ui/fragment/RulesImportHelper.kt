@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -44,8 +45,8 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Shared helper for the Universal Rules Import feature used by [CustomIpFragment],
- * [CustomDomainFragment], and [com.celzero.bravedns.ui.bottomsheet.RulesImportBottomSheet].
+ * Shared helper for the Universal Rules Import feature used by the pages of rules
+ * and [com.celzero.bravedns.ui.bottomsheet.RulesImportBottomSheet].
  *
  * Responsibilities:
  *  1. Stream and validate a plain-text rule list or `/etc/hosts` file with bounded memory.

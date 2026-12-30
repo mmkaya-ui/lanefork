@@ -138,11 +138,6 @@ interface DnsLogDAO {
     )
     suspend fun getAllRecentlyBlockedDnsDomains(time: Long): List<BlockedDnsDomainResult>
 
-    @Query(
-        "SELECT uid AS uid, MAX(time) AS lastBlocked, COUNT(*) AS count FROM DNSLogs WHERE isBlocked = 1 AND time > :time GROUP BY uid ORDER BY lastBlocked DESC"
-    )
-    fun getRecentlyBlockedDnsAppsPaged(time: Long): PagingSource<Int, BlockedDnsAppResult>
-
     // bucket aggregation for the activity wall (LogActivityAggregator);
     // bucketIndex = (time - rangeStart) / bucketMs, grouped per blocked
     // classification. Pass bucketMs=600000 (10 min) for the trailing-24h

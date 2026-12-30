@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -15,6 +16,7 @@
  */
 package com.celzero.bravedns.util
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
@@ -36,12 +38,14 @@ import java.util.concurrent.ThreadFactory
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
+/** Runs [what] to its end, also when the screen or tile that asked for it goes away meanwhile. */
+suspend fun <T> uninterrupted(what: suspend () -> T): T = withContext(Dispatchers.IO + NonCancellable) { what() }
+
 object Daemons {
 
     private fun makeExecutor(tag: String): ExecutorService = Executors.newSingleThreadExecutor(Factory(tag))
 
     fun make(tag: String) = makeExecutor(tag).asCoroutineDispatcher()
-    fun makeThread(tag: String): ExecutorService = makeExecutor(tag)
     fun <T> ioDispatcher(tag: String, default: T, s: CoroutineScope) = CoFactory(tag, default, s, makeExecutor(tag))
 }
 
@@ -113,7 +117,7 @@ class CoFactory<T>(
         return try {
             dispatch(f).await()
         } catch (e: Exception) {
-            Logger.v(Logger.LOG_TAG_VPN, "err in tryDispatch: ${e.message}")
+            if (e !is CancellationException) Logger.e(Logger.LOG_TAG_VPN, "$tag failed: ${e.message}", e)
             default
         }
     }

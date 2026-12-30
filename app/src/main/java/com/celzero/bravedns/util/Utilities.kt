@@ -35,10 +35,6 @@ import android.os.Process
 import android.provider.Settings
 import android.text.TextUtils
 import android.util.LruCache
-import android.view.Gravity
-import android.view.View
-import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.appcompat.content.res.AppCompatResources
@@ -64,19 +60,12 @@ import com.celzero.bravedns.util.Logger.LOG_TAG_FIREWALL
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
 import com.celzero.bravedns.util.Logger.LOG_TAG_VPN
 import com.google.common.net.InternetDomainName
-import com.google.gson.JsonParser
 import inet.ipaddr.HostName
 import inet.ipaddr.IPAddress
 import inet.ipaddr.IPAddressString
 import kotlinx.coroutines.launch
-import okio.HashingSink
-import okio.blackholeSink
-import okio.buffer
-import okio.source
 import java.io.File
 import java.io.IOException
-import java.io.InputStream
-import java.io.OutputStream
 import java.net.InetAddress
 import java.net.URI
 import java.security.SecureRandom
@@ -361,48 +350,6 @@ object Utilities {
         return metadata
     }
 
-    fun isFreshInstall(ctx: Context): Boolean {
-        try {
-            with(
-                if (isAtleastT()) {
-                    ctx.packageManager.getPackageInfo(
-                        ctx.packageName,
-                        PackageManager.PackageInfoFlags.of(PackageManager.GET_META_DATA.toLong())
-                    )
-                } else {
-                    ctx.packageManager.getPackageInfo(ctx.packageName, PackageManager.GET_META_DATA)
-                }
-            ) {
-                return firstInstallTime == lastUpdateTime
-            }
-        } catch (e: PackageManager.NameNotFoundException) {
-            // assign value as true as the package name not found, should not be the
-            // case but some devices seems to return package not found immediately
-            // after install
-            Logger.w(LOG_TAG_APP_DB, "app not found ${ctx.packageName}" + e.message, e)
-            return true
-        }
-    }
-
-    // 0 when the update time cannot be read
-    fun getSelfLastUpdateTime(ctx: Context): Long {
-        return try {
-            val info =
-                if (isAtleastT()) {
-                    ctx.packageManager.getPackageInfo(
-                        ctx.packageName,
-                        PackageManager.PackageInfoFlags.of(0)
-                    )
-                } else {
-                    ctx.packageManager.getPackageInfo(ctx.packageName, 0)
-                }
-            info.lastUpdateTime
-        } catch (e: Exception) {
-            Logger.w(LOG_TAG_APP_DB, "err reading lastUpdateTime: ${e.message}")
-            0L
-        }
-    }
-
     @Suppress("ReturnCount", "TooGenericExceptionCaught")
     fun copy(from: String, to: String): Boolean {
         try {
@@ -418,26 +365,6 @@ object Utilities {
         }
 
         return true
-    }
-
-    fun copyWithStream(readStream: InputStream, writeStream: OutputStream): Boolean {
-        val buffer = ByteArray(BUFFER_SIZE)
-        return try {
-            readStream.use { input ->
-                writeStream.use { output ->
-                    var bytesRead: Int = input.read(buffer, 0, BUFFER_SIZE)
-                    // write the required bytes
-                    while (bytesRead > 0) {
-                        output.write(buffer, 0, bytesRead)
-                        bytesRead = input.read(buffer, 0, BUFFER_SIZE)
-                    }
-                }
-            }
-            true
-        } catch (e: Exception) { // Catches IOException and other stream-related exceptions
-            Logger.w(LOG_TAG_DOWNLOAD, "err while copying files using streams: ${e.message}, $e")
-            false
-        }
     }
 
     fun isAlwaysOnEnabled(context: Context, vpnService: BraveVPNService?): Boolean {
@@ -664,14 +591,6 @@ object Utilities {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
     }
 
-    fun isAtleastV(): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
-    }
-
-    fun isAtleast36(): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
-    }
-
     fun isAtleast37(): Boolean {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN
     }
@@ -744,7 +663,7 @@ object Utilities {
                 } else {
                     fileOrDirectory.delete()
                 }
-            Logger.d(LOG_TAG_DOWNLOAD, "deleteRecursive File : ${fileOrDirectory.path}, $isDeleted")
+            Logger.debug(LOG_TAG_DOWNLOAD) { "deleteRecursive File : ${fileOrDirectory.path}, $isDeleted" }
             return isDeleted
         } catch (e: Exception) { // Catches SecurityException, IOException, etc.
             Logger.w(LOG_TAG_DOWNLOAD, "err on file delete: ${e.message}", e)
@@ -890,11 +809,6 @@ object Utilities {
         return value.removePrefix(",").dropLastWhile { it == ',' }
     }
 
-    fun getDnsPort(port: Int): Int {
-        if (port > 65535 || port <= 0) return 53
-        return port
-    }
-
     // generates a user-specified number of random bytes, converts it to hexadecimal, and then
     // provides the hexadecimal value as a string
     fun getRandomString(length: Int): String {
@@ -919,39 +833,6 @@ object Utilities {
             Logger.e(LOG_TAG_DOWNLOAD, "err in humanReadableByteCount: ${e.message}", e)
         }
         return ""
-    }
-
-    fun calculateMd5(filePath: String): String {
-        // HashingSink will update the md5sum with every write call and then call down
-        // to blackholeSink(), ref: https://stackoverflow.com/a/61217039
-        return File(filePath).source().buffer().use { source ->
-            HashingSink.md5(blackholeSink()).use { sink ->
-                source.readAll(sink)
-                sink.hash.hex()
-            }
-        }
-    }
-
-    fun getTagValueFromJson(path: String, tag: String): String {
-        var tagValue = ""
-        try {
-            // Read the JSON file
-            val jsonContent = File(path).readText()
-
-            // Parse JSON using JsonParser
-            val jsonObject = JsonParser.parseString(jsonContent).asJsonObject
-
-            // Extract the specific tag value
-            if (jsonObject.has(tag)) {
-                tagValue = jsonObject.get(tag).asString
-                Logger.i(LOG_TAG_DOWNLOAD, "get tag value: $tagValue, for tag: $tag")
-            } else {
-                Logger.i(LOG_TAG_DOWNLOAD, "tag not found: $tag")
-            }
-        } catch (e: Exception) {
-            Logger.e(LOG_TAG_DOWNLOAD, "err parsing the json file: ${e.message}", e)
-        }
-        return tagValue
     }
 
     fun isNetworkSame(n1: Network?, n2: Network?): Boolean {
@@ -997,19 +878,6 @@ object Utilities {
         return true // versions are equal
     }
 
-    fun writeToFile(file: File, content: ByteArray): Boolean {
-        return try {
-            file.outputStream().use { output ->
-                output.write(content)
-                output.flush()
-            }
-            true
-        } catch (e: IOException) {
-            Logger.e(LOG_TAG_VPN, "err writing to file ${file.path}, ${e.message}", e)
-            false
-        }
-    }
-
     fun getIpForUrl(context: Context, url: String): String? {
         val urls = context.resources.getStringArray(R.array.urls)
         val ips = context.resources.getStringArray(R.array.ips)
@@ -1018,39 +886,6 @@ object Utilities {
             return ips[index].split(",").firstOrNull()?.trim()
         }
         return null
-    }
-
-    /**
-     * Keeps the buttons of [buttonContainer] on a single horizontal row while they
-     * fit, and stacks them vertically once they no longer do (small screens, long
-     * localized labels, foldables in the folded state). This prevents buttons from
-     * overlapping or clipping in wrap_content-width dialogs.
-     *
-     * Must be called after the container's content (text, visibility) is set; the
-     * check runs on the next layout pass via [View.post].
-     */
-    fun adjustButtonLayoutOrientation(buttonContainer: LinearLayout) {
-        buttonContainer.post {
-            var totalButtonsWidth = 0
-            for (index in 0 until buttonContainer.childCount) {
-                val child = buttonContainer.getChildAt(index)
-                if (child.visibility == View.GONE) continue
-                val margins =
-                    (child.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
-                        it.marginStart + it.marginEnd
-                    } ?: 0
-                totalButtonsWidth += child.measuredWidth + margins
-            }
-            // container.width includes its own horizontal padding
-            if (totalButtonsWidth > buttonContainer.width) {
-                // No space for a single row: order the buttons vertically.
-                buttonContainer.orientation = LinearLayout.VERTICAL
-                buttonContainer.gravity = Gravity.CENTER_HORIZONTAL
-            } else {
-                buttonContainer.orientation = LinearLayout.HORIZONTAL
-                buttonContainer.gravity = Gravity.END
-            }
-        }
     }
 
     /**

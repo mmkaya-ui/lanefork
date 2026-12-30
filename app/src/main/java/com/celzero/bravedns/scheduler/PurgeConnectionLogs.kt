@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2022 RethinkDNS and its authors
  *
@@ -20,7 +21,6 @@ import com.celzero.bravedns.util.Logger.LOG_TAG_SCHEDULER
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.celzero.bravedns.R
 import com.celzero.bravedns.database.RefreshDatabase
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.PersistentState
@@ -51,6 +51,7 @@ class PurgeConnectionLogs(val context: Context, workerParameters: WorkerParamete
          * Purge logs older than log lifespan.
          * In the future, come up with user configuration to delete DNSLogs as well.
          */
+        DataUsage.update() // what is deleted now can no longer be counted
         refreshDatabase.purgeConnectionLogs(date)
         /**
          * Purge event logs older than user-configured log lifespan.

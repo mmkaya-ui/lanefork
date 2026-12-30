@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -26,7 +27,6 @@ import androidx.paging.cachedIn
 import androidx.paging.liveData
 import com.celzero.bravedns.R
 import com.celzero.bravedns.database.ProxyApplicationMappingDAO
-import com.celzero.bravedns.service.ProxyManager
 import com.celzero.bravedns.util.Constants.Companion.LIVEDATA_PAGE_SIZE
 
 class ProxyAppsMappingViewModel(private val mappingDAO: ProxyApplicationMappingDAO) : ViewModel() {
@@ -69,11 +69,6 @@ class ProxyAppsMappingViewModel(private val mappingDAO: ProxyApplicationMappingD
                 .liveData
                 .cachedIn(viewModelScope)
         }
-
-    // helper to decide if an app is selected for a given proxyId using ProxyManager cache
-    fun isAppSelectedForProxy(uid: Int, proxyId: String): Boolean {
-        return ProxyManager.getProxyIdsForApp(uid).contains(proxyId)
-    }
 
     fun setFilter(filter: String, type: TopLevelFilter, pid: String) {
         filterType = type

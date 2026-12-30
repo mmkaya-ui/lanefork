@@ -26,6 +26,7 @@ import androidx.annotation.RequiresApi
 import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.database.ConsoleLogRepository
 import com.celzero.bravedns.util.Constants
+import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.util.Utilities
 import com.celzero.firestack.intra.Intra
 import com.google.common.io.Files
@@ -63,10 +64,6 @@ object BugReportZipper {
     // Log export limits
     private const val MAX_CONSOLE_LOG_LINES = 10_000
     const val CONSOLE_LOG_ENTRY_NAME = "console_logs.txt"
-    const val RPN_LOG_ENTRY_NAME = "rpn_logs.txt"
-
-    // Flight recorder constants
-    const val FLIGHT_RECORDER_DIR_NAME = "flight_recorder"
 
     // Buffer size for ZIP operations
     private const val ZIP_BUFFER_SIZE = 8192
@@ -153,17 +150,6 @@ object BugReportZipper {
         if (fileName == null) return filePath + File.separator + "bugreport_0.txt"
 
         return filePath + File.separator + fileName + ".txt"
-    }
-
-    // Get the oldest file modified in the zip file to replace
-    @RequiresApi(Build.VERSION_CODES.O)
-    fun getOldestEntry(directory: ZipFile?): String {
-        if (directory?.entries() == null) return ""
-
-        val entries =
-            directory.entries().toList().sortedBy { it.lastModifiedTime?.toMillis() ?: 0L }
-        if (entries.isEmpty()) return ""
-        return entries.firstOrNull()?.name.orEmpty()
     }
 
     fun getZipFileName(dir: File): String {
@@ -393,36 +379,6 @@ object BugReportZipper {
         }
     }
 
-    fun flightRecorderDir(dir: File): File {
-        return File(dir, FLIGHT_RECORDER_DIR_NAME)
-    }
-
-    @RequiresApi(Build.VERSION_CODES.O)
-    suspend fun dumpFlightRecorder(baseDir: File, flightDir: File) {
-        try {
-            if (!flightDir.exists()) {
-                Logger.i(LOG_TAG_BUG_REPORT, "flight recorder dir does not exist")
-                return
-            }
-
-            val pprofFiles = flightDir.listFiles()?.filter { it.isFile } ?: emptyList()
-            if (pprofFiles.isEmpty()) {
-                Logger.i(LOG_TAG_BUG_REPORT, "no flight recorder files to export")
-                return
-            }
-
-            val latest = pprofFiles.maxByOrNull { it.lastModified() } ?: return
-            Logger.i(LOG_TAG_BUG_REPORT, "adding flight recorder file to zip: ${latest.name}")
-            rezipAll(baseDir, latest)
-
-            // delete all files inside flight_recorder folder
-            pprofFiles.forEach { it.delete() }
-            Logger.i(LOG_TAG_BUG_REPORT, "deleted ${pprofFiles.size} flight recorder files")
-        } catch (e: Exception) {
-            Logger.w(LOG_TAG_BUG_REPORT, "err while dumping flight recorder, ${e.message}", e)
-        }
-    }
-
     private fun addNewZipEntry(zo: ZipOutputStream, file: File): Boolean {
         if (!file.exists()) {
             Logger.w(LOG_TAG_BUG_REPORT, "file does not exist: ${file.absolutePath}")
@@ -581,13 +537,19 @@ object BugReportZipper {
             "master_key",
             "androidx.security",
             "remote_svc_socks5_user",
-            "remote_svc_http_user"
+            "remote_svc_http_user",
+            PersistentState.AUTOMATION_KEY,
+            // which websites and apps somebody uses
+            PersistentState.TIMED_RULES,
+            PersistentState.VPN_ONLY_APPS
         )
         if (sensitiveMarkers.any { key.contains(it, ignoreCase = true) }) {
             return "[REDACTED]"
         }
         val raw = value?.toString() ?: return "null"
         return raw.replace(Regex("([a-zA-Z][a-zA-Z0-9+.-]*://)[^/?#\\s]*@"), "$1")
+            // what follows the server's name may be the account of the user, as in personal dns addresses
+            .replace(Regex("(://[^/?#\\s,]+)[/?#][^\\s,]+"), "$1/...")
     }
 
     suspend fun dumpPrefs(prefs: SharedPreferences, file: File) {

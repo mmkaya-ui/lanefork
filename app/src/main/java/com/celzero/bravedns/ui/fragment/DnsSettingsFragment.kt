@@ -57,7 +57,6 @@ import com.celzero.firestack.backend.Backend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.koin.android.ext.android.get
 import org.koin.android.ext.android.inject
 import java.util.concurrent.TimeUnit
 
@@ -384,17 +383,6 @@ class DnsSettingsFragment : Fragment() {
         b.dcSplitDnsSwitch.isChecked = true
         b.dcSplitDnsSwitch.isEnabled = true
         b.dcSplitDnsSwitch.isClickable = true
-    }
-
-    private fun disableSplitDnsUi() {
-        b.dcSplitDnsTxt.alpha = 0.5f
-        b.dcSplitDnsDesc.alpha = 0.5f
-        b.dcSplitDnsIcon.alpha = 0.25f
-        b.dcSplitDnsRl.isEnabled = false
-        b.dcSplitDnsRl.isClickable = false
-        b.dcSplitDnsSwitch.isChecked = false
-        b.dcSplitDnsSwitch.isEnabled = false
-        b.dcSplitDnsSwitch.isClickable = false
     }
 
     private fun updateSpiltDns() {

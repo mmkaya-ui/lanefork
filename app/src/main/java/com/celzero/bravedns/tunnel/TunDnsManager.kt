@@ -169,6 +169,7 @@ object TunDnsManager: KoinComponent {
     // marks whether the uid is included in the dns requests. universal firewall rules are enforced
     // only when this flag is true, ensuring unknown app DNS requests are blocked and avoiding
     // issues when Android omits uid in dns requests
+    @Volatile
     private var isUidPresentInAnyDnsRequest: Boolean = false
 
     // used to store the dns-filter decision (firewall rule id) taken during query or
@@ -201,13 +202,9 @@ object TunDnsManager: KoinComponent {
         dnsOptsFactory = factory
     }
 
-    private fun logv(msg: String) {
-        Logger.v(LOG_TAG_VPN, "$TAG $msg")
-    }
+    private inline fun logv(msg: () -> String) = Logger.verbose(LOG_TAG_VPN) { "$TAG ${msg()}" }
 
-    private fun logd(msg: String) {
-        Logger.d(LOG_TAG_VPN, "$TAG $msg")
-    }
+    private inline fun logd(msg: () -> String) = Logger.debug(LOG_TAG_VPN) { "$TAG ${msg()}" }
 
     private fun log(msg: String) {
         Logger.i(LOG_TAG_VPN, "$TAG $msg")
@@ -248,7 +245,7 @@ object TunDnsManager: KoinComponent {
     // constructing DNSOpts; shared by the live onQuery path and the connection simulator
     internal suspend fun decideQuery(d: DnsParams): DnsDecision {
         // uid: $uid
-        logd("onQuery: fid: ${d.fid}, rcvd params: $d")
+        logd { "onQuery: fid: ${d.fid}, rcvd params: $d" }
 
         val uid = getUid(d.uidStr.orEmpty(), d.fid)
         val rinr = persistentState.routeRethinkInRethink
@@ -260,62 +257,62 @@ object TunDnsManager: KoinComponent {
         // point queries resume on the user-configured transport. firewall and qtype rules
         // continue to apply (see checkUserAllowedDnsQtypes below)
         if (d.isCaptivePortal) {
-            logw("onQuery: fid: ${d.fid}, captive portal active, routing ${d.fqdn} to system dns")
+            logd { "onQuery: fid: ${d.fid}, captive portal active, routing ${d.fqdn} to system dns" }
             val r = makeDecision(uid, Pair(Backend.System, ""), d.fqdn, true, d.isIfaceCellular, d.ssid, BRANCH_CAPTIVE_PORTAL, d.isWifiActive, d.hasActiveNetwork)
             return checkUserAllowedDnsQtypes(r, d.qtype, d.fid)
         }
 
-        logd("onQuery: fid: ${d.fid}, appConfig.getBraveMode for ${d.fqdn}")
+        logd { "onQuery: fid: ${d.fid}, appConfig.getBraveMode for ${d.fqdn}" }
         if (appMode.isDnsMode()) {
             val r = getTransportIdForDnsMode(uid, d.fqdn, rinr, d.isLockdown, d.isIfaceCellular, d.ssid, d.fid, d.isWifiActive, d.hasActiveNetwork)
-            logd("onQuery: fid: ${d.fid}, getTransportIdForDnsMode for ${d.fqdn}, decision: $r")
+            logd { "onQuery: fid: ${d.fid}, getTransportIdForDnsMode for ${d.fqdn}, decision: $r" }
             return checkBlocklists(checkUserAllowedDnsQtypes(r, d.qtype, d.fid), rinr)
         }
 
         if (appMode.isDnsFirewallMode()) {
             val r = getTransportIdForDnsFirewallMode(uid, d.fqdn, d.origin, rinr = rinr, isLockdown = d.isLockdown, isIfaceCellular = d.isIfaceCellular, ssid = d.ssid, fid = d.fid, isWifiActive = d.isWifiActive, hasActiveNetwork = d.hasActiveNetwork)
-            logd("onQuery: fid: ${d.fid}, getTransportIdForDnsFirewallMode for ${d.fqdn}, decision: $r")
+            logd { "onQuery: fid: ${d.fid}, getTransportIdForDnsFirewallMode for ${d.fqdn}, decision: $r" }
             return checkBlocklists(checkUserAllowedDnsQtypes(r, d.qtype, d.fid), rinr)
         }
 
         val smartDnsEnabled = appConfig.isSmartDnsEnabled()
-        logd("onQuery: fid: ${d.fid}, appConfig.isSmartDnsEnabled for ${d.fqdn}")
+        logd { "onQuery: fid: ${d.fid}, appConfig.isSmartDnsEnabled for ${d.fqdn}" }
         val tid = if (smartDnsEnabled) {
             Backend.Plus
         } else {
             Backend.Preferred
         }
         val r = makeDecision(uid, Pair(tid, ""), d.fqdn, false, d.isIfaceCellular, d.ssid, BRANCH_FALLBACK, d.isWifiActive, d.hasActiveNetwork) // should not reach here
-        logd("onQuery: fid: ${d.fid}, makeDecision (fallback) for ${d.fqdn}, decision: $r")
-        loge("onQuery: fid: ${d.fid}, unknown mode ${appMode}, ${d.fqdn}, returning $r")
+        logd { "onQuery: fid: ${d.fid}, makeDecision (fallback) for ${d.fqdn}, decision: $r" }
+        loge("onQuery: fid: ${d.fid}, unknown mode $appMode, returning ${r.tid}")
         return checkBlocklists(checkUserAllowedDnsQtypes(r, d.qtype, d.fid), rinr)
     }
 
     // function to decide the dns-stage decision on Dns only mode
     private suspend fun getTransportIdForDnsMode(uid: Int, fqdn: String, rinr: Boolean, isLockdown: Boolean, isIfaceCellular: Boolean, ssid: String?, fid: String, isWifiActive: Boolean = !isIfaceCellular, hasActiveNetwork: Boolean = true): DnsDecision {
         val tid = determineDnsTransportIdForDnsMode(isLockdown)
-        logd("onQuery: fid: $fid, determineDnsTransportIdForDnsMode for $fqdn")
+        logd { "onQuery: fid: $fid, determineDnsTransportIdForDnsMode for $fqdn" }
 
         if (uid == rethinkUid && !rinr) {
             val r = makeDecision(uid, tid, fqdn, false, isIfaceCellular, ssid, BRANCH_RETHINK_UID, isWifiActive, hasActiveNetwork)
-            logd("onQuery: fid: $fid, makeDecision(rethink) for $fqdn, return $r")
+            logd { "onQuery: fid: $fid, makeDecision(rethink) for $fqdn, return $r" }
             return r
         }
 
         if (uid != INVALID_UID) {
             val appDomainRule = DomainRulesManager.getAggregatedDomainRule(fqdn, uid).first
-            logd("onQuery: fid: $fid, getDomainRule($fqdn, uid=$uid) for $fqdn")
+            logd { "onQuery: fid: $fid, getDomainRule($fqdn, uid=$uid) for $fqdn" }
             when (appDomainRule) {
                 DomainRulesManager.Status.TRUST -> {
                     // bypass transports let trusted domains recover when the preferred
                     // transport blocks upstream; dns mode has no onUpstreamAnswer recovery
                     val opts = makeDecision(uid, getTransportIdToBypass(tid, isLockdown, fid), fqdn, true, isIfaceCellular, ssid, BRANCH_APP_TRUSTED, isWifiActive, hasActiveNetwork)
-                    logd("onQuery: fid: $fid, makeDecision(app-trusted) for $fqdn")
+                    logd { "onQuery: fid: $fid, makeDecision(app-trusted) for $fqdn" }
                     return opts
                 }
                 DomainRulesManager.Status.BLOCK -> {
                     val opts = makeDecision(uid, Pair(Backend.BlockAll, ""), fqdn, false, isIfaceCellular, ssid, BRANCH_APP_BLOCKED, isWifiActive, hasActiveNetwork, rule = FirewallRuleset.RULE2E)
-                    logd("onQuery: fid: $fid, makeDecision(app-blocked) for $fqdn")
+                    logd { "onQuery: fid: $fid, makeDecision(app-blocked) for $fqdn" }
                     return opts
                 }
                 DomainRulesManager.Status.NONE -> {}
@@ -324,17 +321,17 @@ object TunDnsManager: KoinComponent {
 
         // check for global domain rules
         val globalDomainRule = DomainRulesManager.getAggregatedDomainRule(fqdn, UID_EVERYBODY).first
-        logd("onQuery: fid: $fid, getDomainRule($fqdn, UID_EVERYBODY) for $fqdn: ${globalDomainRule.name}")
+        logd { "onQuery: fid: $fid, getDomainRule($fqdn, UID_EVERYBODY) for $fqdn: ${globalDomainRule.name}" }
         when (globalDomainRule) {
             DomainRulesManager.Status.TRUST -> {
                 val opts = makeDecision(uid, getTransportIdToBypass(tid, isLockdown, fid), fqdn, true, isIfaceCellular, ssid, BRANCH_GLOBAL_TRUSTED, isWifiActive, hasActiveNetwork)
-                logd("onQuery: fid: $fid, makeDecision(global-trusted) for $fqdn")
+                logd { "onQuery: fid: $fid, makeDecision(global-trusted) for $fqdn" }
                 return opts
             }
 
             DomainRulesManager.Status.BLOCK -> {
                 val r = makeDecision(uid, Pair(Backend.BlockAll, ""), fqdn, false, isIfaceCellular, ssid, BRANCH_GLOBAL_BLOCKED, isWifiActive, hasActiveNetwork, rule = FirewallRuleset.RULE2H)
-                logd("onQuery: fid: $fid, makeDecision(global-blocked) for $fqdn, return $r")
+                logd { "onQuery: fid: $fid, makeDecision(global-blocked) for $fqdn, return $r" }
                 return r
             }
 
@@ -342,7 +339,7 @@ object TunDnsManager: KoinComponent {
         }
 
         val r = makeDecision(uid, tid, fqdn, false, isIfaceCellular, ssid, BRANCH_DEFAULT, isWifiActive, hasActiveNetwork)
-        logd("onQuery: fid: $fid, makeDecision for $fqdn, return $r")
+        logd { "onQuery: fid: $fid, makeDecision for $fqdn, return $r" }
         return r
     }
 
@@ -360,12 +357,12 @@ object TunDnsManager: KoinComponent {
 
         if (uid == rethinkUid && !rinr) {
             val opts = makeDecision(uid, tid, fqdn, true, isIfaceCellular, ssid, BRANCH_RETHINK_UID, isWifiActive, hasActiveNetwork)
-            logd("onQuery: fid: $fid, makeDecision(rethink-df) for $fqdn")
+            logd { "onQuery: fid: $fid, makeDecision(rethink-df) for $fqdn" }
             return opts
         }
         if (forceBypassLocalBlocklists) {
             val opts = makeDecision(uid, tid, fqdn, true, isIfaceCellular, ssid, BRANCH_FORCE_BYPASS, isWifiActive, hasActiveNetwork)
-            logd("onQuery: fid: $fid, makeDecision(force-bypass) for $fqdn")
+            logd { "onQuery: fid: $fid, makeDecision(force-bypass) for $fqdn" }
             return opts
         }
 
@@ -377,79 +374,79 @@ object TunDnsManager: KoinComponent {
         val isProtectedUid = uid == AndroidUidConfig.ANDROID.uid || uid == AndroidUidConfig.DNS.uid || uid == rethinkUid
         if (isAtleastR() && isProtectedUid && !persistentState.splitDns) {
             val opts = makeDecision(uid, tid, fqdn, false, isIfaceCellular, ssid, BRANCH_PROTECTED_UID, isWifiActive, hasActiveNetwork)
-            logd("onQuery: fid: $fid, makeDecision(protected-uid) for $fqdn")
+            logd { "onQuery: fid: $fid, makeDecision(protected-uid) for $fqdn" }
             return opts
         }
 
         if (uid == INVALID_UID) {
             val anyAppBypass = FirewallManager.isAnyAppBypassesDns()
-            logd("onQuery: fid: $fid, FirewallManager.isAnyAppBypassesDns for $fqdn")
+            logd { "onQuery: fid: $fid, FirewallManager.isAnyAppBypassesDns for $fqdn" }
             if (anyAppBypass) {
                 val opts = makeDecision(uid, tid, fqdn, true, isIfaceCellular, ssid, BRANCH_NO_UID_BYPASS, isWifiActive, hasActiveNetwork)
-                logd("onQuery: fid: $fid, makeDecision(no-uid-bypass) for $fqdn")
+                logd { "onQuery: fid: $fid, makeDecision(no-uid-bypass) for $fqdn" }
                 return opts
             }
             val domainTrusted = DomainRulesManager.isDomainTrusted(fqdn)
-            logd("onQuery: fid: $fid, DomainRulesManager.isDomainTrusted for $fqdn")
+            logd { "onQuery: fid: $fid, DomainRulesManager.isDomainTrusted for $fqdn" }
             if (domainTrusted) {
                 val opts = makeDecision(uid, tid, fqdn, true, isIfaceCellular, ssid, BRANCH_NO_UID_TRUSTED, isWifiActive, hasActiveNetwork)
-                logd("onQuery: fid: $fid, makeDecision(no-uid-trusted) for $fqdn")
+                logd { "onQuery: fid: $fid, makeDecision(no-uid-trusted) for $fqdn" }
                 return opts
             }
             val globalBlock = DomainRulesManager.getAggregatedDomainRule(fqdn, UID_EVERYBODY).first == DomainRulesManager.Status.BLOCK
-            logd("onQuery: fid: $fid, getDomainRule(UID_EVERYBODY) for $fqdn")
+            logd { "onQuery: fid: $fid, getDomainRule(UID_EVERYBODY) for $fqdn" }
             if (globalBlock) {
                 val opts = makeDecision(uid, Pair(Backend.BlockAll, ""), fqdn, false, isIfaceCellular, ssid, BRANCH_NO_UID_GLOBAL_BLOCK, isWifiActive, hasActiveNetwork, rule = FirewallRuleset.RULE2H)
-                logd("onQuery: fid: $fid, makeDecision(no-uid-global-block) for $fqdn")
+                logd { "onQuery: fid: $fid, makeDecision(no-uid-global-block) for $fqdn" }
                 return opts
             }
             if (isUidPresentInAnyDnsRequest && persistentState.getBlockUnknownConnections()) {
                 val opts = makeDecision(uid, Pair(Backend.BlockAll, ""), fqdn, false, isIfaceCellular, ssid, BRANCH_NO_UID_UNKNOWN_BLOCK, isWifiActive, hasActiveNetwork, rule = FirewallRuleset.RULE5)
-                logd("onQuery: fid: $fid, makeDecision(no-uid-unknown-block) for $fqdn")
+                logd { "onQuery: fid: $fid, makeDecision(no-uid-unknown-block) for $fqdn" }
                 return opts
             }
             val opts = makeDecision(uid, tid, fqdn, false, isIfaceCellular, ssid, BRANCH_NO_UID_DEFAULT, isWifiActive, hasActiveNetwork)
-            logd("onQuery: fid: $fid, makeDecision(no-uid-default) for $fqdn")
+            logd { "onQuery: fid: $fid, makeDecision(no-uid-default) for $fqdn" }
             return opts
         } else {
             if (!isUidPresentInAnyDnsRequest && uid != AndroidUidConfig.DNS.uid) {
                 isUidPresentInAnyDnsRequest = true
-                logv("onQuery: fid: $fid, uid present in dns request")
+                logv { "onQuery: fid: $fid, uid present in dns request" }
             }
             val isTempAllowed = FirewallManager.isTempAllowed(uid)
-            logd("onQuery: fid: $fid, FirewallManager.isTempAllowed for $fqdn")
+            logd { "onQuery: fid: $fid, FirewallManager.isTempAllowed for $fqdn" }
             if (isTempAllowed) {
                 val opts = makeDecision(uid, tid, fqdn, true, isIfaceCellular, ssid, BRANCH_TEMP_ALLOWED, isWifiActive, hasActiveNetwork)
-                logd("onQuery: fid: $fid, makeDecision(temp-allowed) for $fqdn")
+                logd { "onQuery: fid: $fid, makeDecision(temp-allowed) for $fqdn" }
                 return opts
             }
             val connectionStatus = FirewallManager.connectionStatus(uid)
-            logd("onQuery: fid: $fid, FirewallManager.connectionStatus for $fqdn")
+            logd { "onQuery: fid: $fid, FirewallManager.connectionStatus for $fqdn" }
             if (connectionStatus.blocked()) {
                 val opts = makeDecision(uid, Pair(Backend.BlockAll, ""), fqdn, false, isIfaceCellular, ssid, BRANCH_CONN_BLOCKED, isWifiActive, hasActiveNetwork, rule = FirewallRuleset.RULE1)
-                logd("onQuery: fid: $fid, makeDecision(conn-blocked) for $fqdn")
+                logd { "onQuery: fid: $fid, makeDecision(conn-blocked) for $fqdn" }
                 return opts
             }
 
             val appStatus = FirewallManager.appStatus(uid)
-            logd("onQuery: fid: $fid, FirewallManager.appStatus for $fqdn")
+            logd { "onQuery: fid: $fid, FirewallManager.appStatus for $fqdn" }
             if (appStatus.bypassDnsFirewall()) {
                 val opts = makeDecision(uid, tid, fqdn, true, isIfaceCellular, ssid, BRANCH_BYPASS_DNS, isWifiActive, hasActiveNetwork)
-                logd("onQuery: fid: $fid, makeDecision(bypass-dns) for $fqdn")
+                logd { "onQuery: fid: $fid, makeDecision(bypass-dns) for $fqdn" }
                 return opts
             }
 
             val appDomainRule = DomainRulesManager.getAggregatedDomainRule(fqdn, uid).first
-            logd("onQuery: fid: $fid, getDomainRule($fqdn, uid=$uid) for $fqdn")
+            logd { "onQuery: fid: $fid, getDomainRule($fqdn, uid=$uid) for $fqdn" }
             when (appDomainRule) {
                 DomainRulesManager.Status.TRUST -> {
                     val opts = makeDecision(uid, tid, fqdn, true, isIfaceCellular, ssid, BRANCH_APP_TRUSTED_DF, isWifiActive, hasActiveNetwork)
-                    logd("onQuery: fid: $fid, makeDecision(app-trusted-df) for $fqdn")
+                    logd { "onQuery: fid: $fid, makeDecision(app-trusted-df) for $fqdn" }
                     return opts
                 }
                 DomainRulesManager.Status.BLOCK -> {
                     val opts = makeDecision(uid, Pair(Backend.BlockAll, ""), fqdn, false, isIfaceCellular, ssid, BRANCH_APP_BLOCKED_DF, isWifiActive, hasActiveNetwork, rule = FirewallRuleset.RULE2E)
-                    logd("onQuery: fid: $fid, makeDecision(app-blocked-df) for $fqdn")
+                    logd { "onQuery: fid: $fid, makeDecision(app-blocked-df) for $fqdn" }
                     return opts
                 }
                 DomainRulesManager.Status.NONE -> {}
@@ -459,11 +456,11 @@ object TunDnsManager: KoinComponent {
             val skipGlobalRules = false
             if (!skipGlobalRules) {
                 val globalDomainRule = DomainRulesManager.getAggregatedDomainRule(fqdn, UID_EVERYBODY).first
-                logd("onQuery: fid: $fid, getDomainRule($fqdn, UID_EVERYBODY) for $fqdn")
+                logd { "onQuery: fid: $fid, getDomainRule($fqdn, UID_EVERYBODY) for $fqdn" }
                 when (globalDomainRule) {
                     DomainRulesManager.Status.TRUST -> {
                         val opts = makeDecision(uid, tid, fqdn, true, isIfaceCellular, ssid, BRANCH_GLOBAL_TRUSTED_DF, isWifiActive, hasActiveNetwork)
-                        logd("onQuery: fid: $fid, makeDecision(global-trusted-df) for $fqdn")
+                        logd { "onQuery: fid: $fid, makeDecision(global-trusted-df) for $fqdn" }
                         return opts
                     }
 
@@ -474,7 +471,7 @@ object TunDnsManager: KoinComponent {
             }
 
             val opts = makeDecision(uid, tid, fqdn, false, isIfaceCellular, ssid, BRANCH_DEFAULT_DF, isWifiActive, hasActiveNetwork)
-            logd("onQuery: fid: $fid, makeDecision(default-df) for $fqdn")
+            logd { "onQuery: fid: $fid, makeDecision(default-df) for $fqdn" }
             return opts
         }
     }
@@ -497,7 +494,7 @@ object TunDnsManager: KoinComponent {
         val isOriginInternal = origin.equals(Backend.OriginInternal)
         val globalProxyLockdown = persistentState.wgGlobalLockdown
         if (uid == rethinkUid && isOriginInternal) {
-            logd("(onQuery) fid: $fid, rethink's uid using default")
+            logd { "(onQuery) fid: $fid, rethink's uid using default" }
             return Pair(Backend.Default, "")
         }
 
@@ -525,17 +522,17 @@ object TunDnsManager: KoinComponent {
             when (val d = addressDecision(uid, domain, isIfaceCellular, ssid, isWifiActive, hasActiveNetwork)) {
                 is RouteDecision.Use -> {
                     val withDns = d.ids.filter(::hasTunnelDns)
-                    logd("(onQuery) fid: $fid, address rule, via ${d.ids}, tunnel dns: $withDns")
+                    logd { "(onQuery) fid: $fid, address rule, via ${d.ids}, tunnel dns: $withDns" }
                     // without a dns server in the tunnel's config, the user's own dns is used and
                     // proxyIdForOnQuery sends the query to it through the tunnel
                     return Pair(withDns.joinToString(",").ifEmpty { defaultTid }, "")
                 }
                 RouteDecision.Direct -> {
-                    logd("(onQuery) fid: $fid, address rule, direct, returning $defaultTid")
+                    logd { "(onQuery) fid: $fid, address rule, direct, returning $defaultTid" }
                     return Pair(defaultTid, "")
                 }
                 RouteDecision.Block -> {
-                    logd("(onQuery) fid: $fid, address rule, no usable tunnel, block")
+                    logd { "(onQuery) fid: $fid, address rule, no usable tunnel, block" }
                     return Pair(Backend.BlockAll, "")
                 }
                 is RouteDecision.Default -> d.avoid
@@ -555,24 +552,24 @@ object TunDnsManager: KoinComponent {
             return if (persistentState.splitDns) {
                 // in case of split dns, append Fixed to the tid when there is no uid
                 // this synthesizes A/AAAA from a single fixed IP
-                logd("(onQuery) fid: $fid, split dns for uid: $uid, returning $tid,Fixed")
+                logd { "(onQuery) fid: $fid, split dns for uid: $uid, returning $tid,Fixed" }
                 Pair(tid, Backend.Fixed)
             } else {
-                logd("(onQuery) fid: $fid, no split dns for uid: $uid, returning $tid")
+                logd { "(onQuery) fid: $fid, no split dns for uid: $uid, returning $tid" }
                 Pair(tid, "")
             }
         } else {
             if (FirewallManager.isAppExcludedFromProxy(uid)) {
-                logd("(onQuery) fid: $fid, app excluded from proxy, returning $fallbackTid, global-proxy-lockdown? $globalProxyLockdown")
+                logd { "(onQuery) fid: $fid, app excluded from proxy, returning $fallbackTid, global-proxy-lockdown? $globalProxyLockdown" }
                 return Pair(fallbackTid, "")
             }
             val oneWgId = WireguardManager.getOneWireGuardProxyId()
             if (oneWgId != null) {
-                logd("(onQuery) fid: $fid, one wg found, returning ${ID_WG_BASE + oneWgId}")
+                logd { "(onQuery) fid: $fid, one wg found, returning ${ID_WG_BASE + oneWgId}" }
                 return Pair(ID_WG_BASE + oneWgId, "")
             }
             if (!persistentState.splitDns) {
-                logd("(onQuery) fid: $fid, no split dns, using $defaultTid")
+                logd { "(onQuery) fid: $fid, no split dns, using $defaultTid" }
                 return Pair(defaultTid, "")
             }
             val usesCellularNw = isIfaceCellular
@@ -582,22 +579,22 @@ object TunDnsManager: KoinComponent {
             val wgIds = WireguardManager.getAllPossibleConfigIdsForApp(uid, ip = "", port = 0, domain, usesCellularNw, ssid, defaultTid, isWifiActive = isWifiActive, hasActiveNetwork = hasActiveNetwork, avoid = avoid)
             val updatedWgIds = wgIds.map { if (it == Backend.Block) Backend.BlockAll else it }.distinct()
 
-            logv("(onQuery) fid: $fid, wg ids($updatedWgIds) found for uid: $uid")
+            logv { "(onQuery) fid: $fid, wg ids($updatedWgIds) found for uid: $uid" }
             val wgOrDefaultTid =
                 if (updatedWgIds.any { it == Backend.BlockAll }) {
-                    logd("(onQuery) fid: $fid, proxy block rule present, return BlockAll for uid: $uid")
+                    logd { "(onQuery) fid: $fid, proxy block rule present, return BlockAll for uid: $uid" }
                     Backend.BlockAll
                 } else if (updatedWgIds.isNotEmpty() && isAnyWgDns(updatedWgIds)) {
-                    logd("(onQuery-pid) fid: $fid, wg ids($updatedWgIds) found for uid: $uid")
+                    logd { "(onQuery-pid) fid: $fid, wg ids($updatedWgIds) found for uid: $uid" }
                     updatedWgIds.joinToString(",")
                 } else if (globalProxyLockdown && persistentState.proxyDns && isAppRoutedByLocalProxy(uid)) {
-                    logd("(onQuery) fid: $fid, local proxy routes uid: $uid under global-proxy-lockdown, return $defaultTid")
+                    logd { "(onQuery) fid: $fid, local proxy routes uid: $uid under global-proxy-lockdown, return $defaultTid" }
                     defaultTid
                 } else {
-                    logd("(onQuery) fid: $fid, no wg found, return $fallbackTid, global-proxy-lockdown? $globalProxyLockdown")
+                    logd { "(onQuery) fid: $fid, no wg found, return $fallbackTid, global-proxy-lockdown? $globalProxyLockdown" }
                     fallbackTid
                 }
-            logd("(onQuery) fid: $fid, dns ids($wgOrDefaultTid) found for uid: $uid")
+            logd { "(onQuery) fid: $fid, dns ids($wgOrDefaultTid) found for uid: $uid" }
             return Pair(wgOrDefaultTid, "")
         }
     }
@@ -666,16 +663,16 @@ object TunDnsManager: KoinComponent {
 
     private suspend fun checkUserAllowedDnsQtypes(result: DnsDecision, qtype: Long, fid: String): DnsDecision {
         if (isAlreadyBlocked(result.tid.first)) {
-            logd("onQuery: fid: $fid, [checkUserAllowedDnsQtypes] already blocked for ${result.domain}")
+            logd { "onQuery: fid: $fid, [checkUserAllowedDnsQtypes] already blocked for ${result.domain}" }
             return result
         }
         val allowedTypes = persistentState.getAllowedDnsRecordTypesAsEnum()
         if (ResourceRecordTypes.isQtypeAllowed(qtype.toInt(), allowedTypes)) {
-            logd("onQuery: fid: $fid, [checkUserAllowedDnsQtypes] qtype allowed for ${result.domain}")
+            logd { "onQuery: fid: $fid, [checkUserAllowedDnsQtypes] qtype allowed for ${result.domain}" }
             return result
         } else {
             val r = makeDecision(result.uid, Pair(Backend.BlockAll, ""), result.domain, false, result.isIfaceCellular, result.ssid, BRANCH_QTYPE_BLOCK, result.isWifiActive, result.hasActiveNetwork)
-            logd("onQuery: fid: $fid, [checkUserAllowedDnsQtypes] qtype blocked for ${result.domain}, qtype: $qtype")
+            logd { "onQuery: fid: $fid, [checkUserAllowedDnsQtypes] qtype blocked for ${result.domain}, qtype: $qtype" }
             return r.copy(qtypeBlocked = true)
         }
     }
@@ -755,7 +752,7 @@ object TunDnsManager: KoinComponent {
         opts.tidcsv = if (home != null) "${appendDnsCacheIfNeeded(HomeDns.ID)}:$home" else buildTidCsv(tidCsv, pidcsv)
         opts.tidseccsv = buildTidCsv(secCsv, pidcsv)
         opts.noblock = noblock
-        log("onQuery: fid: $fid, for $uid, $domain, returning $opts")
+        logd { "onQuery: fid: $fid, for $uid, $domain, returning $opts" }
         return opts
     }
 
@@ -797,7 +794,7 @@ object TunDnsManager: KoinComponent {
 
         // proxies are used only in dns-firewall mode
         if (!appConfig.getBraveMode().isDnsFirewallMode()) {
-            logd("(onQuery-pid) fid: $fid, not in dns-firewall mode")
+            logd { "(onQuery-pid) fid: $fid, not in dns-firewall mode" }
             return defaultProxy
         }
 
@@ -814,13 +811,13 @@ object TunDnsManager: KoinComponent {
         // user setting to disable proxy dns; the names an app with a kill switch looks up are held
         // to its tunnels regardless
         if (!persistentState.proxyDns && !strictApp) {
-            logd("(onQuery-pid) fid: $fid, proxyDns is disabled, return $fallbackProxy, global-proxy-lockdown? $isGlobalProxyLockdown")
+            logd { "(onQuery-pid) fid: $fid, proxyDns is disabled, return $fallbackProxy, global-proxy-lockdown? $isGlobalProxyLockdown" }
             return fallbackProxy
         }
 
         if (FirewallManager.isAppExcludedFromProxy(uid)) {
             if (strictApp) return Backend.Block
-            logd("(onQuery-pid) fid: $fid, app excluded from proxy, return $fallbackProxy, global-proxy-lockdown? $isGlobalProxyLockdown")
+            logd { "(onQuery-pid) fid: $fid, app excluded from proxy, return $fallbackProxy, global-proxy-lockdown? $isGlobalProxyLockdown" }
             return fallbackProxy
         }
 
@@ -828,7 +825,7 @@ object TunDnsManager: KoinComponent {
             val endpoint = appConfig.getSelectedDnsProxyDetails()
             val app = endpoint?.proxyAppName
             if (!app.isNullOrEmpty() && app == pkgName) {
-                logd("(onQuery-pid) fid: $fid, proxy app: $app, return $fallbackProxy, global-proxy-lockdown? $isGlobalProxyLockdown")
+                logd { "(onQuery-pid) fid: $fid, proxy app: $app, return $fallbackProxy, global-proxy-lockdown? $isGlobalProxyLockdown" }
                 return fallbackProxy
             }
         }
@@ -909,7 +906,7 @@ object TunDnsManager: KoinComponent {
         // proxies (Tier 2) and omit defaultProxy (Base) so DNS queries never leak unproxied.
         val appWgLockdown = appWgIds.isNotEmpty() && WireguardManager.isAnyProxyLockdown(appWgIds)
         if (appWgLockdown) {
-            logd("(onQuery-pid) fid: $fid, app lockdown proxy for uid: $uid => $tier1Ids")
+            logd { "(onQuery-pid) fid: $fid, app lockdown proxy for uid: $uid => $tier1Ids" }
             return tier1Ids.joinToString(",")
         }
 
@@ -929,12 +926,12 @@ object TunDnsManager: KoinComponent {
 
         if (strictApp) {
             val ids = AppKillSwitch.pick(tier1Ids, combined, appMappedPids)
-            logd("(onQuery-pid) fid: $fid, app kill switch for uid: $uid => $ids")
+            logd { "(onQuery-pid) fid: $fid, app kill switch for uid: $uid => $ids" }
             return if (ids.isEmpty()) Backend.Block else ids.joinToString(",")
         }
 
         if (combined.isEmpty()) {
-            logd("(onQuery-pid) fid: $fid, no proxy found, return $fallbackProxy, global-proxy-lockdown? $isGlobalProxyLockdown for uid: $uid")
+            logd { "(onQuery-pid) fid: $fid, no proxy found, return $fallbackProxy, global-proxy-lockdown? $isGlobalProxyLockdown for uid: $uid" }
             return fallbackProxy
         }
 
@@ -952,7 +949,7 @@ object TunDnsManager: KoinComponent {
             combined.add(defaultProxy)
         }
 
-        logd("(onQuery-pid) fid: $fid, proxy ids($combined) found for uid: $uid")
+        logd { "(onQuery-pid) fid: $fid, proxy ids($combined) found for uid: $uid" }
         return combined.joinToString(",")
     }
 
@@ -997,16 +994,16 @@ object TunDnsManager: KoinComponent {
                     // in this case, even the trusted queries will be blocked, but it prevents
                     // dns leaks which is more desired behavior when split dns /prevent dns leaks
                     // is enabled.
-                    logd("getTransportIdToBypass: fid: $fid, splitDns & auto, returning same id $secTransport")
+                    logd { "getTransportIdToBypass: fid: $fid, splitDns & auto, returning same id $secTransport" }
                     return id
                 } else if (persistentState.preventDnsLeaks) {
-                    logd("getTransportIdToBypass: fid: $fid, preventDns & auto, returning same id $secTransport")
+                    logd { "getTransportIdToBypass: fid: $fid, preventDns & auto, returning same id $secTransport" }
                     return id
                 } else {
                     // there are certain cases where the blockfree won't be available, so better
                     // to use default transport in AUTO mode
                     // chances are there that preferred transport is already in secondary
-                    logd("getTransportIdToBypass: fid: $fid, auto, returning default with prev ids as secondary $secTransport")
+                    logd { "getTransportIdToBypass: fid: $fid, auto, returning default with prev ids as secondary $secTransport" }
                     return Pair(Backend.Default, secTransport)
                 }
             }
@@ -1015,7 +1012,7 @@ object TunDnsManager: KoinComponent {
                 // user selected dns regardless of split dns setting
                 // there maybe multiple transports when split dns is enabled, so add the already
                 // used transport id as secondary transport id
-                logd("getTransportIdToBypass: fid: $fid, global, returning preferred with prev ids as secondary $secTransport")
+                logd { "getTransportIdToBypass: fid: $fid, global, returning preferred with prev ids as secondary $secTransport" }
                 val defaultTid =
                     if (appConfig.isSystemDns() || (VpnController.isAppPaused() && isLockdown)) {
                         // in vpn-lockdown mode+appPause , use system dns if the app is paused to mimic
@@ -1032,7 +1029,7 @@ object TunDnsManager: KoinComponent {
 
             BlockFreeDnsModeBottomSheet.BlockFreeDnsMode.FALLBACK -> {
                 // always use the fallback dns as block free transport
-                logd("getTransportIdToBypass: fid: $fid, fallback, returning default with prev ids as secondary $secTransport")
+                logd { "getTransportIdToBypass: fid: $fid, fallback, returning default with prev ids as secondary $secTransport" }
                 return Pair(Backend.Default, secTransport)
             }
         }
@@ -1043,33 +1040,15 @@ object TunDnsManager: KoinComponent {
             log("received null summary for dns")
             return
         }
-        logd("onResponse: $summary, rethinkUid: $rethinkUid")
-        Logger.vv(
-            LOG_TAG_VPN,
-            "onResponse obj: " +
-                    "id: ${summary.id}, " +
-                    "type: ${summary.type}, " +
-                    "uid: ${summary.uid}, " +
-                    "lat: ${summary.latency}, " +
-                    "qname: ${summary.qName}, " +
-                    "qtype: ${summary.qType}, " +
-                    "targets: ${summary.targets}, " +
-                    "cached: ${summary.cached}, " +
-                    "rdata: ${summary.rData}, " +
-                    "rcode: ${summary.rCode}, " +
-                    "rttl: ${summary.rTtl}, " +
-                    "server: ${summary.server}, " +
-                    "pid: ${summary.pid}, " +
-                    "rpid: ${summary.rpid}, " +
-                    "status: ${summary.status}, " +
-                    "blocklists: ${summary.blocklists}, " +
-                    "blockedTarget: ${summary.blockedTarget}, " +
-                    "upstreamBlocks: ${summary.upstreamBlocks}, " +
-                    "do: ${summary.`do`}, " +
-                    "ad: ${summary.ad}, " +
-                    "msg: ${summary.msg}, " +
-                    "region: ${summary.region}"
-        )
+        logd { "onResponse: $summary, rethinkUid: $rethinkUid" }
+        Logger.trace(LOG_TAG_VPN) {
+            summary.run {
+                "onResponse obj: id: $id, type: $type, uid: $uid, lat: $latency, qname: $qName, qtype: $qType, targets: $targets, " +
+                    "cached: $cached, rdata: $rData, rcode: $rCode, rttl: $rTtl, server: $server, pid: $pid, rpid: $rpid, " +
+                    "status: $status, blocklists: $blocklists, blockedTarget: $blockedTarget, upstreamBlocks: $upstreamBlocks, " +
+                    "do: $`do`, ad: $ad, msg: $msg, region: $region"
+            }
+        }
         if (!DEBUG) {
             if (summary.id.contains(Backend.Fixed)) {
                 return
@@ -1122,7 +1101,7 @@ object TunDnsManager: KoinComponent {
         if (fid.isEmpty() || ruleId.isEmpty()) return
 
         trackedDnsFilterReasons.put(fid, ruleId)
-        Logger.vv(LOG_TAG_VPN, "$TAG trackedDnsFilterReasons: fid: $fid, rule: $ruleId, cache-size: ${trackedDnsFilterReasons.size()}")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG trackedDnsFilterReasons: fid: $fid, rule: $ruleId, cache-size: ${trackedDnsFilterReasons.size()}" }
     }
 
     /**
@@ -1141,11 +1120,13 @@ object TunDnsManager: KoinComponent {
     // does not inherit stale fid -> rule entries
     fun clearTrackedDnsFilterReasons() {
         trackedDnsFilterReasons.invalidateAll()
+        blockedTargets.invalidateAll()
+        isUidPresentInAnyDnsRequest = false
     }
 
     suspend fun handleOnUpstreamAnswer(params: UpstreamAnswerParams): DNSOpts {
         val decision = decideUpstreamAnswer(params)
-        logd("onUpstreamAnswer: fid: ${params.fid}, decision: $decision")
+        logd { "onUpstreamAnswer: fid: ${params.fid}, decision: $decision" }
         val trackFid = params.smm.fid.ifEmpty { params.fid }
         return when (decision.action) {
             UpstreamAction.KEEP_PREVIOUS -> dnsOptsFactory()
@@ -1207,29 +1188,30 @@ object TunDnsManager: KoinComponent {
         // keep the previous DNS options for captive portals, using Dnsx.System and noBlock is
         // set to true
         if (params.isCaptivePortal) {
-            Logger.i(LOG_TAG_VPN, "onUpstreamAnswer: fid: ${params.fid}, captive portal, returning prev DNSOpts()")
+            logd { "onUpstreamAnswer: fid: ${params.fid}, captive portal, returning prev DNSOpts()" }
             return UpstreamDecision(UpstreamAction.KEEP_PREVIOUS, BRANCH_UA_CAPTIVE_PORTAL)
+        }
+
+        // about names only, so it does not have to wait for what is said about the address
+        val listed = listedTarget(params, uid)
+        if (listed != null) {
+            logd { "onUpstreamAnswer: fid: ${params.fid}, ${params.smm.qName} points to $listed, which is on a blocklist" }
+            if (!dryRun) blockedTargets.put(params.smm.fid.ifEmpty { params.fid }, listed)
+            return UpstreamDecision(UpstreamAction.BLOCK, BRANCH_UA_BLOCKLIST, FirewallRuleset.RULE2G)
         }
 
         val isAnyPortRule = IpRulesManager.isPortRuleSetForIp(params.ipcsv, uid) ||
             IpRulesManager.isPortRuleSetForIp(params.ipcsv, UID_EVERYBODY)
         if (isAnyPortRule) {
-            Logger.i(LOG_TAG_VPN, "onUpstreamAnswer: fid: ${params.fid}, port-based rule exists for ip: ${params.ipcsv}, returning prev DNSOpts()")
+            logd { "onUpstreamAnswer: fid: ${params.fid}, port-based rule exists for ip: ${params.ipcsv}, returning prev DNSOpts()" }
             return UpstreamDecision(UpstreamAction.KEEP_PREVIOUS, BRANCH_UA_PORT_RULE)
         }
-        Logger.vv(
-            LOG_TAG_VPN,
+        Logger.trace(LOG_TAG_VPN) {
             "onUpstreamAnswer: fid: ${params.fid}, init, ${params.id}, sum: ${params.smm}, ipcsv: ${params.ipcsv}, opts: ${params.rcvdDnsOpts}"
-        )
+        }
         if (params.ipcsv.isEmpty()) {
             Logger.w(LOG_TAG_VPN, "onUpstreamAnswer: fid: ${params.fid}, empty ipcsv, returning prev DNSOpts()")
             return UpstreamDecision(UpstreamAction.KEEP_PREVIOUS, BRANCH_UA_EMPTY_IPCSV)
-        }
-        val listed = listedTarget(params, uid)
-        if (listed != null) {
-            logd("onUpstreamAnswer: fid: ${params.fid}, ${params.smm.qName} points to $listed, which is on a blocklist")
-            if (!dryRun) blockedTargets.put(params.smm.fid.ifEmpty { params.fid }, listed)
-            return UpstreamDecision(UpstreamAction.BLOCK, BRANCH_UA_BLOCKLIST, FirewallRuleset.RULE2G)
         }
         if (appConfig.getBraveMode().isDnsMode()) {
             return UpstreamDecision(UpstreamAction.KEEP_PREVIOUS, BRANCH_UA_DNS_MODE)
@@ -1238,16 +1220,15 @@ object TunDnsManager: KoinComponent {
         val isTransportDnsFixed =
             params.rcvdDnsOpts.tidcsv.contains(Backend.Fixed) || params.rcvdDnsOpts.tidseccsv.contains(Backend.Fixed)
         if (isTransportDnsFixed) {
-            Logger.i(LOG_TAG_VPN, "onUpstreamAnswer: fid: ${params.fid}, fixed transport, returning prev DNSOpts()")
+            logd { "onUpstreamAnswer: fid: ${params.fid}, fixed transport, returning prev DNSOpts()" }
             return UpstreamDecision(UpstreamAction.KEEP_PREVIOUS, BRANCH_UA_FIXED_TRANSPORT)
         }
 
         if (uid == INVALID_UID && persistentState.blockDnsForUnknownApp) {
             val id = Pair(params.rcvdDnsOpts.tidcsv, params.rcvdDnsOpts.tidseccsv)
-            Logger.vv(
-                LOG_TAG_VPN,
+            Logger.trace(LOG_TAG_VPN) {
                 "onUpstreamAnswer: fid: ${params.fid}, block dns for unknown app, original tid: $id, bypass tid: [${Backend.BlockAll}, ], ipcsv: ${params.ipcsv}"
-            )
+            }
             return UpstreamDecision(UpstreamAction.BLOCK, BRANCH_UA_UNKNOWN_APP, FirewallRuleset.RULE5)
         }
 
@@ -1294,7 +1275,7 @@ object TunDnsManager: KoinComponent {
             connId,
             connType.value
         )
-        logd("onUpstreamAnswer: fid: ${params.fid}, connInfo: $connInfo, domain: $domain, anyRealIpBlocked: $anyRealIpBlocked, isSplApp: $isSplApp, rinr: $rinr")
+        logd { "onUpstreamAnswer: fid: ${params.fid}, connInfo: $connInfo, domain: $domain, anyRealIpBlocked: $anyRealIpBlocked, isSplApp: $isSplApp, rinr: $rinr" }
         val firewallParams = TunFirewallManager.FirewallParameters(
             scope = params.scope,
             connInfo = connInfo,
@@ -1318,7 +1299,7 @@ object TunDnsManager: KoinComponent {
         val rule = TunFirewallManager.firewall(firewallParams)
         val blocked = FirewallRuleset.ground(rule)
         if (blocked) {
-            logd("onUpstreamAnswer: fid: ${params.fid}, blocked by firewall, rule: $rule, connInfo: $connInfo, ipcsv: ${params.ipcsv}")
+            logd { "onUpstreamAnswer: fid: ${params.fid}, blocked by firewall, rule: $rule, connInfo: $connInfo, ipcsv: ${params.ipcsv}" }
             return UpstreamDecision(UpstreamAction.BLOCK, BRANCH_UA_FIREWALL_BLOCKED, rule)
         }
         // special case: in case of bypass rule for domain or ip, if the app is set to isolate
@@ -1330,7 +1311,7 @@ object TunDnsManager: KoinComponent {
         val isAppIsolated = appFirewallStatus.isIsolate()
         val isDmnOrIpTrusted = rule == FirewallRuleset.RULE2F || rule == FirewallRuleset.RULE2B
         if (isAppIsolated && isDmnOrIpTrusted) {
-            logd("onUpstreamAnswer: fid: ${params.fid}, app is isolate and domain/ip is trusted, treat as allowed, rule: $rule, connInfo: $connInfo, ipcsv: ${params.ipcsv}")
+            logd { "onUpstreamAnswer: fid: ${params.fid}, app is isolate and domain/ip is trusted, treat as allowed, rule: $rule, connInfo: $connInfo, ipcsv: ${params.ipcsv}" }
             return UpstreamDecision(UpstreamAction.KEEP_PREVIOUS, BRANCH_UA_ISOLATE_TRUSTED, rule)
         }
         val isBypass = FirewallRuleset.isDnsBypassRule(rule)
@@ -1342,7 +1323,7 @@ object TunDnsManager: KoinComponent {
             val id = Pair(params.rcvdDnsOpts.tidcsv, params.rcvdDnsOpts.tidseccsv)
             val tidPair = getTransportIdToBypass(id, params.isLockdown, params.fid)
             if (tidPair == id) {
-                logd("onUpstreamAnswer: fid: ${params.fid}, no bypass transport needed, rule: $rule")
+                logd { "onUpstreamAnswer: fid: ${params.fid}, no bypass transport needed, rule: $rule" }
                 return UpstreamDecision(UpstreamAction.BYPASS, BRANCH_UA_BYPASS, rule, tidPair, sameTid = true)
             }
             val mark = params.determineProxyDetails(
@@ -1350,15 +1331,14 @@ object TunDnsManager: KoinComponent {
                 persistentState.routeRethinkInRethink,
                 true
             )
-            Logger.vv(
-                LOG_TAG_VPN,
+            Logger.trace(LOG_TAG_VPN) {
                 "onUpstreamAnswer: fid: ${params.fid}, bypass rule: $rule, original tid: $id, bypass tid: [${tidPair.first}], [${tidPair.second}], pid: ${mark.pidcsv} connInfo: $connInfo, ipcsv: ${params.ipcsv}"
-            )
+            }
             return UpstreamDecision(UpstreamAction.BYPASS, BRANCH_UA_BYPASS, rule, tidPair, mark.pidcsv)
         }
 
-        if (DEBUG) logd("onUpstreamAnswer: fid: ${params.fid}, ${params.smm}, ipcsv: ${params.ipcsv}")
-        logd("onUpstreamAnswer: fid: ${params.fid}, no action needed, default DNSOpts")
+        if (DEBUG) logd { "onUpstreamAnswer: fid: ${params.fid}, ${params.smm}, ipcsv: ${params.ipcsv}" }
+        logd { "onUpstreamAnswer: fid: ${params.fid}, no action needed, default DNSOpts" }
         return UpstreamDecision(UpstreamAction.KEEP_PREVIOUS, BRANCH_UA_NO_ACTION)
     }
 }

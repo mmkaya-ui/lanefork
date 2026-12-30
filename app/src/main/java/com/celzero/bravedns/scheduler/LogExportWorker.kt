@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -68,7 +69,7 @@ class LogExportWorker(context: Context, workerParams: WorkerParameters) :
             file.parentFile?.mkdirs()
 
             if (file.exists()) {
-                Logger.v(LOG_TAG_BUG_REPORT, "Deleting existing zip file: ${file.absolutePath}")
+                Logger.verbose(LOG_TAG_BUG_REPORT) { "Deleting existing zip file: ${file.absolutePath}" }
                 // log a warning if deletion fails so it is observable.
                 if (!file.delete()) {
                     Logger.w(LOG_TAG_BUG_REPORT, "Failed to delete existing file: ${file.absolutePath}")
@@ -80,11 +81,10 @@ class LogExportWorker(context: Context, workerParams: WorkerParameters) :
                 zos.putNextEntry(zipEntry)
 
                 val writer = BufferedWriter(OutputStreamWriter(zos, Charsets.UTF_8), 64 * 1024)
-                var offset = 0
                 var totalRows = 0
                 var lastId = 0
                 while (true) {
-                    val chunk = logDb.getLogsChunked(lastId, CHUNK_SIZE, offset)
+                    val chunk = logDb.getLogsChunked(lastId, CHUNK_SIZE, offset = 0)
                     if (chunk.isEmpty()) break
                     lastId = chunk.lastOrNull()?.id ?: lastId
                     for (log in chunk) {
@@ -100,7 +100,6 @@ class LogExportWorker(context: Context, workerParams: WorkerParameters) :
                     writer.flush()
 
                     totalRows += chunk.size
-                    offset += chunk.size
 
                     // Exit early if last chunk was smaller than requested (no more rows)
                     if (chunk.size < CHUNK_SIZE) break

@@ -2,7 +2,6 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.fixture
 
-import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.lifecycle.MutableLiveData
@@ -49,6 +48,7 @@ abstract class SafeDnsHostTest {
         every { preferences.blocklistChoices } returns ""
         every { preferences.connectedDnsName } returns "Network"
         every { preferences.theme } returns Themes.LIGHT.id
+        every { preferences.biometricAuthType } returns 0
         every { preferences.enableDnsAlg } returns false
         every { preferences.enableDnsCache } returns false
         every { preferences.useSystemDnsForUndelegatedDomains } returns false

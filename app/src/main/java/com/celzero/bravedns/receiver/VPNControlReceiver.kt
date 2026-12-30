@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -33,6 +34,7 @@ import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.util.Utilities.isAtleastT
 import com.celzero.bravedns.util.Utilities.isAtleastU
+import java.security.MessageDigest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
@@ -54,16 +56,13 @@ import org.koin.core.component.inject
  *
  * Caller identity:
  *  - Android 14 (API 34) and above: prefers the OS-provided
- *    [BroadcastReceiver.getSentFromPackage] / [BroadcastReceiver.getSentFromUid]. When the OS
- *    identity is unavailable, [EXTRA_SENDER] is used as a compatibility fallback. That extra is
- *    sender-controlled and spoofable, so it is accepted only when it is allowlisted below.
- *  - Below Android 14: no OS-provided broadcast sender identity exists, so the legacy
- *    [EXTRA_SENDER] extra convention is honored instead. That extra is sender-controlled and
- *    therefore spoofable on this path; it is kept solely to preserve automation support on older
- *    Android versions.
+ *    [BroadcastReceiver.getSentFromPackage] / [BroadcastReceiver.getSentFromUid].
+ *  - Below Android 14, or when the OS does not tell: [EXTRA_SENDER], which any app can fill in as
+ *    it likes and which therefore only counts together with [EXTRA_KEY].
  *
  * Extras:
  *  - [EXTRA_SENDER] (String, legacy or Android 14+ fallback): calling package name
+ *  - [EXTRA_KEY] (String, needed with [EXTRA_SENDER]): the key shown on the automation screen
  *  - [EXTRA_WG_IDS] (String, required for the WG_* actions): comma separated wireguard config
  *    ids, e.g. "1,3"
  *  - [EXTRA_DNS_TYPE] / [EXTRA_DNS_ID] (for [ACTION_DNS_SET])
@@ -101,6 +100,7 @@ class VpnControlReceiver: BroadcastReceiver(), KoinComponent {
         const val ACTION_DNS_SET = "com.celzero.bravedns.intent.action.DNS_SET"
         const val ACTION_DNS_SETTINGS = "com.celzero.bravedns.intent.action.DNS_SETTINGS"
         const val EXTRA_SENDER = "sender"
+        const val EXTRA_KEY = "key"
         const val EXTRA_WG_IDS = "wg_ids"
         const val EXTRA_DNS_TYPE = "dns_type"
         const val EXTRA_DNS_ID = "dns_id"
@@ -128,7 +128,7 @@ class VpnControlReceiver: BroadcastReceiver(), KoinComponent {
         }
 
         val allowedPackages = persistentState.appTriggerPackages.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-        Logger.d(LOG_TAG_VPN, "$TAG Allowed packages: $allowedPackages")
+        Logger.debug(LOG_TAG_VPN) { "$TAG Allowed packages: $allowedPackages" }
         if (allowedPackages.isEmpty()) {
             Logger.i(LOG_TAG_VPN, "$TAG No allowed packages, ignoring intent")
             return
@@ -517,11 +517,9 @@ class VpnControlReceiver: BroadcastReceiver(), KoinComponent {
     internal fun defaultCallerResolver(context: Context, intent: Intent): String? {
         if (DEBUG) dumpIntent(intent)
 
-        val senderExtra = intent.getStringExtra(EXTRA_SENDER)
-
         // Android 14 (API 34) and above: prefer the OS-provided sender identity. Some external
         // automation broadcasts do not carry it, so retain the sender extra as a compatibility
-        // fallback for the allowlist check in onReceive (the extra is sender-controlled).
+        // fallback for the allowlist check in onReceive.
         if (isAtleastU()) {
             val uid = sentFromUid
             val pkg = sentFromPackage ?: if (uid != Process.INVALID_UID) {
@@ -543,24 +541,33 @@ class VpnControlReceiver: BroadcastReceiver(), KoinComponent {
                 Logger.i(LOG_TAG_VPN, "$TAG caller from OS-provided identity: $pkg")
                 return pkg
             }
-            if (senderExtra != null) {
-                Logger.w(
-                    LOG_TAG_VPN,
-                    "$TAG no OS-provided sender identity, using sender extra fallback " +
-                        "(sender-controlled and spoofable): $senderExtra"
-                )
-            } else {
-                Logger.w(LOG_TAG_VPN, "$TAG no OS-provided sender identity or sender extra")
-            }
-            return senderExtra
         }
+        return claimedSender(intent)
+    }
 
-        // below Android 14 there is no OS-provided broadcast sender identity; fall back to the
-        // legacy "sender" extra convention (spoofable on this path, accepted for automation)
-        if (senderExtra != null) {
-            Logger.i(LOG_TAG_VPN, "$TAG caller from legacy extra: $senderExtra")
+    /**
+     * The name in the "sender" extra. Any app can write any name there, also that of an allowed
+     * one, and could so switch the vpn off. It only counts together with the user's own key.
+     */
+    private fun claimedSender(intent: Intent): String? {
+        val sender = intent.getStringExtra(EXTRA_SENDER)
+        if (sender.isNullOrBlank()) {
+            Logger.w(LOG_TAG_VPN, "$TAG no sender")
+            return null
         }
-        return senderExtra
+        val key = persistentState.automationKey
+        val given = intent.getStringExtra(EXTRA_KEY).orEmpty().trim()
+        if (key.isEmpty() || !MessageDigest.isEqual(key.toByteArray(), given.toByteArray())) {
+            Logger.w(LOG_TAG_VPN, "$TAG wrong or no key from someone who claims to be $sender")
+            logAutomationEvent(
+                EventType.SYSTEM_EVENT,
+                Severity.MEDIUM,
+                "Automation ignored (wrong or no key)",
+                "claims to be: $sender, action: ${intent.action}"
+            )
+            return null
+        }
+        return sender
     }
 
     fun dumpIntent(intent: Intent) {

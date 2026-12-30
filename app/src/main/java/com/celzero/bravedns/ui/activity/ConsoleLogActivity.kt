@@ -90,10 +90,6 @@ class ConsoleLogActivity : BaseActivity() {
         // DB query is ORDER BY id DESC (newest first), so take(N) keeps the most
         // recent N entries;
         private const val MAX_PAUSED_SNAPSHOT_SIZE = 5000
-        // Cap the filter dialog's single-choice list at this fraction of the
-        // screen height so the checkbox and the positive/neutral buttons always
-        // remain visible on small-height screens (folded foldables, small phones).
-        private const val MAX_LIST_HEIGHT_FRACTION = 0.4f
     }
 
     // Guard against rapid double-taps on share buttons while a job is in-progress

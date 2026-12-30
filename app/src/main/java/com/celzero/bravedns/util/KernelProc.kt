@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -27,8 +28,6 @@ import java.nio.ByteOrder
 object KernelProc {
     private const val AUXV_PATH = "/proc/self/auxv"
     private const val STATUS_PATH = "/proc/self/status"
-    private const val SCHED_PATH = "/proc/self/sched"
-    private const val SCHEDSTAT_PATH = "/proc/self/schedstat"
     private const val TASK_DIR = "/proc/self/task"
     private const val SMAPS_ROLLUP_PATH = "/proc/self/smaps_rollup"
     private const val MAX_READ_BYTES = 512 * 1024 // prevent OOM on large proc files
@@ -164,20 +163,6 @@ object KernelProc {
                 }
             }.getOrElse { err -> "$title: error: ${err.message ?: err::class.java.simpleName}" }
         }
-    }
-
-    private fun readDirAsLines(dirPath: String, title: String): String {
-        return runCatching {
-            val dir = File(dirPath)
-            if (!dir.exists()) return@runCatching "$title: missing"
-            val files = dir.listFiles()?.sortedBy { it.name } ?: emptyList()
-            if (files.isEmpty()) return@runCatching "$title: empty"
-            val body = files.joinToString(separator = "\n") { f ->
-                val target = runCatching { f.canonicalPath }.getOrDefault(f.path)
-                "${f.name} -> $target"
-            }
-            "$title\n$body"
-        }.getOrElse { err -> "$title: error: ${err.message ?: err::class.java.simpleName}" }
     }
 
     private fun readAuxvHumanReadable(title: String): String {

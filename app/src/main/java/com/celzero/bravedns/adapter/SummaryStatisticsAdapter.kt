@@ -274,19 +274,6 @@ class SummaryStatisticsAdapter(private val context: Context, private val persist
             )
             bottomSheetFragment.show(context.supportFragmentManager, bottomSheetFragment.tag)
         }
-    private fun showDnsLogs(appConnection: AppConnection) {
-            if (!handleVpnState()) return
-
-            if (appConfig.getBraveMode().isDnsActive()) {
-                startActivity(NetworkLogsActivity.Tabs.DNS_LOGS.screen, appConnection.appOrDnsName)
-            } else {
-                Utilities.showToastUiCentered(
-                    context,
-                    context.getString(R.string.dns_card_latency_inactive),
-                    Toast.LENGTH_SHORT
-                )
-            }
-        }
     private fun showNetworkLogs(appConnection: AppConnection, type: SummaryStatisticsType) {
             if (!handleVpnState()) return
 

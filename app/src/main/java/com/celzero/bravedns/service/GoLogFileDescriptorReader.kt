@@ -17,25 +17,9 @@
 package com.celzero.bravedns.service
 
 import com.celzero.bravedns.util.Logger
-import com.celzero.bravedns.util.Logger.LOG_GO_LOGGER
 import com.celzero.bravedns.util.Logger.LOG_TAG_BUG_REPORT
-import com.celzero.bravedns.util.Logger.LOG_TAG_VPN
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
 import android.os.ParcelFileDescriptor
-import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
-import com.celzero.bravedns.R
-import com.celzero.bravedns.database.EventSource
-import com.celzero.bravedns.database.EventType
-import com.celzero.bravedns.database.Severity
-import com.celzero.bravedns.service.BraveVPNService.Companion.NW_ENGINE_NOTIFICATION_ID
-import com.celzero.bravedns.util.Themes
-import com.celzero.bravedns.util.UIUtils.getAccentColor
-import com.celzero.bravedns.util.Utilities
-import com.celzero.bravedns.util.notifySafely
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
@@ -59,7 +43,6 @@ import java.io.InputStreamReader
 class GoLogFileDescriptorReader(
     private val scope: CoroutineScope,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val eventLogger: EventLogger? = null,
 ) {
     private var appContext: Context? = null
 
@@ -67,12 +50,11 @@ class GoLogFileDescriptorReader(
 
     companion object {
         private const val TAG = "GoLogFd"
-        private const val WARNING_CHANNEL_ID = "warning"
 
     }
 
     fun start(context: Context?, fd: Long): Boolean {
-        Logger.d(LOG_TAG_BUG_REPORT, "$TAG start: fd=$fd")
+        Logger.debug(LOG_TAG_BUG_REPORT) { "$TAG start: fd=$fd" }
         val ctx = try {
             context?.applicationContext ?: context
         } catch (_: Exception) {
@@ -88,7 +70,7 @@ class GoLogFileDescriptorReader(
         appContext = ctx
 
         val ownedFd = FdHelper.duplicate(fd, TAG) ?: return false
-        Logger.d(LOG_TAG_BUG_REPORT, "$TAG start: fd duplicated, launching read loop")
+        Logger.debug(LOG_TAG_BUG_REPORT) { "$TAG start: fd duplicated, launching read loop" }
 
         scope.launch(CoroutineName("goLogFd") + dispatcher) {
             readLoop(ownedFd)
@@ -97,7 +79,7 @@ class GoLogFileDescriptorReader(
     }
 
     private fun readLoop(pfd: ParcelFileDescriptor) {
-        Logger.d(LOG_TAG_BUG_REPORT, "$TAG readLoop: started")
+        Logger.debug(LOG_TAG_BUG_REPORT) { "$TAG readLoop: started" }
         val reader = BufferedReader(InputStreamReader(FileInputStream(pfd.fileDescriptor)))
         try {
             var line = reader.readLine()
@@ -106,13 +88,13 @@ class GoLogFileDescriptorReader(
                 line = reader.readLine()
             }
             // readLine() returning null means the write-end of the pipe was closed (EOF).
-            Logger.d(LOG_TAG_BUG_REPORT, "$TAG readLoop: EOF reached")
+            Logger.debug(LOG_TAG_BUG_REPORT) { "$TAG readLoop: EOF reached" }
         } catch (e: Exception) {
             Logger.e(LOG_TAG_BUG_REPORT, "$TAG readLoop: error: ${e.message}", e)
         } finally {
             try { reader.close() } catch (_: Exception) {}
             try { pfd.close() } catch (_: Exception) {}
-            Logger.d(LOG_TAG_BUG_REPORT, "$TAG readLoop: cleaned up")
+            Logger.debug(LOG_TAG_BUG_REPORT) { "$TAG readLoop: cleaned up" }
         }
     }
 
@@ -143,55 +125,9 @@ class GoLogFileDescriptorReader(
                 Logger.w(LOG_TAG_BUG_REPORT, "$TAG dispatchLine: missing app context")
                 return
             }
-            showNwEngineNotification(ctx, payload.ifBlank { line })
-            val detail = payload.ifBlank { line }.replace('\n', ' ').trim().take(200)
-            eventLogger?.log(
-                EventType.VPN_ERROR,
-                Severity.CRITICAL,
-                "firestack user alert (logFd)",
-                EventSource.VPN,
-                userAction = false,
-                details = "msg: $detail"
-            )
-            // consider all the notifications from go as failure and stop the service
-            VpnController.stop("goNotif(logFd): $detail", ctx, userInitiated = false)
+            EngineWarning.report(ctx, "logFd", payload.ifBlank { line })
         } else {
             Logger.goLog2(payload, level)
         }
-    }
-
-    private fun showNwEngineNotification(ctx: Context, msg: String) {
-        if (msg.isEmpty()) {
-            Logger.e(LOG_GO_LOGGER, "empty msg with log level set as user")
-            return
-        }
-
-        val notificationManager = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Utilities.isAtleastO()) {
-            val name = ctx.getString(R.string.notif_channel_vpn_failure)
-            val channel =
-                NotificationChannel(WARNING_CHANNEL_ID, name, NotificationManager.IMPORTANCE_HIGH)
-                    .apply {
-                        description = ctx.getString(R.string.notif_channel_desc_vpn_failure)
-                    }
-            notificationManager.createNotificationChannel(channel)
-        }
-        val pendingIntent =
-            Utilities.getActivityPendingIntent(
-                ctx,
-                Utilities.getMainActivityIntent(ctx),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                mutable = false
-            )
-        val builder =
-            NotificationCompat.Builder(ctx, WARNING_CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_notification_icon)
-                .setContentTitle(msg)
-                .setContentIntent(pendingIntent)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setAutoCancel(true)
-        builder.color = ContextCompat.getColor(ctx, getAccentColor(Themes.SYSTEM_DEFAULT.id))
-        notificationManager.notifySafely(NW_ENGINE_NOTIFICATION_ID, builder.build())
-        Logger.w(LOG_TAG_VPN, "nw eng notification: $msg")
     }
 }

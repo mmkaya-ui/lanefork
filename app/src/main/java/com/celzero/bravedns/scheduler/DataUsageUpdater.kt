@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -25,22 +26,35 @@ import com.celzero.bravedns.database.ConnectionTrackerRepository
 import com.celzero.bravedns.database.RethinkLogRepository
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.util.Constants
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 class DataUsageUpdater(context: Context, workerParams: WorkerParameters) :
-    CoroutineWorker(context, workerParams), KoinComponent {
+    CoroutineWorker(context, workerParams) {
+
+    override suspend fun doWork(): Result {
+        DataUsage.update()
+        return Result.success()
+    }
+}
+
+/** Adds what is in the logs to the totals of the apps. */
+object DataUsage : KoinComponent {
     private val connTrackRepository by inject<ConnectionTrackerRepository>()
     private val rethinkDb by inject<RethinkLogRepository>()
     private val appInfoRepository by inject<AppInfoRepository>()
     private val persistentState by inject<PersistentState>()
 
-    override suspend fun doWork(): Result {
+    private val mutex = Mutex()
+
+    // one at a time: the same logs must not be counted twice
+    suspend fun update() = mutex.withLock {
         val curr = System.currentTimeMillis()
         val prev = persistentState.prevDataUsageCheck
         updateDataUsage(prev, curr)
         updateRethinkDataUsage(prev, curr)
-        return Result.success()
     }
 
     private suspend fun updateDataUsage(prev: Long, curr: Long) {
@@ -67,7 +81,7 @@ class DataUsageUpdater(context: Context, workerParams: WorkerParameters) :
 
                 val upload = currentDataUsage.uploadBytes + it.uploadBytes
                 val download = currentDataUsage.downloadBytes + it.downloadBytes
-                Logger.d(LOG_TAG_SCHEDULER, "Data usage for ${it.uid}, $upload, $download")
+                Logger.debug(LOG_TAG_SCHEDULER) { "Data usage for ${it.uid}, $upload, $download" }
                 appInfoRepository.updateDataUsageByUid(it.uid, upload, download)
             } catch (e: Exception) {
                 Logger.e(LOG_TAG_SCHEDULER, "err in data usage updater: ${e.message}")
@@ -89,14 +103,14 @@ class DataUsageUpdater(context: Context, workerParams: WorkerParameters) :
 
             if (currDataUsage.uploadBytes == 0L && currDataUsage.downloadBytes == 0L) {
                 // if the data usage is 0, then no need to update the database
-                Logger.d(LOG_TAG_SCHEDULER, "rinr, data usage is 0 for $uid")
+                Logger.debug(LOG_TAG_SCHEDULER) { "rinr, data usage is 0 for $uid" }
                 return
             }
 
             val upload = currDataUsage.uploadBytes + prevDataUsage.uploadBytes
             val download = currDataUsage.downloadBytes + prevDataUsage.downloadBytes
 
-            Logger.d(LOG_TAG_SCHEDULER, "rinr, data usage:($uid), $upload, $download")
+            Logger.debug(LOG_TAG_SCHEDULER) { "rinr, data usage:($uid), $upload, $download" }
             appInfoRepository.updateDataUsageByUid(uid, upload, download)
         } catch (e: Exception) {
             Logger.e(LOG_TAG_SCHEDULER, "err in rinr data usage updater: ${e.message}", e)

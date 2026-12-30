@@ -140,11 +140,6 @@ class AppActivityAdapter(
         }
     }
 
-    private fun visibleEntries(uid: Int): List<AppActivityEntry> {
-        val entries = childrenByUid[uid] ?: return emptyList()
-        return if (blockedOnly) entries.filter { it.blocked > 0 } else entries
-    }
-
     private fun insertChildRows(uid: Int, entries: List<AppActivityEntry>) {
         val headerPos = rows.indexOfFirst { it is AppActivitySummary && it.uid == uid }
         if (headerPos < 0 || entries.isEmpty()) return

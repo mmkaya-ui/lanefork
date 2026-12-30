@@ -33,7 +33,6 @@ open class ControlState {
     var iconTint by mutableStateOf<ColorStateList?>(null)
     var background by mutableStateOf<Drawable?>(null)
     var drawableValue by mutableStateOf<Drawable?>(null)
-    var backgroundRes by mutableStateOf(0)
     var isSelected by mutableStateOf(false)
     var imageRes by mutableStateOf(0)
     var icon by mutableStateOf<Drawable?>(null)
@@ -74,10 +73,8 @@ open class ControlState {
     fun setTextColor(color: Int) { foregroundColor = color }
     fun setImageResource(resource: Int) { imageRes = resource; drawableValue = null }
     fun setImageDrawable(drawable: Drawable?) { drawableValue = drawable }
-    fun setBackgroundResource(resource: Int) { backgroundRes = resource }
     fun setBackgroundColor(color: Int) { backgroundTintList = ColorStateList.valueOf(color) }
     fun getLocationInWindow(out: IntArray) { out[0] = windowX; out[1] = windowY }
-    fun setProgressCompat(value: Int, animated: Boolean) { progress = value }
     fun show() { visibility = View.VISIBLE }
     fun hide() { visibility = View.GONE }
     fun startShimmer() { shimmerRunning = true }

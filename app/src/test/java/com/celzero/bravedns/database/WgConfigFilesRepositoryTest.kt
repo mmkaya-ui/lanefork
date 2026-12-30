@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 package com.celzero.bravedns.database
 
 import io.mockk.coVerify
@@ -31,11 +32,5 @@ class WgConfigFilesRepositoryTest {
         )
         repository.insert(config)
         coVerify { wgConfigFilesDAO.insert(config) }
-    }
-
-    @Test
-    fun `test updateLockdownConfig calls DAO`() = runBlocking {
-        repository.updateLockdownConfig(1, true)
-        coVerify { wgConfigFilesDAO.updateLockdownConfig(1, true) }
     }
 }

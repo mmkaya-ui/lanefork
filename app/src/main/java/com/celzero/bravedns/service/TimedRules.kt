@@ -13,6 +13,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.celzero.bravedns.util.uninterrupted
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
@@ -32,10 +33,13 @@ object TimedRules : KoinComponent {
     private val context by inject<Context>()
     private val changes = Mutex()
 
+    // one after the other, and to the end: half of it would be a rule that nobody takes back
+    private suspend fun change(what: suspend () -> Unit) = uninterrupted { changes.withLock { what() } }
+
     fun current(now: Long = System.currentTimeMillis()): List<Timed> =
         read(persistentState.timedRules).filter { it.until > now }.sortedBy { it.until }
 
-    suspend fun allow(domain: String, uid: Int, forMs: Long) = changes.withLock {
+    suspend fun allow(domain: String, uid: Int, forMs: Long) = change {
         val all = read(persistentState.timedRules)
         val old = all.find { it.domain == domain && it.uid == uid }
         val before = if (old != null) old.before else DomainRulesManager.getObj(uid, domain)?.status
@@ -49,10 +53,10 @@ object TimedRules : KoinComponent {
     }
 
     /** Ends one exception now. */
-    suspend fun end(t: Timed) = changes.withLock { finish { it.domain == t.domain && it.uid == t.uid } }
+    suspend fun end(t: Timed) = change { finish { it.domain == t.domain && it.uid == t.uid } }
 
     /** Takes back what has run out. */
-    suspend fun sweep(now: Long = System.currentTimeMillis()) = changes.withLock { finish { it.until <= now } }
+    suspend fun sweep(now: Long = System.currentTimeMillis()) = change { finish { it.until <= now } }
 
     /** The backup may be from another day or phone, where no timer was set. */
     suspend fun afterRestore() {

@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -41,6 +42,7 @@ import com.celzero.bravedns.service.FirewallManager
 import com.celzero.bravedns.service.ProxyManager
 import com.celzero.bravedns.service.ProxyManager.addProxyToApp
 import com.celzero.bravedns.service.ProxyManager.removeProxyFromApp
+import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.util.UIUtils
 import com.celzero.bravedns.util.Utilities.getDefaultIcon
 import com.celzero.bravedns.util.Utilities.getIcon
@@ -267,6 +269,8 @@ class WgIncludeAppsAdapter(
                     removeProxyFromApp(mapping.uid, mapping.packageName, proxyId)
                     Logger.i(LOG_TAG_PROXY, "Removed app: ${mapping.uid}, $proxyId, $proxyName")
                 }
+                // open connections would otherwise stay on their old road
+                VpnController.closeConnectionsIfNeeded(mapping.uid, "road-changed")
                 notifyAppModified()
                 uiCtx {
                     refresh()
@@ -329,6 +333,7 @@ class WgIncludeAppsAdapter(
                                 }
                             }
                         }
+                        VpnController.closeConnectionsIfNeeded(mapping.uid, "road-changed")
                         notifyAppModified()
                         uiCtx {
                             refresh()

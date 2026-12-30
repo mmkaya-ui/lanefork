@@ -57,13 +57,7 @@ class Constants {
         // constants to send type of proxy: for http
         const val HTTP = "HTTP"
 
-        // data-time format used as part of network log adapter
-        const val DATE_FORMAT_PATTERN = "HH:mm:ss"
-
-        // values of BuildConfig.FLAVOR_* (releaseChannel / releaseType)
-        const val FLAVOR_PLAY = "play"
         const val FLAVOR_FDROID = "fdroid"
-        const val FLAVOR_WEBSITE = "website"
         const val FLAVOR_TV = "tv"
 
         const val BUILD_TYPE_ALPHA = "alpha"
@@ -116,12 +110,6 @@ class Constants {
         // special port number not assigned to any app
         const val UNSPECIFIED_PORT = 0
 
-        // IPv6 loopback address
-        const val LOOPBACK_IPV6 = "::1"
-
-        // Invalid port number
-        const val INVALID_PORT = -1
-
         // intent for settings->vpn screen
         const val ACTION_VPN_SETTINGS_INTENT = "android.net.vpn.SETTINGS"
 
@@ -133,7 +121,6 @@ class Constants {
 
         // various time formats used in app
         const val TIME_FORMAT_1 = "HH:mm:ss"
-        const val TIME_FORMAT_2 = "yy.MM (dd)"
         const val TIME_FORMAT_3 = "dd MMMM yyyy, HH:mm:ss"
         const val TIME_FORMAT_4 = "dd/MM/yy, HH:mm:ss"
         const val TIME_FORMAT_5 = "HH:mm:ss.SSS"

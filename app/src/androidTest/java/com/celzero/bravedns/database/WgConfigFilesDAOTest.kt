@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 package com.celzero.bravedns.database
 
 import androidx.room.Room
@@ -68,7 +69,7 @@ class WgConfigFilesDAOTest {
         )
         val id = wgConfigFilesDao.insert(config).toInt()
         
-        wgConfigFilesDao.updateLockdownConfig(id, true)
+        wgConfigFilesDao.update(checkNotNull(wgConfigFilesDao.isConfigAdded(id)).apply { isLockdown = true })
         val updated = wgConfigFilesDao.isConfigAdded(id)
         assertEquals(updated?.isLockdown, true)
     }

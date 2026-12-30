@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.networksheets
 
@@ -8,7 +9,6 @@ import android.app.Dialog
 import android.content.Context
 import android.graphics.Typeface
 import android.text.TextPaint
-import android.util.TypedValue
 import android.view.Window
 import android.view.WindowManager
 import androidx.compose.foundation.layout.*
@@ -24,7 +24,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.*
@@ -45,11 +44,6 @@ data class OrbotInfoTypography(val sizeSp: Float, val sizePx: Float, val typefac
         fontWeight = if (typeface.isBold) FontWeight.Bold else FontWeight.Normal,
         fontStyle = if (typeface.isItalic) FontStyle.Italic else FontStyle.Normal,
         letterSpacing = letterSpacing.em, textDirection = TextDirection.Content, platformStyle = PlatformTextStyle(includeFontPadding = true))
-    fun lineHeightPx(extraPx: Float = 0f, multiplier: Float = 1f): Float = TextPaint().let {
-        it.typeface = typeface
-        it.textSize = sizePx
-        it.fontSpacing * multiplier + extraPx
-    }
 }
 
 fun resolveOrbotInfoTypography(context: Context, description: Boolean): OrbotInfoTypography {

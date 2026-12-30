@@ -84,7 +84,7 @@ class AllScreensTest {
             "simple-new" to { SimpleHomeContent(SimpleMode.State(), false, Samples.apps, emptyList(), null, mockk(relaxed = true)) },
             "lines" to { RouteMapContent(Samples.map, Samples.apps, mockk(relaxed = true)) },
             "why" to { WhyContent(Samples.why, Samples.NOW, mockk(relaxed = true)) },
-            "leak-test" to { LeakTestContent(Samples.leakTest, Samples.map.vpns, true, false, {}, {}) },
+            "leak-test" to { LeakTestContent(Samples.leakTest, Samples.map.vpns, true, false, {}, {}, gap = true) },
             "share-site" to { ShareContent(Shared.Site("example.com"), Samples.map, "example.com now goes: Sweden", { _, _ -> }, {}, {}, {}, {}) },
             "share-vpn" to { ShareContent(Shared.Config(""), Samples.map, null, { _, _ -> }, {}, {}, {}, {}) },
             "more" to { MoreContent(Samples.words, false, Samples.map, true, {}, {}, {}, {}) },

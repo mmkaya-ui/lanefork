@@ -37,11 +37,13 @@ import com.celzero.bravedns.backup.BackupHelper.Companion.DATA_BUILDER_BACKUP_PA
 import com.celzero.bravedns.backup.BackupHelper.Companion.DATA_BUILDER_BACKUP_URI
 import com.celzero.bravedns.backup.BackupHelper.Companion.DATA_ERROR_REASON
 import com.celzero.bravedns.backup.BackupHelper.Companion.DATA_INCLUDE_LOGS
+import com.celzero.bravedns.backup.BackupHelper.Companion.DATA_LOCKED
 import com.celzero.bravedns.backup.BackupHelper.Companion.DATA_LOGS_SKIPPED
 import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_BACKUP_DB_FAILED
 import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_BACKUP_WRITE_FAILED
 import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_BACKUP_ZIP_FAILED
 import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_INVALID_INPUT
+import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_PASSWORD
 import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_PREFS_FAILED
 import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_STORAGE_FULL
 import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_UNKNOWN
@@ -71,7 +73,9 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.io.ObjectOutputStream
+import java.io.OutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -86,6 +90,7 @@ class BackupAgent(val context: Context, workerParams: WorkerParameters) :
     private val logDatabase by inject<LogDatabase>()
     private var errorReason: String = ERR_UNKNOWN
     private var logsSkipped: Boolean = false
+    private var password: CharArray? = null
 
     companion object {
         const val TAG = "BackupExport"
@@ -103,6 +108,12 @@ class BackupAgent(val context: Context, workerParams: WorkerParameters) :
         if (backupFileUri == null && backupFilePath == null) {
             Logger.w(LOG_TAG_BACKUP_RESTORE, "backup file uri and path are null, return failure")
             return@withContext Result.failure(workDataOf(DATA_ERROR_REASON to ERR_INVALID_INPUT))
+        }
+
+        password = BackupCrypt.take()
+        if (password == null && inputData.getBoolean(DATA_LOCKED, false)) {
+            Logger.w(LOG_TAG_BACKUP_RESTORE, "the password is gone, no backup without it")
+            return@withContext Result.failure(workDataOf(DATA_ERROR_REASON to ERR_PASSWORD))
         }
 
         Logger.d(
@@ -302,9 +313,7 @@ class BackupAgent(val context: Context, workerParams: WorkerParameters) :
             // file-path fallback: destination is an app-accessible plain file, no SAF
             if (destPath != null) {
                 FileInputStream(tempZipFile).use { input ->
-                    FileOutputStream(File(destPath)).use { output ->
-                        input.copyTo(output, BUFFER_SIZE)
-                    }
+                    FileOutputStream(File(destPath)).use { output -> write(input, output) }
                 }
                 Logger.i(
                     LOG_TAG_BACKUP_RESTORE,
@@ -327,9 +336,7 @@ class BackupAgent(val context: Context, workerParams: WorkerParameters) :
                 return false
             }
             FileInputStream(tempZipFile).use { input ->
-                outputStream.use { output ->
-                    input.copyTo(output, BUFFER_SIZE)
-                }
+                outputStream.use { output -> write(input, output) }
             }
             Logger.i(
                 LOG_TAG_BACKUP_RESTORE,
@@ -347,6 +354,11 @@ class BackupAgent(val context: Context, workerParams: WorkerParameters) :
         } finally {
             deleteResidue(tempZipFile)
         }
+    }
+
+    private fun write(zip: InputStream, output: OutputStream) {
+        val password = password
+        if (password == null) zip.copyTo(output, BUFFER_SIZE) else BackupCrypt.lock(zip, output, password)
     }
 
     private suspend fun saveDatabasesToFile(path: String, includeLogs: Boolean): Boolean {

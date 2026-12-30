@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -127,6 +128,10 @@ class AutomationActivity : BaseActivity() {
         )
         b.automationPackagesEt.setText(persistentState.appTriggerPackages)
         syncTogglesFromState()
+
+        // a new key each time would break what is set up already
+        if (persistentState.automationKey.isEmpty()) persistentState.automationKey = Utilities.getRandomString(KEY_LENGTH)
+        bindActionRow(b.automationKeyTv, b.automationCopyKeyBtn, persistentState.automationKey)
 
         bindActionRow(b.automationActionVpnStartTv, b.automationCopyVpnStartBtn, VpnControlReceiver.ACTION_START)
         bindActionRow(b.automationActionVpnStopTv, b.automationCopyVpnStopBtn, VpnControlReceiver.ACTION_STOP)
@@ -298,6 +303,8 @@ class AutomationActivity : BaseActivity() {
     }
 
     companion object {
+        private const val KEY_LENGTH = 24
+
         /**
          * Returns the trimmed package list to persist, or null when the input is
          * blank / whitespace only (which the caller persists as an empty allowlist).

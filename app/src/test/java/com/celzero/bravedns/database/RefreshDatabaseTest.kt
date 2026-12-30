@@ -133,6 +133,34 @@ class RefreshDatabaseTest {
     }
 
     @Test
+    fun `an app that was installed again keeps its rules and its vpn`() = runTest {
+        val pkg = "com.example.app"
+        val info = ApplicationInfo().apply {
+            uid = 10200
+            packageName = pkg
+        }
+        coEvery { Utilities.isMissingOrInvalidUid(10200) } returns false
+        coEvery { FirewallManager.hasUid(10200) } returns false
+        coEvery { FirewallManager.isTombstone(pkg) } returns false
+        every { packageManager.getPackagesForUid(10200) } returns arrayOf(pkg)
+        every { Utilities.getApplicationInfo(any(), any()) } returns info
+        // the same app of another user of the phone is not the same app
+        coEvery { FirewallManager.getAllApps() } returns
+            setOf(FirewallManager.AppInfoTuple(1010123, pkg), FirewallManager.AppInfoTuple(10123, pkg))
+        coEvery { FirewallManager.updateUidAndResetTombstone(any(), any(), any()) } just Runs
+        coEvery { IpRulesManager.updateUids(any(), any()) } just Runs
+        coEvery { ProxyManager.updateApp(any(), any()) } just Runs
+
+        refreshDatabase.process(RefreshDatabase.Action(RefreshDatabase.ACTION_INSERT_NEW_APP, 10200))
+
+        coVerify(exactly = 1) { FirewallManager.updateUidAndResetTombstone(10123, 10200, pkg) }
+        coVerify(exactly = 1) { IpRulesManager.updateUids(listOf(10123), listOf(10200)) }
+        coVerify(exactly = 1) { DomainRulesManager.updateUids(listOf(10123), listOf(10200)) }
+        coVerify(exactly = 1) { ProxyManager.updateApp(10200, pkg) }
+        coVerify(exactly = 0) { FirewallManager.persistAppInfo(any()) }
+    }
+
+    @Test
     fun `insertApp should exempt rethink app statuses for own package`() = runTest {
         val uid = 10123
         val packageName = "com.celzero.bravedns"

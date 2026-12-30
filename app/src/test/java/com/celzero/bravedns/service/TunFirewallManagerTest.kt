@@ -30,6 +30,7 @@ import com.celzero.firestack.backend.Backend
 import io.mockk.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -221,7 +222,6 @@ class TunFirewallManagerTest : KoinTest {
         coEvery { FirewallManager.hasUid(uid) } returns false
         every { persistentState.getBlockNewlyInstalledApp() } returns true
 
-        // Mocking failure of testWithBackoff by having isUidFirewalled return true
         coEvery { FirewallManager.isUidFirewalled(uid) } returns true
         
         val result = TunFirewallManager.firewall(createParams(connInfo = connInfo))
@@ -235,11 +235,41 @@ class TunFirewallManagerTest : KoinTest {
         val uid = 10555
         val connInfo = createConnInfo(uid = uid)
         coEvery { FirewallManager.hasUid(uid) } returnsMany listOf(false, true, true)
+        coEvery { rdb.addNewApp(uid) } just Runs
         coEvery { FirewallManager.isUidFirewalled(uid) } returns false
         every { persistentState.getBlockNewlyInstalledApp() } returns true
         
         val result = TunFirewallManager.firewall(createParams(connInfo = connInfo))
         assertEquals(FirewallRuleset.RULE0, result)
+    }
+
+    @Test
+    fun `the first connection of an app waits until the rules of the app are there`() = runBlocking {
+        val uid = 10556
+        var known = false
+        coEvery { FirewallManager.hasUid(uid) } answers { known }
+        coEvery { FirewallManager.connectionStatus(uid) } answers {
+            if (known) FirewallManager.ConnectionStatus.BOTH else FirewallManager.ConnectionStatus.ALLOW
+        }
+        coEvery { rdb.addNewApp(uid) } coAnswers {
+            kotlinx.coroutines.delay(100)
+            known = true
+        }
+
+        assertEquals(FirewallRuleset.RULE1, TunFirewallManager.firewall(createParams(connInfo = createConnInfo(uid = uid))))
+    }
+
+    @Test
+    fun `an app that does not become known is waited for only once`() = runTest {
+        val uid = 10557
+        coEvery { FirewallManager.hasUid(uid) } returns false
+        coEvery { rdb.addNewApp(uid) } coAnswers { kotlinx.coroutines.awaitCancellation() }
+
+        assertEquals(FirewallRuleset.RULE0, TunFirewallManager.firewall(createParams(connInfo = createConnInfo(uid = uid))))
+        val waited = testScheduler.currentTime
+        assertEquals(FirewallRuleset.RULE0, TunFirewallManager.firewall(createParams(connInfo = createConnInfo(uid = uid))))
+        assertEquals(2000L, waited)
+        assertEquals(waited, testScheduler.currentTime)
     }
 
     @Test

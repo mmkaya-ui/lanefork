@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -15,6 +16,12 @@
  */
 package com.celzero.bravedns.wireguard
 
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CompletableDeferred
+import java.util.concurrent.CopyOnWriteArrayList
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_PROXY
 import com.celzero.bravedns.database.WgHopMap
@@ -184,6 +191,46 @@ class WgHopManagerTest : KoinTest {
         // Assert
         assertTrue("Expected hop creation to succeed", result.first)
         assertEquals("Success", result.second)
+    }
+
+    private fun goThrough2() {
+        // the manager keeps the database of the first test of this process
+        WgHopManager::class.java.getDeclaredField("maps").apply { isAccessible = true }
+            .set(WgHopManager, CopyOnWriteArrayList(listOf(WgHopMap(1, TEST_SRC_STRING, TEST_HOP_STRING, true, ""))))
+        mapOf(TEST_SRC_ID to mockConfig1, TEST_HOP_ID to mockConfig2, 3 to mockConfig3).forEach { (id, c) -> every { WireguardManager.getConfigById(id) } returns c }
+        coEvery { VpnController.removeHop(any()) } returns Pair(true, "")
+    }
+
+    @Test
+    fun `another hop takes over without a moment in between`() = runTest {
+        goThrough2()
+        coEvery { VpnController.createWgHop(TEST_SRC_STRING, "wg3") } answers {
+            assertEquals(TEST_HOP_STRING, WgHopManager.getMapBySrc(TEST_SRC_STRING).single().hop)
+            Pair(true, "")
+        }
+        assertTrue(WgHopManager.hop(TEST_SRC_ID, 3).first)
+        assertEquals(listOf("wg3"), WgHopManager.getMapBySrc(TEST_SRC_STRING).map { it.hop })
+        coVerify(exactly = 0) { VpnController.removeHop(any()) }
+    }
+
+    @Test
+    fun `who asks for the hop during a change gets the new one`() = runBlocking {
+        goThrough2()
+        val asked = CompletableDeferred<Unit>()
+        coEvery { VpnController.createWgHop(TEST_SRC_STRING, "wg3") } coAnswers { asked.complete(Unit); delay(100); Pair(true, "") }
+        val change = async(Dispatchers.IO) { WgHopManager.hop(TEST_SRC_ID, 3) }
+        asked.await()
+        assertEquals("wg3", WgHopManager.getHop(TEST_SRC_STRING))
+        assertTrue(change.await().first)
+    }
+
+    @Test
+    fun `the hop stays when another one cannot take over`() = runTest {
+        goThrough2()
+        coEvery { VpnController.createWgHop(TEST_SRC_STRING, "wg3") } returns Pair(false, "no")
+        assertEquals(Pair(false, "no"), WgHopManager.hop(TEST_SRC_ID, 3))
+        assertEquals(TEST_HOP_STRING, WgHopManager.getHop(TEST_SRC_ID))
+        coVerify(exactly = 0) { VpnController.removeHop(any()) }
     }
 
     @Test

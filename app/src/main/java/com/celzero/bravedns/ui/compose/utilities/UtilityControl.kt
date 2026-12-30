@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.utilities
 
@@ -67,7 +68,6 @@ class UtilityControl(val context: Context, val tag: String = "") {
     var value: Float
         get() = floatValue
         set(value) { if (value != floatValue) { floatValue = value; slider?.invoke(this, value, false) } }
-    fun userValue(value: Float) { if (value != floatValue) { floatValue = value; slider?.invoke(this, value, true) } }
     fun setText(value: Any?) { text = utilityLengthLimitedInput("", value?.toString().orEmpty(), maxLength) }
     fun setText(value: Int) { text = context.getText(value) }
     fun setTextColor(value: Int) { textColor = value }
@@ -79,13 +79,9 @@ class UtilityControl(val context: Context, val tag: String = "") {
     fun setOnLongClickListener(value: (UtilityControl) -> Boolean) { longClick = value }
     fun setOnTouchListener(value: (UtilityControl, UtilityTouchEvent) -> Boolean) { touch = value }
     fun setOnEditorActionListener(value: (UtilityControl, Int, Any?) -> Boolean) { editor = value }
-    fun setLabelFormatter(value: (Float) -> String) { label = value }
-    fun addOnChangeListener(value: (UtilityControl, Float, Boolean) -> Unit) { slider = value }
     fun performClick() { click?.invoke(this) }
     fun performLongClick() = longClick?.invoke(this) ?: false
     fun dispatchTouch(action: Int) = touch?.invoke(this, UtilityTouchEvent(action)) ?: false
-    fun dispatchDone() = editor?.invoke(this, android.view.inputmethod.EditorInfo.IME_ACTION_DONE, null) ?: false
-    fun clearCheck() { children.forEach { it.isChecked = false } }
 }
 data class UtilityTouchEvent(val action: Int)
 fun saveUtilityControls(out: Bundle, controls: List<UtilityControl>) {

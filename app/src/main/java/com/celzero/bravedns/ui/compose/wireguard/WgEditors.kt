@@ -27,7 +27,7 @@ import com.celzero.bravedns.R
         Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             WgText(b.interfaceTitle)
             WgField(b.interfaceNameText, b.interfaceNameLayout.hint)
-            WgField(b.privateKeyText, b.privateKeyTextLayout.hint, trailing = {
+            WgField(b.privateKeyText, b.privateKeyTextLayout.hint, keyboard = KeyboardType.Password, trailing = {
                 IconButton({ b.privateKeyTextLayout.onEndIconClick?.invoke() }) { Icon(painterResource(R.drawable.ic_refresh_white), stringResource(R.string.wg_compose_generate_key), tint = com.celzero.bravedns.ui.compose.themeColor(R.attr.colorOnSurfaceVariant)) }
             })
             Box {
@@ -47,7 +47,7 @@ import com.celzero.bravedns.R
         Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             WgText(b.peerTitle)
             WgField(b.peerPublicKey, b.publicKeyLabelLayout.hint)
-            WgField(b.peerPresharedKey, b.preSharedKeyLabelLayout.hint, expandedHint = false)
+            WgField(b.peerPresharedKey, b.preSharedKeyLabelLayout.hint, expandedHint = false, keyboard = KeyboardType.Password)
             WgField(b.peerPersistentKeepAlive, b.persistentKeepaliveLabelLayout.hint, expandedHint = false, keyboard = KeyboardType.Number)
             WgText(b.keepAliveHint)
             WgField(b.peerEndpoint, b.endpointLabelLayout.hint)

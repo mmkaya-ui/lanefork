@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
 Copyright 2020 RethinkDNS and its authors
 
@@ -114,9 +115,5 @@ class DnsProxyEndpoint {
 
     fun getPackageName(): String? {
         return proxyAppName
-    }
-
-    fun isInternal(context: Context): Boolean {
-        return this.proxyType == context.getString(R.string.cd_dns_proxy_mode_internal)
     }
 }

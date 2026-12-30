@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.about
 
@@ -112,6 +113,3 @@ internal fun DiagnosticSheetHandle() {
 private fun DiagnosticCheckbox(node: WgControlState, label: String, tag: String) {
     OriginalCheckbox("bottom_sheet_bug_report_files:" + if (tag == "bugreport.proc") "brbs_proc_info_checkbox" else "brbs_select_all_checkbox", node.isChecked, { node.performClick() }, Modifier.testTag(tag).semantics { contentDescription = label }, enabled = node.isEnabled)
 }
-
-@Composable
-internal fun diagnosticCheckboxColors() = CheckboxDefaults.colors(checkedColor = themeColor(R.attr.accentGood), uncheckedColor = themeColor(R.attr.accentGood))

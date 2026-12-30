@@ -43,7 +43,6 @@ object ProxyManager : KoinComponent {
     const val ID_HTTP_BASE = "HTTP"
     const val ID_NONE = "SYSTEM" // no proxy
 
-    const val TCP_PROXY_NAME = "Rethink-Proxy"
     const val ORBOT_PROXY_NAME = "Orbot"
 
     // we are using ProxyAppMapTuple instead of ProxyApplicationMapping for the pamSet as the equals
@@ -75,25 +74,24 @@ object ProxyManager : KoinComponent {
                 }
             }
         }
-
-        fun isCustomSocks5(): Boolean {
-            return this == SOCKS5
-        }
-
-        fun isCustomHttp(): Boolean {
-            return this == HTTP
-        }
-
-        fun isOrbotSocks5(): Boolean {
-            return this == ORBOT_SOCKS5
-        }
-
-        fun isOrbotHttp(): Boolean {
-            return this == ORBOT_HTTP
-        }
     }
 
     @Volatile private var pamSet: Set<ProxyAppMapTuple> = emptySet()
+
+    // the same by app, made when first asked for after a change; pamSet has a few hundred entries
+    // or more, and is asked for each connection and each lookup
+    private class ByUid(val from: Set<ProxyAppMapTuple>) {
+        val ids: Map<Int, Set<String>> = from.groupBy({ it.uid }, { it.proxyId }).mapValues { it.value.toSet() }
+    }
+
+    @Volatile private var byUid = ByUid(emptySet())
+
+    private fun idsOf(uid: Int): Set<String> {
+        val all = pamSet
+        val m = byUid.takeIf { it.from === all } ?: ByUid(all).also { byUid = it }
+        return m.ids[uid].orEmpty()
+    }
+
     @Volatile private var proxyNamesMap: Map<String, String> = emptyMap()
 
     // mutex protecting all proxy-app mapping mutations and refresh maintenance from
@@ -152,13 +150,7 @@ object ProxyManager : KoinComponent {
     }
 
     fun getProxyIdForApp(uid: Int): List<String> {
-        val pids =
-            pamSet
-                .filter { it.uid == uid }
-                .map { it.proxyId.takeUnless { it.isBlank() } ?: ID_NONE }
-                .distinct()
-                .ifEmpty { listOf(ID_NONE) }
-        return pids
+        return idsOf(uid).map { it.ifBlank { ID_NONE } }.distinct().ifEmpty { listOf(ID_NONE) }
     }
 
     fun s5ProxyId(endpointId: Int): String = "$ID_S5_BASE$endpointId"
@@ -179,25 +171,25 @@ object ProxyManager : KoinComponent {
     }
 
     fun isAppRoutedViaSocks5(uid: Int): Boolean {
-        return pamSet.any { it.uid == uid && it.proxyId == ID_S5_BASE }
+        return ID_S5_BASE in idsOf(uid)
     }
 
     fun isAppRoutedViaSocks5Profile(uid: Int, endpointId: Int): Boolean {
-        val pid = s5ProxyId(endpointId)
-        return pamSet.any { it.uid == uid && (it.proxyId == pid || it.proxyId == ID_S5_BASE) }
+        val ids = idsOf(uid)
+        return ID_S5_BASE in ids || s5ProxyId(endpointId) in ids
     }
 
     fun isAppRoutedViaHttp(uid: Int): Boolean {
-        return pamSet.any { it.uid == uid && it.proxyId == ID_HTTP_BASE }
+        return ID_HTTP_BASE in idsOf(uid)
     }
 
     fun isAppRoutedViaHttpProfile(uid: Int, endpointId: Int): Boolean {
-        val pid = httpProxyId(endpointId)
-        return pamSet.any { it.uid == uid && (it.proxyId == pid || it.proxyId == ID_HTTP_BASE) }
+        val ids = idsOf(uid)
+        return ID_HTTP_BASE in ids || httpProxyId(endpointId) in ids
     }
 
     fun isAppRoutedViaOrbot(uid: Int): Boolean {
-        return pamSet.any { it.uid == uid && it.proxyId == ID_ORBOT_BASE }
+        return ID_ORBOT_BASE in idsOf(uid)
     }
 
     // user-facing name for a proxy id: wireguard config name, custom profile name, or proxy type
@@ -389,11 +381,6 @@ object ProxyManager : KoinComponent {
     suspend fun removeProxyId(proxyId: String) {
         // alias to removing this proxy mapping from all apps
         setNoProxyForAllAppsForProxy(proxyId)
-    }
-
-    suspend fun getAppsCountForProxy(proxyId: String): Int {
-        // return the count of apps that are part of the proxy
-        return pamSet.count { it.proxyId == proxyId }
     }
 
     suspend fun deleteApps(m: Collection<FirewallManager.AppInfoTuple>) {
@@ -669,10 +656,11 @@ object ProxyManager : KoinComponent {
         return sb.toString()
     }
 
+    fun getUidsForProxy(proxyId: String): Set<Int> =
+        pamSet.filter { it.proxyId == proxyId }.mapTo(mutableSetOf()) { it.uid }
+
     fun getProxyIdsForApp(uid: Int): Set<String> {
-        return pamSet.filter { it.uid == uid && it.proxyId.isNotEmpty() }
-            .map { it.proxyId }
-            .toSet()
+        return idsOf(uid).filterTo(LinkedHashSet()) { it.isNotEmpty() }
     }
 
     fun getProxyIdsForApp(uid: Int, packageName: String): Set<String> {

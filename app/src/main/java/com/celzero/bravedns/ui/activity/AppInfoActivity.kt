@@ -158,16 +158,11 @@ class AppInfoActivity : BaseActivity() {
         private const val TEMP_ALLOW_TICK_INTERVAL_MS = 30_000L
         private const val ALPHA_DISABLED = 0.5f
         private const val IS_WARNING_ACKNOWLEDGED = "IS_WARNING_ACKNOWLEDGED"
-        private const val MAX_NOTE_LENGTH = 500
         private const val NOTES_DRAFT = "NOTES_DRAFT"
         private const val IS_NOTES_DIALOG_OPEN = "IS_NOTES_DIALOG_OPEN"
 
         // insights UI constants
         private const val PERCENTAGE_MULTIPLIER = 100
-
-        // donut slices / ranking rows: top items only, one hue stepped by intensity
-        private const val TOP_SLICES = 5
-        private val SLICE_ALPHAS = intArrayOf(255, 190, 140, 100, 70)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

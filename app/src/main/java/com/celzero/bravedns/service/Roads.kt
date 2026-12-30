@@ -6,7 +6,9 @@
 package com.celzero.bravedns.service
 
 import com.celzero.bravedns.service.ProxyManager.ID_WG_BASE
+import com.celzero.bravedns.service.WireguardManager.Use
 import com.celzero.bravedns.util.Constants.Companion.UID_EVERYBODY
+import com.celzero.bravedns.util.uninterrupted
 import com.celzero.firestack.backend.Backend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -110,16 +112,17 @@ object Roads {
      * Sends an app over [road], or with the rest when it is null. A VPN that is off is switched
      * on; false when that cannot be done.
      */
-    suspend fun moveApp(uid: Int, road: String?): Boolean = withContext(Dispatchers.IO) {
-        if (road != null && road != OUTSIDE && !turnOn(road)) return@withContext false
+    suspend fun moveApp(uid: Int, road: String?): Boolean = uninterrupted {
+        if (road != null && road != OUTSIDE && !turnOn(road)) return@uninterrupted false
         val packages = FirewallManager.getPackageNamesByUid(uid)
-        packages.forEach { pkg ->
-            ProxyManager.getProxyIdsForApp(uid, pkg).filter { it.startsWith(ID_WG_BASE) && it != road }
-                .forEach { ProxyManager.removeProxyFromApp(uid, pkg, it) }
-        }
+        // the new road comes first: an app without any would go outside for a moment
         if (road != null && road != OUTSIDE) {
             val name = nameOf(road)
             packages.forEach { ProxyManager.addProxyToApp(uid, it, road, name) }
+        }
+        packages.forEach { pkg ->
+            ProxyManager.getProxyIdsForApp(uid, pkg).filter { it.startsWith(ID_WG_BASE) && it != road }
+                .forEach { ProxyManager.removeProxyFromApp(uid, pkg, it) }
         }
         FirewallManager.setProxyExcluded(uid, road == OUTSIDE)
         // open connections would otherwise stay on their old road
@@ -131,9 +134,9 @@ object Roads {
      * Sends a website and everything below its name over [road], for all apps, or wherever the
      * asking app goes when it is null. False when [site] is no name of a website.
      */
-    suspend fun moveSite(site: String, road: String?): Boolean = withContext(Dispatchers.IO) {
-        val name = siteOf(site) ?: return@withContext false
-        if (road != null && road != OUTSIDE && !turnOn(road)) return@withContext false
+    suspend fun moveSite(site: String, road: String?): Boolean = uninterrupted {
+        val name = siteOf(site) ?: return@uninterrupted false
+        if (road != null && road != OUTSIDE && !turnOn(road)) return@uninterrupted false
         val route = when (road) {
             null -> null
             OUTSIDE -> AddressRoute(AddressRoute.Mode.DIRECT)
@@ -177,13 +180,11 @@ object Roads {
     suspend fun turnOn(road: String): Boolean {
         val id = idOf(road) ?: return false
         val m = WireguardManager.getAllMappings().find { it.id == id } ?: return false
+        if (!m.isActive && !WireguardManager.canEnableProxy(id)) return false
         // while a single VPN takes everything, no other road counts
-        WireguardManager.getAllMappings().filter { it.isActive && it.oneWireGuard && it.id != id }.forEach {
-            WireguardManager.setUse(it.id, active = true, catchAll = true, lockdown = it.isLockdown || !it.isSplitProxy)
-        }
-        if (m.isActive) return true
-        if (!WireguardManager.canEnableProxy(id)) return false
-        WireguardManager.setUse(id, active = true, catchAll = m.isCatchAll, lockdown = m.isLockdown)
+        val uses = WireguardManager.getAllMappings().filter { it.isActive && it.oneWireGuard && it.id != id }
+            .associate { it.id to Use(active = true, catchAll = true, lockdown = it.isLockdown || !it.isSplitProxy) }
+        WireguardManager.setUses(if (m.isActive) uses else uses + (id to Use(active = true, catchAll = m.isCatchAll, lockdown = m.isLockdown)))
         return true
     }
 }

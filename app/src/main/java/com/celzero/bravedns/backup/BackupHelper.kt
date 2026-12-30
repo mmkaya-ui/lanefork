@@ -27,7 +27,6 @@ import android.provider.OpenableColumns
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.celzero.bravedns.R
-import com.celzero.bravedns.database.AppDatabase
 import com.celzero.bravedns.database.LogDatabase
 import com.celzero.bravedns.service.VpnController
 import kotlinx.coroutines.Dispatchers
@@ -94,6 +93,9 @@ class BackupHelper {
         // opt-in flag to include LogDatabase (rethink_logs.db) in backups
         const val DATA_INCLUDE_LOGS = "includeLogs"
 
+        // the backup is to have a password, see BackupCrypt; without it there must be no backup
+        const val DATA_LOCKED = "locked"
+
         // structured worker output keys
         const val DATA_ERROR_REASON = "errorReason"
         const val DATA_LOGS_SKIPPED = "logsSkipped"
@@ -116,6 +118,7 @@ class BackupHelper {
         const val ERR_BACKUP_ZIP_FAILED = "backup_zip_failed"
         const val ERR_BACKUP_WRITE_FAILED = "backup_write_failed"
         const val ERR_STORAGE_FULL = "storage_full"
+        const val ERR_PASSWORD = "password"
         const val ERR_UNKNOWN = "unknown"
 
         // wireguard dir to backup the wireguard configs
@@ -187,13 +190,6 @@ class BackupHelper {
             }
 
             return file
-        }
-
-        fun getRethinkDatabase(context: Context): File? {
-            val path =
-                (context.getDatabasePath(AppDatabase.DATABASE_NAME).parentFile?.path
-                    ?: return null) + File.separator
-            return File(path)
         }
 
         fun stopVpn(context: Context) {
@@ -339,7 +335,7 @@ class BackupHelper {
         }
 
         fun getFileNameFromPath(file: String): String {
-            return file.substring(file.lastIndexOf("/") + 1)
+            return File(file).name
         }
 
         fun resolveBackupErrorMessageRes(reason: String?): Int {
@@ -350,6 +346,7 @@ class BackupHelper {
                 ERR_BACKUP_ZIP_FAILED -> R.string.brbs_err_backup_zip_failed
                 ERR_BACKUP_WRITE_FAILED -> R.string.brbs_err_backup_write_failed
                 ERR_STORAGE_FULL -> R.string.brbs_err_storage_full
+                ERR_PASSWORD -> R.string.mk_backup_password_gone
                 else -> R.string.brbs_backup_dialog_failure_message
             }
         }
@@ -366,6 +363,7 @@ class BackupHelper {
                 ERR_PREFS_FAILED -> R.string.brbs_err_prefs_failed
                 ERR_DB_SWAP_FAILED -> R.string.brbs_err_db_swap_failed
                 ERR_STORAGE_FULL -> R.string.brbs_err_storage_full
+                ERR_PASSWORD -> R.string.mk_backup_open_wrong
                 else -> R.string.brbs_restore_dialog_failure_message
             }
         }

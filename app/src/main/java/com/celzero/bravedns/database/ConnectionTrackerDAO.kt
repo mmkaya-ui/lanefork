@@ -24,6 +24,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.data.AppConnection
 import com.celzero.bravedns.data.BlockedRuleCount
 import com.celzero.bravedns.data.DataUsage
@@ -32,7 +33,7 @@ import com.celzero.bravedns.data.RecentRoutedAppRow
 private const val CT_COLUMNS =
     "id, 'ct' as source, appName, uid, packageName, usrId, ipAddress, port, protocol, isBlocked, blockedByRule, blocklists, proxyDetails, flag, dnsQuery, timeStamp, connId, downloadBytes, uploadBytes, duration, synack, rpid, message, connType"
 private const val RLOG_COLUMNS =
-    "id, 'rethink' as source, appName, uid, 'com.celzero.bravedns' as packageName, usrId, ipAddress, port, protocol, isBlocked, blockedByRule, blocklists, proxyDetails, flag, dnsQuery, timeStamp, connId, downloadBytes, uploadBytes, duration, synack, rpid, message, connType"
+    "id, 'rethink' as source, appName, uid, '${BuildConfig.APPLICATION_ID}' as packageName, usrId, ipAddress, port, protocol, isBlocked, blockedByRule, blocklists, proxyDetails, flag, dnsQuery, timeStamp, connId, downloadBytes, uploadBytes, duration, synack, rpid, message, connType"
 private const val SEARCH_PREDICATE =
     "(appName like :query or ipAddress like :query or dnsQuery like :query or flag like :query or proxyDetails like :query or connId like :query)"
 private const val PROXY_ID_PREDICATE =
@@ -80,11 +81,6 @@ interface ConnectionTrackerDAO {
         "select coalesce(sum(case when isBlocked then 1 else 0 end), 0) as blocked, count(*) as total from ConnectionTracker where timeStamp >= :start and timeStamp < :end"
     )
     suspend fun getWindowCounts(start: Long, end: Long): WindowCountRow
-
-    @Query(
-        "select * from ConnectionTracker where timeStamp >= :start and timeStamp < :end order by id desc limit :limit"
-    )
-    suspend fun getConnectionsInWindow(start: Long, end: Long, limit: Int): List<ConnectionTracker>
 
     @Query(
         "select uid as uid, appName as appName, count(id) as total, sum(case when isBlocked then 1 else 0 end) as blocked from ConnectionTracker where timeStamp >= :start and timeStamp < :end group by uid, appName order by total desc limit :limit"
@@ -456,23 +452,6 @@ interface ConnectionTrackerDAO {
     @Query("select uid as uid, appName as appName, packageName as packageName, count(*) as count from ConnectionTracker where proxyDetails like '%' || :proxyId || '%' and isBlocked = 0 and appName not like '%Unknown%' group by uid order by max(timeStamp) desc limit :limit")
     suspend fun getRecentRoutedAppsWithCount(proxyId: String, limit: Int): List<RecentRoutedAppRow>
 
-    // Time-windowed aggregates for the network-pulse summary. Counting/summing
-    // over the window (instead of over a capped sample) keeps the numbers real
-    // — a capped sample saturates and stops changing.
-    @Query("select count(*) from ConnectionTracker where proxyDetails like :prefix || '%' and timeStamp > :since")
-    suspend fun countConnectionsByProxyPrefix(prefix: String, since: Long): Int
-
-    @Query("select ifnull(sum(downloadBytes + uploadBytes), 0) from ConnectionTracker where proxyDetails like :prefix || '%' and timeStamp > :since")
-    suspend fun sumBytesByProxyPrefix(prefix: String, since: Long): Long
-
-    @Query("select count(distinct packageName) from ConnectionTracker where proxyDetails like :prefix || '%' and timeStamp > :since")
-    suspend fun countDistinctAppsByProxyPrefix(prefix: String, since: Long): Int
-
-    // Global blocked-connection count over a window; deliberately NOT scoped to
-    // any proxy so the pulse card reflects device-wide blocking.
-    @Query("select count(*) from ConnectionTracker where isBlocked = 1 and timeStamp > :since")
-    suspend fun countBlockedConnectionsSince(since: Long): Int
-
     @Query(
         "select sum(downloadBytes) as totalDownload, sum(uploadBytes) as totalUpload, count(id) as connectionsCount, ict.meteredDataUsage as meteredDataUsage from ConnectionTracker as ct join (select sum(downloadBytes + uploadBytes) as meteredDataUsage from ConnectionTracker where connType like :meteredTxt and timeStamp > :to) as ict where timeStamp > :to and proxyDetails = :wgId"
     )
@@ -508,19 +487,15 @@ interface ConnectionTrackerDAO {
     suspend fun getAllRecentlyBlockedDomains(time: Long): List<BlockedDomainResult>
 
     @Query(
-        "SELECT uid, MAX(timeStamp) AS lastBlocked, COUNT(*) AS count FROM ConnectionTracker WHERE isBlocked = 1 and timeStamp > :time GROUP BY uid ORDER BY lastBlocked DESC"
-    )
-    fun getRecentlyBlockedAppsPaged(time: Long): PagingSource<Int, BlockedAppResult>
-
-    @Query(
         "SELECT * FROM ConnectionTracker WHERE isBlocked = 1 AND timeStamp >= :since ORDER BY timeStamp DESC"
     )
     suspend fun getBlockedConnectionsSince(since: Long): List<ConnectionTracker>
 
+    // asked again after each change of the table, so the time must be taken anew as well
     @Query(
-        "SELECT COUNT(*) FROM ConnectionTracker WHERE isBlocked = 1 AND timeStamp >= :since"
+        "SELECT COUNT(*) FROM ConnectionTracker WHERE isBlocked = 1 AND timeStamp >= CAST(strftime('%s', 'now') AS INTEGER) * 1000 - :windowMs"
     )
-    fun getBlockedConnectionsCountLiveData(since: Long): LiveData<Int>
+    fun getBlockedConnectionsCountLiveData(windowMs: Long): LiveData<Int>
 
     @Query("select * from ConnectionTracker where connId = :cid order by id desc limit 1")
     suspend fun getByConnId(cid: String): ConnectionTracker?

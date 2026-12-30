@@ -22,8 +22,6 @@ class ControlAnimator(private val state: ControlState) {
     fun translationY(value: Float) = apply { targets["translationY"] = value }
     fun rotation(value: Float) = apply { targets["rotation"] = value }
     fun setDuration(value: Long) = apply { duration = value }
-    fun setStartDelay(value: Long) = apply { delay = value }
-    fun setInterpolator(value: TimeInterpolator) = apply { interpolator = value }
     fun withEndAction(value: () -> Unit) = apply { end = value }
     fun cancel() { active?.removeAllListeners(); active?.cancel(); active = null; end = null; targets.clear() }
     fun start() {

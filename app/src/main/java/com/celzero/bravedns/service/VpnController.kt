@@ -183,6 +183,11 @@ object VpnController : KoinComponent {
         prepareStop(context)?.signalStopService(reason, userInitiated)
     }
 
+    /** The network engine cannot go on, see [BraveVPNService.onEngineFailure]. */
+    fun onEngineFailure(detail: String) {
+        rvpn?.onEngineFailure(detail)
+    }
+
     // stop that suspends until the vpn adapter teardown completes
     suspend fun stopAwait(reason: String, context: Context, userInitiated: Boolean = true) {
         Logger.i(LOG_TAG_VPN, "VPN Controller stop-await with context: $context")

@@ -369,6 +369,8 @@
     <string name="mk_prove_limits_open">Lanefork çalışmadan önce, örneğin telefon açılırken Android’in dışarı bıraktıkları. Bunun için Android’de bir anahtar var: “VPN olmadan bağlantıları engelle”.</string>
     <string name="mk_prove_limits_locked">İnternet denetimi gibi, Android’in kendi gönderdikleri. “VPN olmadan bağlantıları engelle” açık; Android’in izin verdiği en sıkı ayar bu.</string>
     <string name="mk_prove_android">Android VPN ayarlarını aç</string>
+    <string name="mk_prove_gap">Android 16 ve sonrasındaki bir açık</string>
+    <string name="mk_prove_gap_about">Herhangi bir uygulama, Android’e her VPN’in dışından son bir küçük paket göndertip gerçek adresinizi öğrenebilir. Bunu hiçbir VPN uygulaması durduramaz. USB hata ayıklaması açıkken bir bilgisayardan kapatabilirsiniz: aşağıdaki komutu çalıştırın, sonra telefonu yeniden başlatın. Bir sistem güncellemesi açığı geri getirebilir.</string>
     <string name="mk_no_vpn_settings">Bu telefonda VPN ayarları yok.</string>
     <string name="mk_verdict_waits">VPN’i bekler</string>
     <string name="mk_verdict_let_out">Seçtiğin gibi dışarı gider</string>
@@ -576,4 +578,18 @@
         <item quantity="one">%1$s (%2$d site)</item>
         <item quantity="other">%1$s (%2$d site)</item>
     </plurals>
+    <string name="mk_automation_key">Anahtarınız</string>
+    <string name="mk_automation_sender_note">Android komutu hangi uygulamanın gönderdiğini bildiriyorsa (Android 14 ve üzeri) başka bir şey gerekmez. Bildirmiyorsa komut, uygulamanın adını ve anahtarınızı da taşımalıdır; çünkü her uygulama kendini başkası gibi gösterebilir.</string>
+    <!-- backup under a password -->
+    <string name="mk_backup_password">Parola</string>
+    <string name="mk_backup_lock_title">Bu yedek korunsun mu?</string>
+    <string name="mk_backup_lock_about">Yedekte VPN’lerinizin özel anahtarları bulunur. Parola koyarsanız dosyayı parolayı bilmeyen kimse açamaz. Parolayı unutursanız yedeği kimse geri getiremez.</string>
+    <string name="mk_backup_lock_yes">Koru</string>
+    <string name="mk_backup_lock_no">Parolasız</string>
+    <string name="mk_backup_lock_repeat">Parolayı bir kez daha girin</string>
+    <string name="mk_backup_password_gone">Yedek alınmadan önce uygulama kapandı; uygulama parolanızı saklamaz. Lütfen yedeklemeyi yeniden başlatın.</string>
+    <string name="mk_backup_open_title">Bu yedek parolalı</string>
+    <string name="mk_backup_open_about">Yedeği alırken seçtiğiniz parolayı girin.</string>
+    <string name="mk_backup_open_wrong">Parola bu değil ya da dosya hasarlı. Lütfen yeniden deneyin.</string>
+    <string name="mk_backup_open_yes">Aç</string>
 </resources>

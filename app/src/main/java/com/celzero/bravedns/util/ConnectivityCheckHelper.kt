@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 package com.celzero.bravedns.util
 
 import com.celzero.bravedns.util.Logger.LOG_TAG_CONNECTION
@@ -294,24 +295,13 @@ object ConnectivityCheckHelper {
             @Suppress("DEPRECATION")
             TrafficStats.setThreadStatsTag(Thread.currentThread().id.toIntOrDefault())
             val result = InetAddress.getByName(host).isReachable(DEFAULT_TIMEOUT)
-            Logger.d(LOG_TAG_CONNECTION, "$TAG $host isReachable via ICMP: $result")
+            Logger.debug(LOG_TAG_CONNECTION) { "$TAG $host isReachable via ICMP: $result" }
             result
         } catch (e: Exception) {
             Logger.w(LOG_TAG_CONNECTION, "$TAG err isReachable: ${e.message}")
             false
         }
     }
-
-    /**
-     * Legacy methods for backward compatibility
-     */
-    @Deprecated("Use checkTcpConnection instead", ReplaceWith("checkTcpConnection(nw, host, 80, \"80\")"))
-    private suspend fun tcp80(nw: Network?, host: String): Boolean =
-        checkTcpConnection(nw, host, HTTP_PORT, "80")
-
-    @Deprecated("Use checkTcpConnection instead", ReplaceWith("checkTcpConnection(nw, host, 53, \"53\")"))
-    private suspend fun tcp53(nw: Network?, host: String): Boolean =
-        checkTcpConnection(nw, host, DNS_PORT, "53")
 
     /**
      * Safe socket closing utility
@@ -330,8 +320,4 @@ object ConnectivityCheckHelper {
     private fun Long.toIntOrDefault(default: Int = 0): Int {
         return if (this in Int.MIN_VALUE..Int.MAX_VALUE) this.toInt() else default
     }
-
-    // Legacy alias for backward compatibility
-    @Deprecated("Use closeQuietly instead", ReplaceWith("closeQuietly(closeable)"))
-    private fun clos(closeable: Closeable?) = closeQuietly(closeable)
 }

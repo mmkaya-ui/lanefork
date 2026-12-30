@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.home.HomeTourAnchors
 import com.celzero.bravedns.ui.compose.themeColor
-import kotlin.math.ceil
 
 /** Home-only policy; nested ComposeView propagation has a pending synthetic bridge test. */
 internal val LocalHomeNavigationReserved = staticCompositionLocalOf { false }
@@ -57,7 +56,3 @@ internal fun HomeChromeLayout(
         else Spacer(Modifier.windowInsetsBottomHeight(bottomInsets))
     }
 }
-
-/** Geometry already reserved by the parent must not be added again as child/FAB padding. */
-internal fun navigationOverlapBottomPx(viewportBottomPx: Int, navigationTopPx: Float): Int =
-    ceil((viewportBottomPx - navigationTopPx).coerceAtLeast(0f)).toInt()

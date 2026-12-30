@@ -48,7 +48,7 @@ class WgProxyPingController(private val scope: CoroutineScope) {
     }
 
     fun startPing(proxyId: String) {
-        Logger.vv(LOG_TAG_PROXY, "$TAG request to start ping: $proxyId, already active proxies=${activeProxies.keys}")
+        Logger.verbose(LOG_TAG_PROXY) { "$TAG request to start ping: $proxyId, already active proxies=${activeProxies.keys}" }
         val existing = activeProxies[proxyId]
 
         val newConfig = PingConfig(startTime = System.currentTimeMillis())
@@ -69,7 +69,7 @@ class WgProxyPingController(private val scope: CoroutineScope) {
 
     fun stopPing(proxyId: String) {
         activeProxies.remove(proxyId)
-        Logger.vv(LOG_TAG_PROXY, "$TAG stopped ping for $proxyId")
+        Logger.verbose(LOG_TAG_PROXY) { "$TAG stopped ping for $proxyId" }
 
         if (activeProxies.isEmpty()) stopScheduler()
     }
@@ -77,7 +77,7 @@ class WgProxyPingController(private val scope: CoroutineScope) {
     fun stopAll() {
         activeProxies.clear()
         stopScheduler()
-        Logger.vv(LOG_TAG_PROXY, "$TAG stopped all ping jobs")
+        Logger.verbose(LOG_TAG_PROXY) { "$TAG stopped all ping jobs" }
     }
 
     private fun ensureScheduler() {
@@ -107,7 +107,7 @@ class WgProxyPingController(private val scope: CoroutineScope) {
 
             // skip if a previous ping coroutine is still running (prevents overlap).
             if (config.running) {
-                Logger.vv(LOG_TAG_PROXY, "$TAG tick skipped for $proxyId: ping already in-flight")
+                Logger.verbose(LOG_TAG_PROXY) { "$TAG tick skipped for $proxyId: ping already in-flight" }
                 continue
             }
 
@@ -122,7 +122,7 @@ class WgProxyPingController(private val scope: CoroutineScope) {
             }
 
             if (elapsed >= durationMs) {
-                Logger.vv(LOG_TAG_PROXY, "$TAG ping window expired for $proxyId, removing")
+                Logger.verbose(LOG_TAG_PROXY) { "$TAG ping window expired for $proxyId, removing" }
                 activeProxies.remove(proxyId)
                 continue
             }
@@ -158,6 +158,6 @@ class WgProxyPingController(private val scope: CoroutineScope) {
             }
         }
 
-        Logger.vv(LOG_TAG_PROXY, "$TAG ping triggered: $proxyId at ${System.currentTimeMillis()}")
+        Logger.verbose(LOG_TAG_PROXY) { "$TAG ping triggered: $proxyId at ${System.currentTimeMillis()}" }
     }
 }

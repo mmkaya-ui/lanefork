@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -32,20 +33,8 @@ data class SmartDnsEndpoint(
 ) {
     companion object {
 
-        fun isNoFilterMode(mode: Int): Boolean {
-            return mode == SmartDnsMode.NO_FILTER.mode
-        }
-
-        fun isSecurityMode(mode: Int): Boolean {
-            return mode == SmartDnsMode.SECURITY.mode
-        }
-
         fun isPrivacyMode(mode: Int): Boolean {
             return mode == SmartDnsMode.PRIVACY.mode
-        }
-
-        fun isFamilyMode(mode: Int): Boolean {
-            return mode == SmartDnsMode.FAMILY.mode
         }
     }
 }

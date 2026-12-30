@@ -67,8 +67,6 @@ class OrbotHelper(
         const val ORBOT_SERVICE_ID = 1111
 
         const val ORBOT_PACKAGE_NAME = "org.torproject.android"
-        const val ORBOT_MARKET_URI = "market://details?id=$ORBOT_PACKAGE_NAME"
-        const val PLAY_PACKAGE_NAME = "com.android.vending"
 
         private const val ACTION_START = "org.torproject.android.intent.action.START"
         private const val ACTION_STOP_VPN = "org.torproject.android.intent.action.STOP_VPN"
@@ -95,38 +93,6 @@ class OrbotHelper(
             private set
 
         const val NOTIF_CHANNEL_ID_PROXY_ALERTS = "PROXY_ALERTS"
-
-        fun isOrbotProxyActive(): Boolean {
-            return selectedProxyType != AppConfig.ProxyType.NONE.name
-        }
-
-        // uses the selected proxy; SOCKS5 keeps .onion domains unresolved for Tor.
-        fun getOrbotProxy(): Proxy? {
-            val s5Ip = orbotSocks5Ip
-            val s5Port = orbotSocks5Port
-            val hasSocks5 = !s5Ip.isNullOrEmpty() && s5Port != null && isValidPort(s5Port)
-            val httpIp = orbotHttpIp
-            val httpPort = orbotHttpPort
-            val hasHttp = !httpIp.isNullOrEmpty() && httpPort != null && isValidPort(httpPort)
-
-            return when (selectedProxyType) {
-                AppConfig.ProxyType.SOCKS5.name ->
-                    if (hasSocks5) socks5Proxy(s5Ip, s5Port) else null
-                AppConfig.ProxyType.HTTP.name ->
-                    if (hasHttp) httpProxy(httpIp, httpPort) else null
-                AppConfig.ProxyType.HTTP_SOCKS5.name ->
-                    when {
-                        hasSocks5 -> socks5Proxy(s5Ip, s5Port)
-                        hasHttp -> httpProxy(httpIp, httpPort)
-                        else -> null
-                    }
-                else -> null
-            }
-        }
-
-        private fun socks5Proxy(ip: String, port: Int): Proxy {
-            return Proxy(Proxy.Type.SOCKS, InetSocketAddress.createUnresolved(ip, port))
-        }
 
         private fun httpProxy(ip: String, port: Int): Proxy {
             return Proxy(Proxy.Type.HTTP, InetSocketAddress(ip, port))

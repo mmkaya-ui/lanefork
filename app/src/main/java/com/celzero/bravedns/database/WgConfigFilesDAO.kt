@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -58,30 +59,9 @@ interface WgConfigFilesDAO {
 
     @Query("delete from WgConfigFiles where id = :id") fun deleteConfig(id: Int)
 
-    @Query("update WgConfigFiles set isCatchAll = :isCatchAll, oneWireGuard = 0 where id = :id")
-    fun updateCatchAllConfig(id: Int, isCatchAll: Boolean)
-
-    @Query("update WgConfigFiles set isLockdown = :isLockdown where id = :id")
-    fun updateLockdownConfig(id: Int, isLockdown: Boolean)
-
-    @Query("update WgConfigFiles set useOnlyOnMetered = :isMobile where id = :id")
-    fun updateMobileConfig(id: Int, isMobile: Boolean)
-
-    @Query("update WgConfigFiles set oneWireGuard = :oneWireGuard where id = :id")
-    fun updateOneWireGuardConfig(id: Int, oneWireGuard: Boolean)
-
-    @Query("update WgConfigFiles set ssidEnabled = :enabled where id = :id")
-    fun updateSsidEnabled(id: Int, enabled: Boolean)
-
-    @Query("update WgConfigFiles set ssids = :ssids where id = :id")
-    fun updateSsids(id: Int, ssids: String)
-
     @Query("select * from WgConfigFiles where id = :id") fun isConfigAdded(id: Int): WgConfigFiles?
 
     @Query("select count(id) from WgConfigFiles")
     fun getConfigCount(): LiveData<Int>
-
-    @Query("update WgConfigFiles set isActive = 0, oneWireGuard = 0 where id = :id")
-    fun disableConfig(id: Int)
 
 }

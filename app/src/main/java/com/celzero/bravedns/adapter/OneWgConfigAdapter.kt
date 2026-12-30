@@ -512,17 +512,11 @@ class OneWgConfigAdapter(private val context: Context, private val listener: Dns
 
             // One-WireGuard is mutually exclusive: if another one-wg config is active, swap it
             // out for the newly selected one rather than blocking the user with an error.
-            var replacedOthers = false
-            if (WireguardManager.isAnyOtherOneWgEnabled(config.id)) {
-                Logger.i(LOG_TAG_PROXY, "another one-wg config is active; replacing it")
-                WireguardManager.disableOtherOneWireGuardConfigs(config.id)
-                replacedOthers = true
-            }
+            val replacedOthers = WireguardManager.isAnyOtherOneWgEnabled(config.id)
 
-            Logger.i(LOG_TAG_PROXY, "enabling WireGuard, id: ${config.id}")
-            WireguardManager.updateOneWireGuardConfig(config.id, owg = true)
+            Logger.i(LOG_TAG_PROXY, "enabling WireGuard, id: ${config.id}, replacing another? $replacedOthers")
+            WireguardManager.switchOneWireGuard(config.id)
             config.oneWireGuard = true
-            WireguardManager.enableConfig(config.toImmutable())
             uiCtx {
                 listener.onDnsStatusChanged()
                 if (replacedOthers) {
@@ -571,9 +565,8 @@ class OneWgConfigAdapter(private val context: Context, private val listener: Dns
             }
 
             Logger.i(LOG_TAG_PROXY, "disabling WireGuard, id: ${config.id}")
-            WireguardManager.updateOneWireGuardConfig(config.id, owg = false)
-            config.oneWireGuard = false
             WireguardManager.disableConfig(config.toImmutable())
+            config.oneWireGuard = false
             uiCtx { listener.onDnsStatusChanged() }
             logEvent("One-WireGuard disabled", "WG ID: ${config.id}")
         }

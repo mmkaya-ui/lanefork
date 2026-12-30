@@ -94,13 +94,22 @@ sealed interface RouteDecision {
 
 object AddressRoutes {
 
-    /** Order: this app + domain, this app + ip, all apps + domain, all apps + ip. */
-    fun forFlow(uid: Int, domains: String?, ip: String, port: Int): AddressRoute? =
-        resolve(uid) { u -> domainSpec(u, domains).ifEmpty { IpRulesManager.getRoute(u, ip, port) } }
+    /**
+     * Order: this app + domain, this app + ip, all apps + domain, all apps + ip.
+     *
+     * [names] are all names [ip] may stand for, best guess first. [guesses] are names it had
+     * before, for a connection without a name: too weak to let anything outside a VPN or to keep
+     * it out of one, but enough to send it through the one its website is held to.
+     */
+    fun forFlow(uid: Int, names: List<String>, ip: String, port: Int, guesses: List<String> = emptyList()): AddressRoute? =
+        resolve(uid) { u -> domainSpec(u, names).ifEmpty { IpRulesManager.getRoute(u, ip, port) } }
+            ?: guesses.takeIf { it.isNotEmpty() }
+                ?.let { resolve(uid) { u -> domainSpec(u, it) } }
+                ?.takeIf { it.mode == AddressRoute.Mode.VIA && !it.directIfDown }
 
     /** Routes for a dns query, when only the name is known. */
     fun forDomain(uid: Int, domain: String?): AddressRoute? =
-        resolve(uid) { u -> domainSpec(u, domain) }
+        if (domain.isNullOrEmpty()) null else resolve(uid) { u -> DomainRulesManager.getRoute(u, domain) }
 
     internal fun resolve(uid: Int, spec: (Int) -> String): AddressRoute? {
         if (uid != UID_EVERYBODY) {
@@ -115,13 +124,8 @@ object AddressRoutes {
      * any of the others still wins over that guess: the worst case is then that a neighbour of
      * the address goes through the tunnel too, never that the address goes outside it.
      */
-    private fun domainSpec(uid: Int, domains: String?): String {
-        if (domains.isNullOrEmpty()) return ""
-        val specs =
-            domains.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-                .map { DomainRulesManager.getRoute(uid, it) }
-        return pickSpec(specs)
-    }
+    private fun domainSpec(uid: Int, names: List<String>): String =
+        pickSpec(names.map { DomainRulesManager.getRoute(uid, it) })
 
     internal fun pickSpec(specs: List<String>): String =
         specs.firstOrNull { AddressRoute.parse(it)?.mode == AddressRoute.Mode.VIA }

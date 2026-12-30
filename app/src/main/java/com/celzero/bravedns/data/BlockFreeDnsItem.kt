@@ -44,11 +44,6 @@ enum class BlockFreeDnsType(val label: String, val prefix: String) {
     SYSTEM("System", "SYSTEM");
 
     companion object {
-        fun fromKey(key: String): BlockFreeDnsType? {
-            if (key.isEmpty()) return null
-            val prefix = key.substringBefore("::")
-            return entries.find { it.prefix == prefix }
-        }
 
         fun urlFromKey(key: String): String = key.substringAfter("::", "")
 

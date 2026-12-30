@@ -56,6 +56,7 @@ import com.celzero.bravedns.database.RefreshDatabase
 import com.celzero.bravedns.database.Severity
 import com.celzero.bravedns.net.go.GoVpnAdapter
 import com.celzero.bravedns.scheduler.WorkScheduler
+import com.celzero.bravedns.service.AppLock
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.VpnController
@@ -833,39 +834,11 @@ class MiscSettingsActivity : BaseActivity(), PcapFilesBottomSheet.PcapModeSelect
                 return@setSingleChoiceItems
             }
             val bioMetricType = BioMetricType.fromValue(which)
-            when (bioMetricType) {
-                BioMetricType.OFF -> {
-                    val txt = getString(R.string.two_argument_colon, getString(R.string.settings_biometric_desc),
-                        getString(R.string.settings_biometric_dialog_option_0))
-                    b.settingsBiometricDesc.text = txt
-                    persistentState.biometricAuthType = BioMetricType.OFF.action
-                    persistentState.biometricAuthTime = Constants.INIT_TIME_MS
-                }
-
-                BioMetricType.IMMEDIATE -> {
-                    val txt = getString(R.string.two_argument_colon, getString(R.string.settings_biometric_desc),
-                        getString(R.string.settings_biometric_dialog_option_1))
-                    b.settingsBiometricDesc.text = txt
-                    persistentState.biometricAuthType = BioMetricType.IMMEDIATE.action
-                    persistentState.biometricAuthTime = Constants.INIT_TIME_MS
-                }
-
-                BioMetricType.FIVE_MIN -> {
-                    val txt = getString(R.string.two_argument_colon, getString(R.string.settings_biometric_desc),
-                        getString(R.string.settings_biometric_dialog_option_2))
-                    b.settingsBiometricDesc.text = txt
-                    persistentState.biometricAuthType = BioMetricType.FIVE_MIN.action
-                    persistentState.biometricAuthTime = System.currentTimeMillis()
-                }
-
-                BioMetricType.FIFTEEN_MIN -> {
-                    val txt = getString(R.string.two_argument_colon, getString(R.string.settings_biometric_desc),
-                        getString(R.string.settings_biometric_dialog_option_3))
-                    b.settingsBiometricDesc.text = txt
-                    persistentState.biometricAuthType = BioMetricType.FIFTEEN_MIN.action
-                    persistentState.biometricAuthTime = System.currentTimeMillis()
-                }
-            }
+            b.settingsBiometricDesc.text =
+                getString(R.string.two_argument_colon, getString(R.string.settings_biometric_desc), items[bioMetricType.action])
+            persistentState.biometricAuthType = bioMetricType.action
+            // whoever is here has just unlocked the app
+            if (bioMetricType.mins > 0) AppLock.opened() else AppLock.close()
             if (bioMetricType.enabled()) {
                 Logger.i(LOG_TAG_UI, "biometric auth enabled, switching to app lock alias")
                 LauncherSwitcher.switchLauncherAlias(applicationContext, APP_LOCK_ALIAS, HOME_ALIAS)

@@ -46,7 +46,6 @@ import com.celzero.bravedns.R
 import com.celzero.bravedns.backup.BackupHelper
 import com.celzero.bravedns.backup.BackupHelper.Companion.BACKUP_FILE_EXTN
 import com.celzero.bravedns.backup.BackupHelper.Companion.BACKUP_FILE_EXTN_ALPHA
-import com.celzero.bravedns.backup.BackupHelper.Companion.INTENT_RESTART_APP
 import com.celzero.bravedns.backup.BackupHelper.Companion.INTENT_SCHEME
 import com.celzero.bravedns.backup.RestoreAgent
 import com.celzero.bravedns.data.AppConfig
@@ -212,6 +211,7 @@ class HomeScreenActivity : BaseActivity() {
         intent?.removeExtra(EXTRA_AUTO_START_VPN)
 
         val freshInstallSetupJob = updateNewVersion()
+        get<com.celzero.bravedns.scheduler.WorkScheduler>().updateDataUsageNow()
 
         setupNavigationItemSelectedListener()
 
@@ -264,8 +264,8 @@ class HomeScreenActivity : BaseActivity() {
         return !this.isFinishing && !this.isDestroyed
     }
 
-    private fun isPostRestorePendingOrRestart(targetIntent: Intent? = this.intent): Boolean {
-        if (targetIntent?.getBooleanExtra(INTENT_RESTART_APP, false) == true) return true
+    // the note that a restore leaves behind; what the intent says does not count, as any app can send one
+    private fun isPostRestorePending(): Boolean {
         return PreferenceManager.getDefaultSharedPreferences(this)
             .getBoolean(BackupHelper.PREF_PENDING_POST_RESTORE, false)
     }
@@ -315,8 +315,7 @@ class HomeScreenActivity : BaseActivity() {
             )
         }
 
-        if (isPostRestorePendingOrRestart(currentIntent)) {
-            currentIntent.removeExtra(INTENT_RESTART_APP)
+        if (isPostRestorePending()) {
             Logger.i(LOG_TAG_UI, "Restart from restore, so refreshing app database...")
             com.celzero.bravedns.service.Blocklists.afterRestore()
             io {
@@ -403,6 +402,7 @@ class HomeScreenActivity : BaseActivity() {
             } catch (_: SecurityException) {
                 // Non-persistable URI grants still remain valid for the active process/worker
             }
+            if (!BackupPassword.unlock(this@HomeScreenActivity, fileUri, null)) return@launch
             Logger.i(LOG_TAG_BACKUP_RESTORE, "invoke worker to initiate the restore process")
             val data = Data.Builder()
             data.putString(BackupHelper.DATA_BUILDER_RESTORE_URI, fileUri.toString())
@@ -586,7 +586,7 @@ class HomeScreenActivity : BaseActivity() {
         val currentIntent = this.intent ?: return false
         return currentIntent.scheme?.equals(INTENT_SCHEME, ignoreCase = true) == true ||
             currentIntent.scheme?.equals("file", ignoreCase = true) == true ||
-            isPostRestorePendingOrRestart(currentIntent)
+            isPostRestorePending()
     }
 
     @SuppressLint("InlinedApi")

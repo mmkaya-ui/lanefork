@@ -96,11 +96,11 @@ object GlobalProxyHandler : KoinComponent {
      */
     fun track(id: String) {
         if (readding.contains(id)) {
-            Logger.vv(LOG_TAG_PROXY, "$TAG track ignored during self re-add: $id")
+            Logger.verbose(LOG_TAG_PROXY) { "$TAG track ignored during self re-add: $id" }
             return
         }
         proxies[id] = ProxyEntry(SystemClock.elapsedRealtime())
-        Logger.vv(LOG_TAG_PROXY, "$TAG track $id, total: ${proxies.size}")
+        Logger.verbose(LOG_TAG_PROXY) { "$TAG track $id, total: ${proxies.size}" }
     }
 
     /**
@@ -110,7 +110,7 @@ object GlobalProxyHandler : KoinComponent {
     fun trackIfAbsent(id: String) {
         val inserted = proxies.putIfAbsent(id, ProxyEntry(SystemClock.elapsedRealtime())) == null
         if (inserted) {
-            Logger.vv(LOG_TAG_PROXY, "$TAG trackIfAbsent $id, total: ${proxies.size}")
+            Logger.verbose(LOG_TAG_PROXY) { "$TAG trackIfAbsent $id, total: ${proxies.size}" }
         }
     }
 
@@ -120,7 +120,7 @@ object GlobalProxyHandler : KoinComponent {
      */
     fun untrack(id: String) {
         proxies.remove(id)?.let {
-            Logger.v(LOG_TAG_PROXY, "$TAG untrack $id, total: ${proxies.size}")
+            Logger.verbose(LOG_TAG_PROXY) { "$TAG untrack $id, total: ${proxies.size}" }
         }
     }
 
@@ -193,7 +193,7 @@ object GlobalProxyHandler : KoinComponent {
         if (isProxyPresent(id)) {
             if (entry.attempts != 0) {
                 entry.attempts = 0
-                Logger.v(LOG_TAG_PROXY, "$TAG proxy present again, attempts reset: $id")
+                Logger.verbose(LOG_TAG_PROXY) { "$TAG proxy present again, attempts reset: $id" }
             }
             return false
         }

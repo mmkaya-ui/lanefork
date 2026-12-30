@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -15,7 +16,6 @@
  */
 package com.celzero.bravedns.database
 
-import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -29,13 +29,8 @@ interface ConsoleLogDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertBatch(log: List<ConsoleLog>)
 
-    @Query("SELECT * FROM ConsoleLog where id > :lastId LIMIT :limit OFFSET :offset")
+    @Query("SELECT * FROM ConsoleLog where id > :lastId ORDER BY id LIMIT :limit OFFSET :offset")
     suspend fun getLogsChunked(lastId: Int, limit: Int, offset: Int): List<ConsoleLog>
-
-    // Paged query filtered by search text AND log level (level <= :maxLevel means show
-    // that severity and above, e.g. maxLevel=2 shows only WARN+ERROR).
-    @Query("SELECT * FROM ConsoleLog WHERE message LIKE :input AND level >= :minLevel ORDER BY id DESC")
-    fun getLogs(input: String, minLevel: Int): PagingSource<Int, ConsoleLog>
 
     // Newest-first full list for the merged console + RPN screen (see ConsoleLogViewModel).
     @Query("SELECT * FROM ConsoleLog WHERE message LIKE :input AND level >= :minLevel ORDER BY timestamp DESC, id DESC LIMIT :limit")

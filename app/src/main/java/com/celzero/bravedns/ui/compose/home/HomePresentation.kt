@@ -128,10 +128,6 @@ class HomePresentation(val context: Context) {
     var borderAnimating by mutableStateOf(false)
     var borderStartedAt by mutableLongStateOf(0L)
     var animateLogs by mutableStateOf(false)
-    val fhsScrollView = HomeNode(context, R.id.fhs_scroll_view).apply {
-    }
-    val fhsProtectionBar = HomeNode(context, R.id.fhs_protection_bar).apply {
-    }
     val fhsProtectionLevelTxt = HomeNode(context, R.id.fhs_protection_level_txt).apply {
         textSize = context.resources.getDimension(R.dimen.default_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryTextColor))
@@ -146,8 +142,6 @@ class HomePresentation(val context: Context) {
     }
     val fhsCardDnsLl = HomeNode(context, R.id.fhs_card_dns_ll).apply {
     }
-    val fhsDnsTextContainer = HomeNode(context, R.id.fhs_dns_text_container).apply {
-    }
     val fhsCardDnsConnectedDns = HomeNode(context, R.id.fhs_card_dns_connected_dns).apply {
         textSize = context.resources.getDimension(R.dimen.large_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryTextColor))
@@ -156,18 +150,12 @@ class HomePresentation(val context: Context) {
         textSize = context.resources.getDimension(R.dimen.small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
     }
-    val fhsFirewallProxyRow = HomeNode(context, R.id.fhs_firewall_proxy_row).apply {
-    }
-    val fhsCardFirewallLl = HomeNode(context, R.id.fhs_card_firewall_ll).apply {
-    }
     val fhsFirewallBadgesRow = HomeNode(context, R.id.fhs_firewall_badges_row).apply {
     }
     val fhsCardFirewallRulesCard = HomeNode(context, R.id.fhs_card_firewall_rules_card).apply {
     }
     val fhsFirewallRulesPager = HomePager(context, R.id.fhs_firewall_rules_pager).apply {
         contentDescription = context.getString(R.string.hsf_rules_pager_desc)
-    }
-    val fhsFirewallPagerDots = HomeNode(context, R.id.fhs_firewall_pager_dots).apply {
     }
     val fhsRulesDot0 = HomeNode(context, R.id.fhs_rules_dot_0).apply {
         alpha = 0.35f
@@ -268,8 +256,6 @@ class HomePresentation(val context: Context) {
     val fhsCardAssist = HomeNode(context, R.id.fhs_card_assist_ll)
     val fhsCardAppsCv = HomeNode(context, R.id.fhs_card_apps_cv).apply {
     }
-    val fhsAppsCountContainer = HomeNode(context, R.id.fhs_apps_count_container).apply {
-    }
     val fhsCardAllowedApps = HomeNode(context, R.id.fhs_card_allowed_apps).apply {
         textSize = context.resources.getDimension(R.dimen.home_screen_stat_text)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryTextColor))
@@ -287,8 +273,6 @@ class HomePresentation(val context: Context) {
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
         alpha = 0.88f
         allCaps = true
-    }
-    val fhsAppsFlow = HomeNode(context, R.id.fhs_apps_flow).apply {
     }
     val fhsCardAppsBlockedCount = HomeNode(context, R.id.fhs_card_apps_blocked_count).apply {
         textSize = context.resources.getDimension(R.dimen.small_font_text_view)
@@ -314,17 +298,7 @@ class HomePresentation(val context: Context) {
         alpha = 0.88f
         allCaps = true
     }
-    val fhsAppsArrow = HomeNode(context, R.id.fhs_apps_arrow).apply {
-        text = "›"
-        textSize = 20f * context.resources.displayMetrics.scaledDensity
-        setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
-        alpha = 0.88f
-    }
-    val fhsControlCluster = HomeNode(context, R.id.fhs_control_cluster).apply {
-    }
     val homeFragmentPauseIcon = HomeNode(context, R.id.home_fragment_pause_icon).apply {
-    }
-    val fhsStartBtnBorderContainer = HomeNode(context, R.id.fhs_start_btn_border_container).apply {
     }
     val fhsDnsOnOffBtn = HomeNode(context, R.id.fhs_dns_on_off_btn).apply {
         textSize = context.resources.getDimension(R.dimen.extra_large_font_text_view)
@@ -341,8 +315,6 @@ class HomePresentation(val context: Context) {
 
 class HomeLogsPage(val context: Context) {
     val root = HomeNode(context)
-    val fhsLogsHeader = HomeNode(context, R.id.fhs_logs_header).apply {
-    }
     val fhsLogsAllowedHeader = HomeNode(context, R.id.fhs_logs_allowed_header).apply {
     }
     val fhsCardAllowedLogsCount = HomeNode(context, R.id.fhs_card_allowed_logs_count).apply {
@@ -423,21 +395,11 @@ class HomeLogsPage(val context: Context) {
     }
     val fhsLogsLegend = HomeNode(context, R.id.fhs_logs_legend).apply {
     }
-    val fhsLogsSwatch0 = HomeNode(context, R.id.fhs_logs_swatch_0).apply {
-    }
-    val fhsLogsSwatch1 = HomeNode(context, R.id.fhs_logs_swatch_1).apply {
-    }
-    val fhsLogsSwatch2 = HomeNode(context, R.id.fhs_logs_swatch_2).apply {
-    }
-    val fhsLogsSwatch3 = HomeNode(context, R.id.fhs_logs_swatch_3).apply {
-    }
     init { fhsLogsToggleGroup.bind(fhsLogsAllowedChip, fhsLogsBlockedChip) }
 }
 
 class HomeTopAppsPage(val context: Context) {
     val root = HomeNode(context)
-    val fhsTopAppsHeader = HomeNode(context, R.id.fhs_top_apps_header).apply {
-    }
     val fhsTopAppsUploadValue = HomeNode(context, R.id.fhs_top_apps_wifi_value).apply {
         textSize = context.resources.getDimension(R.dimen.heading_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryTextColor))
@@ -482,16 +444,12 @@ class HomeTopAppsPage(val context: Context) {
         alpha = 0.7f
         visibility = View.GONE
     }
-    val fhsTopAppsCaptionRow = HomeNode(context, R.id.fhs_top_apps_caption_row).apply {
-    }
     val fhsTopAppsWindow = HomeNode(context, R.id.fhs_top_apps_window).apply {
         text = context.getString(R.string.logs_card_heatmap_window)
         textSize = context.resources.getDimension(R.dimen.small_font_text_view)
         setTextColor(UIUtils.fetchColor(context, R.attr.primaryLightColorText))
         alpha = 0.88f
         allCaps = true
-    }
-    val fhsTopAppsLegend = HomeNode(context, R.id.fhs_top_apps_legend).apply {
     }
     val fhsTopAppsSwatchWifi = HomeNode(context, R.id.fhs_top_apps_swatch_wifi).apply {
         contentDescription = context.getString(R.string.logs_card_apps_legend_wifi)

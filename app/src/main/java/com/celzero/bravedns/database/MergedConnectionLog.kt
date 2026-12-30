@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
 Copyright 2020 RethinkDNS developers
 
@@ -49,15 +50,10 @@ data class MergedConnectionLog(
 ) {
     companion object {
         const val SOURCE_CONNECTION_TRACKER = "ct"
-        const val SOURCE_RETHINK_LOG = "rethink"
     }
 
     fun isConnectionTracker(): Boolean {
         return source == SOURCE_CONNECTION_TRACKER
-    }
-
-    fun isRethinkLog(): Boolean {
-        return source == SOURCE_RETHINK_LOG
     }
 }
 

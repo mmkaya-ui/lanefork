@@ -53,15 +53,11 @@ object EnhancedBugReport : KoinComponent {
     const val PREFIX_KOTLIN = "kotlin_"
 
     const val FILE_EXTENSION = ".txt"
-    const val FLIGHT_REC_EXT = ".pprof"
 
     // Total cap across ALL three file types in the tombstone folder.
     // When Firebase is OFF, files accumulate up to this limit before the oldest are deleted.
     private const val MAX_TOTAL_FILES = 20
 
-    // Crashlytics log() is a 64 KB ring buffer; keep each log entry comfortably small so
-    // no chunk of the raw captured trace is truncated or evicted mid-write.
-    private const val LOG_CHUNK_CHARS = 4 * 1024
     private val persistentState by inject<PersistentState>()
 
     /**
@@ -211,11 +207,7 @@ object EnhancedBugReport : KoinComponent {
     fun enforceMaxFiles(context: Context, justWritten: File? = null) {
         try {
             val folder = tombstoneFolder(context.filesDir) ?: return
-            // Delete empty files first.
-            folder.listFiles { f ->
-                f.isFile && f.length() == 0L && !activeSessionFileNames.contains(f.name)
-            }?.forEach { it.delete() }
-            folder.listFiles { f -> f.isFile && f.length() == 0L }?.forEach { it.delete() }
+            deleteEmpty(folder)
             val files = folder.listFiles { f -> f.isFile && f.length() > 0 }
                 ?.sortedBy { it.lastModified() } ?: return
             enforceFileCountCap(files, justWritten)
@@ -224,14 +216,18 @@ object EnhancedBugReport : KoinComponent {
         }
     }
 
+    /** What earlier starts of the app left behind. The engine still writes to the one of this start. */
+    private fun deleteEmpty(folder: File) {
+        folder.listFiles { f -> f.isFile && f.length() == 0L && f.name !in activeSessionFileNames }?.forEach { it.delete() }
+    }
+
     private fun newTombstoneFile(context: Context, prefix: String): File? {
         val folder = tombstoneFolder(context.filesDir) ?: return null
+        deleteEmpty(folder)
         val file = File(folder, "$prefix${System.currentTimeMillis()}$FILE_EXTENSION")
         return try {
+            if (prefix == PREFIX_GO_LOG || prefix == PREFIX_GO_CRASH) markFileAsActive(file.name)
             if (file.createNewFile()) {
-                if (prefix == PREFIX_GO_LOG || prefix == PREFIX_GO_CRASH) {
-                    markFileAsActive(file.name)
-                }
                 file
             } else {
                 Log.e(LOG_TAG_BUG_REPORT, "file already exists: ${file.name}")

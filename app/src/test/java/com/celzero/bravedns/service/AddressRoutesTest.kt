@@ -7,6 +7,9 @@ package com.celzero.bravedns.service
 
 import com.celzero.bravedns.service.AddressRoute.Mode
 import com.celzero.bravedns.util.Constants.Companion.UID_EVERYBODY
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -99,6 +102,33 @@ class AddressRoutesTest {
         assertEquals("", AddressRoutes.pickSpec(listOf("", "direct")))
         assertEquals("direct", AddressRoutes.pickSpec(listOf("direct", "")))
         assertEquals("", AddressRoutes.pickSpec(emptyList()))
+    }
+
+    private fun rules(names: Map<String, String> = emptyMap(), ips: Map<String, String> = emptyMap(), test: () -> Unit) {
+        mockkObject(DomainRulesManager, IpRulesManager)
+        every { DomainRulesManager.getRoute(any(), any()) } answers { if (firstArg<Int>() == uid) names[secondArg()].orEmpty() else "" }
+        every { IpRulesManager.getRoute(any(), any(), any()) } answers { if (firstArg<Int>() == uid) ips[secondArg()].orEmpty() else "" }
+        try { test() } finally { unmockkObject(DomainRulesManager, IpRulesManager) }
+    }
+
+    @Test
+    fun `a website keeps its tunnel when another one is named first`() = rules(mapOf("bank.example" to "wg1", "cdn.example" to "direct")) {
+        fun mode(vararg names: String) = AddressRoutes.forFlow(uid, names.toList(), "1.2.3.4", 443)
+        assertEquals(listOf("wg1"), mode("cdn.example", "bank.example")!!.tunnels)
+        assertEquals(Mode.DIRECT, mode("cdn.example")!!.mode)
+        assertNull(mode("other.example"))
+        assertNull(mode())
+    }
+
+    @Test
+    fun `a guessed name may send a connection into a tunnel, never outside`() = rules(
+        mapOf("bank.example" to "wg1", "open.example" to "direct", "either.example" to "wg1+direct", "not1.example" to "!wg1"),
+        mapOf("5.6.7.8" to "wg2")
+    ) {
+        fun guess(name: String, ip: String = "1.2.3.4") = AddressRoutes.forFlow(uid, emptyList(), ip, 443, listOf(name))
+        assertEquals(listOf("wg1"), guess("bank.example")!!.tunnels)
+        listOf("open.example", "either.example", "not1.example", "other.example").forEach { assertNull(it, guess(it)) }
+        assertEquals("a rule for the address itself is no guess", listOf("wg2"), guess("bank.example", "5.6.7.8")!!.tunnels)
     }
 
     @Test

@@ -66,6 +66,7 @@ import com.google.common.cache.RemovalCause
 import com.google.common.cache.RemovalNotification
 import inet.ipaddr.HostName
 import inet.ipaddr.IPAddressString
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -78,7 +79,6 @@ import org.koin.core.component.inject
 import java.net.InetAddress
 import java.time.Duration
 import java.util.Collections
-import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 object TunFlowManager : KoinComponent {
@@ -109,23 +109,6 @@ object TunFlowManager : KoinComponent {
         val observedNetworks: List<ConnectionMonitor.NetworkProperties> = emptyList(),
         val recentlyLostHandles: Set<Long> = emptySet(),
     )
-
-    // IPv4 VPN constants
-    // changing the below ip should require a changes in ConnectionTracer, RethinkLogAdapter
-    private const val IPV4_TEMPLATE: String = "10.111.222.%d"
-    private const val IPV4_PREFIX_LENGTH: Int = 24
-
-    // IPv6 vpn constants
-    // Randomly generated unique local IPv6 unicast subnet prefix, as defined by RFC 4193
-    // changing the below ip should require a changes in ConnectionTracer, RethinkLogAdapter
-    private const val IPV6_TEMPLATE: String = "fd66:f83a:c650::%d"
-    private const val IPV6_PREFIX_LENGTH: Int = 120
-
-    const val VPN_INTERFACE_MTU: Int = 1500
-    // TODO: should be different for IPv4 and IPv6, but for now it is same
-    // IPv4: 576, IPv6: 1280
-    const val MIN_MTU: Int = 1280
-    private const val MAX_MTU: Int = 10000
 
     // Koin-injected dependencies
     private val appConfig by inject<AppConfig>()
@@ -169,13 +152,10 @@ object TunFlowManager : KoinComponent {
     private val activeClosableCids = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private val activeClosableCidsMutex = Mutex()
 
-    private fun logd(msg: String) {
-        Logger.d(LOG_TAG_VPN, "$TAG $msg")
-    }
+    // runs for every connection, so the text is only put together when it is shown
+    private inline fun logd(msg: () -> String) = Logger.debug(LOG_TAG_VPN) { "$TAG ${msg()}" }
 
-    private fun logv(msg: String) {
-        Logger.v(LOG_TAG_VPN, "$TAG $msg")
-    }
+    private inline fun logv(msg: () -> String) = Logger.verbose(LOG_TAG_VPN) { "$TAG ${msg()}" }
 
     /**
      * Arrival-time activity aggregation for connection logs, owned at this
@@ -202,7 +182,7 @@ object TunFlowManager : KoinComponent {
 
         if (s.id.isEmpty()) { // this should not happen, but just in case
             // conn-id comes from go; a kotlin-generated one can't be correlated, so drop
-            Logger.e(LOG_TAG_VPN, "onSocketClosed: empty connId in summary: $s")
+            Logger.e(LOG_TAG_VPN, "onSocketClosed: empty connId, uid: ${s.uid}")
             return
         }
 
@@ -227,7 +207,7 @@ object TunFlowManager : KoinComponent {
             cm.destIP = s.target
             cm.isBlocked = if (proxyRule.isEmpty()) true else cm.isBlocked
             cm.blockedByRule = proxyRule.ifEmpty { FirewallRuleset.RULE18.id }
-            logd("onSocketClosed-flow/postflow: $s, pid: ${s.pid.isNullOrEmpty()}, cm: $cm")
+            logd { "onSocketClosed-flow/postflow: $s, pid: ${s.pid.isNullOrEmpty()}, cm: $cm" }
             aggregateConnActivity(cm)
             if (isRethink) {
                 netLogTracker.writeRethinkLog(cm)
@@ -255,10 +235,10 @@ object TunFlowManager : KoinComponent {
                 s.target,
                 null
             )
-        logd("onSocketClosed: $s")
+        logd { "onSocketClosed: $s" }
 
         if (s.uid.isNullOrEmpty()) {
-            Logger.e(LOG_TAG_VPN, "onSocketClosed: missing uid, summary: $s")
+            Logger.e(LOG_TAG_VPN, "onSocketClosed: missing uid, cid: ${s.id}")
             return
         }
 
@@ -297,7 +277,7 @@ object TunFlowManager : KoinComponent {
     ): PreMark {
         val srcIpPort = parseIpAndPort(src)
         val dstIpPort = parseIpAndPort(dst)
-        Logger.d(LOG_TAG_VPN, "preflow: init, cid: $cid, uid: $uid, rcvd: $src & $dst, parsed: $srcIpPort & $dstIpPort")
+        Logger.debug(LOG_TAG_VPN) { "preflow: init, cid: $cid, uid: $uid, rcvd: $src & $dst, parsed: $srcIpPort & $dstIpPort" }
         var newUid = if (uid == INVALID_UID) { // fetch uid only if it is invalid
             getUid(
                 ctx,
@@ -314,12 +294,12 @@ object TunFlowManager : KoinComponent {
         }
         // fixme: see flow()
         newUid = FirewallManager.appId(newUid, ctx.isPrimaryUser)
-        Logger.d(LOG_TAG_VPN, "preflow: cid: $cid, uid: $newUid, $srcIpPort, $dstIpPort")
+        Logger.debug(LOG_TAG_VPN) { "preflow: cid: $cid, uid: $newUid, $srcIpPort, $dstIpPort" }
 
         val p = PreMark()
         p.uid = newUid.toString()
         p.isUidSelf = newUid == rethinkUid
-        Logger.i(LOG_TAG_VPN, "preflow: returning cid: $cid, uid: ${p.uid} for src: $srcIpPort, dst: $dstIpPort, isRethink? ${p.isUidSelf}")
+        logd { "preflow: returning cid: $cid, uid: ${p.uid} for src: $srcIpPort, dst: $dstIpPort, isRethink? ${p.isUidSelf}" }
         return p
     }
 
@@ -336,9 +316,9 @@ object TunFlowManager : KoinComponent {
         blocklists: String?,
         isAlg: Boolean
     ): Mark {
-        logd("flow: cid: $cid, $_uid, $src, $dst, $realIps, $d, $probableDomains, $blocklists, $isAlg")
+        logd { "flow: cid: $cid, $_uid, $src, $dst, $realIps, $d, $probableDomains, $blocklists, $isAlg" }
         if (cid.isEmpty()) {
-            Logger.e(LOG_TAG_VPN, "flow: empty cid received from go, src: $src, dst: $dst")
+            Logger.e(LOG_TAG_VPN, "flow: empty cid received from go")
         }
         ctx.onVpnLockdownStateChanged()
 
@@ -382,16 +362,11 @@ object TunFlowManager : KoinComponent {
         val connId = cid
 
         // TODO: handle multiple domains, for now, use the first domain
-        var domains = d?.split(",") ?: emptyList()
-        if (domains.isEmpty()) {
-            // add probableDomains in case of empty domains, do this only when the log level is
-            // debug or below, and when in play-version.
-            val canAddProbableDomains = Logger.LoggerLevel.fromId(persistentState.goLoggerLevel.toInt())
-                ?.isLessThanOrEqualTo(Logger.LoggerLevel.DEBUG) == true
-            if (canAddProbableDomains) {
-                domains = probableDomains?.split(",") ?: emptyList()
-            }
-        }
+        val domains = parseDomainsCsv(d)
+        // names this address had before. They are guesses: no firewall rule may see them, or a
+        // connection that skipped the dns would look like one that did not. They only serve the
+        // log, and rules that send a website through a VPN.
+        val guesses = if (domains.isEmpty()) parseDomainsCsv(probableDomains) else emptyList()
 
         // if `d` is blocked, then at least one of the real ips is unspecified
         val anyRealIpBlocked = !ips.none { isUnspecifiedIp(it.trim()) }
@@ -419,11 +394,11 @@ object TunFlowManager : KoinComponent {
             )
 
         val trapVpnDns = isDns(dstPort) && isVpnDns(dstIp)
-        val trapVpnPrivateDns = isVpnDns(dstIp) && isPrivateDns(dstPort)
+        val trapVpnPrivateDns = isPrivateDns(dstPort) && isVpnDns(dstIp)
 
         // always block, since the vpn tunnel doesn't serve dns-over-tls
         if (trapVpnPrivateDns) {
-            logd("flow: trap vpn private dns ($dstIp), returning Ipn.Block, $connId, $uid, $domains")
+            logd { "flow: trap vpn private dns ($dstIp), returning Ipn.Block, $connId, $uid, $domains" }
             cm.isBlocked = true
             cm.blockedByRule = FirewallRuleset.RULE14.id
             return persistAndConstructFlowResponse(ctx, cm, Backend.Block, connId, uid)
@@ -437,7 +412,7 @@ object TunFlowManager : KoinComponent {
                 // possible domains only used for logging purposes, it may be available if
                 // the domains are empty. So, use the possibleDomains only if domains is empty
                 // no need to show the possible domains other than rethink
-                cm.query = probableDomains?.split(",")?.firstOrNull() ?: ""
+                cm.query = guesses.firstOrNull().orEmpty()
             }
 
             // TODO: should handle the LanIp.GATEWAY, LanIp.ROUTER addresses as well
@@ -471,7 +446,7 @@ object TunFlowManager : KoinComponent {
                         Backend.Exit
                     }
                 }
-            logd("flow: return $proxy for $connId, $uid, $srcIp, $srcPort, $realDestIp, $dstPort, $domains, $probableDomains")
+            logd { "flow: return $proxy for $connId, $uid, $srcIp, $srcPort, $realDestIp, $dstPort, $domains, $probableDomains" }
             return persistAndConstructFlowResponse(ctx, cm, proxy, connId, uid)
         }
 
@@ -480,14 +455,15 @@ object TunFlowManager : KoinComponent {
             // if (uid == AndroidUidConfig.DNS.uid) { uid = INVALID_UID }
             // the above check is disabled in v055y
             // android R+, uid will be there for dns request as well
-            logd("flow: dns-request, returning ${Backend.Base}, $uid, $connId, $domains")
+            logd { "flow: dns-request, returning ${Backend.Base}, $uid, $connId, $domains" }
             return persistAndConstructFlowResponse(ctx, null, Backend.Base, connId, uid)
         }
         processFirewallRequest(ctx, cm, d, anyRealIpBlocked, blocklists ?: "", isSplApp, rinr, isAlg)
+        if (cm.query.isNullOrEmpty() && canLogGuesses()) cm.query = guesses.firstOrNull().orEmpty()
 
         if (cm.isBlocked) {
             // return Ipn.Block, no need to check for other rules
-            logd("flow: received rule: block, returning Ipn.Block, $connId, $uid, $domains")
+            logd { "flow: received rule: block, returning Ipn.Block, $connId, $uid, $domains" }
             return persistAndConstructFlowResponse(ctx, cm, Backend.Block, connId, uid)
         }
 
@@ -498,7 +474,7 @@ object TunFlowManager : KoinComponent {
             activeCids.add(key)
         }
 
-        val rs = determineProxyDetails(ctx, cm, rinr)
+        val rs = determineProxyDetails(ctx, cm, rinr, names = domains, guesses = guesses)
         if (cm.uid == rethinkUid) {
             val blockedRule = FirewallRuleset.getFirewallRule(cm.blockedByRule)?.title
             if (cm.isBlocked && blockedRule != null) {
@@ -539,9 +515,9 @@ object TunFlowManager : KoinComponent {
         uid = FirewallManager.appId(uid, ctx.isPrimaryUser)
         val userId = FirewallManager.userId(uid)
 
-        logd("inflow: cid: $cid, $uid($recvdUid), $srcIp, $srcPort, $dstIp, $dstPort")
+        logd { "inflow: cid: $cid, $uid($recvdUid), $srcIp, $srcPort, $dstIp, $dstPort" }
         if (cid.isEmpty()) {
-            Logger.e(LOG_TAG_VPN, "inflow: empty cid received from go, src: $src, dst: $dst")
+            Logger.e(LOG_TAG_VPN, "inflow: empty cid received from go")
         }
 
         val connId = cid
@@ -573,7 +549,7 @@ object TunFlowManager : KoinComponent {
 
         if (cm.isBlocked) {
             // return Ipn.Block, no need to check for other rules
-            logd("inflow: received rule: block, returning Ipn.Block, $connId, $uid")
+            logd { "inflow: received rule: block, returning Ipn.Block, $connId, $uid" }
             return persistAndConstructFlowResponse(ctx, cm, Backend.Block, connId, uid)
         }
 
@@ -584,7 +560,7 @@ object TunFlowManager : KoinComponent {
             activeCids.add(key)
         }
 
-        logd("inflow: determine proxy and other dtls for $connId, $uid")
+        logd { "inflow: determine proxy and other dtls for $connId, $uid" }
 
         // the proxy id (other than block) will be ignored by the go code, so use
         // Backend.Ingress as a placeholder
@@ -601,7 +577,8 @@ object TunFlowManager : KoinComponent {
         }
         val cm = getConnTrackerMetaData(m.cid)
         if (cm == null) {
-            Logger.w(LOG_TAG_VPN, "postFlow: no connection metadata found for mark: $mark")
+            // usual: only connections with more than one road to choose from are kept for this
+            logv { "postFlow: no connection metadata found for mark: $mark" }
             return
         }
 
@@ -619,7 +596,7 @@ object TunFlowManager : KoinComponent {
             netLogTracker.writeIpLog(cm)
         }
 
-        logd("flow/postFlow, cid: ${mark.cid}, write conn in db: $mark")
+        logd { "flow/postFlow, cid: ${mark.cid}, write conn in db: $mark" }
     }
 
     suspend fun hasCid(ctx: FlowContext, connId: String, uid: Int): Boolean {
@@ -674,7 +651,8 @@ object TunFlowManager : KoinComponent {
         }
     }
 
-    private fun getConnTrackerMetaData(cid: String): ConnTrackerMetaData? {
+    @VisibleForTesting
+    internal fun getConnTrackerMetaData(cid: String): ConnTrackerMetaData? {
         val cm = trackedConnMetaData.getIfPresent(cid)
         trackedConnMetaData.invalidate(cid)
         return cm
@@ -726,66 +704,91 @@ object TunFlowManager : KoinComponent {
         } else {
             netLogTracker.writeIpLog(cm)
         }
-        Logger.d(LOG_TAG_VPN, "expired connMetaData, close conns: $cm")
+        Logger.debug(LOG_TAG_VPN) { "expired connMetaData, close conns: $cm" }
+    }
+
+    /**
+     * Splits a comma-separated domain list into trimmed, non-empty domain strings.
+     * Returns an empty list for null, blank, or delimiter-only input so callers
+     * fall back to probableDomains when no real domain is present.
+     */
+    @VisibleForTesting
+    internal fun parseDomainsCsv(raw: String?): List<String> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }
     }
 
     /**
      * Parses an endpoint string into a host (IP address or hostname) and port.
      *
      * Supports the following endpoint formats:
-     * - Bracketed IPv6 with port: `[2001:db8::1]:443`
-     * - Unbracketed IPv6 with port: `2001:db8::1:443`
+     * - Bracketed IPv6 with optional port: `[2001:db8::1]:443`, `[2001:db8::1]`
+     * - Unbracketed IPv6 without port (RFC 3986 / RFC 5952): `2001:db8::1`, `2001:db8::1:443`
+     * - Unambiguous unbracketed IPv6 with port (when not a valid bare IPv6): `2001:db8:1:2:3:4:5:6:443`, `2001:db8::1:54321`
      * - IPv4 with port: `10.0.0.1:53`
      * - Hostname with port: `example.com:443`
-     * - Plain IPv4, IPv6, or hostname without a port.
+     * - Plain IPv4 or hostname without a port.
      *
-     * For unbracketed IPv6 addresses, the last segment is treated as the port only
-     * if it is numeric and the preceding portion resembles an IPv6 address.
+     * Any valid bare unbracketed IPv6 address is never split into host + port. For unbracketed
+     * strings with multiple colons that are not valid bare IPv6 addresses, the last segment is
+     * treated as a port only if it is in `0..65535` and the preceding portion is a valid IPv6 address.
      *
-     * Returns an empty host and `0` for null or blank input. If no valid port is
+     * Returns an empty host and `0` for null or blank input. If no valid port in `0..65535` is
      * present, the returned port is `0`.
      */
+    @VisibleForTesting
     internal fun parseIpAndPort(endpoint: String?): Pair<String, Int> {
         if (endpoint.isNullOrBlank()) return "" to 0
 
         val trimmed = endpoint.trim()
 
-        // handle bracketed IPv6: [2001:db8::1]:443
-        if (trimmed.startsWith("[") && trimmed.contains("]")) {
+        // handle bracketed IPv6: [2001:db8::1]:443 or [2001:db8::1]
+        if (trimmed.startsWith("[")) {
             val endBracket = trimmed.indexOf(']')
-            val ipPart = trimmed.substring(1, endBracket)
-            val portPart = trimmed.substring(endBracket + 1).removePrefix(":")
-            val port = portPart.toIntOrNull() ?: 0
-            return ipPart to port
-        }
-
-        // handle unbracketed IPv6 with port, e.g. 2001:db8::1:443
-        // we assume the last colon separates port, but IPv6 can contain many colons.
-        // so, only treat the last part as port if it's numeric.
-        val lastColonIndex = trimmed.lastIndexOf(':')
-        if (lastColonIndex > 0) {
-            val potentialPort = trimmed.substring(lastColonIndex + 1)
-            if (potentialPort.toIntOrNull() != null) {
-                val ipPart = trimmed.substring(0, lastColonIndex)
-                // avoid cutting an IPv6 without port (like 2001:db8::1)
-                val colonCount = ipPart.count { it == ':' }
-                val ip = if (colonCount >= 2) ipPart else trimmed
-                val port = if (colonCount >= 2) potentialPort.toIntOrNull() ?: 0 else 0
-                if (colonCount >= 2) return ip to port
+            if (endBracket > 0) {
+                val ipPart = trimmed.substring(1, endBracket)
+                val remainder = trimmed.substring(endBracket + 1)
+                val port = if (remainder.startsWith(":")) {
+                    remainder.substring(1).toIntOrNull()?.takeIf { it in 0..65535 } ?: 0
+                } else {
+                    0
+                }
+                return ipPart to port
             }
         }
 
-        // handle IPv4 or hostname with port, e.g. 10.0.0.1:53
-        val parts = trimmed.split(":")
-        if (parts.size == 2 && parts[1].toIntOrNull() != null) {
-            return parts[0] to (parts[1].toIntOrNull() ?: 0)
+        val firstColon = trimmed.indexOf(':')
+        // fast-path: plain IPv4 or hostname without port
+        if (firstColon == -1) return trimmed to 0
+
+        val lastColon = trimmed.lastIndexOf(':')
+        // fast-path: IPv4:port or hostname:port (single colon)
+        if (firstColon == lastColon && firstColon > 0) {
+            val port = trimmed.substring(lastColon + 1).toIntOrNull()?.takeIf { it in 0..65535 }
+            return if (port != null) {
+                trimmed.substring(0, lastColon) to port
+            } else {
+                trimmed to 0
+            }
         }
 
-        // use hostName parser for complex cases
+        // multiple colons: unbracketed IPv6
+        if (firstColon != lastColon) {
+            // per RFC 3986 / RFC 5952, any valid bare unbracketed IPv6 must not be split
+            if (IPAddressString(trimmed).isIPv6) return trimmed to 0
+
+            val potentialPort = trimmed.substring(lastColon + 1).toIntOrNull()?.takeIf { it in 0..65535 }
+            val ipPart = trimmed.substring(0, lastColon)
+            if (potentialPort != null && IPAddressString(ipPart).isIPv6) {
+                return ipPart to potentialPort
+            }
+        }
+
+        // fallback to HostName parser for complex cases
         return try {
             val host = HostName(trimmed)
             val ip = host.asAddress()?.toString() ?: trimmed
-            val port = host.port ?: 0
+            val port = host.port?.takeIf { it in 0..65535 } ?: 0
             ip to port
         } catch (_: Exception) {
             trimmed to 0
@@ -811,7 +814,7 @@ object TunFlowManager : KoinComponent {
                 recdUid // uid must have been retrieved from procfs by the caller
             }
         }
-        Logger.vv(LOG_TAG_VPN, "getUid: cid: $cid, recdUid: $recdUid, protocol: $protocol, srcIp: $srcIp, srcPort: $srcPort, dstIp: $dstIp, dstPort: $dstPort, result: $res")
+        Logger.verbose(LOG_TAG_VPN) { "getUid: cid: $cid, recdUid: $recdUid, protocol: $protocol, srcIp: $srcIp, srcPort: $srcPort, dstIp: $dstIp, dstPort: $dstPort, result: $res" }
         return res
     }
 
@@ -823,40 +826,21 @@ object TunFlowManager : KoinComponent {
         return KnownPorts.isDoT(port)
     }
 
-    private fun canonicalizeDnsIp(raw: String): String {
-        val clean = raw.split("/").firstOrNull()?.trim().orEmpty()
-        if (clean.isEmpty()) return ""
-        val host = HostName(clean)
-        return host.asAddress()?.toCanonicalString() ?: host.toString()
-    }
+    // only used for the log, and only shown when the user asked for details
+    private fun canLogGuesses(): Boolean = persistentState.goLoggerLevel <= Logger.LoggerLevel.DEBUG.id
 
     @VisibleForTesting
     internal fun isVpnDns(ip: String): Boolean {
-        val normalizedIp = canonicalizeDnsIp(ip)
-        if (normalizedIp.isEmpty()) return false
-        val isCustomLanIp = persistentState.customLanIpMode
-        if (isCustomLanIp) {
-            val ipv4 = canonicalizeDnsIp(persistentState.customLanDnsIpv4)
-            val ipv6 = canonicalizeDnsIp(persistentState.customLanDnsIpv6)
-            val matchesV4 = ipv4.isNotEmpty() && normalizedIp == ipv4
-            val matchesV6 = ipv6.isNotEmpty() && normalizedIp == ipv6
-            return when (persistentState.internetProtocolType) {
-                InternetProtocol.IPv4.id -> matchesV4
-                InternetProtocol.IPv6.id -> matchesV6
-                InternetProtocol.IPv46.id -> matchesV4 || matchesV6
-                InternetProtocol.ALWAYSv46.id -> matchesV4 || matchesV6
-                else -> matchesV4
-            }
-        } else {
-            val fakeDnsIpv4 = canonicalizeDnsIp(LanIp.DNS.make(IPV4_TEMPLATE))
-            val fakeDnsIpv6 = canonicalizeDnsIp(LanIp.DNS.make(IPV6_TEMPLATE))
-            return when (persistentState.internetProtocolType) {
-                InternetProtocol.IPv4.id -> normalizedIp == fakeDnsIpv4
-                InternetProtocol.IPv6.id -> normalizedIp == fakeDnsIpv6
-                InternetProtocol.IPv46.id -> normalizedIp == fakeDnsIpv4 || normalizedIp == fakeDnsIpv6
-                InternetProtocol.ALWAYSv46.id -> normalizedIp == fakeDnsIpv4 || normalizedIp == fakeDnsIpv6
-                else -> normalizedIp == fakeDnsIpv4
-            }
+        val spec = ip.substringBefore('/').trim()
+        if (spec.isEmpty()) return false
+        // an ipv4 address has only one way to be written
+        val normal = if (':' !in spec) spec else IPAddressString(spec.removeSurrounding("[", "]")).address?.toCanonicalString() ?: return false
+        val ours = if (':' in normal) LanAddresses.dns6(persistentState) else LanAddresses.dns4(persistentState)
+        if (normal != ours.ip) return false
+        return when (persistentState.internetProtocolType) {
+            InternetProtocol.IPv46.id, InternetProtocol.ALWAYSv46.id -> true
+            InternetProtocol.IPv6.id -> ':' in normal
+            else -> ':' !in normal
         }
     }
 
@@ -890,7 +874,7 @@ object TunFlowManager : KoinComponent {
                 ctx.isActiveIfaceMetered()
             }
         }
-        Logger.vv(LOG_TAG_VPN, "isConnectionMetered: dst: $dst, result: $res")
+        Logger.verbose(LOG_TAG_VPN) { "isConnectionMetered: dst: $dst, result: $res" }
         return res
     }
 
@@ -908,9 +892,6 @@ object TunFlowManager : KoinComponent {
         connId: String,
         connType: ConnectionTracker.ConnType
     ): ConnTrackerMetaData {
-        logd(
-            "createConnInfoObj: uid: $uid, srcIp: $srcIp, srcPort: $srcPort, dstIp: $dstIp, dstPort: $dstPort, protocol: $protocol, query: $query, connId: $connId"
-        )
         return ConnTrackerMetaData(
             uid,
             usrId,
@@ -950,7 +931,7 @@ object TunFlowManager : KoinComponent {
 
         addCidToTrackedCidsToCloseIfNeeded(metadata.connId, rule)
 
-        logd("firewall-rule $rule on conn: ${metadata.connId}; $metadata")
+        logd { "firewall-rule $rule on conn: ${metadata.connId}; $metadata" }
         return
     }
 
@@ -999,11 +980,33 @@ object TunFlowManager : KoinComponent {
             return
         }
 
-        Logger.v(LOG_TAG_VPN, "firewall-rule $rule, adding to trackedCids to close, $cid")
+        Logger.verbose(LOG_TAG_VPN) { "firewall-rule $rule, adding to trackedCids to close, $cid" }
         activeClosableCidsMutex.withLock {
             activeClosableCids.add(cid)
         }
     }
+
+    /** The answer for a connection that must not go anywhere. */
+    fun blocked(cid: String = "", uid: Int = INVALID_UID): Mark =
+        markFactory().also {
+            it.pidcsv = Backend.Block
+            it.cid = cid
+            it.uid = uid.toString()
+        }
+
+    /**
+     * What [judge] says, and to block when it fails: the engine sends a connection outside that
+     * gets an empty answer, past the VPN and all rules.
+     */
+    suspend fun orBlocked(cid: String, uid: Int, judge: suspend () -> Mark): Mark =
+        try {
+            judge()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e(LOG_TAG_VPN, "cannot judge connection $cid of $uid, block: ${e.message}", e)
+            blocked(cid, uid)
+        }
 
     private suspend fun persistAndConstructFlowResponse(
         ctx: FlowContext,
@@ -1019,7 +1022,7 @@ object TunFlowManager : KoinComponent {
             mark.pidcsv = proxyIds
             mark.cid = connId
             mark.uid = uid.toString()
-            logd("forUpstreamAnswer: returning mark for upstream answer: $mark for connId: $connId, uid: $uid, cm: $cm")
+            logd { "forUpstreamAnswer: returning mark for upstream answer: $mark for connId: $connId, uid: $uid, cm: $cm" }
             return mark
         }
 
@@ -1036,7 +1039,7 @@ object TunFlowManager : KoinComponent {
                 .map { it.trim() }.count { it.isNotEmpty() } > 1
             if (containsMultipleProxy && !cm.isBlocked) {
                 trackedConnMetaData.put(cm.connId, cm)
-                if (DEBUG) logd("flow/inflow/postflow: multiple proxies for connId: $connId, proxies: $proxyIds, uid: $uid, cache-size: ${trackedConnMetaData.size()}, cm: $cm")
+                if (DEBUG) logd { "flow/inflow/postflow: multiple proxies for connId: $connId, proxies: $proxyIds, uid: $uid, cache-size: ${trackedConnMetaData.size()}, cm: $cm" }
             } else {
                 cm.proxyDetails = proxyIds // contains only one proxy id
 
@@ -1052,37 +1055,24 @@ object TunFlowManager : KoinComponent {
                     netLogTracker.writeIpLog(cm)
                 }
             }
-            logd("flow/inflow: connTracker: $cm, isRethink? ${cm.uid == rethinkUid}")
+            logd { "flow/inflow: connTracker: $cm, isRethink? ${cm.uid == rethinkUid}" }
         }
 
         val mark = markFactory()
 
-        mark.pidcsv = proxyIds
+        // the engine takes an empty answer for "outside"
+        mark.pidcsv = proxyIds.ifEmpty { Backend.Block }
         mark.cid = connId
         // no need to handle rethink
         mark.uid = uid.toString()
         if (cm == null) {
-            Logger.i(
-                LOG_TAG_VPN,
-                "flow/inflow: returning mark: $mark for connId: $connId, uid: $uid, cm: null"
-            )
+            logd { "flow/inflow: returning mark: $mark for connId: $connId, uid: $uid, cm: null" }
         } else {
-            Logger.i(
-                LOG_TAG_VPN,
-                "flow/inflow: returning mark: $mark for src(${cm.sourceIP}: ${cm.sourcePort}), dest(${cm.destIP}:${cm.destPort}, ${cm.query})"
-            )
+            logd { "flow/inflow: returning mark: $mark for src(${cm.sourceIP}: ${cm.sourcePort}), dest(${cm.destIP}:${cm.destPort}, ${cm.query})" }
         }
-        if (persistentState.smartPersistentKeepalive) {
+        if (persistentState.smartPersistentKeepalive && proxyIds.contains(ID_WG_BASE)) {
             io(ctx.scope, "handleSmartKeepAlive") {
-                proxyIds.split(",").forEach {
-                    if (it.startsWith(ID_WG_BASE)) {
-                        Logger.vv(
-                            LOG_TAG_VPN,
-                            "wgToPing: smart keepalive is enabled, curr used proxy: $it"
-                        )
-                        ctx.handleWgProxyToPing(it)
-                    }
-                }
+                proxyIds.split(",").filter { it.startsWith(ID_WG_BASE) }.forEach { ctx.handleWgProxyToPing(it) }
             }
         }
         return mark
@@ -1092,7 +1082,10 @@ object TunFlowManager : KoinComponent {
         ctx: FlowContext,
         connTracker: ConnTrackerMetaData,
         rinr: Boolean,
-        forUpstreamAnswer: Boolean = false
+        forUpstreamAnswer: Boolean = false,
+        // every name the address may stand for, and those it had before, see AddressRoutes
+        names: List<String> = parseDomainsCsv(connTracker.query),
+        guesses: List<String> = emptyList()
     ): Mark {
         // treat system dns ips as special (if the call was from flow()), as system dns will
         // not work when forwarded to a proxy so use only exit if the below condition is satisfied.
@@ -1102,7 +1095,7 @@ object TunFlowManager : KoinComponent {
         // this condition doesn't applicable for upstreamAnswer()
         val treatAsSplIp = isSystemDnsIpFromExpectedUid(ctx, connTracker.uid, connTracker.destIP)
         if (treatAsSplIp && !forUpstreamAnswer) {
-            logd("flow/upstream: sys-dns ip with uid: ${connTracker.uid}, return Exit")
+            logd { "flow/upstream: sys-dns ip with uid: ${connTracker.uid}, return Exit" }
             return persistAndConstructFlowResponse(ctx, connTracker, Backend.Exit, connTracker.connId, connTracker.uid, forUpstreamAnswer)
         }
 
@@ -1127,7 +1120,7 @@ object TunFlowManager : KoinComponent {
 
         if (connTracker.uid == rethinkUid && !rinr) {
             // baseOrAutoOrExit is expected to be Auto/Exit
-            logd("flow/upstream: $baseOrAutoOrExit (must be exit or auto) for rethink, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}")
+            logd { "flow/upstream: $baseOrAutoOrExit (must be exit or auto) for rethink, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}" }
             return persistAndConstructFlowResponse(ctx, connTracker, baseOrAutoOrExit, connId, uid, forUpstreamAnswer)
         }
 
@@ -1139,115 +1132,27 @@ object TunFlowManager : KoinComponent {
         // proxied dns (rule#9) is routed when the query itself is handled, see TunDnsManager
         val addressRoute =
             if (uid == rethinkUid || connTracker.blockedByRule == FirewallRuleset.RULE9.id) null
-            else AddressRoutes.forFlow(uid, connTracker.query, connTracker.destIP, connTracker.destPort)
+            else AddressRoutes.forFlow(uid, names, connTracker.destIP, connTracker.destPort, guesses)
         // a tunnel or "direct" set for the address outranks the app being excluded from proxies
         val routedByAddress = addressRoute != null && addressRoute.mode != AddressRoute.Mode.AVOID
         if (!routedByAddress && FirewallManager.isAppExcludedFromProxy(uid)) {
             if (isGlobalLockdown || strictApp) {
-                logd("flow/upstream: app excluded from proxy, but lockdown is enabled, so block, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}")
+                logd { "flow/upstream: app excluded from proxy, but lockdown is enabled, so block, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}" }
                 connTracker.isBlocked = true
                 connTracker.blockedByRule = FirewallRuleset.RULE17.id
                 return persistAndConstructFlowResponse(ctx, connTracker, Backend.Block, connId, uid, forUpstreamAnswer)
             }
-            logd("flow/upstream: app is excluded from proxy, returning Ipn.Base, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}")
+            logd { "flow/upstream: app is excluded from proxy, returning Ipn.Base, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}" }
             if (connTracker.blockedByRule == FirewallRuleset.RULE0.id) {
                 connTracker.blockedByRule = FirewallRuleset.RULE15.id
             }
             return persistAndConstructFlowResponse(ctx, connTracker, baseOrAutoOrExit, connId, uid, forUpstreamAnswer)
         }
 
-        val curnet = ctx.underlyingNetworks
-        val useActive = curnet == null || curnet.useActive
-        val observed = ctx.observedNetworks
-        val recentlyLost = ctx.recentlyLostHandles
-        val activeNet = ctx.connectivityManager.safeActiveNetwork()
-        val activeCaps = activeNet?.let { ctx.connectivityManager.safeGetNetworkCapabilities(it) }
+        // asking android for the network takes a while; only VPNs set for certain networks need it
         val flowNetworkState =
-            if (!useActive || isLockdown(ctx)) {
-                val hasUntrackedObserved =
-                    curnet != null &&
-                        observed.any { obs ->
-                            curnet.ipv4Net.none { Utilities.isNetworkSame(it.network, obs.network) } &&
-                                curnet.ipv6Net.none { Utilities.isNetworkSame(it.network, obs.network) }
-                        }
-                val v4Primary = curnet?.ipv4Net?.firstOrNull { it.network.networkHandle !in recentlyLost }
-                val v6Primary = curnet?.ipv6Net?.firstOrNull { it.network.networkHandle !in recentlyLost }
-                val dest = IPAddressString(connTracker.destIP)
-                val familyPrimary =
-                    if (!dest.isEmpty && (dest.isZero || dest.isIPv6)) {
-                        v6Primary ?: v4Primary
-                    } else {
-                        v4Primary ?: v6Primary
-                    }
-                if (curnet != null && familyPrimary != null && !hasUntrackedObserved) {
-                    val refreshedSsid =
-                        observed
-                            .firstOrNull { Utilities.isNetworkSame(it.network, familyPrimary.network) }
-                            ?.ssid
-                            ?: familyPrimary.ssid
-                    val mobile =
-                        familyPrimary.capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
-                    val wifi =
-                        !mobile &&
-                            familyPrimary.capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
-                    val resolvedSsid =
-                        if (wifi) {
-                            (refreshedSsid ?: curnet.activeSsid).orEmpty()
-                        } else {
-                            ""
-                        }
-                    BraveVPNService.Companion.ProxyNetworkState(
-                        isMobileActive = mobile,
-                        isWifiActive = wifi,
-                        ssid = resolvedSsid,
-                        hasActiveNetwork = true
-                    )
-                } else {
-                    val resolved =
-                        BraveVPNService.resolveProxyNetworkState(
-                            networks = curnet,
-                            activeNetwork = activeNet,
-                            activeCapabilities = activeCaps,
-                            observedNetworks = observed,
-                            useMultipleNetworks = !useActive,
-                            recentlyLostHandles = recentlyLost,
-                            preferObserverFallback = true
-                        )
-                    if (curnet == null && !resolved.hasActiveNetwork) {
-                        val mobile = ctx.isIfaceCellular(connTracker.destIP)
-                        BraveVPNService.Companion.ProxyNetworkState(
-                            isMobileActive = mobile,
-                            isWifiActive = !mobile,
-                            ssid = "",
-                            hasActiveNetwork = true
-                        )
-                    } else {
-                        resolved
-                    }
-                }
-            } else {
-                val resolved =
-                    BraveVPNService.resolveProxyNetworkState(
-                        networks = curnet,
-                        activeNetwork = activeNet,
-                        activeCapabilities = activeCaps,
-                        observedNetworks = observed,
-                        useMultipleNetworks = false,
-                        recentlyLostHandles = recentlyLost,
-                        preferObserverFallback = true
-                    )
-                if (curnet == null && !resolved.hasActiveNetwork) {
-                    val mobile = ctx.isActiveIfaceCellular()
-                    BraveVPNService.Companion.ProxyNetworkState(
-                        isMobileActive = mobile,
-                        isWifiActive = !mobile,
-                        ssid = "",
-                        hasActiveNetwork = true
-                    )
-                } else {
-                    resolved
-                }
-            }
+            if (WireguardManager.dependsOnNetwork()) flowNetworkState(ctx, connTracker.destIP)
+            else BraveVPNService.Companion.ProxyNetworkState(isMobileActive = false, isWifiActive = true, ssid = "", hasActiveNetwork = true)
         val usesMobileNw = flowNetworkState.isMobileActive
         val isWifiActive = flowNetworkState.isWifiActive
         val hasActiveNetwork = flowNetworkState.hasActiveNetwork
@@ -1261,11 +1166,11 @@ object TunFlowManager : KoinComponent {
             when (decision) {
                 is RouteDecision.Use -> {
                     val ids = decision.ids.joinToString(",")
-                    logd("flow/upstream: address rule, via $ids, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}")
+                    logd { "flow/upstream: address rule, via $ids, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}" }
                     return persistAndConstructFlowResponse(ctx, connTracker, ids, connId, uid, forUpstreamAnswer)
                 }
                 RouteDecision.Direct -> {
-                    logd("flow/upstream: address rule, direct, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}")
+                    logd { "flow/upstream: address rule, direct, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}" }
                     if (connTracker.blockedByRule == FirewallRuleset.RULE0.id) {
                         connTracker.blockedByRule = FirewallRuleset.RULE15.id
                     }
@@ -1273,7 +1178,7 @@ object TunFlowManager : KoinComponent {
                     return persistAndConstructFlowResponse(ctx, connTracker, Backend.Exit, connId, uid, forUpstreamAnswer)
                 }
                 RouteDecision.Block -> {
-                    logd("flow/upstream: address rule, no usable tunnel, block, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}")
+                    logd { "flow/upstream: address rule, no usable tunnel, block, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}" }
                     connTracker.isBlocked = true
                     connTracker.blockedByRule = FirewallRuleset.RULE17.id
                     return persistAndConstructFlowResponse(ctx, connTracker, Backend.Block, connId, uid, forUpstreamAnswer)
@@ -1319,6 +1224,10 @@ object TunFlowManager : KoinComponent {
         val isAnyForwarderApp =
             isS5Forwarder || isHttpForwarder || isOrbotForwarder || isDnsProxyForwarder
 
+        // looked at before and after the choice below: when one VPN replaces another in between,
+        // the way outside must not be added to what was chosen
+        val oneWgBefore = WireguardManager.getOneWireGuardProxyId()?.let { it to WireguardManager.isOneWgSplitProxy(it) }
+
         // add baseOrAutoOrExit in the end of the list if needed (not true for lockdown)
         val wgIds =
             WireguardManager.getAllPossibleConfigIdsForApp(
@@ -1346,7 +1255,7 @@ object TunFlowManager : KoinComponent {
         ) {
             connTracker.isBlocked = true
             connTracker.blockedByRule = FirewallRuleset.RULE17.id
-            logd("flow/upstream: lockdown config not eligible, block $connId, $uid, ${connTracker.query}, ${connTracker.destIP}")
+            logd { "flow/upstream: lockdown config not eligible, block $connId, $uid, ${connTracker.query}, ${connTracker.destIP}" }
             return persistAndConstructFlowResponse(ctx, connTracker, Backend.Block, connId, uid, forUpstreamAnswer)
         }
 
@@ -1380,7 +1289,7 @@ object TunFlowManager : KoinComponent {
         val appWgLockdown = appWgIds.isNotEmpty() && WireguardManager.isAnyProxyLockdown(appWgIds)
         if (appWgLockdown) {
             val ids = tier1Ids.joinToString(",")
-            logd("flow/upstream: app lockdown proxy for $connId, $uid => $ids")
+            logd { "flow/upstream: app lockdown proxy for $connId, $uid => $ids" }
             return persistAndConstructFlowResponse(ctx, connTracker, ids, connId, uid, forUpstreamAnswer)
         }
 
@@ -1403,7 +1312,7 @@ object TunFlowManager : KoinComponent {
             // and never Base/Exit
             val ids = AppKillSwitch.pick(tier1Ids, combined, appMappedPids)
             if (ids.isEmpty()) {
-                logd("flow/upstream: app kill switch, block $connId, $uid, ${connTracker.query}, ${connTracker.destIP}")
+                logd { "flow/upstream: app kill switch, block $connId, $uid, ${connTracker.query}, ${connTracker.destIP}" }
                 connTracker.isBlocked = true
                 connTracker.blockedByRule = FirewallRuleset.RULE17.id
                 return persistAndConstructFlowResponse(ctx, connTracker, Backend.Block, connId, uid, forUpstreamAnswer)
@@ -1421,16 +1330,16 @@ object TunFlowManager : KoinComponent {
                     connTracker.isBlocked = true
                     connTracker.blockedByRule = FirewallRuleset.RULE17.id
                 }
-                logd("flow/upstream: forwarder app $packageName, return $splAppProxy for $connId, $uid")
+                logd { "flow/upstream: forwarder app $packageName, return $splAppProxy for $connId, $uid" }
                 return persistAndConstructFlowResponse(ctx, connTracker, splAppProxy, connId, uid, forUpstreamAnswer)
             }
             if (isGlobalLockdown) {
-                Logger.vv(LOG_TAG_VPN, "flow/upstream: global lockdown is active, block the traffic for $connId, $uid, ${connTracker.query}, ${connTracker.destIP}, returning ${Backend.Block}")
+                Logger.verbose(LOG_TAG_VPN) { "flow/upstream: global lockdown is active, block the traffic for $connId, $uid, ${connTracker.query}, ${connTracker.destIP}, returning ${Backend.Block}" }
                 connTracker.isBlocked = true
                 connTracker.blockedByRule = FirewallRuleset.RULE17.id
                 return persistAndConstructFlowResponse(ctx, connTracker, Backend.Block, connId, uid, forUpstreamAnswer)
             }
-            logd("flow/upstream: no proxies, $baseOrAutoOrExit, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}, returning $baseOrAutoOrExit")
+            logd { "flow/upstream: no proxies, $baseOrAutoOrExit, $connId, $uid, ${connTracker.query}, ${connTracker.destIP}, returning $baseOrAutoOrExit" }
             return persistAndConstructFlowResponse(ctx, connTracker, baseOrAutoOrExit, connId, uid, forUpstreamAnswer)
         }
 
@@ -1443,9 +1352,10 @@ object TunFlowManager : KoinComponent {
             }
         val oneWgId = WireguardManager.getOneWireGuardProxyId()
         val hasNonSplitOneWg =
-            oneWgId != null &&
-                (ID_WG_BASE + oneWgId) in combined &&
-                !WireguardManager.isOneWgSplitProxy(oneWgId)
+            oneWgBefore?.second == false ||
+                (oneWgId != null &&
+                    (ID_WG_BASE + oneWgId) in combined &&
+                    !WireguardManager.isOneWgSplitProxy(oneWgId))
         val anyLockdown =
             isGlobalLockdown ||
                 WireguardManager.isAnyProxyLockdown(wgIds)
@@ -1457,8 +1367,103 @@ object TunFlowManager : KoinComponent {
         }
 
         val ids = combined.joinToString(",")
-        logd("flow/upstream: returning $ids for connId: $connId, uid: $uid, ${connTracker.query}, ${connTracker.destIP}")
+        logd { "flow/upstream: returning $ids for connId: $connId, uid: $uid, ${connTracker.query}, ${connTracker.destIP}" }
         return persistAndConstructFlowResponse(ctx, connTracker, ids, connId, uid, forUpstreamAnswer)
+    }
+
+    /** The network that carries a connection to [destIp], for VPNs that only run on some networks. */
+    private fun flowNetworkState(ctx: FlowContext, destIp: String): BraveVPNService.Companion.ProxyNetworkState {
+        val curnet = ctx.underlyingNetworks
+        val useActive = curnet == null || curnet.useActive
+        val observed = ctx.observedNetworks
+        val recentlyLost = ctx.recentlyLostHandles
+        val activeNet = ctx.connectivityManager.safeActiveNetwork()
+        val activeCaps = activeNet?.let { ctx.connectivityManager.safeGetNetworkCapabilities(it) }
+        return if (!useActive || isLockdown(ctx)) {
+            val hasUntrackedObserved =
+                curnet != null &&
+                    observed.any { obs ->
+                        curnet.ipv4Net.none { Utilities.isNetworkSame(it.network, obs.network) } &&
+                            curnet.ipv6Net.none { Utilities.isNetworkSame(it.network, obs.network) }
+                    }
+            val v4Primary = curnet?.ipv4Net?.firstOrNull { it.network.networkHandle !in recentlyLost }
+            val v6Primary = curnet?.ipv6Net?.firstOrNull { it.network.networkHandle !in recentlyLost }
+            val dest = IPAddressString(destIp)
+            val familyPrimary =
+                if (!dest.isEmpty && (dest.isZero || dest.isIPv6)) {
+                    v6Primary ?: v4Primary
+                } else {
+                    v4Primary ?: v6Primary
+                }
+            if (curnet != null && familyPrimary != null && !hasUntrackedObserved) {
+                val refreshedSsid =
+                    observed
+                        .firstOrNull { Utilities.isNetworkSame(it.network, familyPrimary.network) }
+                        ?.ssid
+                        ?: familyPrimary.ssid
+                val mobile =
+                    familyPrimary.capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+                val wifi =
+                    !mobile &&
+                        familyPrimary.capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                val resolvedSsid =
+                    if (wifi) {
+                        (refreshedSsid ?: curnet.activeSsid).orEmpty()
+                    } else {
+                        ""
+                    }
+                BraveVPNService.Companion.ProxyNetworkState(
+                    isMobileActive = mobile,
+                    isWifiActive = wifi,
+                    ssid = resolvedSsid,
+                    hasActiveNetwork = true
+                )
+            } else {
+                val resolved =
+                    BraveVPNService.resolveProxyNetworkState(
+                        networks = curnet,
+                        activeNetwork = activeNet,
+                        activeCapabilities = activeCaps,
+                        observedNetworks = observed,
+                        useMultipleNetworks = !useActive,
+                        recentlyLostHandles = recentlyLost,
+                        preferObserverFallback = true
+                    )
+                if (curnet == null && !resolved.hasActiveNetwork) {
+                    val mobile = ctx.isIfaceCellular(destIp)
+                    BraveVPNService.Companion.ProxyNetworkState(
+                        isMobileActive = mobile,
+                        isWifiActive = !mobile,
+                        ssid = "",
+                        hasActiveNetwork = true
+                    )
+                } else {
+                    resolved
+                }
+            }
+        } else {
+            val resolved =
+                BraveVPNService.resolveProxyNetworkState(
+                    networks = curnet,
+                    activeNetwork = activeNet,
+                    activeCapabilities = activeCaps,
+                    observedNetworks = observed,
+                    useMultipleNetworks = false,
+                    recentlyLostHandles = recentlyLost,
+                    preferObserverFallback = true
+                )
+            if (curnet == null && !resolved.hasActiveNetwork) {
+                val mobile = ctx.isActiveIfaceCellular()
+                BraveVPNService.Companion.ProxyNetworkState(
+                    isMobileActive = mobile,
+                    isWifiActive = !mobile,
+                    ssid = "",
+                    hasActiveNetwork = true
+                )
+            } else {
+                resolved
+            }
+        }
     }
 
     suspend fun isSpecialApp(uid: Int): Boolean {
@@ -1483,7 +1488,7 @@ object TunFlowManager : KoinComponent {
             if (packageName == com.celzero.bravedns.util.OrbotHelper.ORBOT_PACKAGE_NAME ||
                 appConfig.getConnectedOrbotProxy()?.proxyAppName == packageName
             ) {
-                logd("flow/inflow: orbot enabled for $packageName, handling as spl app")
+                logd { "flow/inflow: orbot enabled for $packageName, handling as spl app" }
                 return true
             }
         }
@@ -1494,7 +1499,7 @@ object TunFlowManager : KoinComponent {
             if (endpoint == null) {
                 Logger.e(LOG_TAG_VPN, "flow: socks5 proxy enabled but endpoint is null")
             } else if (endpoint.proxyAppName == packageName) {
-                logd("flow/inflow: socks5 enabled for $packageName, handling as spl app")
+                logd { "flow/inflow: socks5 enabled for $packageName, handling as spl app" }
                 return true
             }
         }
@@ -1505,7 +1510,7 @@ object TunFlowManager : KoinComponent {
             if (endpoint == null) {
                 Logger.e(LOG_TAG_VPN, "flow: http proxy enabled but endpoint is null")
             } else if (endpoint.proxyAppName == packageName) {
-                logd("flow/inflow: http exit for $packageName, $uid")
+                logd { "flow/inflow: http exit for $packageName, $uid" }
                 return true
             }
         }
@@ -1514,7 +1519,7 @@ object TunFlowManager : KoinComponent {
         if (appConfig.isDnsProxyActive()) {
             val endpoint = appConfig.getSelectedDnsProxyDetails()
             if (endpoint?.proxyAppName == packageName) {
-                logd("flow/inflow: dns proxy enabled for $packageName, handling as spl app")
+                logd { "flow/inflow: dns proxy enabled for $packageName, handling as spl app" }
                 return true
             }
         }
@@ -1587,17 +1592,6 @@ object TunFlowManager : KoinComponent {
                 .addAction(0, ctx.context.getString(R.string.rethink_block_notification_action_dismiss), actionIntent)
 
             ctx.notificationManager.notifySafely(NOTIF_CHANNEL_ID_FIREWALL_ALERTS, Constants.NOTIF_ID_RETHINK_BLOCK, builder.build())
-        }
-    }
-
-    private enum class LanIp(private val value: Int) {
-        GATEWAY(1),
-        ROUTER(2),
-        DNS(3);
-
-        fun make(template: String): String {
-            val format = String.format(Locale.ROOT, template, value)
-            return HostName(format).toString()
         }
     }
 

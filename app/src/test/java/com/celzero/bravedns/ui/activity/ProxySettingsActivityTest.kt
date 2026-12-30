@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.activity
 
@@ -40,6 +41,7 @@ class ProxySettingsActivityTest {
         val preferences = mockk<PersistentState>()
         val config = mockk<AppConfig>()
         every { preferences.theme } returns Themes.LIGHT.id
+        every { preferences.biometricAuthType } returns 0
         every { config.isCustomHttpProxyEnabled() } returns false
         every { config.isCustomSocks5Enabled() } returns false
         startKoin { modules(module { single { preferences }; single { config } }) }

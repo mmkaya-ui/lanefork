@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 package com.celzero.bravedns.receiver
 
 import android.content.Context
@@ -20,6 +21,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -61,6 +63,10 @@ class VpnControlReceiverTest {
         // tests drive identity through the seam; spoof-rejection tests restore the default
         receiver.callerResolver = { _, _ -> "com.trusted.app" }
     }
+
+    // what is left running would fail the next test class of the same process
+    @After
+    fun tearDown() = stopKoin()
 
     private fun trustedWgIntent(action: String, wgIds: String?): Intent {
         return Intent(action).apply {
@@ -222,9 +228,11 @@ class VpnControlReceiverTest {
     fun `default resolver uses allowlisted sender extra when os identity is absent`() {
         every { persistentState.appTriggerPackages } returns "com.trusted.app"
         every { persistentState.wgTaskerAutomationEnabled } returns true
+        every { persistentState.automationKey } returns "secret"
         receiver.callerResolver = { c, i -> receiver.defaultCallerResolver(c, i) }
         val intent = Intent(VpnControlReceiver.ACTION_WG_PAUSE).apply {
             putExtra(VpnControlReceiver.EXTRA_SENDER, "com.trusted.app")
+            putExtra(VpnControlReceiver.EXTRA_KEY, "secret")
             putExtra(VpnControlReceiver.EXTRA_WG_IDS, "1")
         }
         receiver.onReceive(context, intent)
@@ -291,15 +299,38 @@ class VpnControlReceiverTest {
     fun `default resolver honors legacy sender extra below android 14`() {
         every { persistentState.appTriggerPackages } returns "com.trusted.app"
         every { persistentState.wgTaskerAutomationEnabled } returns true
+        every { persistentState.automationKey } returns "secret"
         // SDK 33 exercises the real isAtleastU() gate: below Android 14 the legacy
         // "sender" extra convention is still honored
         receiver.callerResolver = { c, i -> receiver.defaultCallerResolver(c, i) }
         val intent = Intent(VpnControlReceiver.ACTION_WG_PAUSE).apply {
             putExtra(VpnControlReceiver.EXTRA_SENDER, "com.trusted.app")
+            putExtra(VpnControlReceiver.EXTRA_KEY, "secret")
             putExtra(VpnControlReceiver.EXTRA_WG_IDS, "1")
         }
         receiver.onReceive(context, intent)
         coVerify(exactly = 1) { wgCommands.pause(listOf(1)) }
+    }
+
+    @Test
+    @Config(sdk = [33])
+    fun `an app that only claims to be an allowed one is ignored`() {
+        every { persistentState.appTriggerPackages } returns "com.trusted.app"
+        every { persistentState.wgTaskerAutomationEnabled } returns true
+        receiver.callerResolver = { c, i -> receiver.defaultCallerResolver(c, i) }
+
+        // the last pair: no key was made yet, so an empty one must not pass
+        listOf("secret" to null, "secret" to "wrong", "secret" to "", "" to "", "" to null).forEach { (key, given) ->
+            every { persistentState.automationKey } returns key
+            val intent = Intent(VpnControlReceiver.ACTION_WG_PAUSE).apply {
+                putExtra(VpnControlReceiver.EXTRA_SENDER, "com.trusted.app")
+                if (given != null) putExtra(VpnControlReceiver.EXTRA_KEY, given)
+                putExtra(VpnControlReceiver.EXTRA_WG_IDS, "1")
+            }
+            receiver.onReceive(context, intent)
+        }
+
+        coVerify(exactly = 0) { wgCommands.pause(any()) }
     }
 
     @Test

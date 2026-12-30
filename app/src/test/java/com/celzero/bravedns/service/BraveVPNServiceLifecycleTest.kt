@@ -1,7 +1,6 @@
 // Changed for Lanefork in 2026, see NOTICE.
 package com.celzero.bravedns.service
 
-import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
@@ -21,7 +20,6 @@ import com.celzero.bravedns.database.EventType
 import com.celzero.bravedns.database.RefreshDatabase
 import com.celzero.bravedns.database.WgConfigFilesImmutable
 import com.celzero.bravedns.net.go.GoVpnAdapter
-import com.celzero.bravedns.net.go.RemoteServiceConfig
 import com.celzero.bravedns.shadows.LenientResourcesShadow
 import com.celzero.bravedns.shadows.ShadowBackend
 import com.celzero.bravedns.shadows.ShadowDNSOpts
@@ -64,11 +62,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -1544,6 +1540,51 @@ class BraveVPNServiceLifecycleTest : KoinTest {
             Shadows.shadowOf(Looper.getMainLooper()).idle()
         }
 
+    private fun engineFails(service: BraveVPNService, times: Int): List<BraveVPNService.RestartRequest> {
+        val channelField = BraveVPNService::class.java.getDeclaredField("vpnRestartChannel")
+        channelField.isAccessible = true
+        @Suppress("UNCHECKED_CAST")
+        val restarts = channelField.get(service) as Channel<BraveVPNService.RestartRequest>
+        return (1..times).mapNotNull {
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(20))
+            service.onEngineFailure("goNotif(console): Deactivated!")
+            service.onEngineFailure("goNotif(memLog): Deactivated!") // the same one, told twice
+            restarts.tryReceive().getOrNull()
+        }
+    }
+
+    private fun stopRequested(service: BraveVPNService): Boolean =
+        (BraveVPNService::class.java.getDeclaredField("vpnStopRequested").apply { isAccessible = true }.get(service) as AtomicBoolean).get()
+
+    @Test
+    fun `an engine that fails is started again and only given up when it goes on failing`() {
+        val service = serviceController.create().get()
+        preResolveEventLogger(service)
+        every { persistentState.getVpnEnabled() } returns true
+        every { persistentState.wgGlobalLockdown } returns false
+        every { persistentState.vpnOnlyApps } returns ""
+
+        assertEquals(4, engineFails(service, 4).size)
+        assertFalse(stopRequested(service))
+        assertEquals(0, engineFails(service, 1).size)
+        assertTrue(stopRequested(service))
+        serviceController.destroy()
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    @Test
+    fun `with a kill switch an engine that fails is never given up`() {
+        val service = serviceController.create().get()
+        preResolveEventLogger(service)
+        every { persistentState.getVpnEnabled() } returns true
+        every { persistentState.wgGlobalLockdown } returns true
+
+        assertEquals(20, engineFails(service, 20).size)
+        assertFalse(stopRequested(service))
+        serviceController.destroy()
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+    }
+
     @Test
     fun `maybeNetworkStall logs diags stall detected event with stall duration and reason`(): Unit =
         runBlocking {
@@ -1664,6 +1705,7 @@ class BraveVPNServiceLifecycleTest : KoinTest {
 
         val mockTunnel = mockk<Tunnel>(relaxed = true)
         every { mockTunnel.isConnected } returns true
+        every { mockTunnel.mtu() } returns 1500
 
         val channelField = BraveVPNService::class.java.getDeclaredField("vpnRestartChannel")
         channelField.isAccessible = true
@@ -2245,6 +2287,7 @@ class BraveVPNServiceLifecycleTest : KoinTest {
 
         val capturedParams = CopyOnWriteArrayList<TunDnsManager.DnsParams>()
         mockkObject(TunDnsManager)
+        every { WireguardManager.dependsOnNetwork() } returns true
         try {
             coEvery { TunDnsManager.handleOnQuery(any()) } answers {
                 capturedParams += firstArg<TunDnsManager.DnsParams>()

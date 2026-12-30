@@ -186,7 +186,7 @@ class GoVpnAdapter : KoinComponent {
         cause: String = "init",
         logSummary: Boolean = true
     ) {
-        Logger.v(LOG_TAG_VPN, "$TAG initResolverProxiesPcap ($cause)")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG initResolverProxiesPcap ($cause)" }
         if (!tunnel.isConnected) {
             Logger.e(LOG_TAG_VPN, "$TAG no tunnel, skip init resolver proxies ($cause)")
             return
@@ -225,11 +225,11 @@ class GoVpnAdapter : KoinComponent {
                 "cause=$cause, dnsType=${appConfig.getDnsType()}, proxyMode=${opts.tunProxyMode}"
             )
         }
-        Logger.v(LOG_TAG_VPN, "$TAG initResolverProxiesPcap done ($cause)")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG initResolverProxiesPcap done ($cause)" }
     }
 
     suspend fun setPcapMode(pcapFilePath: String) {
-        Logger.v(LOG_TAG_VPN, "$TAG setPcapMode")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG setPcapMode" }
         if (!tunnel.isConnected) {
             Logger.e(LOG_TAG_VPN, "$TAG no tunnel, skip set pcap mode")
             logEvent(
@@ -265,13 +265,13 @@ class GoVpnAdapter : KoinComponent {
                 "error setting pcap mode with file path: $pcapFilePath, reason: ${e.message}"
             )
         }
-        Logger.v(LOG_TAG_VPN, "$TAG setPcapMode done")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG setPcapMode done" }
     }
 
     /*
     // commented as the setCrashFd is not working as expected, need to revisit
     private suspend fun setCrashFd() {
-        Logger.v(LOG_TAG_VPN, "GoVpnAdapter setCrashFd")
+        Logger.verbose(LOG_TAG_VPN) { "GoVpnAdapter setCrashFd" }
         val crashFd = EnhancedBugReport.getFileToWrite(context)
         if (crashFd != null) {
             val set = Intra.setCrashFd(crashFd.absolutePath)
@@ -282,7 +282,7 @@ class GoVpnAdapter : KoinComponent {
     }*/
 
     suspend fun addTransport(cause: String = "unknown") {
-        Logger.v(LOG_TAG_VPN, "$TAG addTransport ($cause)")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG addTransport ($cause)" }
         if (!tunnel.isConnected) {
             Logger.e(LOG_TAG_VPN, "$TAG no tunnel, skip add transport ($cause)")
             return
@@ -321,7 +321,7 @@ class GoVpnAdapter : KoinComponent {
         }
 
         updateHomeDns(cause)
-        Logger.v(LOG_TAG_VPN, "$TAG addTransport done ($cause, $dnsType)")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG addTransport done ($cause, $dnsType)" }
     }
 
     /** Tells the engine about the dns server at home, next to the usual one. */
@@ -389,7 +389,7 @@ class GoVpnAdapter : KoinComponent {
             .orEmpty()
         val ips = customIps.ifEmpty { getIpString(context, doh.dohURL) }
         val url = if (!doh.isSecure) {
-            Logger.d(LOG_TAG_VPN, "$TAG changing url from https to http for ${doh.dohURL}")
+            Logger.debug(LOG_TAG_VPN) { "$TAG changing url from https to http for ${doh.dohURL}" }
             doh.dohURL.replaceFirst(Regex("^https://", RegexOption.IGNORE_CASE), "http://")
         } else {
             doh.dohURL
@@ -406,7 +406,7 @@ class GoVpnAdapter : KoinComponent {
             stripped
         }
         val url = if (dot.isSecure) {
-            Logger.d(LOG_TAG_VPN, "$TAG adding tls to url for $stripped")
+            Logger.debug(LOG_TAG_VPN) { "$TAG adding tls to url for $stripped" }
             "tls://$bracketed"
         } else {
             stripped
@@ -415,7 +415,7 @@ class GoVpnAdapter : KoinComponent {
     }
 
     private suspend fun addDohTransport(id: String, cause: String = "unknown") {
-        Logger.v(LOG_TAG_VPN, "$TAG addDohTransport")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG addDohTransport" }
         var url: String? = null
         try {
             val doh = appConfig.getDOHDetails()
@@ -448,11 +448,11 @@ class GoVpnAdapter : KoinComponent {
                 type = EventType.DNS_FAIL
             )
         }
-        Logger.v(LOG_TAG_VPN, "$TAG addDohTransport done")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG addDohTransport done" }
     }
 
     private suspend fun addDotTransport(id: String, cause: String = "unknown") {
-        Logger.v(LOG_TAG_VPN, "$TAG addDotTransport, id: $id")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG addDotTransport, id: $id" }
         var url: String? = null
         try {
             val dot = appConfig.getDOTDetails()
@@ -485,11 +485,11 @@ class GoVpnAdapter : KoinComponent {
                 type = EventType.DNS_FAIL
             )
         }
-        Logger.v(LOG_TAG_VPN, "$TAG addDotTransport done")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG addDotTransport done" }
     }
 
     private suspend fun addOdohTransport(id: String, cause: String = "unknown") {
-        Logger.v(LOG_TAG_VPN, "$TAG addOdohTransport, id: $id")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG addOdohTransport, id: $id" }
         var resolver: String? = null
         try {
             val odoh = appConfig.getODoHDetails()
@@ -526,11 +526,11 @@ class GoVpnAdapter : KoinComponent {
                 type = EventType.DNS_FAIL
             )
         }
-        Logger.v(LOG_TAG_VPN, "$TAG addOdohTransport done")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG addOdohTransport done" }
     }
 
     private suspend fun addDnscryptTransport(id: String, cause: String = "unknown") {
-        Logger.v(LOG_TAG_VPN, "$TAG addDnscryptTransport, id: $id")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG addDnscryptTransport, id: $id" }
         try {
             val dc = appConfig.getConnectedDnscryptServer()
             if (dc == null || dc.dnsCryptURL.isEmpty()) {
@@ -563,11 +563,14 @@ class GoVpnAdapter : KoinComponent {
                 type = EventType.DNS_FAIL
             )
         }
-        Logger.v(LOG_TAG_VPN, "$TAG addDnscryptTransport done")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG addDnscryptTransport done" }
     }
 
+    private fun hostPort(host: String, port: Int): String =
+        if (':' in host && !host.startsWith("[")) "[$host]:$port" else "$host:$port"
+
     private suspend fun addDnsProxyTransport(id: String, cause: String = "unknown") {
-        Logger.v(LOG_TAG_VPN, "$TAG addDnsProxyTransport, id: $id")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG addDnsProxyTransport, id: $id" }
         try {
             val dnsProxy = appConfig.getSelectedDnsProxyDetails()
             if (dnsProxy == null || dnsProxy.proxyIP.isNullOrEmpty()) {
@@ -578,7 +581,7 @@ class GoVpnAdapter : KoinComponent {
             // append port number to each ip if multiple ips are present else add the single ip:port
             val port = dnsProxy.proxyPort
             val ipPortCsv = dnsProxy.proxyIP?.split(",")?.joinToString(",") {
-                "${it.trim()}:$port"
+                hostPort(it.trim(), port)
             }
             // add replaces the existing transport with the same id if successful
             // so no need to remove the transport before adding
@@ -602,7 +605,7 @@ class GoVpnAdapter : KoinComponent {
                 type = EventType.DNS_FAIL
             )
         }
-        Logger.v(LOG_TAG_VPN, "$TAG addDnsProxyTransport done")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG addDnsProxyTransport done" }
     }
 
     private fun showDnsFailureNotification(dnsType: String, message: String) {
@@ -866,18 +869,17 @@ class GoVpnAdapter : KoinComponent {
             val proxyUrl = StringBuilder()
             proxyUrl.append("socks5://")
             if (!userName.isNullOrEmpty()) {
-                val encUser = URLEncoder.encode(userName, Charsets.UTF_8.name())
+                // a plus sign stands for a space in forms, but for itself here
+                val encUser = URLEncoder.encode(userName, Charsets.UTF_8.name()).replace("+", "%20")
                 proxyUrl.append(encUser)
                 if (!password.isNullOrEmpty()) {
-                    val encPass = URLEncoder.encode(password, Charsets.UTF_8.name())
+                    val encPass = URLEncoder.encode(password, Charsets.UTF_8.name()).replace("+", "%20")
                     proxyUrl.append(":")
                     proxyUrl.append(encPass)
                 }
                 proxyUrl.append("@")
             }
-            proxyUrl.append(ipAddress)
-            proxyUrl.append(":")
-            proxyUrl.append(port)
+            proxyUrl.append(hostPort(ipAddress.orEmpty(), port))
             return URI.create(proxyUrl.toString()).toASCIIString()
         } catch (e: Exception) {
             Logger.e(LOG_TAG_VPN, "$TAG err construct sock5 url: ${e.message}")
@@ -931,7 +933,7 @@ class GoVpnAdapter : KoinComponent {
         }
         // re-order the configs so that hops are added first
         val hops = WgHopManager.getAllHop()
-        Logger.d(LOG_TAG_VPN, "$TAG total active proxies: ${wgConfigs.size}")
+        Logger.debug(LOG_TAG_VPN) { "$TAG total active proxies: ${wgConfigs.size}" }
         // separate the id, hop has WG1 where id is 1
         val hopIds = hops.map { it.substring(ID_WG_BASE.length).toIntOrNull() }
         val hopConfigs = wgConfigs.filter { it.getId() in hopIds }
@@ -956,6 +958,8 @@ class GoVpnAdapter : KoinComponent {
             Logger.i(LOG_TAG_VPN, "$TAG no hop found for $origin")
             return
         }
+        // the engine would connect anew for a hop that is set already
+        if (goesThrough(origin, hop)) return
         try {
             tunnel.proxies.hop(hop, origin)
             logEvent(Severity.LOW, "set hop", "set hop for $origin -> $hop")
@@ -970,7 +974,7 @@ class GoVpnAdapter : KoinComponent {
     suspend fun hopStatus(src: String, hop: String): Pair<Int?, String> {
         return try {
             val status = tunnel.proxies.getProxy(src).router().via().status()
-            Logger.v(LOG_TAG_VPN, "$TAG hop $src -> $hop; status: $status")
+            Logger.verbose(LOG_TAG_VPN) { "$TAG hop $src -> $hop; status: $status" }
             Pair(status, "")
         } catch (e: Exception) {
             Logger.w(LOG_TAG_VPN, "$TAG hop failing for $src -> $hop; ${e.message}")
@@ -1226,7 +1230,7 @@ class GoVpnAdapter : KoinComponent {
     suspend fun getProxyStatusById(id: String): Pair<Int?, String> {
         return try {
             val status = getProxies()?.getProxy(id)?.status()
-            Logger.vv(LOG_TAG_VPN, "$TAG proxy status($id): $status")
+            Logger.verbose(LOG_TAG_VPN) { "$TAG proxy status($id): $status" }
             Pair(status, "")
         } catch (ex: Exception) {
             Logger.i(LOG_TAG_VPN, "$TAG err getProxy($id), reason: ${ex.message}")
@@ -1395,12 +1399,17 @@ class GoVpnAdapter : KoinComponent {
                 Logger.i(LOG_TAG_VPN, "$TAG wg proxy not found in tunnel $id, proceed adding")
             }
 
-            val wgConfig = WireguardManager.getConfigById(proxyId)
+            // one whose file cannot be read stays unknown to the tunnel, which then blocks its traffic
+            val wgConfig = WireguardManager.getConfigById(proxyId) ?: return
             val isOneWg = WireguardManager.getOneWireGuardProxyId() == proxyId
+            val isHopRunning = isActiveWg(WgHopManager.getHop(id))
             if (!isOneWg) checkAndAddProxyForHopIfNeeded(id)
             val skipListenPort = !isOneWg && persistentState.randomizeListenPort
-            val wgUserSpaceString = wgConfig?.toWgUserspaceString(skipListenPort, ignoreKeepalive = persistentState.wgIgnoreKeepalive)
+            val wgUserSpaceString = wgConfig.toWgUserspaceString(skipListenPort, ignoreKeepalive = persistentState.wgIgnoreKeepalive)
             val p = getProxies()?.addProxy(id, wgUserSpaceString)
+            // at once: without the hop, it reaches its server directly and shows it the real address.
+            // A hop that only starts now is set once it runs, see handleOnWgAdded
+            if (p != null && isHopRunning) addHopIfAny(id)
             // track the add so that the global proxy handler can re-add if it goes missing
             if (p != null) {
                 GlobalProxyHandler.track(id)
@@ -1422,11 +1431,24 @@ class GoVpnAdapter : KoinComponent {
     }
 
     suspend fun handleOnWgAdded(id: String) {
+        // before the ping, which would otherwise go to the server directly
+        addHopIfAny(id)
         setWireGuardDns(id)
         // initiate a ping request to the wg proxy
         initiateWgPing(id)
-        addHopIfAny(id)
+        // those that go through this one, and may have started before it
+        WgHopManager.getMapByHop(id).map { it.src }.filter { isActiveWg(it) && isInTunnel(it) }.forEach { addHopIfAny(it) }
     }
+
+    private fun isActiveWg(id: String): Boolean {
+        val wgId = id.removePrefix(ID_WG_BASE).toIntOrNull() ?: return false
+        return WireguardManager.getConfigFilesById(wgId)?.isActive == true
+    }
+
+    private suspend fun isInTunnel(id: String): Boolean = runCatching { getProxies()?.getProxy(id) }.getOrNull() != null
+
+    private suspend fun goesThrough(origin: String, hop: String): Boolean =
+        runCatching { getProxies()?.getProxy(origin)?.router()?.via()?.id() }.getOrNull() == hop
 
     private suspend fun checkAndAddProxyForHopIfNeeded(id: String) {
         // see if there is hop for this proxy, start the hop-wg if not started
@@ -1437,14 +1459,9 @@ class GoVpnAdapter : KoinComponent {
                 Logger.w(LOG_TAG_VPN, "$TAG no hop for $id")
                 return
             }
-            val config = WireguardManager.getConfigFilesById(hopId)
-            if (config == null) {
-                Logger.w(LOG_TAG_VPN, "$TAG no wg config found for id: $id, but hop: $hop")
-                return
-            }
             Logger.i(LOG_TAG_VPN, "$TAG start hop config: $hop")
             // this will enable the config and initiate the add proxy to the tunnel
-            WireguardManager.enableConfig(config)
+            WireguardManager.enableHop(hopId)
         } catch (_: Exception) {}
     }
 
@@ -1602,7 +1619,7 @@ class GoVpnAdapter : KoinComponent {
         hasActiveNetwork: Boolean = isMobileActive || isWifiActive
     ) {
         if (!tunnel.isConnected) {
-            Logger.d(LOG_TAG_VPN, "$TAG no tunnel, skip pausing/resuming proxies")
+            Logger.debug(LOG_TAG_VPN) { "$TAG no tunnel, skip pausing/resuming proxies" }
             return
         }
         // when external wireguard automation is enabled, the network
@@ -1635,12 +1652,10 @@ class GoVpnAdapter : KoinComponent {
                     matchesSsidList = WireguardManager::matchesSsidList
                 )
 
-            Logger.d(
-                LOG_TAG_VPN,
+            Logger.debug(LOG_TAG_VPN) {
                 "$TAG refresh proxy: $id, mobileOnly: $isWireGuardMobileOnly, useOnlyOnSsid: $useOnlyOnSsid, " +
-                    "isMobileActive: $isMobileActive, isWifiActive: $isWifiActive, ssid: $ssid, " +
-                    "canResume: ${decision.canResume}, wg-ssids: $configuredSsids"
-            )
+                    "isMobileActive: $isMobileActive, isWifiActive: $isWifiActive, canResume: ${decision.canResume}"
+            }
             val stats = getProxyStatusById(id).first
             if (decision.isRestricted) {
                 if (decision.canResume) {
@@ -1677,7 +1692,7 @@ class GoVpnAdapter : KoinComponent {
     suspend fun getProxyStats(id: String): RouterStats? {
         return try {
             val stats = getProxies()?.getProxy(id)?.router()?.stat()
-            Logger.d(LOG_TAG_VPN, "$TAG proxy stats: $stats")
+            Logger.debug(LOG_TAG_VPN) { "$TAG proxy stats: $stats" }
             stats
         } catch (e: Exception) {
             Logger.w(LOG_TAG_VPN, "$TAG err getting proxy stats($id): ${e.message}")
@@ -1772,10 +1787,10 @@ class GoVpnAdapter : KoinComponent {
             // in those cases, if the transport id is not there, it will serve the default transport
             // so return null in those cases
             if (tid != id) {
-                Logger.d(LOG_TAG_VPN, "$TAG dns status; not desired transport($id), return null")
+                Logger.debug(LOG_TAG_VPN) { "$TAG dns status; not desired transport($id), return null" }
                 return null
             }
-            Logger.d(LOG_TAG_VPN, "$TAG dns status($id): $status for tid: $tid")
+            Logger.debug(LOG_TAG_VPN) { "$TAG dns status($id): $status for tid: $tid" }
             return status
         } catch (e: Exception) {
             Logger.w(LOG_TAG_VPN, "$TAG err dns status($id): ${e.message}")
@@ -1786,7 +1801,7 @@ class GoVpnAdapter : KoinComponent {
     suspend fun getDnsIps(id: String): String? {
         try {
             val ips = getResolver()?.getIPs(id)
-            Logger.d(LOG_TAG_VPN, "$TAG dns ips($id): $ips")
+            Logger.debug(LOG_TAG_VPN) { "$TAG dns ips($id): $ips" }
             return ips
         } catch (e: Exception) {
             Logger.w(LOG_TAG_VPN, "$TAG err dns ips($id): ${e.message}")
@@ -1885,10 +1900,6 @@ class GoVpnAdapter : KoinComponent {
         }
     }
 
-    suspend fun dupTunfd(dup: Boolean) {
-        configureTunFdDuplication(dup)
-    }
-
     private fun newDefaultTransport(url: String): DefaultDNS? {
         val fallbackDns = getDefaultFallbackDns()
         try {
@@ -1903,7 +1914,7 @@ class GoVpnAdapter : KoinComponent {
                 return Intra.newDefaultDNS(Backend.DNS53, fallbackDns, "")
             }
             val ips: String = getIpString(context, url)
-            Logger.d(LOG_TAG_VPN, "$TAG default dns url: $url ips: $ips")
+            Logger.debug(LOG_TAG_VPN) { "$TAG default dns url: $url ips: $ips" }
             val res = if (url.contains("http")) {
                 Intra.newDefaultDNS(Backend.DOH, url, ips)
             } else {
@@ -2035,11 +2046,6 @@ class GoVpnAdapter : KoinComponent {
         return try {
             val sysDns = getResolver()?.get(Backend.System)?.addr
             Logger.i(LOG_TAG_VPN, "$TAG get system dns: $sysDns")
-            logEvent(
-                Severity.LOW,
-                "get system dns",
-                "System DNS: $sysDns"
-            )
             sysDns
         } catch (e: Exception) {
             Logger.e(LOG_TAG_VPN, "$TAG err get system dns: ${e.message}", e)
@@ -2220,7 +2226,7 @@ class GoVpnAdapter : KoinComponent {
             if (ok) {
                 logEvent(Severity.LOW, "set link mtu", "Link MTU set to: $nwMtu")
             } else {
-                Logger.vv(LOG_TAG_VPN, "$TAG set link mtu returned false")
+                Logger.verbose(LOG_TAG_VPN) { "$TAG set link mtu returned false" }
             }
             true
         } catch (e: Exception) {
@@ -2327,7 +2333,6 @@ class GoVpnAdapter : KoinComponent {
 
         // go-side remote service status values; null handle means gone/unknown (stopped)
         const val SVC_OK = Backend.SOK
-        const val SVC_NOT_OK = Backend.SKO
         const val SVC_STOPPED = Backend.SOP
         const val SVC_END = Backend.END
 
@@ -2386,11 +2391,11 @@ class GoVpnAdapter : KoinComponent {
                 val scheme = uri.scheme ?: return url
                 val host = uri.host
                 if (host.isNullOrEmpty()) return url
-                val ipHost = if (firstIp.contains(":")) "[$firstIp]" else firstIp
                 val portPart = if (uri.port > 0) ":${uri.port}" else ""
                 val path = uri.rawPath.orEmpty()
                 val query = uri.rawQuery?.let { "?$it" }.orEmpty()
                 val fragment = uri.rawFragment?.let { "#$it" }.orEmpty()
+                val ipHost = if (firstIp.contains(":")) "[$firstIp]" else firstIp
                 "$scheme://$ipHost$portPart$path$query$fragment"
             } catch (e: Exception) {
                 url
@@ -2521,7 +2526,7 @@ class GoVpnAdapter : KoinComponent {
                 getProxies()?.getProxy(proxyId)?.router() ?: return Pair(false, false)
             val has4 = router.iP4()
             val has6 = router.iP6()
-            Logger.d(LOG_TAG_VPN, "$TAG supported ip version($proxyId): has4? $has4, has6? $has6")
+            Logger.debug(LOG_TAG_VPN) { "$TAG supported ip version($proxyId): has4? $has4, has6? $has6" }
             return Pair(has4, has6)
         } catch (e: Exception) {
             Logger.e(LOG_TAG_VPN, "$TAG err supported ip version($proxyId): ${e.message}")
@@ -3077,7 +3082,7 @@ class GoVpnAdapter : KoinComponent {
             return
         }
 
-        Logger.vv(LOG_TAG_VPN, "$TAG smart-dns; add multiple doh & dots")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG smart-dns; add multiple doh & dots" }
         // DoH endpoints
         val dohList = appConfig.getAllDefaultDoHEndpoints()
         // DoT endpoints
@@ -3158,7 +3163,7 @@ class GoVpnAdapter : KoinComponent {
             "cause=$cause, Initiated ${dohList.size} DoH and ${dots.size} DoT transports to Plus",
             type = EventType.DNS_SERVER_CHANGE
         )
-        Logger.v(LOG_TAG_VPN, "$TAG smart-dns; done")
+        Logger.verbose(LOG_TAG_VPN) { "$TAG smart-dns; done" }
     }
 
     suspend fun getPlusResolvers(): List<String> {
@@ -3184,7 +3189,7 @@ class GoVpnAdapter : KoinComponent {
         }
         return try {
             val transport = tunnel.resolver.getMult(Backend.Plus).get(id)
-            Logger.d(LOG_TAG_VPN, "$TAG get plus transport by id($id): ${transport.addr}")
+            Logger.debug(LOG_TAG_VPN) { "$TAG get plus transport by id($id): ${transport.addr}" }
             transport
         } catch (e: Exception) {
             Logger.w(LOG_TAG_VPN, "$TAG err get plus transport by id($id): ${e.message}")

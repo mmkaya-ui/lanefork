@@ -57,7 +57,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -68,7 +67,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -79,7 +77,6 @@ import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.utilities.utilityTextStyle
 import kotlinx.coroutines.flow.distinctUntilChanged
-import java.util.Locale
 import kotlin.math.log10
 import kotlin.math.max
 
@@ -565,13 +562,17 @@ private fun ControlIcon(node: HomeNode, drawable: Int, description: String, wide
     }
 }
 
+// four turns; drawn anew for every frame, so it must not go on for as long as the screen is open
+private const val BORDER_MS = 12_000L
+
 @Composable
 private fun StartBorder(b: HomePresentation, modifier: Modifier) {
     val accent = themeColor(R.attr.accentGood)
     var elapsed by remember(b.borderStartedAt) { mutableLongStateOf(0L) }
     LaunchedEffect(b.borderStartedAt) {
-        while (true) withFrameNanos { elapsed = android.os.SystemClock.elapsedRealtime() - b.borderStartedAt }
+        while (elapsed < BORDER_MS) withFrameNanos { elapsed = android.os.SystemClock.elapsedRealtime() - b.borderStartedAt }
     }
+    if (elapsed >= BORDER_MS) return
     Canvas(modifier) {
         val hsv = FloatArray(3)
         android.graphics.Color.colorToHSV(accent.toArgb(), hsv)

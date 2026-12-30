@@ -26,11 +26,14 @@ import com.celzero.bravedns.database.CustomIpRepository
 import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.Constants.Companion.UNSPECIFIED_PORT
 import com.celzero.firestack.backend.Backend
+import com.celzero.firestack.backend.IpTree
 import com.google.common.cache.Cache
 import com.google.common.cache.CacheBuilder
 import inet.ipaddr.IPAddress
 import inet.ipaddr.IPAddressString
-import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -43,17 +46,27 @@ object IpRulesManager : KoinComponent {
 
     // separate tries are used internally for ip4 and ip6, if the implementation changes in the
     // future, ensure both cases continue to be handled correctly.
-    private val iptree by lazy { Backend.newIpTree() }
+    // built aside and then put in place as a whole when all rules are read again, see load()
+    @Volatile private var current: IpTree? = null
+    private val treeLock = Any()
+    private val iptree: IpTree
+        get() = current ?: synchronized(treeLock) { current ?: Backend.newIpTree().also { current = it } }
+    private val loadMutex = Mutex()
+    private var changes = 0L // guarded by treeLock
+    private const val LOAD_ATTEMPTS = 5
 
     // key-value object for ip look-up
-    data class CacheKey(val ipNetPort: String, val uid: Int)
+    data class CacheKey(val ipNetPort: String, val uid: Int, val generation: Int)
+
+    // counts the changes, so that results found before one are never used after it
+    private val generation = AtomicInteger()
 
     // stores the response for the look-up request from the BraveVpnService
     // especially useful for storing results of subnetMatch() function as it is expensive
     private val resultsCache: Cache<CacheKey, IpRuleStatus> =
         CacheBuilder.newBuilder().maximumSize(CACHE_MAX_SIZE).build()
 
-    private val selectedCCs: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    @Volatile private var selectedCCs: Set<String> = emptySet()
 
     enum class IPRuleType(val id: Int) {
         IPV4(0),
@@ -101,59 +114,74 @@ object IpRulesManager : KoinComponent {
         }
     }
 
-    private fun logv(msg: String) {
-        Logger.v(LOG_TAG_FIREWALL, msg)
+    private inline fun logv(msg: () -> String) = Logger.verbose(LOG_TAG_FIREWALL, msg)
+
+    /** Every change of [iptree] goes through here, so that a reload at the same time does not miss it. */
+    private inline fun change(what: String, f: (IpTree) -> Unit) {
+        synchronized(treeLock) {
+            changes++
+            try {
+                f(iptree)
+            } catch (e: Exception) {
+                Logger.e(LOG_TAG_FIREWALL, "err $what", e)
+            }
+        }
+        forgetResults()
     }
 
-    suspend fun load(): Long {
-        try {
-            iptree.clear()
-        } catch (e: Exception) {
-            Logger.e(LOG_TAG_FIREWALL, "err iptree.clear()", e)
-        }
-        selectedCCs.clear()
+    // an answer that was worked out before a change must not be kept after it, see CacheKey
+    private fun forgetResults() {
+        generation.incrementAndGet()
         resultsCache.invalidateAll()
-        db.getIpRules().forEach {
-            // adding as part of defensive programming, even adding these rules to cache will
-            // not cause any issues, but to avoid unnecessary entries in the trie, skipping these
-            // entries
-            if (it.uid < 0 && it.uid != Constants.UID_EVERYBODY) {
-                Logger.i(LOG_TAG_FIREWALL, "skipping ip rule for uid: ${it.uid}")
-                return@forEach
+    }
+
+    /**
+     * Reads all rules again. The new ones are put in place at once when they are complete: with a
+     * tree that is emptied first, connections made meanwhile would find neither the rules that
+     * block them nor the ones that send them through a vpn.
+     */
+    suspend fun load(): Long = loadMutex.withLock {
+        repeat(LOAD_ATTEMPTS) { attempt ->
+            val before = synchronized(treeLock) { changes }
+            val tree = Backend.newIpTree()
+            val ccs = HashSet<String>()
+            db.getIpRules().forEach { addTo(tree, it, ccs) }
+            val done = synchronized(treeLock) {
+                // a rule was changed meanwhile, and may have been read before that
+                if (changes != before && attempt < LOAD_ATTEMPTS - 1) return@synchronized false
+                current = tree
+                selectedCCs = ccs
+                true
             }
-            val pair = it.getCustomIpAddress()
-            if (pair == null) {
-                Logger.w(LOG_TAG_FIREWALL, "invalid ip address for rule: ${it.ipAddress}")
-                return@forEach
-            }
-            val ipaddr = pair.first
-            val port = pair.second
-            val k = normalize(ipaddr)
-            val v = treeVal(it.uid, port, it.status, it.proxyId, it.proxyCC)
-            if (k != null) {
-                try {
-                    Logger.vv(LOG_TAG_FIREWALL, "iptree.add($k, $v)")
-                    iptree.add(k, v)
-                    if (it.proxyCC.isNotEmpty()) selectedCCs.add(it.proxyCC)
-                } catch (e: Exception) {
-                    Logger.e(LOG_TAG_FIREWALL, "err iptree.add($k, $v)", e)
-                }
-            }
+            if (!done) return@repeat
+            forgetResults()
+            val count = runCatching { tree.len() }.getOrDefault(-1L)
+            Logger.i(LOG_TAG_FIREWALL, "ip rules loaded, count: $count")
+            return count.coerceAtLeast(0)
         }
-        val count = try {
-            iptree.len()
+        0L
+    }
+
+    private fun addTo(tree: IpTree, rule: CustomIp, ccs: MutableSet<String>) {
+        // rules of uninstalled apps are kept with a negative uid
+        if (rule.uid < 0 && rule.uid != Constants.UID_EVERYBODY) return
+        val pair = rule.getCustomIpAddress()
+        if (pair == null) {
+            Logger.w(LOG_TAG_FIREWALL, "invalid ip address for rule: ${rule.ipAddress}")
+            return
+        }
+        val k = normalize(pair.first) ?: return
+        val v = treeVal(rule.uid, pair.second, rule.status, rule.proxyId, rule.proxyCC)
+        try {
+            tree.add(k, v)
+            if (rule.proxyCC.isNotEmpty()) ccs.add(rule.proxyCC)
         } catch (e: Exception) {
-            Logger.e(LOG_TAG_FIREWALL, "err iptree.len()", e)
-            -1L
+            Logger.e(LOG_TAG_FIREWALL, "err iptree.add($k, $v)", e)
         }
-        Logger.i(LOG_TAG_FIREWALL, "ip rules loaded, count: $count")
-        return count.coerceAtLeast(0)
     }
 
     fun getAllUniqueCCs(): Set<String> {
-        val snapshot = selectedCCs.toSet()
-        logv("ip selectedCCs: $snapshot")
-        return snapshot
+        return selectedCCs
     }
 
     suspend fun getRulesCountByCC(cc: String): Int {
@@ -249,7 +277,9 @@ object IpRulesManager : KoinComponent {
     }
 
     private fun treeValLike(uid: Int, port: Int): String {
-        return ("$uid$KV_SEP$port")
+        // with the separator, as the engine compares how the text begins: without it, whatever is
+        // done to the rule for port 80 would also hit the one for port 8080
+        return ("$uid$KV_SEP$port$KV_SEP")
     }
 
     private fun treeValLike(uid: Int): String {
@@ -270,14 +300,11 @@ object IpRulesManager : KoinComponent {
 
         val k = treeKey(ipstr)
         if (!k.isNullOrEmpty()) {
-            try {
-                iptree.escLike(k, treeValLike(uid, port))
-            } catch (e: Exception) {
-                Logger.e(LOG_TAG_FIREWALL, "err iptree.escLike($k) for uid: $uid", e)
+            change("iptree.escLike($k) for uid: $uid") { tree ->
+                tree.escLike(k, treeValLike(uid, port))
             }
         }
 
-        resultsCache.invalidateAll()
     }
 
     private suspend fun updateRule(ci: CustomIp) {
@@ -289,15 +316,12 @@ object IpRulesManager : KoinComponent {
         Logger.i(LOG_TAG_FIREWALL, "ip rule, update: $ipaddr for uid: ${ci.uid}; status: ${ci.status}")
 
         if (!k.isNullOrEmpty()) {
-            try {
+            change("iptree.add($k) for uid: ${ci.uid}") { tree ->
                 // escape old entries and add updated rule using ci.port (not android attr)
-                iptree.escLike(k, treeValLike(ci.uid, ci.port))
-                iptree.add(k, treeVal(ci.uid, ci.port, ci.status, ci.proxyId, ci.proxyCC))
-            } catch (e: Exception) {
-                Logger.e(LOG_TAG_FIREWALL, "err iptree.add($k) for uid: ${ci.uid}", e)
+                tree.escLike(k, treeValLike(ci.uid, ci.port))
+                tree.add(k, treeVal(ci.uid, ci.port, ci.status, ci.proxyId, ci.proxyCC))
             }
         }
-        resultsCache.invalidateAll()
     }
 
     suspend fun updateBypass(c: CustomIp) {
@@ -325,54 +349,64 @@ object IpRulesManager : KoinComponent {
         return updateRule(c)
     }
 
-    suspend fun updateProxyCC(c: CustomIp, proxyCC: String) {
-        c.proxyCC = proxyCC
-        return updateRule(c)
+    fun hasRule(uid: Int, ipstr: String, port: Int): IpRuleStatus {
+        val ck = CacheKey(joinIpNetPort(ipstr, port), uid, generation.get())
+        resultsCache.getIfPresent(ck)?.let { return it }
+
+        val res = findRule(uid, treeKey(ipstr), port)
+        logv { "ip rule for $uid $ipstr $port => ${res.name}" }
+        resultsCache.put(ck, res)
+        return res
     }
 
-    fun hasRule(uid: Int, ipstr: String, port: Int): IpRuleStatus {
-        val ck = CacheKey(joinIpNetPort(ipstr, port), uid)
-
-        resultsCache.getIfPresent(ck)?.let {
-            // return only if both ip and app(uid) matches
-            logv("match in cache $uid $ipstr: $it")
-            return it
+    private fun findRule(uid: Int, k: String?, port: Int): IpRuleStatus {
+        if (k.isNullOrEmpty()) return IpRuleStatus.NONE
+        // the usual case: no rule of any kind, neither for the address nor for a range around it
+        if (rulesAround(k, treeValLike(uid)).isEmpty()) return IpRuleStatus.NONE
+        // the address itself comes before a range, and a rule for the port before one for any port
+        val ports = listOf(port, UNSPECIFIED_PORT).distinct()
+        ports.forEach { p ->
+            pickStatus(rulesFor(k, treeValLike(uid, p)), uid, p).let { if (it != IpRuleStatus.NONE) return it }
         }
-
-        getMostSpecificRuleMatch(uid, ipstr, port).let {
-            logv("ip rule for $uid $ipstr $port => ${it.name}")
-            if (it != IpRuleStatus.NONE) {
-                resultsCache.put(ck, it)
-                return it
-            }
+        ports.forEach { p ->
+            pickStatus(rulesAround(k, treeValLike(uid, p)), uid, p).let { if (it != IpRuleStatus.NONE) return it }
         }
-        getMostSpecificRuleMatch(uid, ipstr).let {
-            logv("ip rule for $uid $ipstr => ${it.name}")
-            if (it != IpRuleStatus.NONE) {
-                resultsCache.put(ck, it)
-                return it
-            }
-        }
-        getMostSpecificRouteMatch(uid, ipstr, port).let {
-            logv("route rule for $uid $ipstr $port => ${it.name} ??")
-            if (it != IpRuleStatus.NONE) {
-                resultsCache.put(ck, it)
-                return it
-            }
-        }
-        getMostSpecificRouteMatch(uid, ipstr).let {
-            logv("route rule for $uid $ipstr => ${it.name} ??")
-            if (it != IpRuleStatus.NONE) {
-                resultsCache.put(ck, it)
-                return it
-            }
-        }
-
-        Logger.i(LOG_TAG_FIREWALL, "hasRule? NO $uid, $ipstr, $port")
-        resultsCache.put(ck, IpRuleStatus.NONE)
         return IpRuleStatus.NONE
     }
 
+    /** The rule for exactly this address or range, without the ranges around it. */
+    fun getMostSpecificRuleMatch(uid: Int, ipstr: String, port: Int = UNSPECIFIED_PORT): IpRuleStatus {
+        val k = treeKey(ipstr)
+        if (k.isNullOrEmpty()) return IpRuleStatus.NONE
+        return pickStatus(rulesFor(k, treeValLike(uid, port)), uid, port)
+    }
+
+    // what the tree holds for exactly this address or range
+    private fun rulesFor(k: String, like: String): String =
+        try {
+            iptree.getLike(k, like).orEmpty()
+        } catch (e: Exception) {
+            Logger.e(LOG_TAG_FIREWALL, "err iptree.getLike($k, $like)", e)
+            ""
+        }
+
+    // the same, and for every range that contains it, widest first
+    private fun rulesAround(k: String, like: String): String =
+        try {
+            iptree.valuesLike(k, like).orEmpty()
+        } catch (e: Exception) {
+            Logger.e(LOG_TAG_FIREWALL, "err iptree.valuesLike($k, $like)", e)
+            ""
+        }
+
+    // the last ones are the most specific (think: 0.0.0.0/0 vs 1.1.1.1/32)
+    private fun pickStatus(csv: String, uid: Int, port: Int): IpRuleStatus {
+        if (csv.isEmpty()) return IpRuleStatus.NONE
+        return csv.split(Backend.Vsep)
+            .mapNotNull { convertStringToTreeVal(it) }
+            .lastOrNull { it.uid == uid && it.port == port && it.status != IpRuleStatus.NONE }
+            ?.status ?: IpRuleStatus.NONE
+    }
 
     /**
      * The [AddressRoute] spec that applies to [ipstr] for exactly this [uid], or "". The
@@ -382,14 +416,7 @@ object IpRulesManager : KoinComponent {
     fun getRoute(uid: Int, ipstr: String, port: Int): String {
         val k = treeKey(ipstr)
         if (k.isNullOrEmpty()) return ""
-        val csv = try {
-            // values of every subnet that contains ipstr, widest first
-            iptree.valuesLike(k, treeValLike(uid))
-        } catch (e: Exception) {
-            Logger.e(LOG_TAG_FIREWALL, "err getRoute($k) for uid: $uid", e)
-            return ""
-        }
-        return pickRoute(csv, uid, port)
+        return pickRoute(rulesAround(k, treeValLike(uid)), uid, port)
     }
 
     internal fun pickRoute(csv: String?, uid: Int, port: Int): String {
@@ -461,35 +488,6 @@ object IpRulesManager : KoinComponent {
         val proxyCC: String
     )
 
-    fun getMostSpecificRuleMatch(uid: Int, ipstr: String, port: Int = 0): IpRuleStatus {
-        val k = treeKey(ipstr)
-        if (!k.isNullOrEmpty()) {
-            val vlike = treeValLike(uid, port)
-            // rules at the end of the list have higher precedence as they're more specific
-            // (think: 0.0.0.0/0 vs 1.1.1.1/32)
-            val x = try {
-                iptree.getLike(k, vlike)
-            } catch (e: Exception) {
-                Logger.e(LOG_TAG_FIREWALL, "err iptree.getLike($k, $vlike) for uid: $uid", e)
-                return IpRuleStatus.NONE
-            }
-            logv("getMostSpecificRuleMatch: $uid, $k, $vlike => $x")
-            val treeValues = x?.split(Backend.Vsep) ?: return IpRuleStatus.NONE
-            treeValues.reversed().forEach {
-                val treeVal = convertStringToTreeVal(it)
-                if (treeVal == null) {
-                    logv("getMostSpecificRuleMatch: $uid, $k, $vlike => no match for $it")
-                    return@forEach
-                }
-                if (treeVal.uid == uid && treeVal.port == port && treeVal.status != IpRuleStatus.NONE) {
-                    logv("getMostSpecificRuleMatch: $uid, $k, $vlike($it) => status ${treeVal.status}")
-                    return treeVal.status
-                }
-            }
-        }
-        return IpRuleStatus.NONE
-    }
-
     private fun convertStringToTreeVal(s: String): TreeVal? {
         try {
             val items = s.split(KV_SEP)
@@ -516,37 +514,6 @@ object IpRulesManager : KoinComponent {
         }
     }
 
-    private fun getMostSpecificRouteMatch(uid: Int, ipstr: String, port: Int = 0): IpRuleStatus {
-        val k = treeKey(ipstr)
-        if (!k.isNullOrEmpty()) {
-            val vlike = treeValLike(uid, port)
-            // rules at the end of the list have higher precedence as they're more specific
-            // (think: 0.0.0.0/0 vs 1.1.1.1/32)
-            val x = try {
-                iptree.valuesLike(k, vlike)
-            } catch (e: Exception) {
-                Logger.e(LOG_TAG_FIREWALL, "err iptree.valuesLike($k, $vlike) for uid: $uid", e)
-                return IpRuleStatus.NONE
-            }
-            // ex: uid: 10169, k: 142.250.67.78, vlike: 10169:443 => x: 10169:443:0
-            // (10169:443:0) => (uid : port : rule[0->none, 1-> block, 2 -> trust, 3 -> bypass])
-            logv("getMostSpecificRouteMatch: $uid, $k, $vlike => $x")
-            val treeVals = x?.split(Backend.Vsep) ?: return IpRuleStatus.NONE
-            treeVals.reversed().forEach {
-                val treeVal = convertStringToTreeVal(it)
-                if (treeVal == null) {
-                    logv("getMostSpecificRouteMatch: $uid, $k, $vlike => no match for $it")
-                    return@forEach
-                }
-                if (treeVal.uid == uid && treeVal.port == port && treeVal.status != IpRuleStatus.NONE) {
-                    logv("getMostSpecificRouteMatch: $uid, $k, $vlike => found match for $it")
-                    return treeVal.status
-                }
-            }
-        }
-        return IpRuleStatus.NONE
-    }
-
     suspend fun deleteRulesByUid(uid: Int) {
         db.getRulesByUid(uid).forEach {
             val pair = it.getCustomIpAddress() ?: return@forEach
@@ -554,15 +521,12 @@ object IpRulesManager : KoinComponent {
             val port = pair.second
             val k = normalize(ipaddr)
             if (!k.isNullOrEmpty()) {
-                try {
-                    iptree.esc(k, treeVal(it.uid, port, it.status, it.proxyId, it.proxyCC))
-                } catch (e: Exception) {
-                    Logger.e(LOG_TAG_FIREWALL, "err iptree.esc($k) for uid: ${it.uid}", e)
+                change("iptree.esc($k) for uid: ${it.uid}") { tree ->
+                    tree.escLike(k, treeValLike(it.uid, port))
                 }
             }
         }
         db.deleteRulesByUid(uid)
-        resultsCache.invalidateAll()
         Logger.i(LOG_TAG_FIREWALL, "deleted all ip rules for uid: $uid")
     }
 
@@ -573,25 +537,17 @@ object IpRulesManager : KoinComponent {
             val port = pair.second
             val k = normalize(ipaddr)
             if (!k.isNullOrEmpty()) {
-                try {
-                    iptree.esc(k, treeVal(it.uid, port, it.status, it.proxyId, it.proxyCC))
-                } catch (e: Exception) {
-                    Logger.e(LOG_TAG_FIREWALL, "err iptree.esc($k) for uid: ${it.uid}", e)
+                change("iptree.esc($k) for uid: ${it.uid}") { tree ->
+                    tree.escLike(k, treeValLike(it.uid, port))
                 }
             }
         }
         db.deleteRules(list)
-        resultsCache.invalidateAll()
     }
 
     suspend fun deleteAllAppsRules() {
         db.deleteAllAppsRules()
-        try {
-            iptree.clear()
-        } catch (e: Exception) {
-            Logger.e(LOG_TAG_FIREWALL, "err iptree.clear()", e)
-        }
-        resultsCache.invalidateAll()
+        load() // those for all apps stay
     }
 
     suspend fun getObj(uid: Int, ipAddress: String, port: Int = 0): CustomIp? {
@@ -767,26 +723,21 @@ object IpRulesManager : KoinComponent {
             val pair = old.getCustomIpAddress() ?: return@forEach
             val k = normalize(pair.first) ?: treeKey(old.ipAddress)
             if (!k.isNullOrEmpty()) {
-                try {
-                    iptree.esc(k, treeVal(old.uid, pair.second, old.status, old.proxyId, old.proxyCC))
-                } catch (e: Exception) {
-                    Logger.e(LOG_TAG_FIREWALL, "err iptree.esc($k) for uid: ${old.uid}", e)
+                change("iptree.esc($k) for uid: ${old.uid}") { tree ->
+                    tree.escLike(k, treeValLike(old.uid, pair.second))
                 }
             }
         }
         rules.forEach { c ->
             val k = treeKey(c.ipAddress)
             if (!k.isNullOrEmpty()) {
-                try {
-                    iptree.escLike(k, treeValLike(c.uid, c.port))
-                    iptree.add(k, treeVal(c.uid, c.port, c.status, c.proxyId, c.proxyCC))
-                    if (c.proxyCC.isNotEmpty()) selectedCCs.add(c.proxyCC)
-                } catch (e: Exception) {
-                    Logger.e(LOG_TAG_FIREWALL, "err iptree.add($k) for uid: ${c.uid}", e)
+                change("iptree.add($k) for uid: ${c.uid}") { tree ->
+                    tree.escLike(k, treeValLike(c.uid, c.port))
+                    tree.add(k, treeVal(c.uid, c.port, c.status, c.proxyId, c.proxyCC))
+                    if (c.proxyCC.isNotEmpty()) selectedCCs = selectedCCs + c.proxyCC
                 }
             }
         }
-        resultsCache.invalidateAll()
     }
 
     suspend fun addIpRule(uid: Int, ipstr: IPAddress, port: Int?, status: IpRuleStatus, proxyId: String, proxyCC: String): CustomIp {
@@ -801,16 +752,13 @@ object IpRulesManager : KoinComponent {
         db.insert(c)
         val k = treeKey(normalizedIp)
         if (!k.isNullOrEmpty()) {
-            try {
-                iptree.escLike(k, treeValLike(uid, port ?: 0))
+            change("iptree.add($k) for uid: $uid") { tree ->
+                tree.escLike(k, treeValLike(uid, port ?: 0))
                 val v = treeVal(uid, port ?: 0, status.id, c.proxyId, c.proxyCC)
-                iptree.add(k, v)
-                Logger.d(LOG_TAG_FIREWALL, "iptree.add($k, $v)")
-            } catch (e: Exception) {
-                Logger.e(LOG_TAG_FIREWALL, "err iptree.add($k) for uid: $uid", e)
+                tree.add(k, v)
+                Logger.debug(LOG_TAG_FIREWALL) { "iptree.add($k, $v)" }
             }
         }
-        resultsCache.invalidateAll()
         return c
     }
 
@@ -832,14 +780,12 @@ object IpRulesManager : KoinComponent {
         // Two-phase atomic remapping prevents rule clobbering or orphaned negative UIDs on crash
         // when two apps swap or chain UIDs (e.g. 10100 -> 10101 and 10101 -> 10100).
         db.remapUids(activePairs, TEMP_REMAP_UID_BASE)
-        resultsCache.invalidateAll()
         load()
         Logger.i(LOG_TAG_FIREWALL, "ip rules updated (${activePairs.size} uid mappings)")
     }
 
     suspend fun updateUid(oldUid: Int, newUid: Int) {
         db.updateUid(oldUid, newUid)
-        resultsCache.invalidateAll()
         load()
         Logger.i(LOG_TAG_FIREWALL, "ip rules updated for $oldUid to $newUid")
     }
@@ -879,22 +825,17 @@ object IpRulesManager : KoinComponent {
         db.insert(newRule)
         val pk = treeKey(prevIpAddrStr)
         if (!pk.isNullOrEmpty()) {
-            try {
-                iptree.escLike(pk, treeValLike(prevRule.uid, prevRule.port))
-            } catch (e: Exception) {
-                Logger.e(LOG_TAG_FIREWALL, "err iptree.escLike($pk) for uid: ${prevRule.uid}", e)
+            change("iptree.escLike($pk) for uid: ${prevRule.uid}") { tree ->
+                tree.escLike(pk, treeValLike(prevRule.uid, prevRule.port))
             }
         }
         val nk = treeKey(newIpAddrStr)
         if (!nk.isNullOrEmpty()) {
-            try {
-                iptree.escLike(nk, treeValLike(newRule.uid, port ?: 0))
-                iptree.add(nk, treeVal(newRule.uid, port ?: 0, newStatus.id, proxyId, proxyCC))
-            } catch (e: Exception) {
-                Logger.e(LOG_TAG_FIREWALL, "err iptree.add($nk) for uid: ${newRule.uid}", e)
+            change("iptree.add($nk) for uid: ${newRule.uid}") { tree ->
+                tree.escLike(nk, treeValLike(newRule.uid, port ?: 0))
+                tree.add(nk, treeVal(newRule.uid, port ?: 0, newStatus.id, proxyId, proxyCC))
             }
         }
-        resultsCache.invalidateAll()
     }
 
     // translated from go, net.SplitHostPort()
@@ -1027,7 +968,6 @@ object IpRulesManager : KoinComponent {
             return
         }
         db.tombstoneRulesByUid(oldUid, newUid)
-        resultsCache.invalidateAll()
         load()
     }
 
@@ -1053,34 +993,14 @@ object IpRulesManager : KoinComponent {
         return sb.toString()
     }
 
-    suspend fun isPortRuleSetForIp(ipcsv: String, uid: Int): Boolean {
-        // see if there is any port based rules available for the given ip, use RoutesLike and
-        // parse the returned list and see if there is any port based rule
-        return ipcsv.split(",").any { ip ->
-            val ipaddr = getIpNetPort(ip).first ?: return@any false // ignore the port
-            val normalized = normalize(ipaddr).orEmpty()
-            if (normalized.isEmpty()) return@any false
-
-            val res = try {
-                iptree.valuesLike(normalized, treeValLike(uid))
-            } catch (e: Exception) {
-                Logger.e(LOG_TAG_FIREWALL, "err iptree.valuesLike($normalized) for uid: $uid", e)
-                return@any false
-            } ?: return@any false
-            val reversed = res.split(Backend.Vsep).reversed()
-            if (reversed.isEmpty()) return@any false
-
-            var isAnyTrusted = false
-            reversed.forEach {
-                val a = convertStringToTreeVal(it)
-                if (a?.port != 0 && (a?.status == IpRuleStatus.TRUST || a?.status == IpRuleStatus.BYPASS_UNIVERSAL)) {
-                    isAnyTrusted = true
-                }
+    /** Whether a rule allows one of these addresses for a certain port only. */
+    fun isPortRuleSetForIp(ipcsv: String, uid: Int): Boolean =
+        ipcsv.split(",").any { ip ->
+            val k = normalize(getIpNetPort(ip).first) ?: return@any false // ignore the port
+            rulesAround(k, treeValLike(uid)).split(Backend.Vsep).any {
+                val rule = convertStringToTreeVal(it)
+                rule != null && rule.port != UNSPECIFIED_PORT &&
+                    (rule.status == IpRuleStatus.TRUST || rule.status == IpRuleStatus.BYPASS_UNIVERSAL)
             }
-            if (!isAnyTrusted) Logger.vv(LOG_TAG_FIREWALL, "isPortRuleSetForIp: $ip, $uid => false")
-            else Logger.i(LOG_TAG_FIREWALL, "isPortRuleSetForIp: $ip, $uid => true")
-
-            return isAnyTrusted
         }
-    }
 }

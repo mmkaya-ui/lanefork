@@ -154,11 +154,8 @@ class ConnectionTrackerRepository(private val connectionTrackerDAO: ConnectionTr
     }
 
     private val BLOCKED_WINDOW_MS = 5 * 60 * 1000L // 5 minutes
-    fun getBlockedConnectionsCountLiveData(): LiveData<Int> {
-        val since = System.currentTimeMillis() - BLOCKED_WINDOW_MS
-
-        return connectionTrackerDAO.getBlockedConnectionsCountLiveData(since)
-    }
+    fun getBlockedConnectionsCountLiveData(): LiveData<Int> =
+        connectionTrackerDAO.getBlockedConnectionsCountLiveData(BLOCKED_WINDOW_MS)
 
     suspend fun getRecentlyBlockedApps(sinceTime: Long): List<BlockedAppResult> {
         return connectionTrackerDAO.getRecentlyBlockedApps(sinceTime)

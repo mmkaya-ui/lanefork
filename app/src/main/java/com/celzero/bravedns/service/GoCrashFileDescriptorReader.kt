@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -72,7 +73,7 @@ class GoCrashFileDescriptorReader(private val context: Context?) {
             return null
         }
 
-        Logger.d(LOG_TAG_BUG_REPORT, "$TAG createCrashFileFd: new file ${file.absolutePath}")
+        Logger.debug(LOG_TAG_BUG_REPORT) { "$TAG createCrashFileFd: new file ${file.absolutePath}" }
         return file
     }
 
@@ -117,7 +118,7 @@ class GoCrashFileDescriptorReader(private val context: Context?) {
             }
         }.also { it.startWatching() }
 
-        Logger.d(LOG_TAG_BUG_REPORT, "$TAG crashWatcher: monitoring ${file.absolutePath}")
+        Logger.debug(LOG_TAG_BUG_REPORT) { "$TAG crashWatcher: monitoring ${file.absolutePath}" }
     }
 
     companion object {
@@ -128,7 +129,6 @@ class GoCrashFileDescriptorReader(private val context: Context?) {
         @Volatile
         private var crashFileObserver: FileObserver? = null
 
-        private const val MAX_LINE_BYTES = 4 * 1024
         private const val EXIT_DELAY_MS = 2500L
         private const val TAG = "GoCrashFd"
     }

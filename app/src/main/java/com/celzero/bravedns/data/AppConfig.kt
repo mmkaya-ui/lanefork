@@ -94,8 +94,6 @@ internal constructor(
         // for now only DOH, DoT are supported
         const val DOH_INDEX = '1'
         const val DOT_INDEX = '2'
-        const val ODOH_INDEX = '3'
-        const val DNS_CRYPT_INDEX = '4'
     }
 
     init {
@@ -160,14 +158,6 @@ internal constructor(
         }
 
         companion object {
-            fun getMode(id: Int): BraveMode {
-                return when (id) {
-                    DNS.mode -> DNS
-                    FIREWALL.mode -> FIREWALL
-                    DNS_FIREWALL.mode -> DNS_FIREWALL
-                    else -> DNS_FIREWALL
-                }
-            }
         }
     }
 
@@ -248,22 +238,6 @@ internal constructor(
         fun isTunProxyOrbot(): Boolean {
             return this == ORBOT
         }
-
-        fun isTunProxySocks5(): Boolean {
-            return this == SOCKS5
-        }
-
-        fun isTunProxyHttps(): Boolean {
-            return this == HTTPS
-        }
-
-        fun isTunProxyWireguard(): Boolean {
-            return this == WIREGUARD
-        }
-
-        fun isTunProxyTcp(): Boolean {
-            return this == TCP
-        }
     }
 
     // Provider - Custom - SOCKS5, Http proxy setup.
@@ -331,10 +305,6 @@ internal constructor(
 
         fun isProxyTypeTcp(): Boolean {
             return TCP.name == name
-        }
-
-        fun isProxyTypeNone(): Boolean {
-            return NONE.name == name
         }
 
         fun isProxyTypeWireguard(): Boolean {
@@ -847,10 +817,6 @@ internal constructor(
         )
     }
 
-    suspend fun getOrbotDnsProxyEndpoint(): DnsProxyEndpoint? {
-        return dnsProxyEndpointRepository.getOrbotDnsEndpoint()
-    }
-
     suspend fun handleDnsrelayChanges(endpoint: DnsCryptRelayEndpoint) {
         dnsCryptRelayEndpointRepository.update(endpoint)
         persistentState.dnsCryptRelays.postValue(
@@ -1311,10 +1277,6 @@ internal constructor(
         return proxyProvider.isProxyProviderOrbot()
     }
 
-    fun isWgEnabled(): Boolean {
-        return isWireGuardEnabled()
-    }
-
     fun isProxyEnabled(): Boolean {
         if (isWireGuardEnabled()) return true
         if (isCustomSocks5Enabled()) return true
@@ -1337,18 +1299,8 @@ internal constructor(
         return !getBraveMode().isDnsMode()
     }
 
-    fun canEnableWireguardProxy(): Boolean {
-        return !getBraveMode().isDnsMode()
-    }
-
     fun canEnableHttpProxy(): Boolean {
         return !getBraveMode().isDnsMode()
-    }
-
-    fun canEnableTcpProxy(): Boolean {
-        val proxyProvider = ProxyProvider.getProxyProvider(persistentState.proxyProvider)
-        return !getBraveMode().isDnsMode() &&
-            (proxyProvider.isProxyProviderNone() || proxyProvider.isProxyProviderTcp())
     }
 
     fun canEnableOrbotProxy(): Boolean {
@@ -1369,10 +1321,6 @@ internal constructor(
 
     fun getCustomHttpEndpointsLiveData(): LiveData<List<ProxyEndpoint>> {
         return proxyEndpointRepository.getEndpointsByModeLiveData(ProxyManager.ProxyMode.HTTP.value)
-    }
-
-    suspend fun getCustomProxyEndpoints(mode: Int): List<ProxyEndpoint> {
-        return proxyEndpointRepository.getEndpointsByMode(mode)
     }
 
     suspend fun getProxyEndpointById(id: Int): ProxyEndpoint? {
@@ -1615,29 +1563,9 @@ internal constructor(
         }
     }
 
-    // saves the endpoint and turns custom socks5 on
-    suspend fun updateCustomSocks5Proxy(proxyEndpoint: ProxyEndpoint) {
-        saveCustomProxyEndpoint(proxyEndpoint, activate = true)
-    }
-
-    // saves the endpoint without changing the on/off state; a running socks5 picks it up now
-    suspend fun saveCustomSocks5Endpoint(proxyEndpoint: ProxyEndpoint) {
-        saveCustomProxyEndpoint(proxyEndpoint, activate = false)
-    }
-
     suspend fun updateOrbotProxy(proxyEndpoint: ProxyEndpoint) {
         proxyEndpointRepository.update(proxyEndpoint)
         orbotEndpoint = proxyEndpoint
-    }
-
-    // saves the endpoint and turns custom http on
-    suspend fun updateCustomHttpProxy(proxyEndpoint: ProxyEndpoint) {
-        saveCustomProxyEndpoint(proxyEndpoint, activate = true)
-    }
-
-    // saves the endpoint without changing the on/off state; a running http proxy picks it up now
-    suspend fun saveCustomHttpEndpoint(proxyEndpoint: ProxyEndpoint) {
-        saveCustomProxyEndpoint(proxyEndpoint, activate = false)
     }
 
     suspend fun updateOrbotHttpProxy(proxyEndpoint: ProxyEndpoint) {
@@ -1696,16 +1624,6 @@ internal constructor(
         return sb.toString()
     }
 
-    suspend fun getLeastLoggedNetworkLogs(): Long {
-        val a =
-            if (getBraveMode().isDnsMode()) {
-                dnsLogs.getLeastLoggedTime()
-            } else {
-                networkLogs.getLeastLoggedTime()
-            }
-        return a
-    }
-
     // total connections available in the database. Network logs are split
     // across two tables with disjoint uid ranges (RethinkLog holds Rethink's
     // own traffic), so the true count is the sum of both; each source emits
@@ -1727,7 +1645,4 @@ internal constructor(
     }
 
     val dnsLogsCount: LiveData<Long> = dnsLogs.logsCount()
-
-    val connectedProxy: LiveData<ProxyEndpoint?> =
-        proxyEndpointRepository.getConnectedProxyLiveData()
 }

@@ -28,7 +28,6 @@ import com.celzero.bravedns.database.ProxyEndpoint
 import com.celzero.bravedns.database.ProxyEndpoint.Companion.DEFAULT_PROXY_TYPE
 import com.celzero.bravedns.net.manager.ConnectionTracer
 import com.celzero.bravedns.ui.activity.HttpProxyConfigActivity
-import com.celzero.bravedns.util.Constants
 import com.celzero.firestack.backend.Backend
 import com.celzero.firestack.intra.Mark
 import io.mockk.clearMocks
@@ -126,7 +125,7 @@ class MultiProxyRoutingTest {
 
         mockkObject(AddressRoutes)
         mockkObject(AppKillSwitch)
-        every { AddressRoutes.forFlow(any(), any(), any(), any()) } returns null
+        every { AddressRoutes.forFlow(any(), any(), any(), any(), any()) } returns null
         coEvery { AppKillSwitch.isOn(any()) } returns false
         coEvery { FirewallManager.isAppExcludedFromProxy(any()) } returns false
         coEvery { FirewallManager.getPackageNameByUid(any()) } returns "com.example.app"
@@ -134,6 +133,7 @@ class MultiProxyRoutingTest {
         every { WireguardManager.oneWireGuardEnabled() } returns false
         every { WireguardManager.getOneWireGuardProxyId() } returns null
         every { WireguardManager.isAnyProxyLockdown(any()) } returns false
+        every { WireguardManager.dependsOnNetwork() } returns true
         coEvery {
             WireguardManager.getAllPossibleConfigIdsForApp(any(), any(), any(), any(), any(), any(), any(), any(), any())
         } returns emptyList()
@@ -322,6 +322,15 @@ class MultiProxyRoutingTest {
             connId = "cid-test-1",
             connType = "unmetered",
         )
+    }
+
+    @Test
+    fun `a connection that cannot be judged is blocked and not sent outside`() = runTest {
+        val mark = TunFlowManager.orBlocked("cid1", 10100) { error("something is broken") }
+        assertEquals(Backend.Block, mark.pidcsv)
+        assertEquals("cid1", mark.cid)
+        assertEquals("10100", mark.uid)
+        assertEquals(Backend.Block, TunFlowManager.blocked().pidcsv)
     }
 
     @Test
@@ -800,7 +809,7 @@ class MultiProxyRoutingTest {
     // region address routes and the app kill switch
 
     private suspend fun route(spec: String, meta: ConnTrackerMetaData = createConnMeta(), universal: Boolean = false): String? {
-        every { AddressRoutes.forFlow(any(), any(), any(), any()) } returns AddressRoute.parse(spec, universal)
+        every { AddressRoutes.forFlow(any(), any(), any(), any(), any()) } returns AddressRoute.parse(spec, universal)
         return TunFlowManager.determineProxyDetails(createFlowContext(), meta, rinr = false).pidcsv
     }
 

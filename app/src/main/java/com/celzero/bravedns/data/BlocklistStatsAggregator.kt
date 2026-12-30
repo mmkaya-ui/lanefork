@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -156,21 +157,6 @@ object BlocklistStatsAggregator {
         return countByTagKey.entries
             .sortedByDescending { it.value }
             .map { displayByTagKey[it.key] ?: it.key }
-    }
-
-    /**
-     * Builds the LIKE pattern that matches a blocklist's tokens inside the
-     * comma-delimited `blockLists` column. Without a tag the pattern matches
-     * any `name:*` token; with a tag it matches exactly `name:tag`. Parts are
-     * escaped so `%`/`_`/`\` in names and tags match literally.
-     */
-    fun tokenLikePattern(name: String, tag: String? = null): String {
-        val n = escapeForLike(name)
-        return if (tag.isNullOrEmpty()) {
-            "%,$n:%"
-        } else {
-            "%,$n:${escapeForLike(tag)},%"
-        }
     }
 
     /**

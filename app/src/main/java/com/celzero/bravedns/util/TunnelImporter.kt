@@ -153,7 +153,7 @@ object TunnelImporter : KoinComponent {
         withContext(Dispatchers.IO) {
             try {
                 // never log the text, it holds the private key
-                Logger.d(LOG_TAG_PROXY, "importing tunnel, ${configText.length} chars")
+                Logger.debug(LOG_TAG_PROXY) { "importing tunnel, ${configText.length} chars" }
                 val config =
                     Config.parse(
                         ByteArrayInputStream(configText.toByteArray(StandardCharsets.UTF_8))
@@ -174,8 +174,8 @@ object TunnelImporter : KoinComponent {
         for (throwable in throwables) {
             val error = ErrorMessages[context, throwable]
             message = context.getString(R.string.import_error, error)
-            val ex = Logger.throwableToException(throwable)
-            Logger.e(LOG_TAG_PROXY, message, ex)
+            // not the message: it may quote the line it is about, and that may be the private key
+            Logger.e(LOG_TAG_PROXY, "import failed: ${throwable.javaClass.simpleName}", Logger.throwableToException(throwable))
         }
         // trim the message and take string after ":"
         val idx = message.indexOf(':')

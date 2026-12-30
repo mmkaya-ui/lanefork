@@ -49,6 +49,7 @@ class AppListActivityTest {
         refresh = mockk(); events = mockk()
         every { refresh.isPackageQueryRestricted } returns kotlinx.coroutines.flow.MutableStateFlow(false)
         every { prefs.theme } returns Themes.LIGHT.id
+        every { prefs.biometricAuthType } returns 0
         every { vm.appInfo } returns data
         every { vm.setFilter(any()) } answers { queries += firstArg<AppListActivity.Filters>().searchString }
         io.mockk.mockkObject(com.celzero.bravedns.service.ProxyManager)

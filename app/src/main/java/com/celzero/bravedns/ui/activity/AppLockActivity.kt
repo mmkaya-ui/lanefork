@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -26,7 +27,6 @@ import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.widget.Toast
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -36,21 +36,19 @@ import androidx.activity.compose.setContent
 import com.celzero.bravedns.ui.compose.RethinkTheme
 import com.celzero.bravedns.ui.compose.utilities.*
 import com.celzero.bravedns.R
+import com.celzero.bravedns.service.AppLock
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.ui.BaseActivity
 import com.celzero.bravedns.ui.HomeScreenActivity
 import com.celzero.bravedns.ui.LauncherSwitcher
 import com.celzero.bravedns.util.Themes
 import com.celzero.bravedns.util.Themes.Companion.getCurrentTheme
-import com.celzero.bravedns.util.Utilities
 import com.celzero.bravedns.util.Utilities.isAtleastQ
 import com.celzero.bravedns.util.Utilities.isTvFlavour
 import com.celzero.bravedns.util.Utilities.showToastUiCentered
 import com.celzero.bravedns.util.handleFrostEffectIfNeeded
 import org.koin.android.ext.android.inject
 import java.util.concurrent.Executor
-import java.util.concurrent.TimeUnit
-import kotlin.math.abs
 
 class AppLockActivity : BaseActivity() {
     private val persistentState by inject<PersistentState>()
@@ -108,23 +106,7 @@ class AppLockActivity : BaseActivity() {
             return
         }
 
-        val lastAuthTime = persistentState.biometricAuthTime
-
-        // if the biometric authentication is already done in the last configured mins, then skip
-        var delay = MiscSettingsActivity.BioMetricType.fromValue(persistentState.biometricAuthType).mins
-
-        // this is for backward compatibility with older versions
-        // if enabled and lastUnlockTime is -1, then set it to 15 mins(maximum value)
-        delay = if (delay == -1L) {
-                MiscSettingsActivity.BioMetricType.FIFTEEN_MIN.mins
-            } else {
-                delay
-            }
-
-        Logger.d(LOG_TAG_UI, "$TAG timeout: $delay, last auth: $lastAuthTime")
-        val timeSinceLastAuth = abs(SystemClock.elapsedRealtime() - lastAuthTime)
-        if (timeSinceLastAuth < TimeUnit.MINUTES.toMillis(delay)) {
-            Logger.i(LOG_TAG_UI, "$TAG biometric auth skipped, time since last auth: $timeSinceLastAuth")
+        if (AppLock.isOpen(MiscSettingsActivity.BioMetricType.fromValue(persistentState.biometricAuthType))) {
             startHomeActivity()
             return
         }
@@ -152,7 +134,7 @@ class AppLockActivity : BaseActivity() {
 
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     super.onAuthenticationSucceeded(result)
-                    persistentState.biometricAuthTime = SystemClock.elapsedRealtime()
+                    AppLock.opened()
                     startHomeActivity()
                 }
 
@@ -197,6 +179,8 @@ class AppLockActivity : BaseActivity() {
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 putExtras(intent)
+                // only the welcome screens may ask for this; an intent to this screen can come from any app
+                removeExtra(HomeScreenActivity.EXTRA_AUTO_START_VPN)
                 addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
             }
             startActivity(i)

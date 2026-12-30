@@ -61,7 +61,7 @@ import com.celzero.bravedns.util.Utilities.isAtleastO
 import com.celzero.bravedns.util.Utilities.isAtleastT
 import com.celzero.bravedns.util.Utilities.isNonApp
 import com.celzero.bravedns.util.notifySafely
-import com.celzero.bravedns.wireguard.WgHopManager
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -129,15 +129,18 @@ internal constructor(
         actions.send(Action(action, NOBODY, cb))
     }
 
+    /** Returns once the app is known and has its rules. */
     suspend fun addNewApp(uid: Int) {
-        actions.send(Action(ACTION_INSERT_NEW_APP, uid))
+        val done = CompletableDeferred<Unit>()
+        actions.send(Action(ACTION_INSERT_NEW_APP, uid) { done.complete(Unit) })
+        done.await()
     }
 
     suspend fun process(a: Action) {
         try {
             val action = a.action
             val uid = a.uid // may be -1
-            Logger.d(LOG_TAG_APP_DB, "Initiated refresh application info $a")
+            Logger.debug(LOG_TAG_APP_DB) { "Initiated refresh application info $a" }
             if (action == ACTION_INSERT_NEW_APP) {
                 // ignore invalid uid (app source could not be determined)
                 // ignore missing uid (protocol unknown or connectivity mgr missing)
@@ -171,13 +174,12 @@ internal constructor(
             val dm = DomainRulesManager.load()
             val pxm = ProxyManager.load()
             val wgm = WireguardManager.load(forceRefresh = false)
-            val hm = WgHopManager.load(forceRefresh = false)
             // needs firewall and proxy mappings loaded
             ProxyManager.migrateCustomSocks5IfNeeded()
 
             Logger.i(
                 LOG_TAG_APP_DB,
-                "reload: fm: $fm; ip: $ipm; dom: $dm; px: $pxm; wg: $wgm; hm: $hm"
+                "reload: fm: $fm; ip: $ipm; dom: $dm; px: $pxm; wg: $wgm"
             )
 
             val canTombstone = persistentState.tombstoneApps
@@ -364,7 +366,7 @@ internal constructor(
         val currentTime = System.currentTimeMillis()
         packagesToTombstone.forEach {
             val appInfo = FirewallManager.getAppInfoByPackage(it.packageName)
-            Logger.d(LOG_TAG_APP_DB, "tombstone app: $it, tombstone: ${appInfo?.tombstoneTs}, restore: $skipTombstone, current: $currentTime, diff: ${currentTime - (appInfo?.tombstoneTs ?: 0L)}")
+            Logger.debug(LOG_TAG_APP_DB) { "tombstone app: $it, tombstone: ${appInfo?.tombstoneTs}, restore: $skipTombstone, current: $currentTime, diff: ${currentTime - (appInfo?.tombstoneTs ?: 0L)}" }
             if (appInfo != null) {
                 if (appInfo.tombstoneTs > 0L && appInfo.uid < 0) {
                     // should not be the case as we filter out the tombstone packages
@@ -401,7 +403,7 @@ internal constructor(
         val currentTime = System.currentTimeMillis()
         packagesToDelete.forEach {
             val appInfo = FirewallManager.getAppInfoByPackage(it.packageName)
-            Logger.d(LOG_TAG_APP_DB, "delete app: $it, tombstone: ${appInfo?.tombstoneTs}, restore: $restore, current: $currentTime, diff: ${currentTime - (appInfo?.tombstoneTs ?: 0L)}")
+            Logger.debug(LOG_TAG_APP_DB) { "delete app: $it, tombstone: ${appInfo?.tombstoneTs}, restore: $restore, current: $currentTime, diff: ${currentTime - (appInfo?.tombstoneTs ?: 0L)}" }
             if (appInfo != null) {
                 // delete the app from the database only if tombstone expiry time has elapsed
                 // or if restore is true or tombstone is disabled
@@ -556,6 +558,17 @@ internal constructor(
             return
         }
         if (ai != null) {
+            // installed again before anyone noticed that it was gone: it is the same app with a
+            // new number, and keeps its rules and its vpn
+            val before = uidBeforeReinstall(ai)
+            if (before != null) {
+                updateApp(before, ai.uid, pkg)
+                IpRulesManager.updateUids(listOf(before), listOf(ai.uid))
+                DomainRulesManager.updateUids(listOf(before), listOf(ai.uid))
+                ProxyManager.updateApp(ai.uid, pkg)
+                Logger.i(LOG_TAG_APP_DB, "insertApp: $pkg was installed again, uid: $before -> ${ai.uid}")
+                return
+            }
             // uid may be different from the one in ai, if the app is installed in a different user
             insertApp(ai)
             logEvent(Severity.LOW, "new app installed", "inserted app ${ai.packageName}, uid: ${ai.uid}")
@@ -571,6 +584,13 @@ internal constructor(
 
         showNewAppNotificationIfNeeded(FirewallManager.AppInfoTuple(uid, pkg))
     }
+
+    // one user of the phone has an app only once; another user may have it with another number
+    private suspend fun uidBeforeReinstall(ai: ApplicationInfo): Int? =
+        FirewallManager.getAllApps().firstOrNull {
+            it.packageName == ai.packageName && it.uid > 0 && it.uid != ai.uid &&
+                FirewallManager.userId(it.uid) == FirewallManager.userId(ai.uid)
+        }?.uid
 
     private fun maybeFetchAppInfo(uid: Int): ApplicationInfo? {
         if (!AndroidUidConfig.isUidAppRange(uid)) return null
@@ -791,7 +811,7 @@ internal constructor(
 
         val notificationManager =
             ctx.getSystemService(VpnService.NOTIFICATION_SERVICE) as NotificationManager
-        Logger.d(LOG_TAG_VPN, "Number of new apps: $appSize, show notification")
+        Logger.debug(LOG_TAG_VPN) { "Number of new apps: $appSize, show notification" }
 
         val intent = Intent(ctx, NotificationHandlerActivity::class.java)
         intent.putExtra(
@@ -877,7 +897,7 @@ internal constructor(
 
         val notificationManager =
             ctx.getSystemService(VpnService.NOTIFICATION_SERVICE) as NotificationManager
-        Logger.d(LOG_TAG_VPN, "New app installed: $appName, show notification")
+        Logger.debug(LOG_TAG_VPN) { "New app installed: $appName, show notification" }
 
         val intent = Intent(ctx, NotificationHandlerActivity::class.java)
         intent.putExtra(

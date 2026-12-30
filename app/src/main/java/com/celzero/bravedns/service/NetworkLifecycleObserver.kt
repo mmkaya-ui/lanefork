@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -101,7 +102,7 @@ class NetworkLifecycleObserver(
 
     private fun createCallback(resolveSsid: Boolean): ConnectivityManager.NetworkCallback {
         val label = if (resolveSsid) "wifi(ssid)" else "cellular"
-        Logger.d(LOG_TAG_CONNECTION, "$TAG; createCallback($label), inclLocationInfo? ${resolveSsid && isAtleastS()}")
+        Logger.debug(LOG_TAG_CONNECTION) { "$TAG; createCallback($label), inclLocationInfo? ${resolveSsid && isAtleastS()}" }
         return if (resolveSsid && isAtleastS()) {
             object : ConnectivityManager.NetworkCallback(FLAG_INCLUDE_LOCATION_INFO) {
                 override fun onAvailable(network: Network) =
@@ -193,7 +194,7 @@ class NetworkLifecycleObserver(
      */
     private fun getNetworkSSID(network: Network?, cap: NetworkCapabilities?): String? {
         if (network == null) {
-            Logger.d(LOG_TAG_CONNECTION, "$TAG; getNetworkSSID: network is null")
+            Logger.debug(LOG_TAG_CONNECTION) { "$TAG; getNetworkSSID: network is null" }
             return null
         }
 
@@ -261,7 +262,7 @@ class NetworkLifecycleObserver(
     ) {
         Logger.d(
             LOG_TAG_CONNECTION,
-            "$TAG; ${eventType.name}, transport: $transport, nwHandle: ${network.networkHandle}, ssid: $ssid"
+            "$TAG; ${eventType.name}, transport: $transport, nwHandle: ${network.networkHandle}"
         )
         listener.onNetworkEvent(network, eventType, ssid)
     }
@@ -276,7 +277,7 @@ class NetworkLifecycleObserver(
      */
     fun start(): Boolean {
         if (wifiCallback != null || cellularCallback != null) {
-            Logger.d(LOG_TAG_CONNECTION, "$TAG; already started, ignoring start()")
+            Logger.debug(LOG_TAG_CONNECTION) { "$TAG; already started, ignoring start()" }
             return true
         }
         Logger.i(LOG_TAG_CONNECTION, "$TAG; start()")
@@ -346,7 +347,7 @@ class NetworkLifecycleObserver(
         wifiCallback = null
         cellularCallback = null
         if (cbs.isEmpty()) {
-            Logger.d(LOG_TAG_CONNECTION, "$TAG; stop() no-op, not started")
+            Logger.debug(LOG_TAG_CONNECTION) { "$TAG; stop() no-op, not started" }
             return
         }
         Logger.i(LOG_TAG_CONNECTION, "$TAG; stop(), unregistering ${cbs.size} callback/s")

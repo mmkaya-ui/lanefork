@@ -174,7 +174,6 @@ class TourOverlayController(
         LaunchedEffect(closing, target != null) { fade.animateTo(if (closing || target == null) 0f else 1f, tween(180)) }
         val overlay = themeColor(R.attr.tourOverlayColor)
         val stroke = themeColor(R.attr.tourStrokeColor).copy(alpha = 140 / 255f)
-        val gold = themeColor(R.attr.colorGolden)
         BoxWithConstraints(Modifier.fillMaxSize()) {
             var tooltipHeight by remember { mutableIntStateOf(0) }
             val screenHeight = constraints.maxHeight

@@ -66,6 +66,7 @@ class NetworkLogsActivityTest {
         every { clear.invoke(network) } returns null
         every { clear.invoke(dns) } returns null
         every { preferences.theme } returns Themes.LIGHT.id
+        every { preferences.biometricAuthType } returns 0
         every { preferences.routeRethinkInRethink } returns false
         every { preferences.logsEnabled } returns true
         every { config.getBraveMode() } answers { mode }

@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2023 RethinkDNS and its authors
  *
@@ -39,15 +40,6 @@ interface ODoHEndpointDAO {
     @Transaction
     @Query("select * from ODoHEndpoint order by isSelected desc")
     fun getODoHEndpointLiveData(): PagingSource<Int, ODoHEndpoint>
-
-    @Query("select * from ODoHEndpoint order by isSelected desc")
-    suspend fun getAllAsList(): List<ODoHEndpoint>
-
-    @Transaction
-    @Query(
-        "select * from ODoHEndpoint where resolver like :query or name like :query order by isSelected desc"
-    )
-    fun getODoHEndpointLiveDataByName(query: String): PagingSource<Int, ODoHEndpoint>
 
     @Query("delete from ODoHEndpoint where modifiedDataTime < :date")
     fun deleteOlderData(date: Long)

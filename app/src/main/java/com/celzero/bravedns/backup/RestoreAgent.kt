@@ -37,6 +37,7 @@ import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_DB_SWAP_FAILED
 import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_INVALID_INPUT
 import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_MISSING_APP_DB
 import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_NEWER_BACKUP
+import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_PASSWORD
 import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_PREFS_FAILED
 import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_STORAGE_FULL
 import com.celzero.bravedns.backup.BackupHelper.Companion.ERR_UNKNOWN
@@ -92,6 +93,7 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
         // file name prefix for the throwaway copies used to rehearse migrations
         private const val PROBE_PREFIX = "restore_probe_"
         private const val ROLLBACK_SUFFIX = ".restore_rollback"
+        private const val UNLOCKED_ZIP = "unlocked.zip"
 
         // must match PersistentState.firstTimeLaunch key
         private const val PREF_FIRST_TIME_LAUNCH = "is_first_time_launch"
@@ -239,18 +241,28 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
         Logger.d(LOG_TAG_BACKUP_RESTORE, "restore process, temp file dir: ${tempDir.path}")
 
         try {
-            var unzipped = false
-            if (importPath != null) {
-                FileInputStream(File(importPath)).use { input ->
-                    unzipped = unzip(input, tempDir.path)
+            if (importPath == null && importUri == null) {
+                lastErrorReason = ERR_INVALID_INPUT
+                return false
+            }
+            fun open(): InputStream? =
+                if (importPath != null) FileInputStream(File(importPath)) else importUri?.let { context.contentResolver.openInputStream(it) }
+
+            val unzipped = if (open()?.use { BackupCrypt.isLocked(it) } == true) {
+                val zip = File(tempDir, UNLOCKED_ZIP)
+                try {
+                    val password = BackupCrypt.take() ?: throw BackupCrypt.WrongPassword()
+                    open()?.use { input -> zip.outputStream().use { BackupCrypt.unlock(input, it, password) } }
+                    zip.inputStream().use { unzip(it, tempDir.path) }
+                } catch (e: BackupCrypt.WrongPassword) {
+                    Logger.w(LOG_TAG_BACKUP_RESTORE, "cannot open the backup: ${e.message}")
+                    lastErrorReason = ERR_PASSWORD
+                    return false
+                } finally {
+                    zip.delete()
                 }
             } else {
-                context.contentResolver.openInputStream(importUri ?: run {
-                    lastErrorReason = ERR_INVALID_INPUT
-                    return false
-                })?.use { input ->
-                    unzipped = unzip(input, tempDir.path)
-                }
+                open()?.use { unzip(it, tempDir.path) } == true
             }
             if (!unzipped) {
                 Logger.w(LOG_TAG_BACKUP_RESTORE, "failed to unzip the backup into ${tempDir.path}")

@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 package com.celzero.bravedns.service
 
 import com.celzero.bravedns.util.Logger
@@ -85,7 +86,7 @@ class TempAllowExpiryWorker(
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(UNIQUE_WORK_NAME, ExistingWorkPolicy.REPLACE, req)
 
-            Logger.d(LOG_TAG_FIREWALL, "TempAllowExpiryWorker scheduled in ${delayMs}ms")
+            Logger.debug(LOG_TAG_FIREWALL) { "TempAllowExpiryWorker scheduled in ${delayMs}ms" }
         }
     }
 }

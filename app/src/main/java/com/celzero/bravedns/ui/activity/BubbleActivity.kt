@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -18,16 +19,11 @@ package com.celzero.bravedns.ui.activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
-import android.widget.LinearLayout
 import androidx.activity.addCallback
-import androidx.appcompat.widget.TooltipCompat
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.activity.compose.setContent
 import com.celzero.bravedns.ui.compose.RethinkTheme
 import com.celzero.bravedns.ui.compose.utilities.*
@@ -46,7 +42,6 @@ import com.celzero.bravedns.ui.BaseActivity
 import com.celzero.bravedns.util.InternetProtocol
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Themes.Companion.getCurrentTheme
-import com.celzero.bravedns.util.UIUtils
 import com.celzero.bravedns.viewmodel.AllowedAppsBubbleViewModel
 import com.celzero.bravedns.viewmodel.BlockedAppsBubbleViewModel
 import kotlinx.coroutines.CancellationException
@@ -87,15 +82,12 @@ class BubbleActivity : BaseActivity() {
     private var blockedCollectJob: kotlinx.coroutines.Job? = null
     private var allowedCollectJob: kotlinx.coroutines.Job? = null
 
-    private var recyclerDecorationsAdded: Boolean = false
-
     companion object {
         private const val TAG = "BubbleActivity"
         private const val PAGE_SIZE = 20
         private const val TEMP_ALLOW_DURATION_MINUTES = 15
         private const val MILLIS_PER_MINUTE = 60
         private const val MILLIS_PER_SECOND = 1000
-        private const val ITEM_SPACING_DP = 4
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

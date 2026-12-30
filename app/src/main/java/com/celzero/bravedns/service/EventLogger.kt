@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -184,98 +185,6 @@ class EventLogger(private val eventDao: EventDao) {
     fun scheduleAutoPurge(hours: Int = DEFAULT_PURGE_HOURS) {
         // Purge immediately on schedule
         purgeOld(hours)
-    }
-
-    /**
-     * Gets the total count of events in the database.
-     * This is useful for monitoring storage usage.
-     */
-    suspend fun getEventCount(): Int {
-        return try {
-            eventDao.getCount()
-        } catch (e: Exception) {
-            Logger.e(LOG_TAG, "Failed to get event count: ${e.message}", e)
-            0
-        }
-    }
-
-    /**
-     * Retrieves the most recent events.
-     *
-     * @param limit Maximum number of events to retrieve
-     * @return List of recent events
-     */
-    suspend fun getRecentEvents(limit: Int = 100): List<Event> {
-        return try {
-            eventDao.getLatest(limit)
-        } catch (e: Exception) {
-            Logger.e(LOG_TAG, "Failed to get recent events: ${e.message}", e)
-            emptyList()
-        }
-    }
-
-    /**
-     * Retrieves events filtered by type.
-     *
-     * @param type The event type to filter by
-     * @param limit Maximum number of events to retrieve
-     * @return List of events matching the type
-     */
-    suspend fun getEventsByType(type: EventType, limit: Int = 100): List<Event> {
-        return try {
-            eventDao.getByType(type, limit)
-        } catch (e: Exception) {
-            Logger.e(LOG_TAG, "Failed to get events by type: ${e.message}", e)
-            emptyList()
-        }
-    }
-
-    /**
-     * Retrieves events filtered by severity.
-     *
-     * @param severity The severity level to filter by
-     * @param limit Maximum number of events to retrieve
-     * @return List of events matching the severity
-     */
-    suspend fun getEventsBySeverity(severity: Severity, limit: Int = 100): List<Event> {
-        return try {
-            eventDao.getBySeverity(severity, limit)
-        } catch (e: Exception) {
-            Logger.e(LOG_TAG, "Failed to get events by severity: ${e.message}", e)
-            emptyList()
-        }
-    }
-
-    /**
-     * Retrieves events filtered by source.
-     *
-     * @param source The source component to filter by
-     * @param limit Maximum number of events to retrieve
-     * @return List of events from the specified source
-     */
-    suspend fun getEventsBySource(source: EventSource, limit: Int = 100): List<Event> {
-        return try {
-            eventDao.getBySource(source, limit)
-        } catch (e: Exception) {
-            Logger.e(LOG_TAG, "Failed to get events by source: ${e.message}", e)
-            emptyList()
-        }
-    }
-
-    /**
-     * Retrieves events within a specific time range.
-     *
-     * @param startTime Start of the time range (Unix timestamp in milliseconds)
-     * @param endTime End of the time range (Unix timestamp in milliseconds)
-     * @return List of events within the specified time range
-     */
-    suspend fun getEventsByTimeRange(startTime: Long, endTime: Long): List<Event> {
-        return try {
-            eventDao.getByTimeRange(startTime, endTime)
-        } catch (e: Exception) {
-            Logger.e(LOG_TAG, "Failed to get events by time range: ${e.message}", e)
-            emptyList()
-        }
     }
 
     /**

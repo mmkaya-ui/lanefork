@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.os.SystemClock
 import android.widget.Toast
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -21,6 +20,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import com.celzero.bravedns.R
+import com.celzero.bravedns.service.AppLock
 import com.celzero.bravedns.service.RoadMap
 import com.celzero.bravedns.service.Roads
 import com.celzero.bravedns.service.RulePacks
@@ -32,7 +32,6 @@ import com.celzero.bravedns.util.Utilities
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.concurrent.TimeUnit
 
 /**
  * What another app shared: a page whose website gets a line, a WireGuard file, or a pack of
@@ -108,8 +107,7 @@ class ShareActivity : PlainActivity() {
 
     private fun unlock() {
         val lock = MiscSettingsActivity.BioMetricType.fromValue(persistentState.biometricAuthType)
-        val since = SystemClock.elapsedRealtime() - persistentState.biometricAuthTime
-        if (!lock.enabled() || since in 0 until TimeUnit.MINUTES.toMillis(lock.mins.coerceAtLeast(0L))) {
+        if (AppLock.isOpen(lock)) {
             unlocked = true
             return
         }
@@ -117,7 +115,7 @@ class ShareActivity : PlainActivity() {
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) = finish()
 
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                persistentState.biometricAuthTime = SystemClock.elapsedRealtime()
+                AppLock.opened()
                 unlocked = true
             }
         })

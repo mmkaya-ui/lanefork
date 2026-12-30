@@ -38,11 +38,6 @@ object TransportIdDecoder {
         }
     }
 
-    fun decodeProxyCsv(pidcsv: String): List<String> {
-        if (pidcsv.isBlank()) return emptyList()
-        return pidcsv.split(":").filter { it.isNotBlank() }.map { decodeProxyId(it) }
-    }
-
     // single transport token, e.g. "CT+Preferred", "wg1", "RPNWIN<..>", "System"
     fun decodeTransport(rawId: String): String {
         val id = rawId.removePrefix(Backend.CT)

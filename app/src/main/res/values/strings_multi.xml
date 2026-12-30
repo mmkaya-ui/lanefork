@@ -370,6 +370,8 @@
     <string name="mk_prove_limits_open">What Android lets out before Lanefork runs, as while the phone starts. Android has a switch for that: “Block connections without VPN”.</string>
     <string name="mk_prove_limits_locked">What Android itself sends, such as its check for internet access. “Block connections without VPN” is on, which is as tight as Android gets.</string>
     <string name="mk_prove_android">Open Android’s VPN settings</string>
+    <string name="mk_prove_gap">A gap in Android 16 and newer</string>
+    <string name="mk_prove_gap_about">Any app can have Android send one last small packet past every VPN, and learn your real address that way. No VPN app can stop it. From a computer with USB debugging you can switch it off: run this, then restart the phone. A system update may bring it back.</string>
     <string name="mk_no_vpn_settings">This phone has no VPN settings.</string>
     <string name="mk_verdict_waits">Waits for the VPN</string>
     <string name="mk_verdict_let_out">Goes outside, as you chose</string>
@@ -577,4 +579,19 @@
         <item quantity="one">%1$s (%2$d website)</item>
         <item quantity="other">%1$s (%2$d websites)</item>
     </plurals>
+    <string name="mk_automation_key">Your key</string>
+    <string name="mk_automation_sender_note">Where Android tells Lanefork which app sent a command (Android 14 and newer), nothing else is needed. Otherwise the command must also carry the app\'s name and your key, because any app could claim to be another one.</string>
+    <string name="mk_automation_extras" translatable="false">Extras: key=\"sender\" value=\"your.package.name\" (e.g. com.termux)\nkey=\"key\" value=…</string>
+    <!-- backup under a password -->
+    <string name="mk_backup_password">Password</string>
+    <string name="mk_backup_lock_title">Protect this backup?</string>
+    <string name="mk_backup_lock_about">It holds the private keys of your VPNs. With a password, nobody can open the file without it. If you forget the password, nobody can get the backup back.</string>
+    <string name="mk_backup_lock_yes">Protect</string>
+    <string name="mk_backup_lock_no">Without password</string>
+    <string name="mk_backup_lock_repeat">Enter it once more</string>
+    <string name="mk_backup_password_gone">The app was closed before the backup was made, and it does not store your password. Please start the backup again.</string>
+    <string name="mk_backup_open_title">This backup has a password</string>
+    <string name="mk_backup_open_about">Enter the password you chose when you made it.</string>
+    <string name="mk_backup_open_wrong">That is not the password, or the file is damaged. Please try again.</string>
+    <string name="mk_backup_open_yes">Open</string>
 </resources>

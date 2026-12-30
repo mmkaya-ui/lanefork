@@ -96,12 +96,6 @@ class DnsLog {
         }
     }
 
-    fun groundedQuery(): Boolean {
-        return (this.status != Transaction.Status.COMPLETE.toString() ||
-            this.response == Constants.NXDOMAIN ||
-            this.isBlocked)
-    }
-
     fun unansweredQuery(): Boolean {
         return (this.status != Transaction.Status.COMPLETE.toString() ||
             this.response == Constants.NXDOMAIN)

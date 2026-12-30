@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -353,13 +354,6 @@ class AppConnectionsViewModel(
     fun getRethinkBlockedIpLogsLimited(): LiveData<PagingData<AppConnection>> {
         val to = System.currentTimeMillis() - ONE_WEEK_MILLIS
         return Pager(pagingConfig) { rinrDao.getBlockedIpLogsLimited(to) }
-            .liveData
-            .cachedIn(viewModelScope)
-    }
-
-    fun getBlockedAsnLogsLimited(uid: Int): LiveData<PagingData<AppConnection>> {
-        val to = System.currentTimeMillis() - ONE_WEEK_MILLIS
-        return Pager(pagingConfig) { statsDao.getBlockedAsnByUid(uid, to) }
             .liveData
             .cachedIn(viewModelScope)
     }

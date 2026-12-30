@@ -17,29 +17,13 @@
 package com.celzero.bravedns.service
 
 import com.celzero.bravedns.util.Logger
-import com.celzero.bravedns.util.Logger.LOG_GO_LOGGER
 import com.celzero.bravedns.util.Logger.LOG_TAG_BUG_REPORT
-import com.celzero.bravedns.util.Logger.LOG_TAG_VPN
-import android.app.NotificationManager
-import android.app.NotificationChannel
-import android.app.PendingIntent
 import android.content.Context
 import android.system.ErrnoException
 import android.system.Os
-import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
-import com.celzero.bravedns.R
 import com.celzero.bravedns.database.ConsoleLog
 import com.celzero.bravedns.database.ConsoleLogRepository
-import com.celzero.bravedns.database.EventSource
-import com.celzero.bravedns.database.EventType
-import com.celzero.bravedns.database.Severity
-import com.celzero.bravedns.service.BraveVPNService.Companion.NW_ENGINE_NOTIFICATION_ID
 import com.celzero.bravedns.util.Daemons
-import com.celzero.bravedns.util.Themes
-import com.celzero.bravedns.util.UIUtils.getAccentColor
-import com.celzero.bravedns.util.Utilities
-import com.celzero.bravedns.util.notifySafely
 import com.celzero.firestack.backend.LogConsumer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -48,7 +32,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.FileDescriptor
 import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import org.koin.core.component.inject
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -95,7 +78,6 @@ class GoMemLogConsumer(private val appContext: Context, private val scope: Corou
 
     companion object {
         private const val TAG = "GoMemLog"
-        private const val WARNING_CHANNEL_ID = "warning"
 
         /** Safety cap: never read more than this per [drain] call. */
         private const val MAX_DRAIN_BYTES = 512 * 1024
@@ -173,7 +155,7 @@ class GoMemLogConsumer(private val appContext: Context, private val scope: Corou
      */
     override fun drain(fd: Long, start: Long, end: Long): Long {
         if (end <= start) {
-            Logger.vv(LOG_TAG_BUG_REPORT, "$TAG drain: empty range fd=$fd [$start,$end)")
+            Logger.verbose(LOG_TAG_BUG_REPORT) { "$TAG drain: empty range fd=$fd [$start,$end)" }
             return 0L
         }
 
@@ -181,7 +163,7 @@ class GoMemLogConsumer(private val appContext: Context, private val scope: Corou
         // Round down to the nearest complete slot, a partial slot must never be processed.
         val length = (rawLength / slotSize) * slotSize
         if (length == 0) {
-            Logger.vv(LOG_TAG_BUG_REPORT, "$TAG drain: no complete slots fd=$fd [$start,$end) rawLen=$rawLength, slotSize=$slotSize")
+            Logger.verbose(LOG_TAG_BUG_REPORT) { "$TAG drain: no complete slots fd=$fd [$start,$end) rawLen=$rawLength, slotSize=$slotSize" }
             return 0L
         }
 
@@ -218,7 +200,7 @@ class GoMemLogConsumer(private val appContext: Context, private val scope: Corou
      * drain work has finished (single consumer guarantees FIFO order).
      */
     override fun onClose(): Boolean {
-        Logger.d(LOG_TAG_BUG_REPORT, "$TAG onClose: scheduling cleanup")
+        Logger.debug(LOG_TAG_BUG_REPORT) { "$TAG onClose: scheduling cleanup" }
         if (drains.trySend(DrainClose).isFailure) {
             // queue full: close the channel so the consumer drains remaining queued
             // work before exiting and tearing down via its finally block; a direct
@@ -299,17 +281,7 @@ class GoMemLogConsumer(private val appContext: Context, private val scope: Corou
                 val msg = if (payloadLength > 0)
                     String(buffer, payloadStart, payloadLength, Charsets.UTF_8)
                 else ""
-                showNwEngineNotification(msg)
-                val detail = msg.replace('\n', ' ').trim().take(200)
-                runCatching { get<EventLogger>() }.getOrNull()?.log(
-                    EventType.VPN_ERROR,
-                    Severity.CRITICAL,
-                    "firestack user alert (memLog)",
-                    EventSource.VPN,
-                    userAction = false,
-                    details = "msg: $detail"
-                )
-                VpnController.stop("goNotif(memLog): $detail", appContext, userInitiated = false)
+                EngineWarning.report(appContext, "memLog", msg)
                 return
             }
             else -> {
@@ -355,42 +327,6 @@ class GoMemLogConsumer(private val appContext: Context, private val scope: Corou
         cachedFd = fd
         cachedFdInt = fdInt
         return fd
-    }
-
-    private fun showNwEngineNotification(msg: String) {
-        if (msg.isEmpty()) {
-            Logger.e(LOG_GO_LOGGER, "$TAG empty msg with log level USR")
-            return
-        }
-        val notificationManager =
-            appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        // The "warning" channel is normally created lazily by BraveVPNService
-        // (notifyUserOnVpnFailure / showIpMismatchNotification). Since a Go USR
-        // log can in principle arrive before any of those paths have run, ensure
-        // the channel exists here so the notification is not silently dropped
-        // on API 26+ (posting to a non-existent channel is a no-op).
-        if (Utilities.isAtleastO()) {
-            val name = appContext.getString(R.string.notif_channel_vpn_failure)
-            val channel = NotificationChannel(WARNING_CHANNEL_ID, name, NotificationManager.IMPORTANCE_HIGH).apply {
-                description = appContext.getString(R.string.notif_channel_desc_vpn_failure)
-            }
-            notificationManager.createNotificationChannel(channel)
-        }
-        val pendingIntent = Utilities.getActivityPendingIntent(
-            appContext,
-            Utilities.getMainActivityIntent(appContext),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            mutable = false
-        )
-        val builder = NotificationCompat.Builder(appContext, WARNING_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification_icon)
-            .setContentTitle(msg)
-            .setContentIntent(pendingIntent)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setAutoCancel(true)
-        builder.color = ContextCompat.getColor(appContext, getAccentColor(Themes.SYSTEM_DEFAULT.id))
-        notificationManager.notifySafely(NW_ENGINE_NOTIFICATION_ID, builder.build())
-        Logger.w(LOG_TAG_VPN, "$TAG nw eng notification: $msg")
     }
 }
 

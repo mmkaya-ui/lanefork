@@ -7,6 +7,7 @@ package com.celzero.bravedns.service
 
 import android.app.Application
 import com.celzero.bravedns.database.WgConfigFilesImmutable
+import com.celzero.bravedns.service.WireguardManager.Use
 import com.celzero.bravedns.service.LeakTest.Verdict
 import com.celzero.bravedns.service.SimpleMode.Blocking
 import com.celzero.bravedns.service.SimpleMode.VpnFor
@@ -87,8 +88,8 @@ class SimpleLogicTest {
         startKoin { modules(module { single { mockk<PersistentState>(relaxed = true) { every { stopWhenVpnDrops } returns stop } } }) }
         mockkObject(WireguardManager, Roads, VpnController)
         every { WireguardManager.getAllMappings() } returns all.toList()
-        coEvery { WireguardManager.canEnableProxy(any()) } returns true
-        coEvery { WireguardManager.setUse(any(), any(), any(), any()) } just Runs
+        coEvery { WireguardManager.canEnableProxy(any(), any()) } returns true
+        coEvery { WireguardManager.setUses(any()) } just Runs
         every { VpnController.closeConnectionsIfNeeded(any<Int>(), any()) } just Runs
         coEvery { Roads.read() } returns RoadMap(true, all.map {
             Road("wg${it.id}", it.name, Road.State.RUNS, apps = if ("wg${it.id}" in busy) listOf(RoadApp(1, "a", "A")) else emptyList())
@@ -99,26 +100,26 @@ class SimpleLogicTest {
     fun `only one vpn takes everything, and one that apps were given to runs on`() = runBlocking {
         vpns(vpn(1, true, catchAll = true, lockdown = true), vpn(2, true, catchAll = true), vpn(3, false), busy = setOf("wg1"))
         assertTrue(SimpleMode.setVpnFor(VpnFor.EVERYTHING, "wg3"))
-        coVerify { WireguardManager.setUse(1, active = true, catchAll = false, lockdown = true) }
-        coVerify { WireguardManager.setUse(2, active = false, catchAll = false, lockdown = false) }
-        coVerify { WireguardManager.setUse(3, active = true, catchAll = true, lockdown = true) }
+        // all in one step: in between, connections would find no VPN and go outside
+        coVerify(exactly = 1) { WireguardManager.setUses(mapOf(1 to Use(true, false, true), 2 to Use(false, false, false), 3 to Use(true, true, true))) }
+        // the one that stops is not in the way of the one that starts
+        coVerify { WireguardManager.canEnableProxy(3, setOf(2)) }
     }
 
     @Test
     fun `none switches off all vpns, also their kill switch`() = runBlocking {
         vpns(vpn(1, true, lockdown = true), vpn(2, false))
         assertTrue(SimpleMode.setVpnFor(VpnFor.NOTHING, null))
-        coVerify(exactly = 1) { WireguardManager.setUse(any(), any(), any(), any()) }
-        coVerify { WireguardManager.setUse(1, active = false, catchAll = false, lockdown = false) }
+        coVerify(exactly = 1) { WireguardManager.setUses(mapOf(1 to Use(false, false, false))) }
     }
 
     @Test
-    fun `a vpn that cannot run is reported`() = runBlocking {
-        vpns(vpn(1, false))
-        coEvery { WireguardManager.canEnableProxy(1) } returns false
+    fun `a vpn that cannot run is reported, and the one that runs goes on`() = runBlocking {
+        vpns(vpn(1, false), vpn(2, true, catchAll = true))
+        coEvery { WireguardManager.canEnableProxy(1, any()) } returns false
         assertFalse(SimpleMode.setVpnFor(VpnFor.EVERYTHING, "wg1"))
         assertFalse(SimpleMode.setVpnFor(VpnFor.EVERYTHING, "wg9"))
-        coVerify(exactly = 0) { WireguardManager.setUse(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { WireguardManager.setUses(any()) }
     }
 
     private fun row(target: String, cause: Cause, last: Long, uid: Int = 10001) =

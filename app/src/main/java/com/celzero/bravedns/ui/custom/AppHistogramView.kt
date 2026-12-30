@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -386,20 +387,6 @@ class AppHistogramView @JvmOverloads constructor(
         }
         selectionBounds = sBounds
     }
-
-    fun uploadTextAccentColor(): Int = colorUploadTextAccent
-
-    fun downloadTextAccentColor(): Int = colorDownloadTextAccent
-
-    fun blockedTextAccentColor(): Int = colorBlockedTextAccent
-
-    fun uploadUnmeteredColor(): Int = colorUploadUnmetered
-
-    fun uploadMeteredColor(): Int = colorUploadMetered
-
-    fun downloadUnmeteredColor(): Int = colorDownloadUnmetered
-
-    fun downloadMeteredColor(): Int = colorDownloadMetered
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)

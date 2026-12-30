@@ -137,6 +137,9 @@ class GlobalExceptionHandler private constructor(
         }
     }
 
+    /** Writes down an error that the app goes on after, for the bug report. */
+    fun note(exception: Exception) = logExceptionContext(Thread.currentThread(), exception, null)
+
     /**
      * Log additional context information about the exception
      */

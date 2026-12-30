@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -216,7 +217,7 @@ internal data class TxRxSample(
             return try {
                 counters.uidTxBytes(myUid) to counters.uidRxBytes(myUid)
             } catch (e: Exception) {
-                Logger.d(LOG_TAG_VPN, "TrafficStatsAggregator; err uid counters: ${e.message}")
+                Logger.debug(LOG_TAG_VPN) { "TrafficStatsAggregator; err uid counters: ${e.message}" }
                 UNSUPPORTED to UNSUPPORTED
             }
         }
@@ -462,15 +463,13 @@ class TrafficStatsAggregator(
 
         const val TOTAL_SLOTS = BUCKETS_PER_HOUR * HOURS_IN_WINDOW
 
-        const val WINDOW_MS = BUCKET_MS * TOTAL_SLOTS
-
         // push cadence of device-wide TrafficStats deltas to the Go
         // accumulator; tunable per the firestack contract (2-10s)
         const val PUSH_INTERVAL_MS = 5_000L
 
         internal const val IDLE_POLL_INTERVAL_MEDIUM_MS = 15_000L
         internal const val IDLE_POLL_INTERVAL_LONG_MS = 30_000L
-        internal const val SCREEN_OFF_POLL_INTERVAL_MS = 30_000L
+        internal const val SCREEN_OFF_POLL_INTERVAL_MS = 120_000L
 
         // keep 7 days of buckets; the chart renders only the trailing 24h
         const val RETENTION_MS = 7L * 24L * 60L * 60L * 1000L
@@ -950,7 +949,7 @@ class TrafficStatsAggregator(
                 "$TAG tick tx=$deltaTx rx=$deltaRx ms=$elapsedMs rate=$txRate/$rxRate"
             )
         } else {
-            Logger.d(LOG_TAG_VPN, "$TAG tick skipped ms=$elapsedMs tx=$deltaTx rx=$deltaRx")
+            Logger.debug(LOG_TAG_VPN) { "$TAG tick skipped ms=$elapsedMs tx=$deltaTx rx=$deltaRx" }
         }
         if (liveViewing.get()) {
             _liveTick.update { it + 1L }

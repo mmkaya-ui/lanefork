@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -20,10 +21,6 @@ class IpInfoRepository(private val dao: IpInfoDAO) {
 
     suspend fun insertAsync(ipInfo: IpInfo) {
         dao.insert(ipInfo)
-    }
-
-    suspend fun insertReplaceAsync(ipInfo: IpInfo) {
-        dao.insertReplace(ipInfo)
     }
 
     suspend fun getIpInfo(ip: String): IpInfo? {

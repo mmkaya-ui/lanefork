@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2024 RethinkDNS and its authors
  *
@@ -451,7 +452,9 @@ class RulesImportHelperTest {
             }
         }
 
-        overrideLazyDelegate(DomainRulesManager, "trustedTrie\$delegate") { recordingTree }
+        val trustedTrieField = DomainRulesManager::class.java.getDeclaredField("currentTrustedTrie")
+        trustedTrieField.isAccessible = true
+        trustedTrieField.set(DomainRulesManager, recordingTree)
         try {
             // App UID 10150 trusts shared.example.com
             DomainRulesManager.addDomainRule(
@@ -485,9 +488,7 @@ class RulesImportHelperTest {
                 recordedTrustedTrie["shared.example.com"]
             )
         } finally {
-            overrideLazyDelegate(DomainRulesManager, "trustedTrie\$delegate") {
-                ShadowBackend.newRadixTree()
-            }
+            trustedTrieField.set(DomainRulesManager, ShadowBackend.newRadixTree())
         }
     }
 

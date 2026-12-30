@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -46,9 +47,7 @@ class DiagnosticsManager(
         private const val TAG = "DiagsMgr"
     }
 
-    private fun logd(message: String) {
-        Logger.d(LOG_TAG_CONNECTION, "$TAG; $message")
-    }
+    private inline fun logd(message: () -> String) = Logger.debug(LOG_TAG_CONNECTION) { "$TAG; ${message()}" }
 
     private var cdm: ConnectivityDiagnosticsManager? = null
 
@@ -64,38 +63,38 @@ class DiagnosticsManager(
 
     override fun onConnectivityReportAvailable(report: ConnectivityDiagnosticsManager.ConnectivityReport) {
         super.onConnectivityReportAvailable(report)
-        logd("$TAG; connectivity rpt for nw: ${report.network.networkHandle}, ts: ${report.reportTimestamp}")
+        logd { "$TAG; connectivity rpt for nw: ${report.network.networkHandle}, ts: ${report.reportTimestamp}" }
         logAdditionalInfo(report.additionalInfo)
         report.networkCapabilities.let { cap ->
-            logd("$TAG; nw-cap: ${cap.transportInfo?.toString()}, ownerUid: ${cap.ownerUid}, nwhandle: ${report.network.networkHandle}")
+            logd { "$TAG; nw-cap: ${cap.transportInfo?.toString()}, ownerUid: ${cap.ownerUid}, nwhandle: ${report.network.networkHandle}" }
         }
     }
 
     private fun logAdditionalInfo(additionalInfo: android.os.PersistableBundle?) {
         try {
-            logd("$TAG; ---additional info details---")
+            logd { "$TAG; ---additional info details---" }
 
             if (additionalInfo == null) {
-                logd( "$TAG; additional info: null")
+                logd {  "$TAG; additional info: null" }
                 return
             }
 
             if (additionalInfo.isEmpty) {
-                logd("$TAG; additional info: empty bundle")
+                logd { "$TAG; additional info: empty bundle" }
                 return
             }
 
             // log the size first
-            logd("$TAG; additional info bundle size: ${additionalInfo.size()}")
+            logd { "$TAG; additional info bundle size: ${additionalInfo.size()}" }
 
             // iterate through all keys and values
             for (key in additionalInfo.keySet()) {
                 @Suppress("DEPRECATION")
                 val value = additionalInfo.get(key)
-                logd("$TAG; Key: '$key' -> Value: '$value' (${value?.javaClass?.simpleName})")
+                logd { "$TAG; Key: '$key' -> Value: '$value' (${value?.javaClass?.simpleName})" }
             }
 
-            logd("$TAG; ---end additional info---")
+            logd { "$TAG; ---end additional info---" }
 
         } catch (e: Exception) {
             Logger.w(LOG_TAG_CONNECTION, "$TAG; err logging additional info", e)
@@ -111,19 +110,19 @@ class DiagnosticsManager(
         if (dm == ConnectivityDiagnosticsManager.DataStallReport.DETECTION_METHOD_TCP_METRICS || dm == ConnectivityDiagnosticsManager.DataStallReport.DETECTION_METHOD_DNS_EVENTS) {
             val period = report.stallDetails.getString(ConnectivityDiagnosticsManager.DataStallReport.KEY_TCP_METRICS_COLLECTION_PERIOD_MILLIS)
             val failRate = report.stallDetails.getString(ConnectivityDiagnosticsManager.DataStallReport.KEY_TCP_PACKET_FAIL_RATE)
-            Logger.d(LOG_TAG_CONNECTION, "$TAG; data stall suspected, method: $dm, cap: ${cap.transportInfo?.toString()}, lp-routes: ${lp.routes}, period: $period, failRate: $failRate")
+            Logger.debug(LOG_TAG_CONNECTION) { "$TAG; data stall suspected, method: $dm, cap: ${cap.transportInfo?.toString()}, lp-routes: ${lp.routes}, period: $period, failRate: $failRate" }
             scope.launch { listener.maybeNetworkStall() }
         } else {
-            Logger.d(LOG_TAG_CONNECTION, "$TAG; data stall suspected, invalid detection method? $dm, cap: ${cap.transportInfo?.toString()}, lp-routes: ${lp.routes}")
+            Logger.debug(LOG_TAG_CONNECTION) { "$TAG; data stall suspected, invalid detection method? $dm, cap: ${cap.transportInfo?.toString()}, lp-routes: ${lp.routes}" }
         }
     }
 
     override fun onNetworkConnectivityReported(network: Network, hasConnectivity: Boolean) {
         super.onNetworkConnectivityReported(network, hasConnectivity)
-        logd("$TAG; nw-connectivity reported for ${network.networkHandle}, hasConnectivity? $hasConnectivity")
+        logd { "$TAG; nw-connectivity reported for ${network.networkHandle}, hasConnectivity? $hasConnectivity" }
         if (!hasConnectivity) {
             scope.launch {
-                logd( "$TAG; report to vpn service, let it decide on the network stall")
+                logd {  "$TAG; report to vpn service, let it decide on the network stall" }
                 listener.maybeNetworkStall()
             }
         } else {
@@ -142,7 +141,7 @@ class DiagnosticsManager(
         try {
             cdm = context.getSystemService("connectivity_diagnostics") as ConnectivityDiagnosticsManager
             cdm?.registerConnectivityDiagnosticsCallback(diagRequest, dispatcher.executor, this)
-            logd("$TAG; nw diags mgr registered")
+            logd { "$TAG; nw diags mgr registered" }
         } catch (e: Exception) {
             Logger.w(LOG_TAG_CONNECTION, "$TAG; err reg diagnostics mgr", e)
         }
@@ -157,7 +156,7 @@ class DiagnosticsManager(
             // register (ConnectionMonitor.registerDiags) so a fresh dispatcher is used then
             (dispatcher.executor as? java.util.concurrent.ExecutorService)?.shutdown()
             cdm = null
-            logd("$TAG; nw diags mgr unregistered")
+            logd { "$TAG; nw diags mgr unregistered" }
         } catch (e: Exception) {
             Logger.w(LOG_TAG_CONNECTION, "$TAG; err unreg diagnostics mgr", e)
         }

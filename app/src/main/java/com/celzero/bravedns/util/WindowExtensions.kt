@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -60,10 +61,10 @@ fun AppCompatActivity.handleFrostEffectIfNeeded(themeId: Int) {
         // Apply the current system blur state immediately so the first draw is
         // already correct (the attach-listener fires later and handles transitions).
         val enabled = windowManager.isCrossWindowBlurEnabled
-        Logger.d(LOG_TAG_UI, "Cross-window blur enabled? $enabled (sdk=${Build.VERSION.SDK_INT})")
+        Logger.debug(LOG_TAG_UI) { "Cross-window blur enabled? $enabled (sdk=${Build.VERSION.SDK_INT})" }
         updateWindowForBlurs(windowBackgroundDrawable, enabled)
     } else {
-        Logger.v(LOG_TAG_UI, "Blurs not supported, below Android S")
+        Logger.verbose(LOG_TAG_UI) { "Blurs not supported, below Android S" }
         updateWindowForBlurs(windowBackgroundDrawable, blursEnabled = false)
     }
     // FLAG_DIM_BEHIND is managed inside updateWindowForBlurs, not set unconditionally here.

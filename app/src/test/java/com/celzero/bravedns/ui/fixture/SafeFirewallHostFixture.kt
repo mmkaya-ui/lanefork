@@ -1,7 +1,7 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.fixture
 
-import android.app.Application
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.lifecycle.MutableLiveData
 import com.celzero.bravedns.service.BraveVPNService
@@ -28,6 +28,7 @@ abstract class SafeFirewallHostTest {
         stopKoin()
         val prefs = mockk<PersistentState>()
         every { prefs.theme } returns Themes.LIGHT.id
+        every { prefs.biometricAuthType } returns 0
         startKoin { modules(module { single { prefs } }) }
         mockkObject(VpnController)
         every { VpnController.connectionStatus } returns MutableLiveData<BraveVPNService.State?>()

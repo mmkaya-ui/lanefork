@@ -52,6 +52,7 @@ class WelcomeActivityTest {
         stopKoin()
         ShadowVpnService.setPrepareResult(Intent("vpn.consent"))
         persistent = mockk()
+        every { persistent.biometricAuthType } returns 0
         every { persistent.shouldRequestNotificationPermission } returns false
         every { persistent.homeStyle } returns "advanced"
         every { persistent.vpnNoticeOwed } returns false

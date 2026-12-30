@@ -41,6 +41,7 @@ class DnsListActivityTest {
         stopKoin()
         val prefs = mockk<PersistentState>(); config = mockk()
         every { prefs.theme } returns Themes.LIGHT.id
+        every { prefs.biometricAuthType } returns 0
         startKoin { modules(module { single { prefs }; single { config } }) }
         launch()
     }

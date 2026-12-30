@@ -31,10 +31,6 @@ import com.celzero.bravedns.service.FirewallManager.GlobalVariable.appInfos
 import com.celzero.bravedns.service.FirewallManager.GlobalVariable.appInfosLiveData
 import com.celzero.bravedns.util.Constants.Companion.RETHINK_PACKAGE
 import com.celzero.bravedns.util.OrbotHelper
-import com.google.common.cache.Cache
-import com.google.common.cache.CacheBuilder
-import com.google.common.cache.RemovalCause
-import com.google.common.cache.RemovalListener
 import com.google.common.collect.HashMultimap
 import com.google.common.collect.Multimap
 import kotlinx.coroutines.CancellationException
@@ -47,7 +43,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
@@ -304,7 +299,7 @@ object FirewallManager : KoinComponent {
 
         // TEMP ALLOW: keep the source-of-truth in DB; in-memory cache is only for fast checks.
         // Note: Do not use this map anymore. Kept for backward binary compatibility; may be removed later.
-        @Deprecated("Use tempAllowCache")
+        @Deprecated("Use tempAllows")
         @Suppress("unused")
         @Volatile var tempAllowedUids: MutableMap<Int, Long> = mutableMapOf()
     }
@@ -315,34 +310,23 @@ object FirewallManager : KoinComponent {
         Thread(r, "fw-temp-allow-db").apply { isDaemon = true }
     }
 
-    /**
-     * Cache(uid -> expiryEpochMs).
-     * Note: Guava's variable-expiry API isn't available here; we use a fixed max TTL and treat
-     * the stored value as the real expiry.
-     */
-    private val tempAllowCache: Cache<Int, Long> = CacheBuilder.newBuilder()
-        .maximumSize(10_000)
-        // Hard upper bound; real expiry is based on stored expiryEpochMs.
-        .expireAfterWrite(Duration.ofMinutes(60))
-        .removalListener(
-            RemovalListener<Int, Long> { notification ->
-                val uid = notification.key ?: return@RemovalListener
-                val expiry = notification.value ?: return@RemovalListener
+    // uid -> when it ends. Asked for each connection and each lookup, so once all are read from the
+    // database (tempAllowsRead), an app that is not in here is known not to be allowed.
+    private val tempAllows = ConcurrentHashMap<Int, Long>()
+    @Volatile private var tempAllowsRead = false
 
-                if (notification.cause == RemovalCause.EXPIRED) {
-                    tempAllowDbExecutor.execute {
-                        runCatching {
-                            if (db.clearTempAllowByUidIfExpiryBlocking(uid, expiry) > 0) {
-                                closeConnectionsForExpiredTempAllows(listOf(uid))
-                            }
-                        }.onFailure { t ->
-                            Logger.e(LOG_TAG_FIREWALL, "err clearing expired temp allow: ${t.message}", t as? Exception)
-                        }
-                    }
+    private fun endTempAllow(uid: Int, expiry: Long) {
+        if (!tempAllows.remove(uid, expiry)) return
+        tempAllowDbExecutor.execute {
+            runCatching {
+                if (db.clearTempAllowByUidIfExpiryBlocking(uid, expiry) > 0) {
+                    closeConnectionsForExpiredTempAllows(listOf(uid))
                 }
+            }.onFailure { t ->
+                Logger.e(LOG_TAG_FIREWALL, "err clearing expired temp allow: ${t.message}", t as? Exception)
             }
-        )
-        .build()
+        }
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -392,7 +376,7 @@ object FirewallManager : KoinComponent {
             db.getTempAllowedApps()
         } catch (e: Exception) {
             Logger.e(LOG_TAG_FIREWALL, "err hydrate temp allows: ${e.message}", e)
-            emptyList()
+            return
         }
 
         var hasAny = false
@@ -410,8 +394,9 @@ object FirewallManager : KoinComponent {
                 return@forEach
             }
             hasAny = true
-            tempAllowCache.put(ai.uid, expiry)
+            tempAllows.putIfAbsent(ai.uid, expiry)
         }
+        tempAllowsRead = true
 
         // schedule/cancel based on presence
         if (hasAny) scheduleTempAllowExpiryIfPossible() else cancelTempAllowExpiryIfPossible()
@@ -442,7 +427,7 @@ object FirewallManager : KoinComponent {
 
     suspend fun tombstoneApp(uid: Int, packageName: String?, ts: Long = System.currentTimeMillis()) {
         val newUid = if (uid > 0) -1 * uid else uid // use negative uid to mark the app as tombstone
-        mutex.withLock {
+        edit {
             val iter = appInfos.get(uid).iterator()
             while (iter.hasNext()) {
                 val ai = iter.next()
@@ -457,12 +442,12 @@ object FirewallManager : KoinComponent {
             }
         }
         db.tombstoneApp(uid, newUid, packageName, ts)
-        Logger.d(LOG_TAG_FIREWALL, "tombstone app: $packageName, uid: $uid, ts: $ts, newUid: $newUid")
+        Logger.debug(LOG_TAG_FIREWALL) { "tombstone app: $packageName, uid: $uid, ts: $ts, newUid: $newUid" }
         informObservers()
     }
 
     suspend fun deletePackage(uid: Int, packageName: String?) {
-        mutex.withLock {
+        edit {
             val iter = appInfos.get(uid).iterator()
             while (iter.hasNext()) {
                 val ai = iter.next()
@@ -477,7 +462,7 @@ object FirewallManager : KoinComponent {
     }
 
     suspend fun clearAllApps() {
-        mutex.withLock { appInfos.clear() }
+        edit { appInfos.clear() }
         try {
             db.deleteAll()
         } catch (e: Exception) {
@@ -702,7 +687,7 @@ object FirewallManager : KoinComponent {
         connectionStatus: ConnectionStatus
     ) {
         val now = System.currentTimeMillis()
-        mutex.withLock {
+        edit {
             appInfos.get(uid).forEach {
                 it.firewallStatus = firewallStatus.id
                 it.connectionStatus = connectionStatus.id
@@ -737,7 +722,7 @@ object FirewallManager : KoinComponent {
         val now = System.currentTimeMillis()
         var mutatedAi: AppInfo? = null
         var originalTombstoneTs = 0L
-        mutex.withLock {
+        edit {
             val iter = appInfos.get(oldUid).iterator()
             while (iter.hasNext()) {
                 val ai = iter.next()
@@ -772,7 +757,7 @@ object FirewallManager : KoinComponent {
                 Logger.w(LOG_TAG_FIREWALL, "updateUid fallback also failed", e2)
                 // Rollback cache mutation to stay consistent with DB (which still has oldUid)
                 if (cacheok && mutatedAi != null) {
-                    mutex.withLock {
+                    edit {
                         appInfos.remove(newUid, mutatedAi)
                         mutatedAi.uid = oldUid
                         mutatedAi.tombstoneTs = originalTombstoneTs
@@ -783,35 +768,51 @@ object FirewallManager : KoinComponent {
                 0
             }
         }
-        Logger.d(LOG_TAG_FIREWALL, "update: $pkg; $oldUid -> $newUid; c? $cacheok; db? $dbok")
+        Logger.debug(LOG_TAG_FIREWALL) { "update: $pkg; $oldUid -> $newUid; c? $cacheok; db? $dbok" }
         informObservers()
     }
 
     suspend fun persistAppInfo(appInfo: AppInfo) {
         db.insert(appInfo)
 
-        mutex.withLock { appInfos.put(appInfo.uid, appInfo) }
+        edit { appInfos.put(appInfo.uid, appInfo) }
         informObservers()
     }
 
     suspend fun load(): Int {
-        val apps = try {
-            db.getAppInfo()
-        } catch (e: Exception) {
-            Logger.w(LOG_TAG_FIREWALL, "load db failed", e)
-            return 0
+        repeat(LOAD_ATTEMPTS) { attempt ->
+            val before = mutex.withLock { edits }
+            val apps = try {
+                db.getAppInfo()
+            } catch (e: Exception) {
+                Logger.w(LOG_TAG_FIREWALL, "load db failed", e)
+                return 0
+            }
+            if (apps.isEmpty()) {
+                Logger.w(LOG_TAG_FIREWALL, "no apps found in db, no app-based rules to load")
+                return 0
+            }
+            val done = mutex.withLock {
+                // an app was changed meanwhile, and may have been read before that
+                if (edits != before && attempt < LOAD_ATTEMPTS - 1) return@withLock false
+                appInfos.clear()
+                apps.forEach { appInfos.put(it.uid, it) }
+                true
+            }
+            if (!done) return@repeat
+            informObservers()
+            return apps.size
         }
-        if (apps.isEmpty()) {
-            Logger.w(LOG_TAG_FIREWALL, "no apps found in db, no app-based rules to load")
-            return 0
-        }
+        return 0
+    }
 
-        mutex.withLock {
-            appInfos.clear()
-            apps.forEach { appInfos.put(it.uid, it) }
-        }
-        informObservers()
-        return apps.size
+    private const val LOAD_ATTEMPTS = 5
+    private var edits = 0L // guarded by mutex
+
+    /** Every change of [appInfos] goes through here, so that a reload at the same time does not undo it. */
+    private suspend inline fun <T> edit(f: () -> T): T = mutex.withLock {
+        edits++
+        f()
     }
 
     fun isAppForeground(uid: Int, keyguardManager: KeyguardManager?): Boolean {
@@ -877,7 +878,7 @@ object FirewallManager : KoinComponent {
         val expiryTime = System.currentTimeMillis() + (durationMinutes * 60 * 1000L)
 
         db.updateTempAllowByUid(uid, true, expiryTime)
-        tempAllowCache.put(uid, expiryTime)
+        tempAllows[uid] = expiryTime
 
         scheduleTempAllowExpiryIfPossible()
 
@@ -893,7 +894,7 @@ object FirewallManager : KoinComponent {
             Logger.w(LOG_TAG_FIREWALL, "revertTempAllow db failed for uid $uid", e)
             return
         }
-        tempAllowCache.invalidate(uid)
+        tempAllows.remove(uid)
         closeConnectionsForExpiredTempAllows(listOf(uid))
 
         // schedule/cancel based on remaining entries (DB is source of truth)
@@ -904,7 +905,7 @@ object FirewallManager : KoinComponent {
 
     fun closeConnectionsForExpiredTempAllows(uids: List<Int>) {
         uids.forEach { uid ->
-            tempAllowCache.invalidate(uid) // explicit removal, does not re-trigger the EXPIRED listener
+            tempAllows.remove(uid)
             VpnController.closeConnectionsIfNeeded(uid, "temp-allow-expired-close")
         }
     }
@@ -913,12 +914,14 @@ object FirewallManager : KoinComponent {
     suspend fun getTempAllowExpiry(uid: Int): Long {
         val now = System.currentTimeMillis()
 
-        val cachedExpiry = tempAllowCache.getIfPresent(uid)
-        if (cachedExpiry != null) {
-            return if (now < cachedExpiry) cachedExpiry else 0L
+        val expiry = tempAllows[uid]
+        if (expiry != null) {
+            if (now < expiry) return expiry
+            endTempAllow(uid, expiry)
+            return 0L
         }
+        if (tempAllowsRead) return 0L
 
-        // Cache miss: consult DB (source of truth) and warm cache if still valid.
         val ai = try {
             db.getAppInfoByUid(uid)
         } catch (_: Exception) {
@@ -926,12 +929,9 @@ object FirewallManager : KoinComponent {
         }
 
         if (ai?.tempAllowEnabled == true && ai.tempAllowExpiryTime > now) {
-            tempAllowCache.put(uid, ai.tempAllowExpiryTime)
+            tempAllows[uid] = ai.tempAllowExpiryTime
             return ai.tempAllowExpiryTime
         }
-
-        // If DB says expired/disabled, ensure cache doesn't keep it.
-        tempAllowCache.invalidate(uid)
         return 0L
     }
 
@@ -1060,7 +1060,7 @@ object FirewallManager : KoinComponent {
 
             val now = System.currentTimeMillis()
             var cacheUpdated = false
-            mutex.withLock {
+            edit {
                 appInfos.get(uid).find { it.packageName == packageName }?.let { appInfo ->
                     cacheUpdate(appInfo)
                     appInfo.modifiedTs = now
@@ -1074,7 +1074,7 @@ object FirewallManager : KoinComponent {
             if (!cacheUpdated) {
                 val refreshedAppInfo = withContext(Dispatchers.IO) { db.getAppInfoByUidAndPackage(uid, packageName) }
                 if (refreshedAppInfo != null) {
-                    mutex.withLock {
+                    edit {
                         appInfos.put(uid, refreshedAppInfo)
                         cacheUpdated = true
                     }
@@ -1119,7 +1119,7 @@ object FirewallManager : KoinComponent {
         cacheUpdate: (AppInfo) -> Unit
     ) {
         val now = System.currentTimeMillis()
-        mutex.withLock {
+        edit {
             appInfos.get(uid).forEach { appInfo ->
                 cacheUpdate(appInfo)
                 appInfo.modifiedTs = now
@@ -1144,7 +1144,7 @@ object FirewallManager : KoinComponent {
 
     suspend fun exemptRethinkApp(rethinkUid: Int): Boolean {
         val rows = try {
-            db.exemptRethinkApp()
+            db.exemptRethinkApp(rethinkUid)
         } catch (e: Exception) {
             Logger.w(LOG_TAG_FIREWALL, "exemptRethinkApp db failed for uid $rethinkUid", e)
             return false
@@ -1153,11 +1153,11 @@ object FirewallManager : KoinComponent {
             Logger.w(LOG_TAG_FIREWALL, "exemptRethinkApp matched no rows (app not scanned yet?)")
             return false
         }
-        mutex.withLock {
+        edit {
             val appInfo = appInfos[rethinkUid].firstOrNull()
             if (appInfo == null) {
                 Logger.e(LOG_TAG_FIREWALL, "appInfo is null for uid: $rethinkUid")
-                return@withLock
+                return@edit
             }
 
             appInfo.connectionStatus = ConnectionStatus.ALLOW.id
@@ -1245,7 +1245,7 @@ object FirewallManager : KoinComponent {
                                 result.addAll(infos)
                             } catch (ge: Exception) {
                                 // Skip this UID if it causes issues
-                                Logger.d(LOG_TAG_FIREWALL, "snapshot skipped uid $uid: ${ge.message}")
+                                Logger.debug(LOG_TAG_FIREWALL) { "snapshot skipped uid $uid: ${ge.message}" }
                             }
                         }
                         result.toList()

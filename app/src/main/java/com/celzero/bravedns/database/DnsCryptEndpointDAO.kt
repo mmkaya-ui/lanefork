@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
 Copyright 2020 RethinkDNS developers
 
@@ -62,10 +63,6 @@ interface DnsCryptEndpointDAO {
     fun getConnectedCount(): Int
 
     @Query("select count(*) from DNSCryptEndpoint") fun getCount(): Int
-
-    @Transaction
-    @Query("update DNSCryptEndpoint set isSelected = 1 where id = :liveServerID")
-    fun updateConnectionStatus(liveServerID: Int)
 
     @Transaction @Query("update DNSCryptEndpoint set isSelected=0") fun updateFailingConnections()
 

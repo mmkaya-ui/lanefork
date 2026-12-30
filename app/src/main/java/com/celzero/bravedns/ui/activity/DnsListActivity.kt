@@ -48,9 +48,6 @@ class DnsListActivity : BaseActivity() {
     private val appConfig by inject<AppConfig>()
 
     private companion object {
-        // Minimum window width (in dp) at which the DNS card grid switches from
-        // 2 to 3 columns; unfolded foldables (~590dp) and tablets cross this.
-        const val GRID_WIDE_MIN_WIDTH_DP = 480
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

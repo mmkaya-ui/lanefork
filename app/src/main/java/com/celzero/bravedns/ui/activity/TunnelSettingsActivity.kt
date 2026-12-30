@@ -24,7 +24,6 @@ import com.celzero.bravedns.ui.compose.wireguard.WgControlState
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
 import com.celzero.bravedns.ui.compose.wireguard.WgControlState as CompoundButton
@@ -1406,15 +1405,6 @@ class TunnelSettingsActivity : BaseActivity() {
                     }
                 }
             }
-        }
-    }
-
-    private fun createChipBackground(color: Int): GradientDrawable {
-        return GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = 16f
-            setColor(color and 0x00FFFFFF or 0x1A000000)
-            setStroke(1, color)
         }
     }
 

@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2021 RethinkDNS and its authors
  *
@@ -26,7 +27,6 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.celzero.bravedns.util.Constants
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CustomDomainDAO {
@@ -74,12 +74,6 @@ interface CustomDomainDAO {
 
     @Query("select * from CustomDomain where uid = :uid order by modifiedTs desc")
     fun getDomainsByUID(uid: Int): List<CustomDomain>
-
-    @Query("select * from CustomDomain where uid = :uid order by modifiedTs desc")
-    fun observeDomainsByUID(uid: Int): Flow<List<CustomDomain>>
-
-    @Query("select * from CustomDomain order by modifiedTs desc")
-    fun observeAllDomains(): Flow<List<CustomDomain>>
 
     @Transaction
     fun updateUid(uid: Int, newUid: Int) {

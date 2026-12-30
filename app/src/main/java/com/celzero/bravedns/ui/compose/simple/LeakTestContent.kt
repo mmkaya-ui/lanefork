@@ -5,7 +5,9 @@
  */
 package com.celzero.bravedns.ui.compose.simple
 
+import android.os.Build
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.celzero.bravedns.R
@@ -25,9 +28,18 @@ import com.celzero.bravedns.service.Road
 import com.celzero.bravedns.ui.compose.lines.LineDot
 import com.celzero.bravedns.ui.compose.themeColor
 
-/** [roads]: those that will be tested. [locked]: Android itself also holds back what is outside a VPN. */
+// closes the gap that Android 16 opened for all vpns, see mullvad.net/en/blog/2026/5/12/any-app-on-recent-android-versions-can-leak-certain-traffic
+private const val CLOSE_GAP = "adb shell device_config put tethering close_quic_connection -1"
+
+/**
+ * [roads]: those that will be tested. [locked]: Android itself also holds back what is outside a
+ * VPN. [gap]: this Android sends a last packet for any app, past every VPN.
+ */
 @Composable
-fun LeakTestContent(state: LeakTest.State, roads: List<Road>, running: Boolean, locked: Boolean, onRun: () -> Unit, onAndroidSettings: () -> Unit) {
+fun LeakTestContent(
+    state: LeakTest.State, roads: List<Road>, running: Boolean, locked: Boolean, onRun: () -> Unit, onAndroidSettings: () -> Unit,
+    gap: Boolean = Build.VERSION.SDK_INT >= 36
+) {
     PlainScreen(R.string.mk_prove_title) {
         Quiet(stringResource(R.string.mk_prove_about))
         if (state is LeakTest.State.Done) Results(state.results)
@@ -46,6 +58,11 @@ fun LeakTestContent(state: LeakTest.State, roads: List<Road>, running: Boolean, 
             Text(stringResource(R.string.mk_prove_limits), style = MaterialTheme.typography.titleSmall)
             Quiet(stringResource(if (locked) R.string.mk_prove_limits_locked else R.string.mk_prove_limits_open))
             if (!locked) TextButton(onAndroidSettings, Modifier.testTag("prove_android")) { Text(stringResource(R.string.mk_prove_android)) }
+        }
+        if (gap) PlainCard(Modifier.testTag("prove_gap")) {
+            Text(stringResource(R.string.mk_prove_gap), style = MaterialTheme.typography.titleSmall)
+            Quiet(stringResource(R.string.mk_prove_gap_about))
+            SelectionContainer(Modifier.padding(top = 8.dp)) { Text(CLOSE_GAP, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) }
         }
     }
 }

@@ -39,9 +39,9 @@ import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.math.pow
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -92,21 +92,23 @@ object TunFirewallManager : KoinComponent {
         return rethinkUid
     }
 
-    private fun logd(msg: String) {
-        Logger.d(LOG_TAG_VPN, "TunFirewallManager; $msg")
-    }
+    private inline fun logd(msg: () -> String) = Logger.debug(LOG_TAG_VPN) { "TunFirewallManager; ${msg()}" }
 
     internal suspend fun firewall(params: FirewallParameters): FirewallRuleset {
         val connId = params.connInfo.connId
         val skipUnknownAppRule = params.forUpstreamAnswer && !persistentState.splitDns
         val res = try {
             if (params.connInfo.uid == currentRethinkUid() && !params.rinr) {
-                logd("firewall($connId): rethink uid, ${currentRethinkUid()}, not processing firewall rules")
+                logd { "firewall($connId): rethink uid, ${currentRethinkUid()}, not processing firewall rules" }
                 return FirewallRuleset.RULE0
             }
 
-            logd("firewall($connId): ${params.connInfo}")
+            logd { "firewall($connId): ${params.connInfo}" }
             val uid = params.connInfo.uid
+            // before anything is asked about the app: one that was just installed again gets back
+            // its rules, its vpn and its kill switch first
+            val isNewApp = if (params.dryRun) uid != INVALID_UID && !FirewallManager.hasUid(uid) else awaitIfNew(params.scope, uid)
+
             val appStatus = FirewallManager.appStatus(uid)
             val connectionStatus = FirewallManager.connectionStatus(uid)
             val isTempAllowed = FirewallManager.isTempAllowed(uid)
@@ -116,23 +118,17 @@ object TunFirewallManager : KoinComponent {
             }
 
             if (unknownAppBlocked(uid) && !skipUnknownAppRule) {
-                logd("firewall($connId): unknown app blocked, $uid")
+                logd { "firewall($connId): unknown app blocked, $uid" }
                 return FirewallRuleset.RULE5
             }
 
-            // if the app is new (ie not tracked by FirewallManager), refresh the db
-            if (!FirewallManager.hasUid(uid) && uid != INVALID_UID) {
-                if (!params.dryRun) {
-                    io(params.scope, "addNewApp") { rdb.addNewApp(uid) }
-                }
-                if (newAppBlocked(uid)) {
-                    logd("firewall($connId): new app blocked, $uid")
-                    return FirewallRuleset.RULE1B
-                }
+            if (isNewApp && newAppBlocked(uid)) {
+                logd { "firewall($connId): new app blocked, $uid" }
+                return FirewallRuleset.RULE1B
             }
 
             if (isTempAllowed) {
-                logd("firewall($connId): temp allowed, $uid")
+                logd { "firewall($connId): temp allowed, $uid" }
                 return FirewallRuleset.RULE19
             }
 
@@ -146,12 +142,12 @@ object TunFirewallManager : KoinComponent {
                     params.connectivityManager
                 )
             if (appRuleset != null) {
-                logd("firewall($connId): app blocked, $uid")
+                logd { "firewall($connId): app blocked, $uid" }
                 return appRuleset
             }
 
             if (params.isLockdown && params.isAppPaused) {
-                logd("firewall($connId): lockdown, app paused, $uid")
+                logd { "firewall($connId): lockdown, app paused, $uid" }
                 return FirewallRuleset.RULE16
             }
 
@@ -161,7 +157,7 @@ object TunFirewallManager : KoinComponent {
             val dp = DomainRulesManager.getAggregatedDomainRule(dms, uid)
             when (dp.first) {
                 DomainRulesManager.Status.BLOCK -> {
-                    logd("firewall($connId): domain blocked, $uid")
+                    logd { "firewall($connId): domain blocked, $uid" }
                     // assign the query only if we have a rule as blocked
                     if (!dp.second.isNullOrEmpty()) {
                         params.connInfo.query = dp.second
@@ -170,7 +166,7 @@ object TunFirewallManager : KoinComponent {
                 }
 
                 DomainRulesManager.Status.TRUST -> {
-                    logd("firewall($connId): domain trusted, $uid")
+                    logd { "firewall($connId): domain trusted, $uid" }
                     // assign the query only if we have a rule as trust
                     if (!dp.second.isNullOrEmpty()) {
                         params.connInfo.query = dp.second
@@ -190,12 +186,12 @@ object TunFirewallManager : KoinComponent {
             ips.split(",").forEach { ip ->
                 when (uidIpStatus(uid, ip, params.connInfo.destPort)) {
                     IpRulesManager.IpRuleStatus.BLOCK -> {
-                        logd("firewall($connId): ip blocked ($ip), $uid")
+                        logd { "firewall($connId): ip blocked ($ip), $uid" }
                         hasBlockedIp = true
                     }
 
                     IpRulesManager.IpRuleStatus.TRUST -> {
-                        logd("firewall($connId): ip trusted ($ip), $uid")
+                        logd { "firewall($connId): ip trusted ($ip), $uid" }
                         hasTrustedIp = true
                     }
 
@@ -217,13 +213,13 @@ object TunFirewallManager : KoinComponent {
 
             // by-pass dns firewall, go-through app specific ip and domain rules before applying
             if (appStatus.bypassDnsFirewall()) {
-                logd("firewall($connId): bypass dns firewall, $uid")
+                logd { "firewall($connId): bypass dns firewall, $uid" }
                 return FirewallRuleset.RULE1H
             }
 
             // isolate mode
             if (appStatus.isolate()) {
-                logd("firewall($connId): isolate mode, $uid")
+                logd { "firewall($connId): isolate mode, $uid" }
                 return FirewallRuleset.RULE1G
             }
 
@@ -239,15 +235,15 @@ object TunFirewallManager : KoinComponent {
                 // bypass universal should block the domains that are blocked by dns (local/remote)
                 // unless the domain is trusted by the user
                 if (params.anyRealIpBlocked && globalDomainRule != DomainRulesManager.Status.TRUST) {
-                    logd("firewall($connId): bypass universal, dns blocked, $uid, ${params.connInfo.query}")
+                    logd { "firewall($connId): bypass universal, dns blocked, $uid, ${params.connInfo.query}" }
                     return FirewallRuleset.RULE2G
                 }
 
                 if (dnsProxied(params.connInfo.destPort) && !params.forUpstreamAnswer) {
-                    logd("firewall($connId): bypass universal, dns proxied, $uid")
+                    logd { "firewall($connId): bypass universal, dns proxied, $uid" }
                     return FirewallRuleset.RULE9
                 } else {
-                    logd("firewall($connId): bypass universal, $uid")
+                    logd { "firewall($connId): bypass universal, $uid" }
                     return FirewallRuleset.RULE8
                 }
             }
@@ -255,12 +251,12 @@ object TunFirewallManager : KoinComponent {
             // check for global domain allow/block domains
             when (globalDomainRule) {
                 DomainRulesManager.Status.TRUST -> {
-                    logd("firewall($connId): global domain trusted, $uid, ${params.connInfo.query}")
+                    logd { "firewall($connId): global domain trusted, $uid, ${params.connInfo.query}" }
                     return FirewallRuleset.RULE2I
                 }
 
                 DomainRulesManager.Status.BLOCK -> {
-                    logd("firewall($connId): global domain blocked, $uid, ${params.connInfo.query}")
+                    logd { "firewall($connId): global domain blocked, $uid, ${params.connInfo.query}" }
                     return FirewallRuleset.RULE2H
                 }
 
@@ -275,12 +271,12 @@ object TunFirewallManager : KoinComponent {
                 // should ip rules by-pass or block universal firewall rules
                 when (globalIpRule(ip, params.connInfo.destPort)) {
                     IpRulesManager.IpRuleStatus.BLOCK -> {
-                        logd("firewall($connId): global ip blocked, $uid, $ip")
+                        logd { "firewall($connId): global ip blocked, $uid, $ip" }
                         hasBlockedIp = true
                     }
 
                     IpRulesManager.IpRuleStatus.BYPASS_UNIVERSAL -> {
-                        logd("firewall($connId): global ip bypass universal, $uid, $ip")
+                        logd { "firewall($connId): global ip bypass universal, $uid, $ip" }
                         hasTrustedIp = true
                     }
 
@@ -302,7 +298,7 @@ object TunFirewallManager : KoinComponent {
             // if any of the real ip is blocked then allow only if it is trusted,
             // otherwise no need to check further
             if (params.anyRealIpBlocked) {
-                logd("firewall($connId): dns blocked, $uid, ${params.connInfo.query}")
+                logd { "firewall($connId): dns blocked, $uid, ${params.connInfo.query}" }
                 return FirewallRuleset.RULE2G
             } else {
                 // no-op; pass-through
@@ -311,33 +307,34 @@ object TunFirewallManager : KoinComponent {
             // apps which are used to forward dns proxy, socks5 or https proxy are handled as spl
             // no need to handle universal firewall rules for these apps
             if (params.isSplApp) {
-                logd("firewall($connId): special app, $uid, ${params.connInfo.query}")
+                logd { "firewall($connId): special app, $uid, ${params.connInfo.query}" }
                 // placeholder rule (RULE0) for special app rules
                 return FirewallRuleset.RULE0
             }
 
-            val isMetered =
-                isConnectionMetered(
-                    params.connInfo.destIP,
-                    params.underlyingNetworks,
-                    params.isLockdown,
-                    params.connectivityManager
-                )
             // block all metered connections (Universal firewall setting)
-            if (persistentState.getBlockMeteredConnections() && isMetered) {
-                logd("firewall($connId): metered blocked, $uid")
+            if (
+                persistentState.getBlockMeteredConnections() &&
+                    isConnectionMetered(
+                        params.connInfo.destIP,
+                        params.underlyingNetworks,
+                        params.isLockdown,
+                        params.connectivityManager
+                    )
+            ) {
+                logd { "firewall($connId): metered blocked, $uid" }
                 return FirewallRuleset.RULE1F
             }
 
             // block apps when universal lockdown is enabled
             if (universalLockdown()) {
-                logd("firewall($connId): universal lockdown, $uid")
+                logd { "firewall($connId): universal lockdown, $uid" }
                 return FirewallRuleset.RULE11
             }
 
             // no need to check for http for dns queries
             if (!params.forUpstreamAnswer && httpBlocked(params.connInfo.destPort)) {
-                logd("firewall($connId): http blocked, $uid")
+                logd { "firewall($connId): http blocked, $uid" }
                 return FirewallRuleset.RULE10
             }
 
@@ -345,40 +342,40 @@ object TunFirewallManager : KoinComponent {
                 if (!params.dryRun) {
                     params.onDeviceLocked?.invoke()
                 }
-                logd("firewall($connId): device locked, $uid")
+                logd { "firewall($connId): device locked, $uid" }
                 return FirewallRuleset.RULE3
             }
 
             // no need to check for udp block for dns queries
             if (!params.forUpstreamAnswer && udpBlocked(uid, params.connInfo.protocol, params.connInfo.destPort)) {
-                logd("firewall($connId): udp blocked, $uid")
+                logd { "firewall($connId): udp blocked, $uid" }
                 return FirewallRuleset.RULE6
             }
 
             if (blockBackgroundData(uid, params.usageAccessGranted, params.onUsageAccessLost, params.keyguardManager, params.dryRun)) {
-                logd("firewall($connId): background data blocked, $uid")
+                logd { "firewall($connId): background data blocked, $uid" }
                 return FirewallRuleset.RULE4
             }
 
             // if all packets on port 53 needs to be trapped, no need to check for dns queries
             if (!params.forUpstreamAnswer && dnsProxied(params.connInfo.destPort)) {
-                logd("firewall($connId): dns proxied, $uid")
+                logd { "firewall($connId): dns proxied, $uid" }
                 return FirewallRuleset.RULE9
             }
 
             // if connInfo.query is empty, then it is not resolved by user set dns
             // not true in case of dns queries, skip this check
             if (!params.forUpstreamAnswer && dnsBypassed(params.connInfo.query)) {
-                logd("firewall($connId): dns bypassed, $uid")
+                logd { "firewall($connId): dns bypassed, $uid" }
                 return FirewallRuleset.RULE7
             }
-            logd("no firewall rule($connId), uid=${params.connInfo.uid}")
+            logd { "no firewall rule($connId), uid=${params.connInfo.uid}" }
             FirewallRuleset.RULE0
         } catch (iex: Exception) {
             Logger.crash(LOG_TAG_VPN, "unexpected err in firewall()($connId), block anyway", iex)
             FirewallRuleset.RULE1C
         }
-        Logger.vv(LOG_TAG_VPN, "firewall: connId: $connId, rule: $res")
+        Logger.verbose(LOG_TAG_VPN) { "firewall: connId: $connId, rule: $res" }
         return res
     }
 
@@ -418,19 +415,28 @@ object TunFirewallManager : KoinComponent {
         }
     }
 
-    private suspend fun waitAndCheckIfUidBlocked(uid: Int): Boolean {
-        val allowed = testWithBackoff {
-            FirewallManager.hasUid(uid) && !FirewallManager.isUidFirewalled(uid)
-        }
-        return !allowed
+    // apps that did not become known in time; their connections wait only once
+    private val unknownApps: MutableSet<Int> = ConcurrentHashMap.newKeySet()
+
+    /** True for an app that nobody knew before; by then it has its rules, unless that took too long. */
+    suspend fun awaitIfNew(scope: CoroutineScope, uid: Int): Boolean {
+        if (uid == INVALID_UID || FirewallManager.hasUid(uid)) return false
+        awaitNewApp(scope, uid)
+        return true
     }
 
+    private suspend fun awaitNewApp(scope: CoroutineScope, uid: Int) {
+        if (isMissingOrInvalidUid(uid)) return
+        val added = io(scope, "addNewApp") { rdb.addNewApp(uid) }
+        if (uid in unknownApps) return
+        withTimeoutOrNull(NEW_APP_WAIT_MS) { added.join() }
+        if (!FirewallManager.hasUid(uid)) unknownApps.add(uid)
+    }
+
+    /** Also true while the app is not known yet. */
     private suspend fun newAppBlocked(uid: Int): Boolean {
-        return if (!persistentState.getBlockNewlyInstalledApp() || isMissingOrInvalidUid(uid)) {
-            false
-        } else {
-            waitAndCheckIfUidBlocked(uid)
-        }
+        if (!persistentState.getBlockNewlyInstalledApp() || isMissingOrInvalidUid(uid)) return false
+        return !FirewallManager.hasUid(uid) || FirewallManager.isUidFirewalled(uid)
     }
 
     private fun uidIpStatus(uid: Int, destIp: String, destPort: Int): IpRulesManager.IpRuleStatus {
@@ -452,7 +458,7 @@ object TunFirewallManager : KoinComponent {
         // is ip:port or ip:* blocked / trusted?
         val statusIpPort = IpRulesManager.hasRule(uid, destIp, destPort)
         if (statusIpPort != IpRulesManager.IpRuleStatus.NONE) {
-            logd("firewall: ip-rule for $destIp:$destPort, ${statusIpPort.name}")
+            logd { "firewall: ip-rule for $destIp:$destPort, ${statusIpPort.name}" }
             return statusIpPort // trusted or blocked or bypassed-universal
         }
         // is ipv4 addr as ipv6 blocked / trusted?
@@ -467,11 +473,11 @@ object TunFirewallManager : KoinComponent {
             val ip4str = ip4in6.toNormalizedString()
             val statusIpPort4in6 = IpRulesManager.hasRule(uid, ip4str, destPort)
             if (statusIpPort4in6 != IpRulesManager.IpRuleStatus.NONE) {
-                logd("firewall: ip-rule for $destIp:$destPort, 4in6  ${statusIpPort4in6.name}")
+                logd { "firewall: ip-rule for $destIp:$destPort, 4in6  ${statusIpPort4in6.name}" }
                 return statusIpPort4in6 // trusted or blocked or bypassed-universal
             }
         }
-        logd("firewall: ip-rule for $destIp:$destPort, ${statusIpPort.name}")
+        logd { "firewall: ip-rule for $destIp:$destPort, ${statusIpPort.name}" }
         return statusIpPort
     }
 
@@ -481,29 +487,6 @@ object TunFirewallManager : KoinComponent {
         } else {
             isMissingOrInvalidUid(uid)
         }
-    }
-
-    private suspend fun testWithBackoff(
-        durationSec: Long = 10,
-        test: suspend () -> Boolean
-    ): Boolean {
-        var remainingWaitMs = TimeUnit.SECONDS.toMillis(durationSec)
-        var attempt = 0
-        while (remainingWaitMs > 0) {
-            if (test()) return true
-
-            remainingWaitMs = exponentialBackoff(remainingWaitMs, attempt)
-            attempt += 1
-        }
-
-        return false
-    }
-
-    private fun exponentialBackoff(remainingWaitMs: Long, attempt: Int): Long {
-        var backoffMs = TimeUnit.SECONDS.toMillis(2.0.pow(attempt.toDouble()).toLong())
-        val maxBackoffMs = TimeUnit.SECONDS.toMillis(10)
-        backoffMs = Math.min(backoffMs, maxBackoffMs)
-        return remainingWaitMs - backoffMs
     }
 
     private suspend fun udpBlocked(uid: Int, protocol: Int, port: Int): Boolean {
@@ -582,7 +565,7 @@ object TunFirewallManager : KoinComponent {
     ): Boolean {
         if (dst.isEmpty()) {
             val isActiveCellular = isActiveIfaceCellular(underlyingNetworks, connectivityManager)
-            Logger.vv(LOG_TAG_VPN, "empty destination ip, active cellular? $isActiveCellular")
+            Logger.verbose(LOG_TAG_VPN) { "empty destination ip, active cellular? $isActiveCellular" }
             return isActiveCellular
         }
         val dest = IPAddressString(dst)
@@ -608,7 +591,7 @@ object TunFirewallManager : KoinComponent {
             }
         // if there are no network to be bound given a destination IP, fallback to active network
         if (cap == null) {
-            Logger.e(LOG_TAG_VPN, "no network to be bound for $dst, use active network")
+            Logger.e(LOG_TAG_VPN, "no network to be bound, use active network")
             return isActiveIfaceCellular(underlyingNetworks, connectivityManager)
         }
         return cap.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
@@ -644,7 +627,7 @@ object TunFirewallManager : KoinComponent {
 
         // if there are no network to be bound given a destination IP, fallback to active network
         if (cap == null) {
-            Logger.e(LOG_TAG_VPN, "no network to be bound for $dst, use active network")
+            Logger.e(LOG_TAG_VPN, "no network to be bound, use active network")
             return isActiveIfaceMetered(underlyingNetworks, connectivityManager)
         }
         return !cap.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
@@ -694,4 +677,5 @@ object TunFirewallManager : KoinComponent {
         scope.launch(CoroutineName(s) + Dispatchers.IO) { f() }
 
     private const val UNSET_RETHINK_UID = Int.MIN_VALUE
+    private const val NEW_APP_WAIT_MS = 2000L
 }

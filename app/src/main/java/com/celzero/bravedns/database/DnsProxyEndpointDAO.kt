@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
 Copyright 2020 RethinkDNS and its authors
 
@@ -30,9 +31,6 @@ interface DnsProxyEndpointDAO {
     @Update fun update(dnsProxyEndpoint: DnsProxyEndpoint)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE) fun insert(dnsProxyEndpoint: DnsProxyEndpoint): Long
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertWithReplace(dnsProxyEndpoint: DnsProxyEndpoint)
 
     @Delete fun delete(dnsProxyEndpoint: DnsProxyEndpoint)
 

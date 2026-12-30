@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -28,14 +29,11 @@ import com.celzero.bravedns.database.RethinkLogRepository
 import com.celzero.bravedns.util.AndroidUidConfig
 import com.celzero.bravedns.util.Constants.Companion.EMPTY_PACKAGE_NAME
 import com.celzero.bravedns.util.Constants.Companion.INVALID_UID
-import com.celzero.bravedns.util.IPUtil
 import com.celzero.bravedns.util.Utilities
 import com.celzero.bravedns.util.Utilities.getCountryCode
 import com.celzero.bravedns.util.Utilities.getFlag
 import com.celzero.bravedns.util.Utilities.getPackageInfoForUid
 import com.celzero.bravedns.util.Utilities.isUnspecifiedIp
-import inet.ipaddr.HostName
-import inet.ipaddr.IPAddressString
 import org.koin.core.component.KoinComponent
 import java.net.InetAddress
 
@@ -148,28 +146,10 @@ internal constructor(
         rethinkLogRepository.updateBatch(smms)
     }
 
-    private fun convertIpV6ToIpv4IfNeeded(ip: String): InetAddress? {
-        // ip maybe a wildcard, so we need to check if it is a valid IP
-        if (ip.isEmpty() || isUnspecifiedIp(ip)) return null
-        try {
-            val inetAddress = HostName(ip).toInetAddress()
-            val ipAddress = IPAddressString(ip).address ?: return inetAddress
-
-            // no need to check if IP is not of type IPv6
-            if (!IPUtil.isIpV6(ipAddress)) return inetAddress
-
-            val ipv4 = IPUtil.ip4in6(ipAddress)
-
-            return if (ipv4 != null) {
-                ipv4.toInetAddress()
-            } else {
-                inetAddress
-            }
-        } catch (e: Exception) {
-            Logger.w(LOG_TAG_FIREWALL, "err while converting IP to InetAddress: $ip")
-        }
-        return null
-    }
+    // never looks up a name, should there be one in place of an address
+    private fun convertIpV6ToIpv4IfNeeded(ip: String): InetAddress? =
+        // ip may be a wildcard
+        if (ip.isEmpty() || isUnspecifiedIp(ip)) null else Utilities.normalizeIp(ip)
 
     private suspend fun fetchAppPackageName(uid: Int): Pair<String, String> {
         if (uid == INVALID_UID) {

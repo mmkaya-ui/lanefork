@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -30,6 +31,8 @@ import com.celzero.bravedns.adapter.WgIncludeAppsAdapter
 import com.celzero.bravedns.database.RefreshDatabase
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.ProxyManager
+import com.celzero.bravedns.service.VpnController
+import com.celzero.bravedns.util.Constants.Companion.UID_EVERYBODY
 import com.celzero.bravedns.ui.BaseActivity
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_PROXY
@@ -219,10 +222,6 @@ class WgIncludeAppsActivity : BaseActivity(),
         appsAdapter.refresh()
     }
 
-    private fun clearSearch() {
-        viewModel.setFilter("", ProxyAppsMappingViewModel.TopLevelFilter.ALL_APPS, proxyId)
-    }
-
     /**
      * Reflects the persisted bulk state on the checkboxes:
      * all apps included → "select all" checked; no apps included → "deselect all" checked.
@@ -299,6 +298,8 @@ class WgIncludeAppsActivity : BaseActivity(),
                     Logger.i(LOG_TAG_PROXY, "Removing all apps from proxy $proxyId, $proxyName")
                     ProxyManager.setNoProxyForAllAppsForProxy(proxyId)
                 }
+                // open connections would otherwise stay on their old road
+                VpnController.closeConnectionsIfNeeded(UID_EVERYBODY, "road-changed")
             } catch (e: Exception) {
                 Logger.e(LOG_TAG_PROXY, "bulk action failed for $proxyId: ${e.message}", e)
             }

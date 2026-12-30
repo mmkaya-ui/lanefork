@@ -188,7 +188,7 @@ wildcard beats a wide one.
   working?" helps you find the address.
 - **Two websites on one IP address** can be mixed up. "Advanced DNS filtering" in the DNS settings tells them apart.
 - **Notifications** of apps behind a VPN can be late, because idle VPNs stay silent. You can turn that saving off.
-- **A backup file** holds your VPN keys in plain text, so that another phone can restore it. Keep it somewhere safe.
+- **A backup file** holds your VPN keys, so that another phone can restore it. Give it a password: without one, the keys are in there in plain text.
 
 ## Build it
 

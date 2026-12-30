@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -513,6 +514,10 @@ class BugReportCollectorTest {
             .putString("remote_svc_socks5_user", "alice")
             .putString("http_proxy_ipaddress", "http://bob:p@ss@192.168.1.50:8080")
             .putString("safe_setting", "enabled")
+            .putString("automation_key", "k-4711")
+            .putString("timed_rules", "clinic.example")
+            .putString("vpn_only_apps", "org.example.dating")
+            .putString("connected_dns_name", "Mine,https://dns.example.org/account77?x=1")
             .commit()
 
         val outFile = File(appContext.filesDir, "prefs_dump.txt")
@@ -528,5 +533,7 @@ class BugReportCollectorTest {
         assertFalse(text.contains("tok-123"))
         assertFalse(text.contains("alice"))
         assertFalse(text.contains("bob:p@ss"))
+        assertTrue(text.contains("connected_dns_name=Mine,https://dns.example.org/..."))
+        listOf("k-4711", "clinic.example", "org.example.dating", "account77").forEach { assertFalse(it, text.contains(it)) }
     }
 }

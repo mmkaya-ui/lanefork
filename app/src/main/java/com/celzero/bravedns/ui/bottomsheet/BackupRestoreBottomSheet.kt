@@ -66,8 +66,10 @@ import com.celzero.bravedns.ui.compose.networksheets.BackupRestoreSheetState
 import com.celzero.bravedns.ui.compose.networksheets.BackupRestoreSheetContent
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.celzero.bravedns.backup.BackupHelper.Companion.DATA_LOCKED
 import com.celzero.bravedns.ui.compose.RethinkTheme
 import com.celzero.bravedns.service.PersistentState
+import com.celzero.bravedns.ui.BackupPassword
 import com.celzero.bravedns.util.Themes
 import com.celzero.bravedns.util.Utilities
 import com.celzero.bravedns.ui.compose.wireguard.WgAlertDialogBuilder
@@ -557,6 +559,9 @@ class BackupRestoreBottomSheet : BaseBottomSheetDialogFragment() {
             return
         }
 
+        // before anything stops: a restore ends the vpn
+        if (!BackupPassword.unlock(requireContext(), fileUri, filePath) || !isAdded || _binding == null) return
+
         Logger.i(LOG_TAG_BACKUP_RESTORE, "invoke worker to initiate the restore process")
         val data = Data.Builder()
         if (fileUri != null) {
@@ -611,9 +616,11 @@ class BackupRestoreBottomSheet : BaseBottomSheetDialogFragment() {
             return false
         }
 
-        Logger.i(LOG_TAG_BACKUP_RESTORE, "invoke worker to initiate the backup process")
         val includeLogs = _binding?.brbsIncludeLogsSwitch?.isChecked ?: false
+        val locked = BackupPassword.choose(requireContext())
+        Logger.i(LOG_TAG_BACKUP_RESTORE, "invoke worker to initiate the backup process, password? $locked")
         val data = Data.Builder()
+        data.putBoolean(DATA_LOCKED, locked)
         data.putBoolean(DATA_INCLUDE_LOGS, includeLogs)
 
         if (backupUri != null) {

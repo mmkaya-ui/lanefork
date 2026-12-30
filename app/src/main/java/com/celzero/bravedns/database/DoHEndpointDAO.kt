@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
 Copyright 2020 RethinkDNS and its authors
 
@@ -39,12 +40,6 @@ interface DoHEndpointDAO {
     @Transaction
     @Query("select * from DoHEndpoint order by isSelected desc, isCustom asc")
     fun getDoHEndpointLiveData(): PagingSource<Int, DoHEndpoint>
-
-    @Transaction
-    @Query(
-        "select * from DoHEndpoint where dohURL like :query or dohName like :query order by isSelected desc"
-    )
-    fun getDoHEndpointLiveDataByName(query: String): PagingSource<Int, DoHEndpoint>
 
     @Query("delete from DoHEndpoint where modifiedDataTime < :date") fun deleteOlderData(date: Long)
 

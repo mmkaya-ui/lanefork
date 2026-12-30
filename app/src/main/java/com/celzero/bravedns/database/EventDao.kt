@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -47,15 +48,6 @@ interface EventDao {
     suspend fun deleteOlderThan(cutoff: Long): Int
 
     /**
-     * Retrieves the most recent events, ordered by timestamp descending.
-     *
-     * @param limit Maximum number of events to retrieve
-     * @return List of recent events
-     */
-    @Query("SELECT * FROM Events ORDER BY timestamp DESC LIMIT :limit")
-    suspend fun getLatest(limit: Int): List<Event>
-
-    /**
      * Retrieves events filtered by event type.
      *
      * @param eventType The type of events to retrieve
@@ -64,36 +56,6 @@ interface EventDao {
      */
     @Query("SELECT * FROM Events WHERE eventType = :eventType ORDER BY timestamp DESC LIMIT :limit")
     suspend fun getByType(eventType: EventType, limit: Int): List<Event>
-
-    /**
-     * Retrieves events filtered by severity level.
-     *
-     * @param severity The severity level to filter by
-     * @param limit Maximum number of events to retrieve
-     * @return List of events matching the specified severity
-     */
-    @Query("SELECT * FROM Events WHERE severity = :severity ORDER BY timestamp DESC LIMIT :limit")
-    suspend fun getBySeverity(severity: Severity, limit: Int): List<Event>
-
-    /**
-     * Retrieves events filtered by source component.
-     *
-     * @param source The source component to filter by
-     * @param limit Maximum number of events to retrieve
-     * @return List of events from the specified source
-     */
-    @Query("SELECT * FROM Events WHERE source = :source ORDER BY timestamp DESC LIMIT :limit")
-    suspend fun getBySource(source: EventSource, limit: Int): List<Event>
-
-    /**
-     * Retrieves events within a specific time range.
-     *
-     * @param startTime Start of the time range (inclusive)
-     * @param endTime End of the time range (inclusive)
-     * @return List of events within the specified time range
-     */
-    @Query("SELECT * FROM Events WHERE timestamp BETWEEN :startTime AND :endTime ORDER BY timestamp DESC")
-    suspend fun getByTimeRange(startTime: Long, endTime: Long): List<Event>
 
     /**
      * Gets the total count of events in the database.

@@ -25,8 +25,6 @@ class WgMainState(context: Context) : WgFormState() {
         text = context.getString(R.string.wireguard_no_config_msg)
         textSizeSp = wgTextDimensionSp(context, R.dimen.heading_font_text_view)
     }
-    val wgListToggleGroup = WgControlState(context).apply {
-    }
     val oneWgToggleBtn = WgControlState(context).apply {
         text = context.getString(R.string.rt_list_simple_btn_txt)
         textColor = UIUtils.fetchColor(context, R.attr.defaultToggleBtnTxt)
@@ -109,8 +107,6 @@ class WgMainState(context: Context) : WgFormState() {
 }
 
 class WgEditorState(context: Context) : WgFormState() {
-    val wgConfigLayout = WgControlState(context).apply {
-    }
     val interfaceTitle = WgControlState(context, textSource = "activity_wg_config_editor:interface_title").apply {
         applyTextAppearance(context, this, com.google.android.material.R.style.TextAppearance_Material3_LabelLarge)
         text = context.getString(R.string.lbl_configure)
@@ -280,8 +276,6 @@ class WgDetailState(context: Context) : WgFormState() {
     }
     val valueIpv6 = WgControlState(context, textSource = "activity_wg_detail:value_ipv6").apply {
         visibility = View.GONE
-    }
-    val editDeleteLayout = WgControlState(context).apply {
     }
     val editBtn = WgControlState(context, textSource = "activity_wg_detail:edit_btn").apply {
         text = context.getString(R.string.rt_edit_dialog_positive)
@@ -459,8 +453,6 @@ class WgDetailState(context: Context) : WgFormState() {
 }
 
 class WgPeerState(context: Context) : WgFormState() {
-    val peerInputContainer = WgControlState(context).apply {
-    }
     val peerTitle = WgControlState(context, textSource = "dialog_wg_add_peer:peer_title").apply {
         text = context.getString(R.string.add_peer)
         textSizeSp = wgTextDimensionSp(context, R.dimen.extra_large_font_text_view)
@@ -620,21 +612,11 @@ class WgIncludeAppsState(context: Context) : WgFormState() {
         textSizeSp = wgTextDimensionSp(context, R.dimen.large_font_text_view)
         textColor = UIUtils.fetchColor(context, R.attr.accentGood)
     }
-    val wgIncludeAppDialogSearchLayout = WgControlState(context).apply {
-    }
     val wgIncludeAppDialogSearchView = WgControlState(context).apply {
         isFocusable = false
     }
-    val wgIncludeAppDialogSearchFilter = WgControlState(context).apply {
-        visibility = View.GONE
-        imageResource = R.drawable.ic_filter
-    }
     val wgRefreshList = WgControlState(context).apply {
         imageResource = R.drawable.ic_refresh_white
-    }
-    val wgIncludeAppDialogChipGroup = WgControlState(context, textSource = "dialog_wg_apps:wg_include_app_dialog_chip_group").apply {
-    }
-    val wgIncludeAppSelectAll = WgControlState(context).apply {
     }
     val wgIncludeAppBulkCheck = WgControlState(context, checkable = true, textSource = "dialog_wg_apps:wg_include_app_bulk_check").apply {
         text = context.getString(R.string.lbl_select_all)
@@ -881,8 +863,6 @@ class WgAppRowState(context: Context) : WgFormState() {
     }
     val wgIncludeAppListApkIconIv = WgControlState(context).apply {
     }
-    val wgIncludeAppListTextContainer = WgControlState(context).apply {
-    }
     val wgIncludeAppListApkLabelTv = WgControlState(context, textSource = "list_item_wg_include_apps:wg_include_app_list_apk_label_tv").apply {
         maxLines = 1
         ellipsize = true
@@ -947,8 +927,6 @@ class WgPeerRowState(context: Context) : WgFormState() {
 
 class WgHopRowState(context: Context) : WgFormState() {
     val wgHopListCard = WgControlState(context).apply {
-    }
-    val wgHopListContainer = WgControlState(context).apply {
     }
     val wgHopListNameTv = WgControlState(context, textSource = "list_item_wg_hop:wg_hop_list_name_tv").apply {
         ellipsize = true
@@ -1094,8 +1072,6 @@ class WgStatsState(context: Context) : WgFormState() {
 }
 
 class WgStatsRowState(context: Context) : WgFormState() {
-    val ssContainer = WgControlState(context).apply {
-    }
     val ssIcon = WgControlState(context).apply {
         visibility = View.GONE
     }

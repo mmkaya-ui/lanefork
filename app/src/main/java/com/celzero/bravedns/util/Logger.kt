@@ -23,7 +23,6 @@ import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.VpnController
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import java.io.File
 
 object Logger : KoinComponent {
     private val persistentState by inject<PersistentState>()
@@ -48,7 +47,6 @@ object Logger : KoinComponent {
 
     var uiLogLevel = LoggerLevel.ERROR.id
 
-    const val LOG_TAG_APP_UPDATE = "NonStoreAppUpdater"
     const val LOG_TAG_VPN = "RethinkDnsVpn"
     const val LOG_TAG_CONNECTION = "ConnectivityEvents"
     const val LOG_TAG_DNS = "DnsManager"
@@ -60,21 +58,13 @@ object Logger : KoinComponent {
     const val LOG_TAG_SCHEDULER = "JobScheduler"
     const val LOG_TAG_BUG_REPORT = "BugReport"
     const val LOG_TAG_BACKUP_RESTORE = "BackupRestore"
-    const val LOG_PROVIDER = "BlocklistProvider"
     const val LOG_TAG_PROXY = "ProxyLogs"
     const val LOG_QR_CODE = "QrCodeFromFileScanner"
     const val LOG_GO_LOGGER = "GoLog"
     const val LOG_GO_LOGGER_V2 = "GoLogV2"
     const val LOG_GO_LOGGER_V1 = "GoLogV1"
-    const val LOG_TAG_APP_OPS = "AppOpsService"
     const val LOG_TAG_NOTIF = "NotificationMgr"
-    const val LOG_IAB = "InAppBilling"
     const val LOG_TAG_APP = "ExceptionHandler"
-    const val LOG_OKHTTP = "OkHttp"
-
-    const val WIRELOG_FILE_NAME = "wirelogs.txt"
-    const val WIRELOG_MAX_SIZE_BYTES = 3 * 1024 * 1024L // 3 MB
-    const val WIRELOG_FOLDER_NAME = "logs"
 
     // github.com/celzero/firestack/blob/bce8de917f/intra/log/logger.go#L76
     enum class LoggerLevel(val id: Long) {
@@ -202,6 +192,24 @@ object Logger : KoinComponent {
         log(tag, message, LoggerLevel.ERROR, e)
     }
 
+    /** Whether a line of this level goes anywhere. */
+    fun shows(level: LoggerLevel): Boolean = logLevel <= level.id || uiLogLevel <= level.id
+
+    /** For code that runs with every connection or name: [message] is only put together when shown. */
+    inline fun debug(tag: String, message: () -> String) {
+        if (shows(LoggerLevel.DEBUG)) d(tag, message())
+    }
+
+    /** See [debug]; for the lowest level. */
+    inline fun trace(tag: String, message: () -> String) {
+        if (shows(LoggerLevel.VERY_VERBOSE)) vv(tag, message())
+    }
+
+    /** See [debug]. */
+    inline fun verbose(tag: String, message: () -> String) {
+        if (shows(LoggerLevel.VERBOSE)) v(tag, message())
+    }
+
     fun updateConfigLevel(level: Long) {
         logLevel = level
     }
@@ -248,22 +256,6 @@ object Logger : KoinComponent {
         LoggerLevel.ERROR -> "E"
         LoggerLevel.STACKTRACE -> "F"
         else -> "V"
-    }
-
-    suspend fun wireLog(message: String) {
-        try {
-            val logsDir = File(application.filesDir, WIRELOG_FOLDER_NAME).apply {
-                if (!exists()) mkdirs()
-            }
-
-            val logFile = File(logsDir, WIRELOG_FILE_NAME)
-
-            if (logFile.exists() && logFile.length() > WIRELOG_MAX_SIZE_BYTES) {
-                logFile.delete()
-            }
-
-            logFile.appendText("$message\n")
-        } catch (_: Exception) { }
     }
 
     fun log(tag: String, msg: String, type: LoggerLevel, e: Exception? = null) {

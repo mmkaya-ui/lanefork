@@ -47,10 +47,12 @@ class WorkScheduler(val context: Context, val persistentState: PersistentState) 
         const val PURGE_CONSOLE_LOGS_JOB_TAG = "ScheduledPurgeConsoleLogsJob"
         const val BLOCKLIST_JOB_TAG = "BlocklistJob"
         const val DATA_USAGE_JOB_TAG = "ScheduledDataUsageJob"
+        private const val DATA_USAGE_NOW_JOB_TAG = "DataUsageNowJob"
         const val CONSOLE_LOG_SAVE_JOB_TAG = "ConsoleLogSaveJob"
         const val APP_EXIT_INFO_JOB_TIME_INTERVAL_DAYS: Long = 7
         const val PURGE_CONSOLE_LOGS_TIME_INTERVAL_HOURS: Long = 3
-        const val DATA_USAGE_TIME_INTERVAL_MINS: Long = 20
+        // also before old logs are deleted, and when the app is opened
+        const val DATA_USAGE_TIME_INTERVAL_MINS: Long = 720
 
         fun isWorkRunning(context: Context, tag: String): Boolean {
             val instance = WorkManager.getInstance(context)
@@ -66,35 +68,6 @@ class WorkScheduler(val context: Context, val persistentState: PersistentState) 
                 val running = workInfos.any { it.state == WorkInfo.State.RUNNING }
                 Logger.i(LOG_TAG_SCHEDULER, "Job $tag already running? $running")
                 running
-            } catch (e: ExecutionException) {
-                Logger.e(LOG_TAG_SCHEDULER, "error on status check ${e.message}", e)
-                false
-            } catch (e: InterruptedException) {
-                Logger.e(LOG_TAG_SCHEDULER, "error on status check ${e.message}", e)
-                false
-            }
-        }
-
-        // Check if the job is already scheduled.
-        // It will be in either running or enqueued state.
-        fun isWorkScheduled(context: Context, tag: String): Boolean {
-            val instance = WorkManager.getInstance(context)
-            val statuses: ListenableFuture<List<WorkInfo>> = instance.getWorkInfosByTag(tag)
-            Logger.i(LOG_TAG_SCHEDULER, "Job $tag already scheduled check")
-            return try {
-                val workInfos = statuses.get()
-
-                if (workInfos.isNullOrEmpty()) return false
-
-                // any-of semantics; BLOCKED counts because chained workers stay BLOCKED
-                // until their predecessor finishes, yet the chain is very much scheduled.
-                val scheduled = workInfos.any {
-                    it.state == WorkInfo.State.RUNNING ||
-                            it.state == WorkInfo.State.ENQUEUED ||
-                            it.state == WorkInfo.State.BLOCKED
-                }
-                Logger.i(LOG_TAG_SCHEDULER, "Job $tag already scheduled? $scheduled")
-                scheduled
             } catch (e: ExecutionException) {
                 Logger.e(LOG_TAG_SCHEDULER, "error on status check ${e.message}", e)
                 false
@@ -122,7 +95,7 @@ class WorkScheduler(val context: Context, val persistentState: PersistentState) 
         WorkManager.getInstance(context.applicationContext)
             .enqueueUniquePeriodicWork(
                 APP_EXIT_INFO_JOB_TAG,
-                ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 bugReportCollector
             )
     }
@@ -143,7 +116,7 @@ class WorkScheduler(val context: Context, val persistentState: PersistentState) 
         WorkManager.getInstance(context.applicationContext)
             .enqueueUniquePeriodicWork(
                 PURGE_CONNECTION_LOGS_JOB_TAG,
-                ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 purgeLogs
             )
     }
@@ -162,7 +135,7 @@ class WorkScheduler(val context: Context, val persistentState: PersistentState) 
         WorkManager.getInstance(context.applicationContext)
             .enqueueUniquePeriodicWork(
                 PURGE_CONSOLE_LOGS_JOB_TAG,
-                ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 purgeLogs
             )
     }
@@ -209,13 +182,19 @@ class WorkScheduler(val context: Context, val persistentState: PersistentState) 
         manager.enqueueUniquePeriodicWork(BLOCKLIST_JOB_TAG, ExistingPeriodicWorkPolicy.KEEP, work)
     }
 
+    /** For the numbers in the list of apps, while somebody may look at them. */
+    fun updateDataUsageNow() {
+        WorkManager.getInstance(context.applicationContext)
+            .enqueueUniqueWork(DATA_USAGE_NOW_JOB_TAG, ExistingWorkPolicy.KEEP, OneTimeWorkRequestBuilder<DataUsageUpdater>().build())
+    }
+
     fun scheduleDataUsageJob() {
         Logger.i(LOG_TAG_SCHEDULER, "Data usage job scheduled")
         val workRequest =
             PeriodicWorkRequest.Builder(
                 DataUsageUpdater::class.java,
                 DATA_USAGE_TIME_INTERVAL_MINS,
-                TimeUnit.MINUTES // Set the repeat interval for every 15 minutes
+                TimeUnit.MINUTES
             )
                 .addTag(DATA_USAGE_JOB_TAG)
                 .build()
@@ -223,7 +202,7 @@ class WorkScheduler(val context: Context, val persistentState: PersistentState) 
         WorkManager.getInstance(context.applicationContext)
             .enqueueUniquePeriodicWork(
                 DATA_USAGE_JOB_TAG,
-                ExistingPeriodicWorkPolicy.REPLACE,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 workRequest
             )
     }

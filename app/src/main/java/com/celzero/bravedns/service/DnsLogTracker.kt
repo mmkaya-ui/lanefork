@@ -48,10 +48,6 @@ internal constructor(
 
     companion object {
 
-        // Some apps like firefox, instagram do not respect ttls
-        // add a reasonable grace period to account for that
-        // for eg: https://support.mozilla.org/en-US/questions/1213045
-        val DNS_TTL_GRACE_SEC = TimeUnit.MINUTES.toSeconds(5L)
         private const val RDATA_MAX_LENGTH = 100
         private const val EMPTY_RESPONSE = "--"
 

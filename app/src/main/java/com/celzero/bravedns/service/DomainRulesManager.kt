@@ -46,12 +46,21 @@ object DomainRulesManager : KoinComponent {
 
     private val db by inject<CustomDomainRepository>()
 
-    private val trie: RadixTree by lazy { Backend.newRadixTree() }
+    // the rules are built aside and then put in place as a whole when all are read again, see load()
+    @Volatile private var currentTrie: RadixTree? = null
+    private val trie: RadixTree
+        get() = currentTrie ?: synchronized(rulesLock) { currentTrie ?: Backend.newRadixTree().also { currentTrie = it } }
+    private val rulesLock = Any()
+    private var changes = 0L // guarded by rulesLock
+    private const val LOAD_ATTEMPTS = 5
     // fixme: find a better way to handle trusted domains without using two data structures
     // map to store the trusted domains with set of uids
-    private val trustedMap = ConcurrentHashMap<String, Set<Int>>()
+    @Volatile private var trustedMap = ConcurrentHashMap<String, Set<Int>>()
     // even though we have trustedMap, we need to keep the trie for wildcard matching
-    private val trustedTrie: RadixTree by lazy { Backend.newRadixTree() }
+    @Volatile private var currentTrustedTrie: RadixTree? = null
+    private val trustedTrie: RadixTree
+        get() = currentTrustedTrie
+            ?: synchronized(rulesLock) { currentTrustedTrie ?: Backend.newRadixTree().also { currentTrustedTrie = it } }
 
     // Regexes strictly enforce ASCII RFC 1035/1123 hostnames (max 63 chars/label, at least one ASCII
     // letter in the final TLD label of 2+ chars) so numeric IP wildcards, non-ASCII lookalikes,
@@ -66,7 +75,7 @@ object DomainRulesManager : KoinComponent {
             "^\\*\\.(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)*(?:(?=[a-zA-Z0-9-]*[a-zA-Z])[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9]))$"
         )
 
-    private val selectedCCs: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    @Volatile private var selectedCCs: Set<String> = emptySet()
 
     private const val KV_SEP = ":"
     private const val BULK_CHUNK_SIZE = 2_500
@@ -142,7 +151,7 @@ object DomainRulesManager : KoinComponent {
     fun updateTrie(cd: CustomDomain) {
         val key = mkTrieKey(cd.domain, cd.uid)
         val value = mkTrieValue(cd.status.toString(), cd.proxyId, cd.proxyCC)
-        trie.set(key, value)
+        change { trie.set(key, value) }
     }
 
     private fun mkTrieKey(d: String, uid: Int): String? {
@@ -178,47 +187,56 @@ object DomainRulesManager : KoinComponent {
         }
     }
 
+    /**
+     * Reads all rules again, and puts the new ones in place at once when they are complete. With
+     * rules that are emptied first, connections made meanwhile would find neither those that block
+     * them nor those that send them through a vpn.
+     */
     private suspend fun loadLocked(): Long {
-        trie.clear()
-        trustedTrie.clear()
-        trustedMap.clear()
-        selectedCCs.clear()
-        db.getAllCustomDomains().forEach { cd ->
-            // adding as part of defensive programming, even adding these rules to cache will
-            // not cause any issues, but to avoid unnecessary entries in the trie, skipping these
-            // entries
-            if (cd.uid < 0 && cd.uid != Constants.UID_EVERYBODY) {
-                Logger.i(LOG_TAG_DNS, "skipping domain rule for uid: ${cd.uid}")
-                return@forEach
+        repeat(LOAD_ATTEMPTS) { attempt ->
+            val before = synchronized(rulesLock) { changes }
+            val newTrie = Backend.newRadixTree()
+            val newTrustedTrie = Backend.newRadixTree()
+            val newTrusted = ConcurrentHashMap<String, Set<Int>>()
+            val ccs = HashSet<String>()
+            db.getAllCustomDomains().forEach { cd ->
+                // rules of uninstalled apps are kept with a negative uid
+                if (cd.uid < 0 && cd.uid != Constants.UID_EVERYBODY) return@forEach
+                newTrie.set(mkTrieKey(cd.domain, cd.uid), mkTrieValue(cd.status.toString(), cd.proxyId, cd.proxyCC))
+                if (cd.proxyCC.isNotEmpty()) ccs.add(cd.proxyCC)
+                if (cd.status == Status.TRUST.id) {
+                    val domain = cd.domain.lowercase(Locale.ROOT)
+                    newTrustedTrie.set(mkTrieKeyForTrustedMap(domain), cd.status.toString())
+                    newTrusted[domain] = newTrusted[domain].orEmpty() + cd.uid
+                }
             }
-            val key = mkTrieKey(cd.domain, cd.uid)
-            val value = mkTrieValue(cd.status.toString(), cd.proxyId, cd.proxyCC)
-            trie.set(key, value)
-            maybeAddToTrustedMap(cd)
-            if (cd.proxyCC.isNotEmpty()) selectedCCs.add(cd.proxyCC)
+            val done = synchronized(rulesLock) {
+                // a rule was changed meanwhile, and may have been read before that
+                if (changes != before && attempt < LOAD_ATTEMPTS - 1) return@synchronized false
+                currentTrie = newTrie
+                currentTrustedTrie = newTrustedTrie
+                trustedMap = newTrusted
+                selectedCCs = ccs
+                true
+            }
+            if (!done) return@repeat
+            loaded = true
+            val count = newTrie.len()
+            Logger.i(LOG_TAG_DNS, "DomainRulesManager: loaded $count rules from db")
+            return count
         }
-        loaded = true
-        val trieLen = trie.len()
-        Logger.i(LOG_TAG_DNS, "DomainRulesManager: loaded $trieLen rules from db")
-        return trieLen
+        return 0L
+    }
+
+    /** Every change of the rules in memory goes through here, so that a reload does not miss it. */
+    private inline fun <T> change(f: () -> T): T = synchronized(rulesLock) {
+        changes++
+        f()
     }
 
     fun getAllUniqueCCs(): List<String> {
-        Logger.v(LOG_TAG_DNS, "getAllUniqueCCs: $selectedCCs")
+        Logger.verbose(LOG_TAG_DNS) { "getAllUniqueCCs: $selectedCCs" }
         return selectedCCs.toList()
-    }
-
-    private fun maybeAddToTrustedMap(cd: CustomDomain) {
-        if (cd.status != Status.TRUST.id) return
-
-        val domain = cd.domain.lowercase(Locale.ROOT)
-        val key = mkTrieKeyForTrustedMap(domain)
-
-        trustedTrie.set(key, cd.status.toString())
-
-        trustedMap.compute(domain) { _, old ->
-            (old ?: emptySet()) + cd.uid
-        }
     }
 
     fun status(d: String, uid: Int): Status {
@@ -227,21 +245,21 @@ object DomainRulesManager : KoinComponent {
         // check if the domain is added in custom domain list
         when (val rule = getDomainRule(domain, uid)) {
             Status.TRUST -> {
-                Logger.d(LOG_TAG_DNS, "DomainRulesManager.getDomainRule($domain, uid=$uid) exact-trusted, time: ${elapsedRealtime() - st} ms")
+                Logger.debug(LOG_TAG_DNS) { "DomainRulesManager.getDomainRule($domain, uid=$uid) exact-trusted, time: ${elapsedRealtime() - st} ms" }
                 return Status.TRUST
             }
             Status.BLOCK -> {
-                Logger.d(LOG_TAG_DNS, "DomainRulesManager.getDomainRule($domain, uid=$uid) exact-blocked, time: ${elapsedRealtime() - st} ms")
+                Logger.debug(LOG_TAG_DNS) { "DomainRulesManager.getDomainRule($domain, uid=$uid) exact-blocked, time: ${elapsedRealtime() - st} ms" }
                 return Status.BLOCK
             }
             Status.NONE -> {
-                Logger.d(LOG_TAG_DNS, "DomainRulesManager.getDomainRule($domain, uid=$uid) exact-none, time: ${elapsedRealtime() - st} ms")
+                Logger.debug(LOG_TAG_DNS) { "DomainRulesManager.getDomainRule($domain, uid=$uid) exact-none, time: ${elapsedRealtime() - st} ms" }
             }
         }
 
         // check if the received domain is matching with the custom wildcard
         val wc = matchesWildcard(domain, uid)
-        Logger.d(LOG_TAG_DNS, "DomainRulesManager.matchesWildcard($domain, uid=$uid) status=$wc, time: ${elapsedRealtime() - st} ms")
+        Logger.debug(LOG_TAG_DNS) { "DomainRulesManager.matchesWildcard($domain, uid=$uid) status=$wc, time: ${elapsedRealtime() - st} ms" }
         return wc
     }
 
@@ -253,7 +271,7 @@ object DomainRulesManager : KoinComponent {
             if (DEBUG) Logger.vv(LOG_TAG_DNS, "matchesWildcard: $domain($uid), no match found")
             return Status.NONE
         }
-        val status = match.split(KV_SEP)[0]
+        val status = match.substringBefore(KV_SEP)
         val res = Status.getStatus(status.toIntOrNull())
         if (DEBUG) Logger.vv(LOG_TAG_DNS, "matchesWildcard: $domain($uid), res: $res")
         return res
@@ -267,7 +285,7 @@ object DomainRulesManager : KoinComponent {
             if (DEBUG) Logger.vv(LOG_TAG_DNS, "domain rule for $key, no match found")
             return Status.NONE
         }
-        val status = match.split(KV_SEP)[0]
+        val status = match.substringBefore(KV_SEP)
         val res = Status.getStatus(status.toIntOrNull())
         if (DEBUG) Logger.vv(LOG_TAG_DNS, "domain rule for $key, res: $res")
         return res
@@ -387,12 +405,12 @@ object DomainRulesManager : KoinComponent {
     fun isDomainTrusted(d: String?): Boolean {
         val st = elapsedRealtime()
         if (d.isNullOrEmpty()) {
-            Logger.d(LOG_TAG_DNS, "DomainRulesManager.isDomainTrusted(empty) for $d, time: ${elapsedRealtime() - st} ms")
+            Logger.debug(LOG_TAG_DNS) { "DomainRulesManager.isDomainTrusted(empty) for $d, time: ${elapsedRealtime() - st} ms" }
             return false
         }
         val domain = d.lowercase(Locale.ROOT)
         val res = trustedTrie.hasAny(domain)
-        Logger.d(LOG_TAG_DNS, "DomainRulesManager.isDomainTrusted($domain) result=$res, time: ${elapsedRealtime() - st} ms")
+        Logger.debug(LOG_TAG_DNS) { "DomainRulesManager.isDomainTrusted($domain) result=$res, time: ${elapsedRealtime() - st} ms" }
         return res
     }
 
@@ -447,7 +465,7 @@ object DomainRulesManager : KoinComponent {
         maybeUpdateTrustedMap(uid, cd.domain, status)
     }
 
-    private fun maybeUpdateTrustedMap(uid: Int, domain: String, status: Status) {
+    private fun maybeUpdateTrustedMap(uid: Int, domain: String, status: Status) = change {
         val d = domain.lowercase(Locale.ROOT)
 
         val result = trustedMap.compute(d) { _, old ->
@@ -511,7 +529,7 @@ object DomainRulesManager : KoinComponent {
         removeIfInTrustedMap(cd.uid, cd.domain)
     }
 
-    private fun removeIfInTrustedMap(uid: Int, domain: String) {
+    private fun removeIfInTrustedMap(uid: Int, domain: String) = change {
         val d = domain.lowercase(Locale.ROOT)
         val result = trustedMap.compute(d) { _, old ->
             val updated = (old ?: emptySet()) - uid
@@ -524,7 +542,7 @@ object DomainRulesManager : KoinComponent {
         }
     }
 
-    private fun clearTrustedMap(uid: Int) {
+    private fun clearTrustedMap(uid: Int) = change {
         trustedMap.keys.forEach { domain ->
             val result = trustedMap.compute(domain) { _, old ->
                 val updated = (old ?: emptySet()) - uid
@@ -559,14 +577,17 @@ object DomainRulesManager : KoinComponent {
 
     suspend fun deleteAllRules() {
         db.deleteAllRules()
-        trie.clear()
-        trustedMap.clear()
-        trustedTrie.clear()
+        change {
+            trie.clear()
+            trustedMap.clear()
+            trustedTrie.clear()
+        }
+        selectedCCs = emptySet()
     }
 
     private fun removeFromTrie(cd: CustomDomain) {
         val key = mkTrieKey(cd.domain, cd.uid)
-        trie.del(key)
+        change { trie.del(key) }
     }
 
     // Room's DAO returns a new LiveData instance on every call; cache it so
@@ -599,7 +620,7 @@ object DomainRulesManager : KoinComponent {
         domains.sortedByDescending { it.domain.length }.forEach { cd ->
             updateTrie(cd)
             maybeUpdateTrustedMap(cd.uid, cd.domain, Status.getStatus(cd.status))
-            if (cd.proxyCC.isNotEmpty()) selectedCCs.add(cd.proxyCC)
+            if (cd.proxyCC.isNotEmpty()) selectedCCs = selectedCCs + cd.proxyCC
         }
     }
 
@@ -709,10 +730,8 @@ object DomainRulesManager : KoinComponent {
         val selector: (String) -> Int = { str -> str.length }
         val desc = doms.sortedByDescending { selector(it.domain) }
         desc.forEach { cd ->
-            val key = mkTrieKey(cd.domain, cd.uid)
-            val value = mkTrieValue(cd.status.toString(), cd.proxyId, cd.proxyCC)
-            trie.set(key, value)
-            maybeAddToTrustedMap(cd)
+            updateTrie(cd)
+            if (cd.status == Status.TRUST.id) maybeUpdateTrustedMap(cd.uid, cd.domain, Status.TRUST)
         }
     }
 
@@ -725,7 +744,7 @@ object DomainRulesManager : KoinComponent {
     suspend fun setCC(cd: CustomDomain, cc: String) {
         cd.proxyCC = cc
         val newCd = CustomDomain(cd.domain, cd.uid, cd.ips, cd.type, cd.status, cd.proxyId, cc, cd.modifiedTs, 0L, cd.version)
-        Logger.d(LOG_TAG_DNS, "setCC: updating domain: ${cd.domain} to cc: $cc")
+        Logger.debug(LOG_TAG_DNS) { "setCC: updating domain: ${cd.domain} to cc: $cc" }
         db.update(cd, newCd)
         Logger.i(LOG_TAG_DNS, "setCC: updated domain: ${cd.domain} to $cc")
         rehydrateFromDB(cd.uid)
