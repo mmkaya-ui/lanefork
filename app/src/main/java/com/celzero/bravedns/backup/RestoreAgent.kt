@@ -85,6 +85,15 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
         // of the main database and cannot be restored
         private const val MIN_SUPPORTED_BACKUP_VERSION = 24
 
+        const val RETHINK = "com.celzero.bravedns"
+
+        // the last versions of the databases that Rethink and Lanefork share. Rethink counts on
+        // by itself: a later one there holds other tables than the same number does here.
+        private const val RETHINK_APP_DB = 36
+        private const val RETHINK_LOG_DB = 18
+
+        internal fun isFromRethink(metadata: String): Boolean = "|package:$RETHINK|" in "|${metadata.trim()}|"
+
         // sidecar files sqlite may place next to a main database file: WAL + shared
         // memory (WAL mode) and the rollback journal (TRUNCATE/PERSIST journal modes
         // seen on low-RAM devices or some OEM builds)
@@ -419,6 +428,7 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
             // Persisted across process restart so HomeScreenActivity reconciles even if
             // INTENT_RESTART_APP is dropped by launcher/singleTask intent routing
             editor.putBoolean(PREF_PENDING_POST_RESTORE, true)
+            editor.putBoolean(PersistentState.MOVE_IN_OVER, true)
             if (!editor.commit()) {
                 Logger.w(LOG_TAG_BACKUP_RESTORE, "failed to commit restored shared preferences")
                 return false
@@ -475,6 +485,7 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
     // AppDatabase is mandatory (any failure aborts); LogDatabase is optional (absent,
     // corrupt, newer, or unmigratable log DBs are skipped so settings/rules restore cleanly).
     internal fun validateDatabaseBackup(tempDir: File): List<File>? {
+        fromRethink = runCatching { isFromRethink(File(tempDir, METADATA_FILENAME).readText()) }.getOrDefault(false)
         val files = tempDir.listFiles()
         if (files == null) {
             Logger.w(LOG_TAG_BACKUP_RESTORE, "files to restore is empty, path: ${tempDir.path}")
@@ -618,7 +629,7 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
 
     private fun assessBackupDb(file: File, isRequired: Boolean): DbVerdict {
         val backupVersion = readUserVersion(file)
-        val currentVersion = currentVersionOf(file.name)
+        val currentVersion = if (fromRethink) lastOfRethink(file.name) else currentVersionOf(file.name)
         if (backupVersion <= 0) {
             Logger.w(LOG_TAG_BACKUP_RESTORE, "backup ${file.name} has invalid user_version=$backupVersion")
             if (isRequired) {
@@ -678,6 +689,10 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
             else -> LogDatabase.SCHEMA_VERSION
         }
     }
+
+    private var fromRethink = false
+
+    private fun lastOfRethink(dbName: String) = if (dbName == AppDatabase.DATABASE_NAME) RETHINK_APP_DB else RETHINK_LOG_DB
 
     // Rehearse the restore on a throwaway copy: the backup file is copied to a
     // private probe name and opened through Room with the app's real migration

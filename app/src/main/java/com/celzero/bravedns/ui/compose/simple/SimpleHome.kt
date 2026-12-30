@@ -5,6 +5,12 @@
  */
 package com.celzero.bravedns.ui.compose.simple
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import org.koin.core.context.GlobalContext
+import com.celzero.bravedns.ui.activity.MoveInActivity
+import com.celzero.bravedns.service.PersistentState
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -115,6 +121,8 @@ fun SimpleHome(running: Boolean, onStartOrStop: () -> Unit) {
         val server = home.router ?: return
         home.change { SimpleMode.setRouterFilter(server); true }
     }
+    val settings = remember { GlobalContext.get().get<PersistentState>() }
+    var offerMove by remember { mutableStateOf(!settings.moveInOver && MoveInActivity.rethink(context) != null) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) useRouter() }
     val act = remember(home, onStartOrStop) {
         object : SimpleActions {
@@ -139,13 +147,17 @@ fun SimpleHome(running: Boolean, onStartOrStop: () -> Unit) {
             }
             override fun openMap() = context.startActivity(Intent(context, RouteMapActivity::class.java))
             override fun openWhy() = context.startActivity(Intent(context, WhyActivity::class.java))
+            override fun moveIn(yes: Boolean) {
+                if (yes) context.startActivity(Intent(context, MoveInActivity::class.java))
+                else { settings.moveInOver = true; offerMove = false }
+            }
             override fun openMore() = context.startActivity(Intent(context, MoreActivity::class.java))
             override fun openAdvanced() = SimpleMode.turn(false)
         }
     }
     val state = home.state ?: return
     val suggestions = remember(home.apps) { home.apps.filter { SimpleMode.dislikesVpns(it.packageName) } }
-    SimpleHomeContent(state, running, home.apps, suggestions, home.router?.substringBeforeLast(':'), act)
+    SimpleHomeContent(state, running, home.apps, suggestions, home.router?.substringBeforeLast(':'), act, offerMove)
 }
 
 /** What the advanced home screen shows above its own cards. */

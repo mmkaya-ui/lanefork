@@ -411,6 +411,31 @@ class BackupRestoreTest {
     }
 
     @Test
+    fun `a backup of Rethink opens, but not one with tables that only Rethink knows`() = runBlocking {
+        val metadata = File(testWorkDir, "rethink_metadata").apply { writeText("version:55000|package:com.celzero.bravedns|createdTs:1") }
+        val base = createValidBackupArchive(includeLogs = false)
+        fun of(name: String, db: File) = replaceZipEntry(
+            replaceZipEntry(base, "meta_$name", BackupHelper.METADATA_FILENAME, metadata), name, AppDatabase.DATABASE_NAME, db)
+        val old = File(testWorkDir, "rethink31.db")
+        openPrepackagedV31Stream().use { input -> old.outputStream().use { input.copyTo(it) } }
+        // the same number as ours, but counted by Rethink
+        val later = createStandaloneSqliteFile(File(testWorkDir, "rethink37.db"), version = 37, createSql = "CREATE TABLE theirs(id INTEGER PRIMARY KEY)")
+        val opens = of("rethink31.rbk", old)
+        val tooNew = of("rethink37.rbk", later)
+        setSentinelLocalState()
+        appDatabase.close()
+        logDatabase.close()
+        cleanupDatabases()
+
+        val refused = runRestore(tooNew)
+        assertTrue(refused is ListenableWorker.Result.Failure)
+        assertEquals(BackupHelper.ERR_NEWER_BACKUP, refused.outputData.getString(BackupHelper.DATA_ERROR_REASON))
+        assertTrue(runRestore(opens) is ListenableWorker.Result.Success)
+        assertTrue(PreferenceManager.getDefaultSharedPreferences(context).getBoolean("move_in_over", false))
+        assertFalse(RestoreAgent.isFromRethink("version:1|package:com.celzero.bravedns.multivpn|createdTs:1"))
+    }
+
+    @Test
     fun `restore succeeds when log database is missing from archive`() = runBlocking {
         val baseArchive = createValidBackupArchive(includeLogs = false)
         setSentinelLocalState()

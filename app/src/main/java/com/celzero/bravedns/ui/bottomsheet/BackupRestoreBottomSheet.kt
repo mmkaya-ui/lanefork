@@ -138,6 +138,8 @@ class BackupRestoreBottomSheet : BaseBottomSheetDialogFragment() {
         }
         result()
         init()
+        // asked for by the screen for those who come from Rethink
+        if (savedInstanceState == null && arguments?.getBoolean(RESTORE) == true) showRestoreDialog()
     }
 
     private fun init() {
@@ -790,5 +792,12 @@ class BackupRestoreBottomSheet : BaseBottomSheetDialogFragment() {
 
         builder.setCancelable(true)
         builder.create().show()
+    }
+
+    companion object {
+        private const val RESTORE = "restore"
+
+        /** Asks right away whether to open a backup. */
+        fun forRestore() = BackupRestoreBottomSheet().apply { arguments = Bundle().apply { putBoolean(RESTORE, true) } }
     }
 }

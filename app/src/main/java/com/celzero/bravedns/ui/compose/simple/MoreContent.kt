@@ -52,7 +52,8 @@ enum class Place(@StringRes val title: Int, @StringRes val words: Int) {
     PROXY(R.string.mk_find_proxy, R.string.mk_find_proxy_w),
     CENSORSHIP(R.string.mk_find_censorship, R.string.mk_find_censorship_w),
     LOGS(R.string.mk_find_logs, R.string.mk_find_logs_w),
-    LOOK(R.string.mk_find_look, R.string.mk_find_look_w);
+    LOOK(R.string.mk_find_look, R.string.mk_find_look_w),
+    MOVE(R.string.mk_rethink_title, R.string.mk_rethink_w);
 
     /** Trusted places are told apart by the names of their Wi-Fi. */
     val offered: Boolean get() = this != PLACES || BuildConfig.WIFI_NAMES

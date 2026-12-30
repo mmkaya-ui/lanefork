@@ -75,6 +75,7 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
         const val APP_TRIGGER_PACKAGES = "app_trigger_packages"
         const val DNS_TASKER_AUTOMATION_ENABLED = "dns_tasker_automation_enabled"
         const val APP_VERSION = "app_version"
+        const val MOVE_IN_OVER = "move_in_over"
         const val PRIVATE_IPS = "private_ips"
         const val EXCLUDE_CARRIER_IPS = "exclude_carrier_ips"
         const val RETHINK_IN_RETHINK = "route_rethink_in_rethink"
@@ -748,6 +749,9 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
     var customModeOrIpChanged by booleanPref("custom_lan_mode_ip_changed").withDefault<Boolean>(false)
 
     // whether the guided tour has been completed; false = show the tour
+    // whether to take over from Rethink was answered, or a backup was opened
+    var moveInOver by booleanPref(MOVE_IN_OVER).withDefault<Boolean>(false)
+
     var guidedTourCompleted by booleanPref("guided_tour_completed").withDefault<Boolean>(false)
 
     // the version of the guided tour that was last shown; used to re-trigger on UI changes

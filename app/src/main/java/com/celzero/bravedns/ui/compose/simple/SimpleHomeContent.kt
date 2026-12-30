@@ -41,6 +41,8 @@ import com.celzero.bravedns.ui.compose.lines.lineColor
 import com.celzero.bravedns.ui.compose.themeColor
 
 interface SimpleActions {
+    /** Shows how to take over from Rethink, or never offers it again. */
+    fun moveIn(yes: Boolean)
     fun startOrStop()
     fun setBlocking(level: Blocking)
     fun setVpnFor(what: VpnFor, vpn: String?)
@@ -68,7 +70,9 @@ fun SimpleHomeContent(
     apps: List<RoadApp>,
     suggestions: List<RoadApp>,
     router: String?,
-    act: SimpleActions
+    act: SimpleActions,
+    /** Rethink is on this phone, and nobody has said yet whether to take over from it */
+    fromRethink: Boolean = false
 ) {
     var open by rememberSaveable { mutableStateOf("") }
     fun toggle(card: String) { open = if (open == card) "" else card }
@@ -85,6 +89,16 @@ fun SimpleHomeContent(
                     TextButton(act::openAdvanced, Modifier.testTag("to_advanced")) { Text(stringResource(R.string.mk_advanced)) }
                 }
                 Status(state, running, act)
+                if (fromRethink) {
+                    PlainCard(Modifier.testTag("move_card")) {
+                        Text(stringResource(R.string.mk_rethink_here), style = MaterialTheme.typography.titleMedium)
+                        Quiet(stringResource(R.string.mk_rethink_here_about))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton({ act.moveIn(true) }, Modifier.testTag("move_yes")) { Text(stringResource(R.string.mk_rethink_yes)) }
+                            TextButton({ act.moveIn(false) }, Modifier.testTag("move_no")) { Text(stringResource(R.string.mk_rethink_no)) }
+                        }
+                    }
+                }
                 if (state.extras > 0) Extras(state.extras, act)
                 if (state.map.vpns.isNotEmpty()) RouteMapCard(state.map, onOpen = act::openMap)
 

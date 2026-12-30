@@ -56,6 +56,30 @@ class SimpleScreensTest {
     private fun tap(tag: String) = compose.onNodeWithTag(tag).performClick()
 
     @Test
+    fun `who has Rethink is offered to take over, once`() {
+        val move = mockk<MoveInActions>(relaxed = true)
+        var offered by mutableStateOf(true)
+        var steps by mutableStateOf(false)
+        compose.setContent {
+            RethinkTheme {
+                if (steps) MoveInContent(true, move)
+                else SimpleHomeContent(Samples.simple, true, Samples.apps, emptyList(), null, simple, offered)
+            }
+        }
+        tap("move_yes")
+        tap("move_no")
+        verify { simple.moveIn(true); simple.moveIn(false) }
+        offered = false
+        compose.waitForIdle()
+        compose.onNodeWithTag("move_card").assertDoesNotExist()
+        steps = true
+        compose.waitForIdle()
+        compose.onNodeWithTag("move_open").performScrollTo().performClick()
+        compose.onNodeWithTag("move_file").performScrollTo().performClick()
+        verify { move.openRethink(); move.chooseFile() }
+    }
+
+    @Test
     fun `a level of blocking is one tap away and the current one is marked`() {
         home(Samples.simple)
         tap("choice_blocking")

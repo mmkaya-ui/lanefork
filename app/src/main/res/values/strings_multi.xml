@@ -612,4 +612,20 @@
         <item quantity="one">%d more answer at most</item>
         <item quantity="other">About %d more answers</item>
     </plurals>
+    <string name="mk_rethink_title">Coming from Rethink</string>
+    <string name="mk_rethink_about">Your app rules, blocked and trusted websites, WireGuard VPNs and settings come along. Nothing in Rethink is changed.</string>
+    <string name="mk_rethink_1">1. Make a backup in Rethink</string>
+    <string name="mk_rethink_1_about">In Rethink, open Configure, then Settings, then Backup &amp; Restore, and choose Backup. Remember where you save the file.</string>
+    <string name="mk_rethink_open">Open Rethink</string>
+    <string name="mk_rethink_2">2. Open that file here</string>
+    <string name="mk_rethink_2_about">It replaces what is set in Lanefork now. Lanefork starts again when it is done.</string>
+    <string name="mk_rethink_file">Choose the file</string>
+    <string name="mk_rethink_3">3. Start Lanefork</string>
+    <string name="mk_rethink_3_about">Android runs one VPN app at a time, so Rethink stops by itself. If Rethink is set as always-on VPN in Android, switch that off first.</string>
+    <string name="mk_rethink_not">Not brought over: Rethink\'s own DNS servers and its paid VPN, as Lanefork does not use them.</string>
+    <string name="mk_rethink_here">You have Rethink on this phone</string>
+    <string name="mk_rethink_here_about">Lanefork can take over your rules and VPNs.</string>
+    <string name="mk_rethink_yes">Show me how</string>
+    <string name="mk_rethink_no">No, thanks</string>
+    <string name="mk_rethink_w">rethink, import, switch, move, migrate, backup, celzero, bravedns</string>
 </resources>

@@ -610,4 +610,20 @@
         <item quantity="one">En fazla %d yanıt daha</item>
         <item quantity="other">Yaklaşık %d yanıt daha</item>
     </plurals>
+    <string name="mk_rethink_title">Rethink\'ten geçiş</string>
+    <string name="mk_rethink_about">Uygulama kuralların, engellediğin ve güvendiğin siteler, WireGuard VPN\'lerin ve ayarların birlikte gelir. Rethink\'te hiçbir şey değişmez.</string>
+    <string name="mk_rethink_1">1. Rethink\'te yedek al</string>
+    <string name="mk_rethink_1_about">Rethink\'te Yapılandır, Ayarlar ve Yedekle ve Geri Yükle bölümünü aç, Yedekle\'yi seç. Dosyayı nereye kaydettiğini unutma.</string>
+    <string name="mk_rethink_open">Rethink\'i aç</string>
+    <string name="mk_rethink_2">2. Dosyayı burada aç</string>
+    <string name="mk_rethink_2_about">Lanefork\'ta şu an ayarlı olanların yerine geçer. Bitince Lanefork yeniden başlar.</string>
+    <string name="mk_rethink_file">Dosyayı seç</string>
+    <string name="mk_rethink_3">3. Lanefork\'u başlat</string>
+    <string name="mk_rethink_3_about">Android aynı anda tek bir VPN uygulaması çalıştırır, bu yüzden Rethink kendiliğinden durur. Rethink Android\'de sürekli açık VPN olarak ayarlıysa önce onu kapat.</string>
+    <string name="mk_rethink_not">Gelmeyenler: Rethink\'in kendi DNS sunucuları ve ücretli VPN\'i, çünkü Lanefork bunları kullanmaz.</string>
+    <string name="mk_rethink_here">Bu telefonda Rethink var</string>
+    <string name="mk_rethink_here_about">Lanefork kurallarını ve VPN\'lerini devralabilir.</string>
+    <string name="mk_rethink_yes">Nasıl olduğunu göster</string>
+    <string name="mk_rethink_no">Hayır, teşekkürler</string>
+    <string name="mk_rethink_w">rethink, içe aktar, geçiş, taşı, yedek, celzero, bravedns</string>
 </resources>
