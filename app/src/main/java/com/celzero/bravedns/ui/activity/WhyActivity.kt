@@ -85,6 +85,8 @@ class WhyActivity : PlainActivity(), WhyActions {
         }
     }
 
+    override fun openDays() = startActivity(Intent(this, EarlierActivity::class.java))
+
     override fun refresh() {
         lifecycleScope.launch { read() }
     }

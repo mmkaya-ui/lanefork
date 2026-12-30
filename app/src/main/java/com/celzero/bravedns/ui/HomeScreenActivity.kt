@@ -328,8 +328,11 @@ class HomeScreenActivity : BaseActivity() {
                         .edit(commit = true) {
                             putBoolean(BackupHelper.PREF_PENDING_POST_RESTORE, false)
                         }
+                    com.celzero.bravedns.service.EarlierDays.startAgain(applicationContext)
                 }
             }
+        } else {
+            io { com.celzero.bravedns.service.EarlierDays.startAgain(applicationContext) }
         }
     }
 

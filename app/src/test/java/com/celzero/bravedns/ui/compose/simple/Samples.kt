@@ -61,6 +61,11 @@ internal object Samples {
     val layersWaits = layers.copy(way = Layers.Way(tv, null, null, Layers.Rule.NONE, Layers.Lists.ASKED, "", listOf(home)))
 
     val words = PlainWords.read("Chat through Sweden, my bank never, hello", apps, map)
+    val days = listOf(
+        com.celzero.bravedns.service.EarlierDays.Day("u5", NOW - 3_600_000L, true, "Everything goes through Sweden."),
+        com.celzero.bravedns.service.EarlierDays.Day("d4", NOW - 86_400_000L, false, "Everything goes through Sweden. My Bank stays outside."),
+        com.celzero.bravedns.service.EarlierDays.Day("d3", NOW - 3 * 86_400_000L, false, null)
+    )
     val past get() = words.orders.withIndex().associate { (i, o) -> o to com.celzero.bravedns.service.Preview.Effect(214 * i, 3) }
     val updates = UpdateWatch.Report(listOf(UpdateWatch.News(chat, System.currentTimeMillis() - 3 * 86_400_000L, mapOf("TikTok" to listOf("api.tiktokv.com"), "Criteo" to listOf("criteo.com")))), 21)
     val places = Places.State(listOf(sweden, home), "wg1", true, listOf("Home Wi-Fi"))

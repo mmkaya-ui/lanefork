@@ -97,6 +97,23 @@ class SimpleScreensTest {
     }
 
     @Test
+    fun `going back to an earlier day is asked once more, and not while it is busy`() {
+        val act = mockk<EarlierActions>(relaxed = true)
+        var state by mutableStateOf(com.celzero.bravedns.service.EarlierDays.State(com.celzero.bravedns.service.EarlierDays.Now.SAVING))
+        compose.setContent { RethinkTheme { EarlierContent(Samples.days, state, true, act) } }
+        tap("day_d4")
+        compose.onNodeWithTag("days_go").assertDoesNotExist()
+        state = com.celzero.bravedns.service.EarlierDays.State()
+        compose.waitForIdle()
+        tap("day_d4")
+        verify(exactly = 0) { act.goBack(any()) }
+        compose.onNodeWithTag("days_go").performClick()
+        tap("days_save")
+        tap("days_keep")
+        verify(exactly = 1) { act.goBack("d4"); act.saveNow(); act.keep(false) }
+    }
+
+    @Test
     fun `the layer view shows where it ends, also when the vpn fails`() {
         val act = mockk<LayersActions>(relaxed = true)
         var state by mutableStateOf(Samples.layers)

@@ -14,7 +14,7 @@ apps look up, such as those of websites, go to the DNS server you chose, at firs
 - **The list of your installed apps.** You need it to pick which app uses which VPN.
 - **Technical logs and crash reports.** They leave the phone only if you share them yourself.
 
-Android does not include the app's data in its cloud backup, nor when you move to a new phone. A backup that you make in the app is a file, and goes where you save it.
+Android does not include the app's data in its cloud backup, nor when you move to a new phone. A backup that you make in the app is a file, and goes where you save it. Once a day the app also saves its settings for itself, so that you can go back to an earlier day: 7 copies, encrypted, in its private folder on this phone. You can turn this off under "More", "Back to an earlier day", which deletes them.
 
 ## What leaves your phone, and to whom
 

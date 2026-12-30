@@ -192,6 +192,7 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.activity.WhyActivity" />
         <activity android:name=".ui.activity.MoveInActivity" />
+        <activity android:name=".ui.activity.EarlierActivity" />
         <activity android:name=".ui.activity.LayersActivity"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.activity.MoreActivity"

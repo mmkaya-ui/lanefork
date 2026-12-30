@@ -169,7 +169,8 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
             "remote_svc_http_user",
             "remote_svc_http_password",
             // agreeing on one phone is not agreeing on another
-            "vpn_notice_owed"
+            "vpn_notice_owed",
+            com.celzero.bravedns.service.EarlierDays.START_AFTER
         )
 
         internal fun isBackupablePref(key: String): Boolean {

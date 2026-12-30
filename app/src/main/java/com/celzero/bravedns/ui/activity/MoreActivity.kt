@@ -109,6 +109,7 @@ class MoreActivity : PlainActivity() {
         Place.WHY -> WhyActivity::class.java
         Place.LAYERS -> LayersActivity::class.java
         Place.MOVE -> MoveInActivity::class.java
+        Place.DAYS -> EarlierActivity::class.java
         Place.PLACES -> PlacesActivity::class.java
         Place.PACKS -> PacksActivity::class.java
         Place.UPDATES -> UpdateWatchActivity::class.java

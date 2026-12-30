@@ -727,4 +727,21 @@
         <item quantity="one">%1$d connection in the last 24 hours</item>
         <item quantity="other">%1$d connections in the last 24 hours</item>
     </plurals>
+    <string name="mk_days_title">Back to an earlier day</string>
+    <string name="mk_days_w">undo, restore, yesterday, earlier, history, backup, broken</string>
+    <string name="mk_days_short">All settings as they were on one of the last 7 days</string>
+    <string name="mk_days_about">Lanefork saves all settings once a day and keeps 7 days. The copies stay on this phone. Your logs are not touched.</string>
+    <string name="mk_days_none">Nothing saved yet. The first copy is made within a day.</string>
+    <string name="mk_days_undo">Saved right before you went back</string>
+    <string name="mk_days_saving">Saving…</string>
+    <string name="mk_days_going">Going back. The app restarts by itself.</string>
+    <string name="mk_days_failed">That did not work.</string>
+    <string name="mk_days_locked">This copy can no longer be opened.</string>
+    <string name="mk_days_save">Save the settings now</string>
+    <string name="mk_days_keep">Save once a day</string>
+    <string name="mk_days_keep_about">Turning this off deletes the copies.</string>
+    <string name="mk_days_ask">Go back to this day?</string>
+    <string name="mk_days_ask_about">Rules, apps, VPNs and settings become what they were then. The VPN stops for a moment and the app restarts. How things are now is saved first, so you can return.</string>
+    <string name="mk_days_go">Go back</string>
+    <string name="mk_days_why">It worked before? Go back to an earlier day</string>
 </resources>

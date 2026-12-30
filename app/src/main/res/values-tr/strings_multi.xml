@@ -725,4 +725,21 @@
         <item quantity="one">Son 24 saatte %1$d bağlantı</item>
         <item quantity="other">Son 24 saatte %1$d bağlantı</item>
     </plurals>
+    <string name="mk_days_title">Önceki bir güne dön</string>
+    <string name="mk_days_w">geri al, geri yükle, dün, önceki, geçmiş, yedek, bozuk</string>
+    <string name="mk_days_short">Son 7 günden birindeki tüm ayarlar</string>
+    <string name="mk_days_about">Lanefork tüm ayarları günde bir kez kaydeder ve 7 gün saklar. Kopyalar bu telefonda kalır. Kayıtlarına dokunulmaz.</string>
+    <string name="mk_days_none">Henüz bir şey kaydedilmedi. İlk kopya bir gün içinde alınır.</string>
+    <string name="mk_days_undo">Geri dönmenden hemen önce kaydedildi</string>
+    <string name="mk_days_saving">Kaydediliyor…</string>
+    <string name="mk_days_going">Geri dönülüyor. Uygulama kendiliğinden yeniden başlar.</string>
+    <string name="mk_days_failed">Bu olmadı.</string>
+    <string name="mk_days_locked">Bu kopya artık açılamıyor.</string>
+    <string name="mk_days_save">Ayarları şimdi kaydet</string>
+    <string name="mk_days_keep">Günde bir kez kaydet</string>
+    <string name="mk_days_keep_about">Kapatırsan kopyalar silinir.</string>
+    <string name="mk_days_ask">Bu güne dönülsün mü?</string>
+    <string name="mk_days_ask_about">Kurallar, uygulamalar, VPN’ler ve ayarlar o günkü haline döner. VPN kısa süre durur ve uygulama yeniden başlar. Şimdiki durum önce kaydedilir, yani geri gelebilirsin.</string>
+    <string name="mk_days_go">Geri dön</string>
+    <string name="mk_days_why">Önceden çalışıyor muydu? Önceki bir güne dön</string>
 </resources>

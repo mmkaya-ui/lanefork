@@ -488,6 +488,9 @@ class PersistentState(context: Context) : SimpleKrate(context), KoinComponent {
     /** Once a week, a silent notification says what was blocked. */
     var weeklyNote by booleanPref("weekly_note").withDefault<Boolean>(true)
 
+    // a copy of all settings per day, see EarlierDays
+    var keepDays by booleanPref("keep_days").withDefault<Boolean>(true)
+
     /** Websites that are allowed for a while only, see TimedRules. */
     var timedRules by stringPref(TIMED_RULES).withDefault<String>("")
 

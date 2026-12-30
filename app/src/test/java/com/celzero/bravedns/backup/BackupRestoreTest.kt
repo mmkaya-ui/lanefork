@@ -16,6 +16,13 @@
  */
 package com.celzero.bravedns.backup
 
+import io.mockk.verify
+import org.junit.Assert.assertNull
+import com.celzero.bravedns.ui.compose.simple.Samples
+import com.celzero.bravedns.service.Roads
+import com.celzero.bravedns.service.EarlierDays
+import com.celzero.bravedns.service.ConfigSealer
+import androidx.work.testing.WorkManagerTestInitHelper
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.preference.PreferenceManager
@@ -767,6 +774,79 @@ class BackupRestoreTest {
                     cursor.getInt(0)
                 }
             assertEquals(1, count)
+        }
+    }
+
+    // --- EarlierDays ---
+
+    @Test
+    fun `an earlier day brings the settings back, and the way back can be undone`() = runBlocking {
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, androidx.work.Configuration.Builder().setExecutor(java.util.concurrent.Executors.newFixedThreadPool(2)).build())
+        val keys = ConfigSealer.keys
+        val key = javax.crypto.spec.SecretKeySpec(ByteArray(32) { 7 }, "AES")
+        ConfigSealer.keys = { key }
+        mockkObject(Roads)
+        coEvery { Roads.read() } returns Samples.map
+        every { VpnController.isOn() } returns true
+        val folder = File(context.noBackupFilesDir, "days").apply { deleteRecursively() }
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        try {
+            seedSampleAppData()
+            prefs.edit().putString("probe", "good").commit()
+            EarlierDays.saveNow(context)
+            settled()
+            assertNull(EarlierDays.state.value.problem)
+            val day = EarlierDays.list(context).single()
+            assertFalse(day.undo)
+            assertTrue(day.said!!.startsWith("Everything goes through Sweden."))
+            // neither the copy nor its password can be read from the files
+            assertTrue(BackupCrypt.isLocked(File(folder, day.id + ".rbk").inputStream()))
+            assertTrue(ConfigSealer.isSealed(File(folder, day.id + ".key").readBytes()))
+
+            prefs.edit().putString("probe", "broken").commit()
+            appDatabase.openHelper.writableDatabase.execSQL("DELETE FROM AppInfo")
+            EarlierDays.goBack(context, day.id)
+            settled()
+            assertNull(EarlierDays.state.value.problem)
+            assertEquals("good", prefs.getString("probe", null))
+            assertTrue(prefs.getBoolean(EarlierDays.START_AFTER, false))
+            assertTrue(BackupHelper.isRestoreRestartScheduled)
+            SQLiteDatabase.openDatabase(context.getDatabasePath(AppDatabase.DATABASE_NAME).absolutePath, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+                db.rawQuery("SELECT COUNT(*) FROM AppInfo", null).use { it.moveToFirst(); assertTrue(it.getInt(0) > 0) }
+            }
+            // how it was before is kept, and is the newest
+            assertEquals(listOf(true, false), EarlierDays.list(context).map { it.undo })
+
+            EarlierDays.startAgain(context)
+            EarlierDays.startAgain(context)
+            verify(exactly = 1) { VpnController.start(any(), any()) }
+        } finally {
+            ConfigSealer.keys = keys
+            BackupHelper.isRestoreRestartScheduled = false
+            BackupHelper.isRestoreRestartPending = false
+            folder.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `only the newest copies are kept, and nothing without a copy`() {
+        val dir = File(testWorkDir, "days").apply { mkdirs() }
+        val ids = (1..9).map { "d$it" } + (11..15).map { "h$it" } + listOf("u21", "u22", "u23")
+        ids.forEach { id -> listOf(".rbk", ".key", ".txt").forEach { File(dir, id + it).writeText(id) } }
+        File(dir, "d99.part").writeText("cut off")
+        File(dir, "d98.key").writeText("its copy never got ready")
+        EarlierDays.tidy(dir)
+        val left = EarlierDays.read(dir)
+        assertEquals(listOf("u23", "u22", "h15", "h14", "h13") + (9 downTo 3).map { "d$it" }, left.map { it.id })
+        assertEquals(left.size * 3, dir.list()!!.size)
+    }
+
+    private fun settled() {
+        val until = System.currentTimeMillis() + 60_000
+        while (EarlierDays.state.value.now != EarlierDays.Now.IDLE) {
+            check(System.currentTimeMillis() < until) { "still ${EarlierDays.state.value}" }
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            Thread.sleep(20)
         }
     }
 

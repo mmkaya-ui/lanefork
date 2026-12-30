@@ -55,6 +55,7 @@ enum class Place(@StringRes val title: Int, @StringRes val words: Int) {
     LOGS(R.string.mk_find_logs, R.string.mk_find_logs_w),
     LOOK(R.string.mk_find_look, R.string.mk_find_look_w),
     LAYERS(R.string.mk_layers_title, R.string.mk_layers_w),
+    DAYS(R.string.mk_days_title, R.string.mk_days_w),
     MOVE(R.string.mk_rethink_title, R.string.mk_rethink_w);
 
     /** Trusted places are told apart by the names of their Wi-Fi. */
@@ -62,7 +63,7 @@ enum class Place(@StringRes val title: Int, @StringRes val words: Int) {
 
     companion object {
         /** What the screen lists before anyone types. */
-        val FEATURED = listOf(LEAKS, UPDATES, PLACES, PACKS).filter { it.offered }
+        val FEATURED = listOf(LEAKS, DAYS, UPDATES, PLACES, PACKS).filter { it.offered }
     }
 }
 
@@ -119,6 +120,7 @@ private fun PlaceCard(p: Place, onOpen: (Place) -> Unit) {
         Text(stringResource(p.title), style = MaterialTheme.typography.titleMedium)
         val about = when (p) {
             Place.LEAKS -> R.string.mk_prove_short
+            Place.DAYS -> R.string.mk_days_short
             Place.UPDATES -> R.string.mk_updates_short
             Place.PLACES -> R.string.mk_places_short
             Place.PACKS -> R.string.mk_packs_short

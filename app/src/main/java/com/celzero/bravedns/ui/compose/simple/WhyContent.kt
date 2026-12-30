@@ -48,6 +48,8 @@ data class WhyState(
 )
 
 interface WhyActions : FindActions {
+    /** It worked on an earlier day: all settings as they were then. */
+    fun openDays()
     fun find(app: AppItems)
     fun allow(app: AppItems, item: Item, forHour: Boolean)
     fun end(t: TimedRules.Timed)
@@ -79,6 +81,7 @@ fun WhyContent(state: WhyState, now: Long, act: WhyActions) {
         val shown = open ?: state.apps.firstOrNull()?.uid
         state.apps.forEach { app -> AppCard(app, app.uid == shown, state, act) { open = if (app.uid == shown) Int.MIN_VALUE else app.uid } }
         OutlinedButton(act::refresh, Modifier.fillMaxWidth().testTag("why_refresh")) { Text(stringResource(R.string.mk_look_again)) }
+        TextButton(act::openDays, Modifier.fillMaxWidth().testTag("why_days")) { Text(stringResource(R.string.mk_days_why)) }
     }
 }
 

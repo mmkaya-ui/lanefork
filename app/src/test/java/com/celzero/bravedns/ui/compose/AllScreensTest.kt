@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.ui.compose
 
+import com.celzero.bravedns.service.EarlierDays
 import com.celzero.bravedns.ui.compose.simple.LayersContent
 import android.app.Application
 import android.content.Context
@@ -84,6 +85,9 @@ class AllScreensTest {
             "simple" to { SimpleHomeContent(Samples.simple, true, Samples.apps, Samples.apps.take(2), "192.168.8.1", mockk(relaxed = true)) },
             "simple-new" to { SimpleHomeContent(SimpleMode.State(), false, Samples.apps, emptyList(), null, mockk(relaxed = true)) },
             "lines" to { RouteMapContent(Samples.map, Samples.apps, mockk(relaxed = true)) },
+            "days" to { EarlierContent(Samples.days, EarlierDays.State(), true, mockk(relaxed = true)) },
+            "days-busy" to { EarlierContent(Samples.days, EarlierDays.State(EarlierDays.Now.GOING_BACK), true, mockk(relaxed = true)) },
+            "days-failed" to { EarlierContent(emptyList(), EarlierDays.State(problem = "password"), true, mockk(relaxed = true)) },
             "why" to { WhyContent(Samples.why, Samples.NOW, mockk(relaxed = true)) },
             "layers" to { LayersContent(Samples.layers, mockk(relaxed = true)) },
             "layers-stopped" to { LayersContent(Samples.layersStopped, mockk(relaxed = true)) },
