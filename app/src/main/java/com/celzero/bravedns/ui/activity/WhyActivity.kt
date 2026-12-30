@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.celzero.bravedns.R
+import com.celzero.bravedns.service.Culprit
 import com.celzero.bravedns.service.TimedRules
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.service.WhyBlocked
@@ -22,23 +23,28 @@ import com.celzero.bravedns.ui.compose.simple.WhyState
 import com.celzero.bravedns.ui.compose.simple.keyOf
 import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.UIUtils
+import com.celzero.bravedns.util.uninterrupted
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** What was held back lately and why, see [WhyBlocked]. */
 class WhyActivity : PlainActivity(), WhyActions {
     private var state by mutableStateOf(WhyState())
+    private var busy = false
     private var now by mutableStateOf(System.currentTimeMillis())
 
     @Composable
     override fun Content() {
         WhileVisible { read() }
-        WhyContent(state, now, this)
+        WhyContent(state.copy(find = Culprit.running), now, this)
     }
 
     private suspend fun read() {
         val apps = WhyBlocked.read(LOOK_BACK_MS)
+        val findable = withContext(Dispatchers.IO) { apps.filter { Culprit.suspects(it).size > 1 }.map { it.uid }.toSet() }
         now = System.currentTimeMillis()
-        state = state.copy(loading = false, running = VpnController.isOn(), logsOn = persistentState.logsEnabled, apps = apps, timed = TimedRules.current(now))
+        state = state.copy(loading = false, running = VpnController.isOn(), logsOn = persistentState.logsEnabled, apps = apps, timed = TimedRules.current(now), findable = findable)
     }
 
     override fun allow(app: WhyBlocked.AppItems, item: WhyBlocked.Item, forHour: Boolean) {
@@ -54,6 +60,28 @@ class WhyActivity : PlainActivity(), WhyActions {
             TimedRules.end(t)
             state = state.copy(allowed = state.allowed - "${t.uid} ${t.domain}")
             read()
+        }
+    }
+
+    override fun find(app: WhyBlocked.AppItems) = then { Culprit.start(app) }
+
+    override fun answer(itWorks: Boolean) = then { Culprit.answer(itWorks) { WhyBlocked.read(LOOK_BACK_MS) } }
+
+    override fun keepFound() = then { Culprit.keep() }
+
+    override fun stopFind() = then { Culprit.stop() }
+
+    // one tap at a time: a second one would answer a question that was not read yet
+    private fun then(what: suspend () -> Unit) {
+        if (busy) return
+        busy = true
+        lifecycleScope.launch {
+            try {
+                uninterrupted { what() }
+                read()
+            } finally {
+                busy = false
+            }
         }
     }
 

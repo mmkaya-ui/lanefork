@@ -5,6 +5,8 @@
  */
 package com.celzero.bravedns.ui.compose.simple
 
+import com.celzero.bravedns.service.CulpritSearch
+import com.celzero.bravedns.service.Culprit
 import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
@@ -180,6 +182,30 @@ class SimpleScreensTest {
             roads.moveApps(setOf(Samples.chat.uid), Roads.OUTSIDE)
             roads.moveApps(setOf(Samples.chat.uid), "wg1")
         }
+    }
+
+    @Test
+    fun `the search asks one question at a time and ends with what was found`() {
+        val app = Samples.why.apps.first()
+        var state by mutableStateOf(Samples.why.copy(findable = setOf(app.uid)))
+        compose.setContent { RethinkTheme { WhyContent(state, Samples.NOW, why) } }
+        tap("find_${app.uid}")
+        verify { why.find(app) }
+        fun show(s: CulpritSearch) { state = state.copy(find = Culprit.Running(app, s, 0L)); compose.waitForIdle() }
+        val search = CulpritSearch(listOf("ads.example.com", "login.example.com"))
+        show(search)
+        compose.onNodeWithTag("hour_ads.example.com").assertDoesNotExist()
+        compose.onNodeWithText("About 3 more answers").assertExists()
+        tap("find_works")
+        verify { why.answer(true) }
+        show(search.answer(true).answer(false).answer(true))
+        compose.onNodeWithTag("found_login.example.com").assertExists()
+        compose.onNodeWithTag("find_works").assertDoesNotExist()
+        tap("find_keep")
+        verify { why.keepFound() }
+        show(search.answer(false))
+        tap("find_stop")
+        verify { why.stopFind() }
     }
 
     @Test

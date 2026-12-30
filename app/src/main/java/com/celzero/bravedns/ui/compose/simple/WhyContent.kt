@@ -27,6 +27,7 @@ import com.celzero.bravedns.service.FirewallRuleset
 import com.celzero.bravedns.service.RoadApp
 import com.celzero.bravedns.service.SiteNames
 import com.celzero.bravedns.service.TimedRules
+import com.celzero.bravedns.service.Culprit
 import com.celzero.bravedns.service.WhyBlocked
 import com.celzero.bravedns.service.WhyBlocked.AppItems
 import com.celzero.bravedns.service.WhyBlocked.Cause
@@ -40,10 +41,14 @@ data class WhyState(
     val apps: List<AppItems> = emptyList(),
     val timed: List<TimedRules.Timed> = emptyList(),
     /** what was let through on this screen, as "uid target" */
-    val allowed: Set<String> = emptySet()
+    val allowed: Set<String> = emptySet(),
+    /** apps with more than one thing that may be the cause */
+    val findable: Set<Int> = emptySet(),
+    val find: Culprit.Running? = null
 )
 
-interface WhyActions {
+interface WhyActions : FindActions {
+    fun find(app: AppItems)
     fun allow(app: AppItems, item: Item, forHour: Boolean)
     fun end(t: TimedRules.Timed)
     fun refresh()
@@ -58,6 +63,10 @@ private const val FIRST = 6
 fun WhyContent(state: WhyState, now: Long, act: WhyActions) {
     var open by rememberSaveable { mutableStateOf<Int?>(null) }
     PlainScreen(R.string.mk_why_title) {
+        if (state.find != null) {
+            FindContent(state.find, act)
+            return@PlainScreen
+        }
         Quiet(stringResource(R.string.mk_why_about))
         state.timed.forEach { Timed(it, now, act) }
         when {
@@ -68,7 +77,7 @@ fun WhyContent(state: WhyState, now: Long, act: WhyActions) {
         }
         // the app that was used last is most likely the one that does not work
         val shown = open ?: state.apps.firstOrNull()?.uid
-        state.apps.forEach { app -> AppCard(app, app.uid == shown, state.allowed, act) { open = if (app.uid == shown) Int.MIN_VALUE else app.uid } }
+        state.apps.forEach { app -> AppCard(app, app.uid == shown, state, act) { open = if (app.uid == shown) Int.MIN_VALUE else app.uid } }
         OutlinedButton(act::refresh, Modifier.fillMaxWidth().testTag("why_refresh")) { Text(stringResource(R.string.mk_look_again)) }
     }
 }
@@ -86,7 +95,7 @@ private fun Timed(t: TimedRules.Timed, now: Long, act: WhyActions) {
 }
 
 @Composable
-private fun AppCard(app: AppItems, open: Boolean, allowed: Set<String>, act: WhyActions, onToggle: () -> Unit) {
+private fun AppCard(app: AppItems, open: Boolean, state: WhyState, act: WhyActions, onToggle: () -> Unit) {
     val name = app.name.ifEmpty { stringResource(R.string.mk_some_app) }
     PlainCard {
         Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onToggle).testTag("why_app_${app.uid}"),
@@ -99,10 +108,13 @@ private fun AppCard(app: AppItems, open: Boolean, allowed: Set<String>, act: Why
             Text(if (open) "–" else "+", style = MaterialTheme.typography.titleLarge)
         }
         if (!open) return@PlainCard
+        if (app.uid in state.findable) {
+            FilledTonalButton({ act.find(app) }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("find_${app.uid}")) { Text(stringResource(R.string.mk_find_button)) }
+        }
         var all by rememberSaveable(app.uid) { mutableStateOf(false) }
         app.items.take(if (all) Int.MAX_VALUE else FIRST).forEach { item ->
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            ItemRow(app, item, "${app.uid} ${item.target}" in allowed, act)
+            ItemRow(app, item, "${app.uid} ${item.target}" in state.allowed, act)
         }
         if (!all && app.items.size > FIRST) TextButton({ all = true }) { Text(stringResource(R.string.mk_show_all, app.items.size)) }
         if (app.uid > 0) TextButton({ act.openApp(app.uid) }) { Text(stringResource(R.string.mk_app_rules)) }

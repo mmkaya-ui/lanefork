@@ -39,14 +39,26 @@ object TimedRules : KoinComponent {
     fun current(now: Long = System.currentTimeMillis()): List<Timed> =
         read(persistentState.timedRules).filter { it.until > now }.sortedBy { it.until }
 
-    suspend fun allow(domain: String, uid: Int, forMs: Long) = change {
+    suspend fun allow(domain: String, uid: Int, forMs: Long) = change { let(listOf(domain), uid, forMs) }
+
+    /** Of [had] and [now], only [now] may be reached from here on. */
+    suspend fun swap(uid: Int, had: List<String>, now: List<String>, forMs: Long) = change {
+        val over = had.toSet() - now.toSet()
+        if (over.isNotEmpty()) finish { it.uid == uid && it.domain in over }
+        if (now.isNotEmpty()) let(now, uid, forMs)
+    }
+
+    private suspend fun let(domains: List<String>, uid: Int, forMs: Long) {
         val all = read(persistentState.timedRules)
-        val old = all.find { it.domain == domain && it.uid == uid }
-        val before = if (old != null) old.before else DomainRulesManager.getObj(uid, domain)?.status
+        val until = System.currentTimeMillis() + forMs
+        val new = domains.map { domain ->
+            val old = all.find { it.domain == domain && it.uid == uid }
+            Timed(domain, uid, until, if (old != null) old.before else DomainRulesManager.getObj(uid, domain)?.status)
+        }
         // written down first: a rule that outlives its hour is worse than an hour without a rule
-        val next = all - setOfNotNull(old) + Timed(domain, uid, System.currentTimeMillis() + forMs, before)
+        val next = all.filterNot { it.uid == uid && it.domain in domains } + new
         persistentState.timedRules = write(next)
-        DomainRulesManager.changeStatus(domain, uid, "", DomainRulesManager.DomainType.DOMAIN, DomainRulesManager.Status.TRUST)
+        domains.forEach { DomainRulesManager.changeStatus(it, uid, "", DomainRulesManager.DomainType.DOMAIN, DomainRulesManager.Status.TRUST) }
         VpnController.closeConnectionsIfNeeded(uid, "timed-allow")
         VpnController.refreshNotification()
         schedule(next)

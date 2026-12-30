@@ -594,4 +594,22 @@
     <string name="mk_backup_open_about">Enter the password you chose when you made it.</string>
     <string name="mk_backup_open_wrong">That is not the password, or the file is damaged. Please try again.</string>
     <string name="mk_backup_open_yes">Open</string>
+    <string name="mk_find_button">Find what it needs</string>
+    <string name="mk_find_title">What does %1$s need?</string>
+    <string name="mk_find_all">Everything it asked for is let through for now. Close %1$s completely, open it again and try what did not work.</string>
+    <string name="mk_find_part">Now only a part is let through: %1$d of %2$d. Close %3$s completely, open it again and try once more.</string>
+    <string name="mk_find_only">Now only what was found is let through. Close %1$s completely, open it again and try once more.</string>
+    <string name="mk_find_more">%1$s has asked for more since then. That is let through now too, so please try once more.</string>
+    <string name="mk_find_late">More than half an hour went by, so it was held back again. It is let through once more now: please try again.</string>
+    <string name="mk_find_works">It works</string>
+    <string name="mk_find_broken">Still broken</string>
+    <string name="mk_find_found">Found it. %1$s does not work without this:</string>
+    <string name="mk_find_not_us">%1$s stays broken even when nothing is held back, so blocking is not the cause. Some services turn VPN addresses away: try it outside the VPN.</string>
+    <string name="mk_find_stop">Stop searching</string>
+    <string name="mk_find_keep">Keep it blocked</string>
+    <string name="mk_find_done">Done</string>
+    <plurals name="mk_find_left">
+        <item quantity="one">%d more answer at most</item>
+        <item quantity="other">About %d more answers</item>
+    </plurals>
 </resources>

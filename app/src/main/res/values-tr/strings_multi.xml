@@ -592,4 +592,22 @@
     <string name="mk_backup_open_about">Yedeği alırken seçtiğiniz parolayı girin.</string>
     <string name="mk_backup_open_wrong">Parola bu değil ya da dosya hasarlı. Lütfen yeniden deneyin.</string>
     <string name="mk_backup_open_yes">Aç</string>
+    <string name="mk_find_button">Neye ihtiyacı olduğunu bul</string>
+    <string name="mk_find_title">%1$s neye ihtiyaç duyuyor?</string>
+    <string name="mk_find_all">İstediği her şeye şimdilik izin verildi. %1$s uygulamasını tamamen kapat, yeniden aç ve çalışmayan şeyi dene.</string>
+    <string name="mk_find_part">Şimdi yalnızca bir kısmına izin var: %1$d / %2$d. %3$s uygulamasını tamamen kapat, yeniden aç ve bir kez daha dene.</string>
+    <string name="mk_find_only">Şimdi yalnızca bulunanlara izin var. %1$s uygulamasını tamamen kapat, yeniden aç ve bir kez daha dene.</string>
+    <string name="mk_find_more">%1$s o zamandan beri başka şeyler de istedi. Onlara da şimdi izin verildi, bir kez daha dene.</string>
+    <string name="mk_find_late">Yarım saatten fazla geçti, bu yüzden yeniden engellendi. Şimdi tekrar izin verildi: bir kez daha dene.</string>
+    <string name="mk_find_works">Çalışıyor</string>
+    <string name="mk_find_broken">Hâlâ bozuk</string>
+    <string name="mk_find_found">Bulundu. %1$s bu olmadan çalışmıyor:</string>
+    <string name="mk_find_not_us">%1$s hiçbir şey engellenmediğinde de çalışmıyor, yani nedeni engelleme değil. Bazı hizmetler VPN adreslerini geri çevirir: VPN dışında dene.</string>
+    <string name="mk_find_stop">Aramayı bitir</string>
+    <string name="mk_find_keep">Engelli kalsın</string>
+    <string name="mk_find_done">Tamam</string>
+    <plurals name="mk_find_left">
+        <item quantity="one">En fazla %d yanıt daha</item>
+        <item quantity="other">Yaklaşık %d yanıt daha</item>
+    </plurals>
 </resources>
