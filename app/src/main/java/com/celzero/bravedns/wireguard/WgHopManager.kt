@@ -123,6 +123,10 @@ object WgHopManager: KoinComponent {
         return getHop(srcId)
     }
 
+    /** The number of the vpn that [src] runs through. Does not wait for a change in progress. */
+    fun hopOf(src: Int): Int? =
+        maps.find { it.src == ID_WG_BASE + src && it.isActive }?.hop?.removePrefix(ID_WG_BASE)?.toIntOrNull()
+
     /** Waits for a change in progress: whoever sets the hop it returns would undo that change. */
     suspend fun getHop(src: String): String =
         if (src.isBlank()) "" else changing.withLock { maps.find { it.src == src && it.isActive }?.hop.orEmpty() }

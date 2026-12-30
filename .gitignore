@@ -37,3 +37,7 @@ keystore.properties
 *.jks
 *.p12
 *.keystore
+
+# made by the leak test
+/leaktest/server/leakserver*
+__pycache__/

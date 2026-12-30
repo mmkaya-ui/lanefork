@@ -1919,12 +1919,18 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
                                     return@withContext
                                 }
                                 val cutoffMs = elapsedRealtime()
-                                restartVpn(
-                                    this@BraveVPNService,
-                                    opts,
-                                    why = if (isNewVpn) "startVpn" else "recoverMissingTunnel",
-                                    startDetails = "startId=$startId, gen=$gen, isNewVpn=$isNewVpn, hadPendingStop=$hadPendingStop, tunnelIsUp=false, opts=$opts"
-                                )
+                                firstTunnelUnderway = true
+                                try {
+                                    restartVpn(
+                                        this@BraveVPNService,
+                                        opts,
+                                        why = if (isNewVpn) "startVpn" else "recoverMissingTunnel",
+                                        startDetails = "startId=$startId, gen=$gen, isNewVpn=$isNewVpn, hadPendingStop=$hadPendingStop, tunnelIsUp=false, opts=$opts"
+                                    )
+                                } finally {
+                                    firstTunnelUnderway = false
+                                }
+                                fitToNetworkOfStart()
                                 cutoffMs
                             }
 
@@ -1942,6 +1948,28 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         if (!job.start()) {
             activeStartJob.compareAndSet(job, null)
         }
+    }
+
+    // the first network is often reported while the first tunnel is being made, and that one mostly suits it already.
+    // Another tunnel in its place would let packets out for some milliseconds
+    @Volatile private var firstTunnelUnderway = false
+    private val networkDuringStart = AtomicReference<String?>(null)
+
+    private suspend fun fitToNetworkOfStart() {
+        val reason = networkDuringStart.getAndSet(null) ?: return
+        withContext(serializer) {
+            val suits = hasTunnel() && !needsOtherSize(tunMtu(), tunSize()) &&
+                builderRoutes == determineRoutes(Networks(underlyingNetworks, overlayNetworks))
+            if (!suits) requestVpnRestart(reason)
+        }
+        ui { setUnderlyingNetworks(getUnderlays()) }
+    }
+
+    /** A new tunnel for a network that has just come, unless the first one is still being made. */
+    private fun requestVpnRestartForNetwork(reason: String) {
+        networkDuringStart.set(reason)
+        // in this order, so that it is either this or the start that takes it out again
+        if (!firstTunnelUnderway) networkDuringStart.getAndSet(null)?.let { requestVpnRestart(it) }
     }
 
     @SuppressLint("ForegroundServiceType")
@@ -3613,7 +3641,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
                     userAction = false,
                     details = "routesChanged=$isRoutesChanged, mtuChanged=$isMtuChanged, boundNetworksChanged=$isBoundNetworksChanged, ssidChanged=$isSsidChanged, forceRestart=$forceRestart, useActive=${networks.useActive}, lockdown=${networks.vpnLockdown}, v4=${networks.ipv4Net.size}, v6=${networks.ipv6Net.size}, mtu=${curnet?.minMtu}->${networks.minMtu}, reason=$reason"
                 )
-                requestVpnRestart(reason)
+                requestVpnRestartForNetwork(reason)
                 // not needed as the refresh is done in go, TODO: remove below code later
                 // only after set links and routes, wg can be refreshed
                 // if (isRoutesChanged) {
@@ -3950,6 +3978,9 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         // until the vpn is created. so the sync will be done after the vpn is created
         // when the first flow call is made.
         val prev = isLockDownPrevious.get()
+
+        // nor while one tunnel takes the place of another: believing that "no" would build the new one twice
+        if (!curr && heldTun.get() == null) return false
 
         if (curr == prev) {
             underlyingNetworks?.vpnLockdown = prev

@@ -67,6 +67,9 @@ java {
     }
 }
 
+// the leak test runs on a virtual phone, which needs the engine for a computer's processor, see leaktest/README.md
+val leakTestEngine = providers.gradleProperty("leakTestEngine").orNull
+
 android {
     compileSdk = libs.versions.android.compileSdk.get().toInt()
     // https://developer.android.com/studio/build/configure-app-module
@@ -101,11 +104,13 @@ android {
         }
     }
 
+    if (leakTestEngine != null) sourceSets.getByName("androidTest") { kotlin.directories.apply { clear(); add("../leaktest/phone") }; java.directories.apply { clear() } }
+
     splits {
         abi {
             isEnable = !bundleBuild
             reset()
-            include("arm64-v8a")
+            include(if (leakTestEngine == null) "arm64-v8a" else "x86_64")
             isUniversalApk = false
         }
     }
@@ -189,6 +194,7 @@ android {
             buildConfigField("boolean", "AD_BLOCKING", "true")
             buildConfigField("boolean", "WIFI_NAMES", "true")
             buildConfigField("boolean", "VPN_NOTICE", "false")
+            buildConfigField("boolean", "UPDATE_NOTICE", "true")
         }
         create("play") {
             dimension = "releaseChannel"
@@ -201,6 +207,8 @@ android {
             buildConfigField("boolean", "WIFI_NAMES", "false")
             // Google Play wants people to agree before the VPN passes on what they open
             buildConfigField("boolean", "VPN_NOTICE", "true")
+            // Google Play updates its own edition
+            buildConfigField("boolean", "UPDATE_NOTICE", "false")
         }
         create("full") {
             dimension = "releaseType"
@@ -340,7 +348,7 @@ dependencies {
     implementation(libs.huAutsoftKrate)
 
     // the network engine, built by engine/build.sh from Firestack's source with engine/*.patch
-    implementation(files("../engine/firestack.aar"))
+    implementation(files(leakTestEngine ?: "../engine/firestack.aar"))
 
     // Work manager
     implementation(libs.androidxWorkWorkRuntimeKtx) {

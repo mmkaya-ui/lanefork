@@ -141,6 +141,11 @@ object WireguardManager : KoinComponent {
     // invalid config id
     const val INVALID_CONF_ID = -1
 
+    // what wireguard puts around each packet, the size a vpn has if it names none, and an end for vpns that run in a circle
+    private const val WG_HEADER = 80
+    private const val USUAL_MTU = 1420
+    private const val MOST_HOPS = 8
+
     const val WARP_NAME = "WARP"
 
     const val SEC_WARP_NAME = "SEC_WARP"
@@ -166,8 +171,9 @@ object WireguardManager : KoinComponent {
         // go through all files in the wireguard directory and load them
         // increment the id by 1, as the first config id is 0
         lastAddedConfigId = db.getLastAddedConfigId()
-        val m = db.getWgConfigs().map { it.toImmutable() }
-        synchronized(mappingsLock) { mappings = m }
+        val m = settling.withLock {
+            db.getWgConfigs().map { it.toImmutable() }.also { synchronized(mappingsLock) { mappings = it } }
+        }
         m.forEach { readConfig(it) }
         if (unreadable().isNotEmpty()) retryUnreadable()
         // Recovery path above (and any other non-disableConfig deactivation) can leave the
@@ -292,9 +298,15 @@ object WireguardManager : KoinComponent {
         return mappings.toList()
     }
 
-    /** The smallest packet size any VPN asks for, whether it is on or off. */
-    fun smallestMtu(): Int =
-        configs.mapNotNull { it.getInterface()?.mtu?.orElse(null) }.filter { it > 0 }.minOrNull() ?: Int.MAX_VALUE
+    /** The largest packet that fits into every VPN, whether it is on or off. */
+    fun smallestMtu(): Int = configs.minOfOrNull { packetSize(it, MOST_HOPS) } ?: Int.MAX_VALUE
+
+    /** What a VPN sends through another one has to fit into the packets of that one, with its own header around it. */
+    private fun packetSize(vpn: Config, hops: Int): Int {
+        val own = vpn.getInterface()?.mtu?.orElse(null)?.takeIf { it > 0 } ?: Int.MAX_VALUE
+        val hop = WgHopManager.hopOf(vpn.getId())?.takeIf { hops > 0 }?.let { id -> configs.find { it.getId() == id } } ?: return own
+        return minOf(own, minOf(packetSize(hop, hops - 1), USUAL_MTU) - WG_HEADER)
+    }
 
     fun getNumberOfMappings(): Int {
         return mappings.size
@@ -788,20 +800,28 @@ object WireguardManager : KoinComponent {
             Logger.e(LOG_TAG_PROXY, "err adding config")
             return null
         }
-        // increment the id and add the config
-        lastAddedConfigId += 1
-        val id = lastAddedConfigId
-        val n = name.ifEmpty { "${Backend.WG}$id" }
-        val cfg =
+        val cfg = addNew { id ->
             Config.Builder()
                 .setId(id)
-                .setName(n)
+                .setName(name.ifEmpty { "${Backend.WG}$id" })
                 .setInterface(config.getInterface())
                 .addPeers(config.getPeers())
                 .build()
-        writeConfigAndUpdateDb(cfg)
-        Logger.debug(LOG_TAG_PROXY) { "config added: ${config.getId()}, ${config.getName()}" }
+        }
+        Logger.debug(LOG_TAG_PROXY) { "config added: ${cfg.getId()}, ${cfg.getName()}" }
         return config
+    }
+
+    /**
+     * Adds a VPN with a number that no other has. That is known only when all have been read, and
+     * the app may still be doing that: without the wait, a new VPN could take the place of another.
+     */
+    private suspend fun addNew(vpn: (Int) -> Config): Config = withContext(Dispatchers.IO) {
+        loading.withLock {
+            loadLocked(forceRefresh = false)
+            lastAddedConfigId += 1
+            vpn(lastAddedConfigId).also { writeConfigAndUpdateDb(it) }
+        }
     }
 
     suspend fun addOrUpdateInterface(
@@ -817,13 +837,8 @@ object WireguardManager : KoinComponent {
     }
 
     private suspend fun addInterface(configName: String, wgInterface: WgInterface): Config {
-        // create a new config and add the interface
-        lastAddedConfigId += 1
-        val id = lastAddedConfigId
-        val name = configName.ifEmpty { "wg$id" }
-        val cfg = Config.Builder().setId(id).setName(name).setInterface(wgInterface).build()
-        writeConfigAndUpdateDb(cfg)
-        Logger.debug(LOG_TAG_PROXY) { "interface added for config: $id, $name" }
+        val cfg = addNew { id -> Config.Builder().setId(id).setName(configName.ifEmpty { "wg$id" }).setInterface(wgInterface).build() }
+        Logger.debug(LOG_TAG_PROXY) { "interface added for config: ${cfg.getId()}, ${cfg.getName()}" }
         return cfg
     }
 

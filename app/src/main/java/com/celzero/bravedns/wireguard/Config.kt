@@ -66,7 +66,8 @@ class Config private constructor(builder: Builder) {
     override fun equals(obj: Any?): Boolean {
         if (obj !is Config) return false
 
-        return wgInterface?.equals(obj.wgInterface) == true && peers?.equals(obj.peers) == true
+        // the same file can be there twice, and each of the two is a vpn of its own
+        return id == obj.id && wgInterface?.equals(obj.wgInterface) == true && peers?.equals(obj.peers) == true
     }
 
     /**

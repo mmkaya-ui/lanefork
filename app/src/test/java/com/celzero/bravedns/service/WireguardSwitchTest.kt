@@ -9,6 +9,7 @@ import com.celzero.bravedns.wireguard.WgInterface
 import java.util.Optional
 import com.celzero.bravedns.wireguard.WgHopManager
 import com.celzero.bravedns.data.AppConfig
+import com.celzero.bravedns.database.WgConfigFiles
 import com.celzero.bravedns.database.WgConfigFilesImmutable
 import com.celzero.bravedns.database.WgConfigFilesRepository
 import com.celzero.bravedns.database.WgHopMap
@@ -215,6 +216,34 @@ class WireguardSwitchTest {
     }
 
     @Test
+    fun `vpns that are added while the app still reads the others take the place of none`() = runBlocking {
+        vpns()
+        val db = (field("db\$delegate").get(WireguardManager) as Lazy<*>).value as WgConfigFilesRepository
+        val rows = mutableListOf(WgConfigFiles.fromImmutable(vpn(1)), WgConfigFiles.fromImmutable(vpn(7)))
+        coEvery { db.getLastAddedConfigId() } answers { rows.maxOf { it.id } }
+        coEvery { db.getWgConfigs() } coAnswers { rows.toList().also { delay(100) } }
+        coEvery { db.isConfigAdded(any()) } answers { rows.find { it.id == firstArg<Int>() } }
+        coEvery { db.insert(any()) } answers { rows.add(firstArg()); 1L }
+        val config = Config.Builder().setInterface(mockk(relaxed = true)).build()
+        mockkObject(Config.Companion)
+        every { Config.parse(any<java.io.InputStream>()) } returns config
+        mockkObject(WireguardConfigFileManager)
+        coEvery { WireguardConfigFileManager.read(any()) } returns ByteArray(0)
+        coEvery { WireguardConfigFileManager.write(any(), any(), any()) } returns java.io.File("/none")
+        coEvery { WireguardConfigFileManager.sealIfPlain(any()) } just Runs
+
+        val reading = launch(Dispatchers.Default) { WireguardManager.load(forceRefresh = true) }
+        delay(20)
+        val adding = listOf("A", "B").map { launch(Dispatchers.Default) { WireguardManager.addConfig(config, it) } }
+        (adding + reading).forEach { it.join() }
+
+        assertEquals(listOf(1, 7, 8, 9), WireguardManager.getAllMappings().map { it.id })
+        assertEquals(setOf("vpn1", "vpn7", "A", "B"), WireguardManager.getAllMappings().map { it.name }.toSet())
+        assertEquals(setOf("A", "B"), setOf(8, 9).map { WireguardManager.getConfigById(it)!!.getName() }.toSet())
+        clearMocks(db)
+    }
+
+    @Test
     fun `the smallest packet size counts, also of a vpn that is off`() {
         vpns(vpn(1, active = true), vpn(2), vpn(3))
         fun size(id: Int, mtu: Optional<Int>) {
@@ -226,6 +255,18 @@ class WireguardSwitchTest {
         size(2, Optional.of(1320))
         size(3, Optional.empty())
         assertEquals(1320, WireguardManager.smallestMtu())
+        size(2, Optional.of(1420))
+        mockkObject(WgHopManager) {
+            // what goes through another vpn is a packet inside a packet, and so on
+            every { WgHopManager.hopOf(any()) } returns null
+            assertEquals(1420, WireguardManager.smallestMtu())
+            every { WgHopManager.hopOf(1) } returns 2
+            assertEquals(1340, WireguardManager.smallestMtu())
+            every { WgHopManager.hopOf(2) } returns 3
+            assertEquals(1260, WireguardManager.smallestMtu())
+            every { WgHopManager.hopOf(3) } returns 1
+            WireguardManager.smallestMtu() // a circle comes to an end
+        }
         vpns(vpn(3))
         size(3, Optional.empty())
         assertEquals(Int.MAX_VALUE, WireguardManager.smallestMtu())

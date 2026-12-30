@@ -93,6 +93,7 @@ import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 // SDK pinned: hermetic sandbox (see app/src/test/resources/robolectric.properties).
 // LenientResourcesShadow: without merged app resources, notification-channel
@@ -562,6 +563,23 @@ class BraveVPNServiceLifecycleTest : KoinTest {
             Shadows.shadowOf(Looper.getMainLooper()).idle()
         }
         gate.complete(Unit)
+    }
+
+    @Test
+    @Config(shadows = [ShadowBackend::class, LenientResourcesShadow::class], sdk = [33])
+    fun `android's lock counts as off only when android says so while there is a tunnel`() {
+        val service = serviceController.create().get()
+        fun <T> field(name: String): T = BraveVPNService::class.java.getDeclaredField(name).apply { isAccessible = true }.get(service) as T
+        fun sync() = BraveVPNService::class.java.getDeclaredMethod("syncLockdownState").apply { isAccessible = true }.invoke(service) as Boolean
+        val lock = field<AtomicBoolean>("isLockDownPrevious").apply { set(true) }
+        assertFalse(service.isLockdownEnabled)
+        assertFalse(sync())
+        assertTrue(lock.get())
+        verify(exactly = 0) { persistentState.androidLockWasOn = any() }
+        field<AtomicReference<android.os.ParcelFileDescriptor?>>("heldTun").set(mockk(relaxed = true))
+        assertTrue(sync())
+        assertFalse(lock.get())
+        verify(exactly = 1) { persistentState.androidLockWasOn = false }
     }
 
     @Test
@@ -1732,11 +1750,21 @@ class BraveVPNServiceLifecycleTest : KoinTest {
         tearDown()
         setup()
         runStartupDrainScenario(enqueueDuringRefresh = false, enqueueDuringEstablish = true)
+        tearDown()
+        setup()
+        // the network the first tunnel was made for anyway
+        runStartupDrainScenario(enqueueDuringRefresh = false, enqueueDuringEstablish = false, networkDuringEstablish = true)
+        tearDown()
+        setup()
+        // one that needs smaller packets
+        runStartupDrainScenario(enqueueDuringRefresh = false, enqueueDuringEstablish = false, networkDuringEstablish = true, size = 1600)
     }
 
     private fun runStartupDrainScenario(
         enqueueDuringRefresh: Boolean,
-        enqueueDuringEstablish: Boolean
+        enqueueDuringEstablish: Boolean,
+        networkDuringEstablish: Boolean = false,
+        size: Int = 1500
     ) {
         val service = serviceController.create().get()
         preResolveEventLogger(service)
@@ -1751,7 +1779,7 @@ class BraveVPNServiceLifecycleTest : KoinTest {
 
         val mockTunnel = mockk<Tunnel>(relaxed = true)
         every { mockTunnel.isConnected } returns true
-        every { mockTunnel.mtu() } returns 1500
+        every { mockTunnel.mtu() } returns size
 
         val channelField = BraveVPNService::class.java.getDeclaredField("vpnRestartChannel")
         channelField.isAccessible = true
@@ -1769,6 +1797,11 @@ class BraveVPNServiceLifecycleTest : KoinTest {
                 restartChannel.trySend(
                     BraveVPNService.RestartRequest("during_restart", SystemClock.elapsedRealtime())
                 )
+            }
+            if (networkDuringEstablish) {
+                ShadowSystemClock.advanceBy(Duration.ofMillis(5))
+                BraveVPNService::class.java.getDeclaredMethod("requestVpnRestartForNetwork", String::class.java)
+                    .apply { isAccessible = true }.invoke(service, "network")
             }
             establishEntered.complete(Unit)
         }
@@ -1835,7 +1868,9 @@ class BraveVPNServiceLifecycleTest : KoinTest {
             Thread.sleep(20)
 
             val pending = restartChannel.tryReceive().getOrNull()
-            if (enqueueDuringRefresh) {
+            if (networkDuringEstablish) {
+                assertEquals(if (size == 1500) null else "network", pending?.reason)
+            } else if (enqueueDuringRefresh) {
                 assertNull(
                     "Requests queued during awaitDatabaseRefresh must be drained before startup completes",
                     pending

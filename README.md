@@ -83,6 +83,12 @@ this list, you blocked it yourself, or its VPN is down. Allow it for an hour, or
 Press a button, and Lanefork shuts each VPN for a moment, checks that nothing gets through it, checks that every app and website on that
 line would wait, and shows you the result.
 
+While the VPN runs, Lanefork also compares the way each connection really took with what your rules say. If the two differ, it tells you
+which app, where to, and which way. Nothing of this leaves the phone.
+
+We test it from the outside, too: a virtual phone runs the app while every packet that leaves it is recorded, VPNs break off, Wi-Fi goes,
+the phone restarts. [What the recordings show](leaktest/results.md), and [what the test found in version 0.90](leaktest/README.md#what-it-has-found-so-far).
+
 ### Say what you want
 
 Type `Netflix through Sweden, my bank outside`. You see the rule before anything changes. It is done on the phone by plain matching, without AI and
@@ -168,6 +174,9 @@ pack holds names of apps and websites, never keys or anything else of a VPN.
 - Share a page from your browser to Lanefork and pick a line for that website. A WireGuard file can be shared the same way.
 - Quick settings tiles for three VPNs, and a widget with your status and lines.
 - The notification says which website is allowed for a while, and until when.
+- A pause ends after 15 minutes, also when the phone sleeps or Android has closed the app in the meantime.
+- Take one of your VPNs to another device, as a WireGuard file or a QR code.
+- One VPN can run through another. If the one in between is down, your VPN waits, unless you allow it to connect directly.
 - `nflxvideo.net` is shown as Netflix. Known owners of cryptic addresses get their real names.
 - A silent weekly note: how much was blocked, and who tried most often. One tap turns it off.
 - A **?** next to the settings says what they do in plain words. In English and Turkish.
@@ -197,6 +206,9 @@ Google and Cloudflare, to see whether the internet is there. That is the whole l
 - "Cloudflare Family" over TLS used the addresses of the unfiltered server.
 - A crash while saving could destroy a VPN config.
 - With no usable proxy, the engine reported the wrong DNS error.
+- After version 0.90: some name lookups and connections of one app went through the VPN of another, pings through a VPN were never
+  answered, and a VPN that runs through another one talked to its server directly for some seconds after the start. Found by the
+  [leak test](leaktest/README.md#what-it-has-found-so-far).
 - Android's "expanded dark theme" turned highlights inside out.
 - Cut-off words, unfilled placeholders and touching buttons on small phones or with large text.
 
@@ -210,7 +222,8 @@ You need a 64-bit ARM phone, which is nearly every phone of the last years. The 
    while the app itself is not running.
 
 Its app id is `mmkaya.app.multivpn`, so it sits next to the original Rethink without touching it. Android runs one VPN app at a time,
-so only one of the two can be on. The app does not update itself.
+so only one of the two can be on. The app does not update itself. The edition from GitHub asks GitHub once a week whether there is a newer
+version and tells you; you can turn that off under "More".
 
 An edition for Google Play is in preparation. It has no lists and no preset DNS servers against ads and trackers, because Google does not
 want apps that use Android's VPN to touch the ads of others. Lists against malware, scams and whole topics are in it. It also has no rules by
@@ -223,10 +236,14 @@ wildcard beats a wide one.
 
 ## What it cannot do
 
-- **Android itself has gaps that no VPN app can close.** On Android 16 an app can get a small packet past the VPN. The leak test page explains it
+- **Android itself has gaps that no VPN app can close.** On Android 16 an app can get a small packet past the VPN. The leak test page in the app explains it
   and how to switch it off with a computer.
 - **Nothing protects you while the app itself is not running**, except Android's own *Block connections without VPN*. See [Install](#install).
-- **If your VPN runs through another one and that one cannot start**, your VPN connects directly, and a notification tells you.
+  Even then Android looks up names outside, so your provider can see which site an app wants to open until the VPN app is back.
+- **Google Play services can go around every VPN**, even with that setting on, and so can other apps with special rights that came with the
+  phone. [Google calls this intended](https://issuetracker.google.com/issues/250529027). The [leak test](leaktest/results.md) caught Play services doing it.
+- **Pings cannot follow the rule of an app**, because Android does not tell a VPN app whose ping it is. They go where everything else goes, and
+  not outside while an app has to wait for its VPN.
 - **Android's normal hotspot and USB tethering** bypass every VPN app unless the phone is rooted. That is why "Share a VPN" exists.
 - **Some pages load parts from other addresses.** If you send a website down another line and something is missing there, "Why is this not
   working?" helps you find the address.
