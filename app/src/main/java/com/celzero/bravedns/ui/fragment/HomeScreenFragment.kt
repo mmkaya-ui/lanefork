@@ -173,7 +173,7 @@ class HomeScreenFragment : Fragment() {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 RethinkTheme {
-                    if (isSimpleView()) SimpleHome(running, ::handleMainScreenBtnClickEvent)
+                    if (isSimpleView()) SimpleHome(running, ::handleMainScreenBtnClickEvent, ::handlePause)
                     else HomeContent(b) { AdvancedHomeTop() }
                 }
             }

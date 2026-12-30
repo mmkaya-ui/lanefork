@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.service
 
+import org.junit.Assert.assertEquals
 import android.app.NotificationManager
 import android.content.Context
 import android.net.ConnectivityManager
@@ -123,6 +124,15 @@ class RandomRoadsTest {
             }
         }
         return WAITS
+    }
+
+    /** What the layer view tells the user, from the same answer. */
+    private suspend fun shown(): String {
+        val cm = ConnTrackerMetaData(APP, 0, "10.111.222.1", 54321, IP, 443, 0L, false, "", "", "", 6, SITE, "c", "")
+        val said = TunFlowManager.determineProxyDetails(ctx, cm, rinr = false, forUpstreamAnswer = true).pidcsv.orEmpty()
+        val map = RoadMap(true, now.vpns.map { Road("wg${it.id}", "vpn${it.id}", if (!it.on) Road.State.OFF else if (it.up) Road.State.RUNS else Road.State.DOWN) })
+        val road = Layers.Way(RoadApp(APP, "", ""), roads = Layers.roadsOf(said.split(",").filter { it.isNotEmpty() }, map)).road()
+        return when (road?.id) { null -> WAITS; Roads.OUTSIDE -> OUTSIDE; else -> road.id }
     }
 
     private suspend fun road() = road(now.vpns.filter { it.on && it.up }.map { it.id }.toSet())
@@ -264,6 +274,7 @@ class RandomRoadsTest {
         for (seed in 1..SETUPS) {
             var s = Random(seed).setup()
             if (!wrong(s)) {
+                assertEquals("set-up $seed is shown wrongly:\n$s", road(), shown())
                 seen.merge(road().take(2), 1, Int::plus)
                 continue
             }

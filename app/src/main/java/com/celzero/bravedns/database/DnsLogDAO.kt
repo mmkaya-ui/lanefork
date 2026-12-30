@@ -201,9 +201,18 @@ interface DnsLogDAO {
     )
     suspend fun getDomainActivityForUid(start: Long, end: Long, uid: Int, limit: Int): List<DomainActivityRow>
 
+    @Query("select queryStr as name, max(isBlocked) as held from DNSLogs where uid = :uid and queryStr != '' group by queryStr order by max(time) desc limit :limit")
+    suspend fun latestNames(uid: Int, limit: Int): List<AskedName>
+
+    @Query("select uid from DNSLogs where uid > 0 group by uid order by max(time) desc limit :limit")
+    suspend fun latestApps(limit: Int): List<Int>
+
     @Query("select * from DNSLogs where substr(msg, 1, length(:prefix)) = :prefix order by id desc limit 1")
     suspend fun getByCidPrefix(prefix: String): DnsLog?
 }
+
+/** A name that an app asked for; [held]: it was blocked at least once. */
+data class AskedName(val name: String, val held: Boolean)
 
 data class BlockedDnsAppResult(
     val uid: Int,

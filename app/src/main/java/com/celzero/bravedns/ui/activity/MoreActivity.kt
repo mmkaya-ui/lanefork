@@ -94,6 +94,7 @@ class MoreActivity : PlainActivity() {
         Place.LINES -> RouteMapActivity::class.java
         Place.LEAKS -> LeakTestActivity::class.java
         Place.WHY -> WhyActivity::class.java
+        Place.LAYERS -> LayersActivity::class.java
         Place.MOVE -> MoveInActivity::class.java
         Place.PLACES -> PlacesActivity::class.java
         Place.PACKS -> PacksActivity::class.java

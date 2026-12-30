@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.ui.compose.simple
 
+import com.celzero.bravedns.ui.activity.LayersActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,7 +23,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -39,7 +39,6 @@ import com.celzero.bravedns.service.RoadApp
 import com.celzero.bravedns.service.RoadMap
 import com.celzero.bravedns.service.Roads
 import com.celzero.bravedns.service.SimpleMode
-import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.ui.activity.MoreActivity
 import com.celzero.bravedns.ui.activity.RouteMapActivity
 import com.celzero.bravedns.ui.activity.VpnServersActivity
@@ -111,7 +110,7 @@ private fun mayAskRouter(context: Context): Boolean =
 
 /** The home screen in simple mode. [onStartOrStop] also asks Android for what it needs. */
 @Composable
-fun SimpleHome(running: Boolean, onStartOrStop: () -> Unit) {
+fun SimpleHome(running: Boolean, onStartOrStop: () -> Unit, onPause: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val home = remember { SimpleHomeState(context, scope) }
@@ -124,9 +123,12 @@ fun SimpleHome(running: Boolean, onStartOrStop: () -> Unit) {
     val settings = remember { GlobalContext.get().get<PersistentState>() }
     var offerMove by remember { mutableStateOf(!settings.moveInOver && MoveInActivity.rethink(context) != null) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) useRouter() }
-    val act = remember(home, onStartOrStop) {
+    val act = remember(home, onStartOrStop, onPause) {
         object : SimpleActions {
             override fun startOrStop() = onStartOrStop()
+            override fun pause() = onPause()
+            override fun openLayers() = context.startActivity(LayersActivity.intent(context))
+            override fun moveRest(road: String) = home.change { SimpleMode.moveRest(road) }
             override fun setBlocking(level: SimpleMode.Blocking) = home.change { SimpleMode.setBlocking(level); true }
             override fun setVpnFor(what: SimpleMode.VpnFor, vpn: String?) = home.change { SimpleMode.setVpnFor(what, vpn) }
             override fun setStopOnDrop(stop: Boolean) = home.change { SimpleMode.setStopOnDrop(stop); true }

@@ -24,7 +24,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.celzero.bravedns.R
@@ -51,6 +50,8 @@ interface RoadActions {
     fun moveRest(road: String)
     fun openVpns()
     fun prove()
+    /** Shows what happens to a connection, step by step. */
+    fun openLayers()
 }
 
 private val LANE = 8.dp
@@ -123,6 +124,7 @@ fun RouteMapContent(map: RoadMap, apps: List<RoadApp>, act: RoadActions) {
                 }
             }
         }
+        OutlinedButton(act::openLayers, Modifier.fillMaxWidth().testTag("map_layers")) { Text(stringResource(R.string.mk_layers_title)) }
         if (map.vpns.isNotEmpty()) {
             OutlinedButton(act::prove, Modifier.fillMaxWidth().testTag("map_prove")) { Text(stringResource(R.string.mk_prove_title)) }
             TextButton(act::openVpns, Modifier.fillMaxWidth()) { Text(stringResource(R.string.mk_manage_vpns)) }
@@ -169,7 +171,7 @@ internal sealed interface Moving {
 }
 
 @Composable
-private fun MoveDialog(m: Moving, map: RoadMap, onDismiss: () -> Unit, onMove: (String?) -> Unit) {
+internal fun MoveDialog(m: Moving, map: RoadMap, onDismiss: () -> Unit, onMove: (String?) -> Unit) {
     val what = when (m) {
         is Moving.App -> m.app.name
         is Moving.Site -> m.name

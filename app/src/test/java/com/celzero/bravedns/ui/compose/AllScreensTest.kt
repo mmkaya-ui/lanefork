@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.ui.compose
 
+import com.celzero.bravedns.ui.compose.simple.LayersContent
 import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
@@ -84,6 +85,9 @@ class AllScreensTest {
             "simple-new" to { SimpleHomeContent(SimpleMode.State(), false, Samples.apps, emptyList(), null, mockk(relaxed = true)) },
             "lines" to { RouteMapContent(Samples.map, Samples.apps, mockk(relaxed = true)) },
             "why" to { WhyContent(Samples.why, Samples.NOW, mockk(relaxed = true)) },
+            "layers" to { LayersContent(Samples.layers, mockk(relaxed = true)) },
+            "layers-stopped" to { LayersContent(Samples.layersStopped, mockk(relaxed = true)) },
+            "layers-waits" to { LayersContent(Samples.layersWaits, mockk(relaxed = true)) },
             "leak-test" to { LeakTestContent(Samples.leakTest, Samples.map.vpns, true, false, {}, {}, gap = true) },
             "share-site" to { ShareContent(Shared.Site("example.com"), Samples.map, "example.com now goes: Sweden", { _, _ -> }, {}, {}, {}, {}) },
             "share-vpn" to { ShareContent(Shared.Config(""), Samples.map, null, { _, _ -> }, {}, {}, {}, {}) },

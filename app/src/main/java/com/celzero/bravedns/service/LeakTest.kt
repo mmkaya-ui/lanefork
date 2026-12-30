@@ -62,12 +62,12 @@ object LeakTest {
     private const val HOST = "127.0.0.1"
     private const val SERVER = "9.9.9.9"
     private const val DNS_PORT = 53
-    private const val HTTPS = 443
+    internal const val HTTPS = 443
     private const val TIMEOUT_MS = 5000
     private const val SETTLE_MS = 400L
     private const val MAX_APPS = 25
     // an address that is set aside for examples, as only the road counts
-    private const val ANY_IP = "203.0.113.7"
+    internal const val ANY_IP = "203.0.113.7"
 
     /** The roads that can be tested: those in use. */
     fun testable(map: RoadMap): List<Road> =
@@ -120,7 +120,8 @@ object LeakTest {
     internal fun judge(ids: List<String>, road: Road): Verdict {
         val vpns = ids.filter { Roads.idOf(it) != null }
         return when {
-            ids.any { it == Backend.Exit || it == Backend.Base || it == Backend.Auto } -> if (road.waits) Verdict.LEAKS else Verdict.LET_OUT
+            // the tunnel takes "nothing said" for "outside"
+            ids.isEmpty() || ids.any { it == Backend.Exit || it == Backend.Base || it == Backend.Auto } -> if (road.waits) Verdict.LEAKS else Verdict.LET_OUT
             vpns.any { it != road.id } -> Verdict.OTHER_VPN
             else -> Verdict.WAITS
         }

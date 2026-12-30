@@ -5,6 +5,8 @@
  */
 package com.celzero.bravedns.ui.compose.simple
 
+import com.celzero.bravedns.ui.compose.lines.MoveDialog
+import com.celzero.bravedns.ui.compose.lines.Moving
 import android.content.res.Resources
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
@@ -41,6 +43,11 @@ import com.celzero.bravedns.ui.compose.lines.lineColor
 import com.celzero.bravedns.ui.compose.themeColor
 
 interface SimpleActions {
+    fun pause()
+    /** Shows what happens to a connection, step by step. */
+    fun openLayers()
+    /** Sends what was not given a road over [road]. */
+    fun moveRest(road: String)
     /** Shows how to take over from Rethink, or never offers it again. */
     fun moveIn(yes: Boolean)
     fun startOrStop()
@@ -89,6 +96,7 @@ fun SimpleHomeContent(
                     TextButton(act::openAdvanced, Modifier.testTag("to_advanced")) { Text(stringResource(R.string.mk_advanced)) }
                 }
                 Status(state, running, act)
+                OutlinedButton(act::openLayers, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("layers")) { Text(stringResource(R.string.mk_layers_title)) }
                 if (fromRethink) {
                     PlainCard(Modifier.testTag("move_card")) {
                         Text(stringResource(R.string.mk_rethink_here), style = MaterialTheme.typography.titleMedium)
@@ -133,7 +141,8 @@ fun SimpleHomeContent(
 @Composable
 private fun Status(state: SimpleMode.State, running: Boolean, act: SimpleActions) {
     val resources = LocalResources.current
-    val status = statusOf(resources, state, running)
+    val status = statusOf(resources, state, running, roads = false)
+    var moving by remember { mutableStateOf<Moving?>(null) }
     PlainCard {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }.testTag("status")) {
@@ -144,19 +153,32 @@ private fun Status(state: SimpleMode.State, running: Boolean, act: SimpleActions
             val road = state.road?.takeIf { state.vpnFor != VpnFor.NOTHING }
             Points(running && road != null, if (running) road?.let { lineColor(it.id) } ?: lineColor(Roads.OUTSIDE) else themeColor(R.attr.primaryLightColorText))
         }
-        Spacer(Modifier.height(12.dp))
+        if (running) HomeSentence(state.map, { moving = it }, act::openMap, Modifier.padding(top = 12.dp))
+        Spacer(Modifier.height(16.dp))
         if (running) {
-            OutlinedButton(act::startOrStop, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("start_stop")) { Text(stringResource(R.string.mk_stop)) }
+            // most who press "stop" want it off for a moment only, and then forget to start it again
+            Button(act::pause, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("pause")) { Text(stringResource(R.string.mk_pause_15)) }
+            TextButton(act::startOrStop, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("start_stop")) { Text(stringResource(R.string.mk_stop)) }
         } else {
             Button(act::startOrStop, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("start_stop")) { Text(stringResource(R.string.mk_start)) }
         }
+    }
+    moving?.let { m -> MoveDialog(m, state.map, { moving = null }) { to -> moving = null; move(m, to, act) } }
+}
+
+private fun move(what: Moving, to: String?, act: SimpleActions) {
+    if (to == what.from) return
+    when (what) {
+        is Moving.App -> act.moveApps(setOf(what.app.uid), to)
+        is Moving.Site -> act.moveSite(what.name, to)
+        is Moving.Rest -> if (to != null) act.moveRest(to)
     }
 }
 
 internal data class Status(val head: String, val body: String, val alarm: Boolean = false)
 
-/** What is going on, in one or two short sentences that hold only what is known. */
-internal fun statusOf(r: Resources, s: SimpleMode.State, running: Boolean): Status {
+/** What is going on, in one or two short sentences that hold only what is known. [roads]: also where things go. */
+internal fun statusOf(r: Resources, s: SimpleMode.State, running: Boolean, roads: Boolean = true): Status {
     if (!running) return Status(r.getString(R.string.mk_status_off), r.getString(R.string.mk_status_off_about))
     val road = s.road?.takeIf { s.vpnFor != VpnFor.NOTHING }
     if (road != null && road.state == Road.State.DOWN) {
@@ -168,7 +190,7 @@ internal fun statusOf(r: Resources, s: SimpleMode.State, running: Boolean): Stat
     if (blocked != null && s.blocking != Blocking.OFF) said += r.getQuantityString(R.plurals.mk_status_blocked, blocked, blocked)
     if (s.blocking == Blocking.OFF) said += r.getString(R.string.mk_status_not_blocking)
     if (road != null) {
-        if (s.vpnFor == VpnFor.EVERYTHING) {
+        if (roads) if (s.vpnFor == VpnFor.EVERYTHING) {
             val out = (s.map.outside?.apps?.size ?: 0) + (s.map.outside?.sites?.size ?: 0)
             said += if (out == 0) r.getString(R.string.mk_status_all, road.name) else r.getQuantityString(R.plurals.mk_status_all_except, out, road.name, out)
         } else {

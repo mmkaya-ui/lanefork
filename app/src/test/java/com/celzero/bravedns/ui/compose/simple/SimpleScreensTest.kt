@@ -56,6 +56,55 @@ class SimpleScreensTest {
     private fun tap(tag: String) = compose.onNodeWithTag(tag).performClick()
 
     @Test
+    fun `the home screen says in one sentence where everything goes`() {
+        val r = compose.activity.resources
+        fun said(m: RoadMap) = sentenceOf(r, m).joinToString("") { it.text }
+        assertEquals("Everything goes through Sweden. Television, nas.example.net and 2 more go through Home (Flint 2). My Bank stays outside.", said(Samples.map))
+        val sweden = Samples.sweden.copy(apps = emptyList(), sites = emptyList())
+        val home = Samples.home.copy(sites = emptyList())
+        val out = Samples.outside
+        assertEquals("Everything goes through Sweden, Television goes through Home (Flint 2) and My Bank stays outside.", said(RoadMap(true, listOf(sweden, home, out))))
+        assertEquals("Everything goes through Sweden.", said(RoadMap(true, listOf(sweden, out.copy(apps = emptyList())))))
+        assertEquals("Television goes through Home (Flint 2) and everything else goes straight to the internet.", said(RoadMap(true, listOf(home, out.copy(takesRest = true)))))
+        assertEquals("Everything goes straight to the internet.", said(RoadMap(true, listOf(out.copy(takesRest = true)))))
+    }
+
+    @Test
+    fun `a tap on a word moves that app, and a pause is one tap away`() {
+        compose.setContent { RethinkTheme { SimpleHomeContent(Samples.simple, true, Samples.apps, emptyList(), null, simple) } }
+        val words = compose.onNodeWithTag("sentence").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].single()
+        fun tapWord(name: String) = compose.runOnUiThread {
+            val link = words.getLinkAnnotations(0, words.length).first { words.substring(it.start, it.end) == name }.item
+            link.linkInteractionListener!!.onClick(link)
+        }
+        tapWord("My Bank")
+        compose.onNodeWithTag("move_wg1").performClick()
+        tapWord("Sweden")
+        compose.onNodeWithTag("move_wg2").performClick()
+        tap("pause")
+        tap("layers")
+        verify { simple.moveApps(setOf(Samples.bank.uid), "wg1"); simple.moveRest("wg2"); simple.pause(); simple.openLayers() }
+    }
+
+    @Test
+    fun `the layer view shows where it ends, also when the vpn fails`() {
+        val act = mockk<LayersActions>(relaxed = true)
+        var state by mutableStateOf(Samples.layers)
+        compose.setContent { RethinkTheme { LayersContent(state, act) } }
+        compose.onNodeWithTag("way_head").assertTextEquals("Chat goes through Sweden")
+        compose.onNodeWithTag("way_broken").performScrollTo().performClick()
+        compose.onNodeWithTag("way_head").assertTextEquals("Chat waits. Nothing gets out")
+        state = Samples.layersStopped
+        compose.waitForIdle()
+        compose.onNodeWithTag("way_head").assertTextEquals("Stopped by your blocklists")
+        compose.onNodeWithTag("way_broken").assertDoesNotExist()
+        compose.onNodeWithTag("layer_LISTS").performScrollTo().performClick()
+        compose.onNodeWithTag("way_app_${Samples.bank.uid}").performScrollTo().performClick()
+        compose.onNodeWithTag("way_site_video.example.com").performScrollTo().performClick()
+        verify { act.change(com.celzero.bravedns.service.Layers.Step.LISTS); act.pick(Samples.bank); act.ask("video.example.com") }
+    }
+
+    @Test
     fun `who has Rethink is offered to take over, once`() {
         val move = mockk<MoveInActions>(relaxed = true)
         var offered by mutableStateOf(true)

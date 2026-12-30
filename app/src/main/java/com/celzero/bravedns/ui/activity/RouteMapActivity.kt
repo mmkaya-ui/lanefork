@@ -53,5 +53,7 @@ class RouteMapActivity : PlainActivity(), RoadActions {
 
     override fun openVpns() = startActivity(Intent(this, WgMainActivity::class.java))
 
+    override fun openLayers() = startActivity(LayersActivity.intent(this))
+
     override fun prove() = startActivity(Intent(this, LeakTestActivity::class.java))
 }

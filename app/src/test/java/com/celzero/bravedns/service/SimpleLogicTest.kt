@@ -158,7 +158,7 @@ class SimpleLogicTest {
         val waits = Road("wg1", "", Road.State.RUNS, waits = true)
         assertEquals(Verdict.WAITS, LeakTest.judge(listOf("wg1"), waits))
         assertEquals(Verdict.WAITS, LeakTest.judge(listOf(Backend.Block), waits))
-        assertEquals(Verdict.WAITS, LeakTest.judge(emptyList(), waits))
+        assertEquals(Verdict.LEAKS, LeakTest.judge(emptyList(), waits))
         assertEquals(Verdict.OTHER_VPN, LeakTest.judge(listOf("wg1", "wg2"), waits))
         listOf(Backend.Exit, Backend.Base, Backend.Auto).forEach {
             assertEquals(Verdict.LEAKS, LeakTest.judge(listOf("wg1", it), waits))

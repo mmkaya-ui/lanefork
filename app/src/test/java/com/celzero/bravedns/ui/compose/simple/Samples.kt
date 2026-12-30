@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.ui.compose.simple
 
+import com.celzero.bravedns.service.Layers
 import com.celzero.bravedns.service.LeakTest
 import com.celzero.bravedns.service.Places
 import com.celzero.bravedns.service.PlainWords
@@ -53,6 +54,11 @@ internal object Samples {
         ),
         timed = listOf(TimedRules.Timed("shop.example.com", chat.uid, NOW + 41 * 60_000L, null))
     )
+
+    val layers = LayersState(listOf(tv, chat, bank), apps, listOf("video.example.com", "ads.example.com"),
+        Layers.Way(chat, "video.example.com", null, Layers.Rule.NONE, Layers.Lists.CLEAR, "", listOf(sweden)))
+    val layersStopped = layers.copy(way = Layers.Way(tv, "ads.example.com", null, Layers.Rule.NONE, Layers.Lists.LISTED, "HaGeZi Pro:privacy", listOf(sweden)))
+    val layersWaits = layers.copy(way = Layers.Way(tv, null, null, Layers.Rule.NONE, Layers.Lists.ASKED, "", listOf(home)))
 
     val words = PlainWords.read("Chat through Sweden, my bank never, hello", apps, map)
     val updates = UpdateWatch.Report(listOf(UpdateWatch.News(chat, System.currentTimeMillis() - 3 * 86_400_000L, mapOf("TikTok" to listOf("api.tiktokv.com"), "Criteo" to listOf("criteo.com")))), 21)
