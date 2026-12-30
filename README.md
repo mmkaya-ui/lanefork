@@ -7,18 +7,58 @@
 Most VPN apps give you one switch: everything through the tunnel, or nothing. But you may want your bank outside the VPN, one
 streaming site through Sweden and your home network through your router, all at the same time, on a phone that is not rooted.
 
-Your traffic forks into lanes, and you decide what goes down which. Lanefork is free and has no ads, no account and no server behind it.
+Lanefork lets you decide that for each app and each website. A "line" on this page is one of your VPNs, or your normal connection. The app is
+free and has no ads, no account and no server behind it.
 
 It starts from [Rethink](https://github.com/celzero/rethink-app) v059 by celzero, which is a firewall, a DNS filter and a WireGuard client in
 one, and which can already run several VPNs side by side and assign apps to them. This page is about what Lanefork adds. (It used to be
 called Rethink Multi.)
 
-**Status: young.** It has more than 1,750 automated tests, but few hours on real phones so far. If something looks wrong, a
-screenshot in an [issue](https://github.com/mmkaya-ui/lanefork/issues) is the most useful thing you can send.
+**Status: young.** Version 0.90 passed about 1,800 automated tests, but it has hardly been used on real phones yet. If something looks wrong,
+a screenshot in an [issue](https://github.com/mmkaya-ui/lanefork/issues) is the most useful thing you can send.
 
 | Five choices | Your lines | What was stopped, and why | Leak test |
 | :-: | :-: | :-: | :-: |
 | ![The simple view](docs/simple.png) | ![The map of all lines](docs/lines.png) | ![What was blocked and why](docs/why.png) | ![Result of the leak test](docs/leaks.png) |
+
+## Compared with Rethink
+
+Lanefork 0.90 next to [Rethink's code of 29 December 2026](https://github.com/celzero/rethink-app/tree/56a8d28a3). Every row was checked in
+the code of both.
+
+| | Rethink | Lanefork 0.90 |
+| --- | --- | --- |
+| You can choose a VPN for | Apps | Apps, websites, IP addresses and whole subnets |
+| Changing the VPN that carries everything | The old one is switched off, then the new one on. Connections made in between can go outside | The new one takes over in the same step |
+| Changing the VPN in between, when one runs through another | The old one is removed first. Until the next one is set, your VPN reaches its server directly and shows it your real address | The next one takes over in one step. If it does not work, the old one stays |
+| The network engine cannot be restarted | The VPN is switched off | Nothing is let out while the app tries again. It gives up after several failures, but never while a kill switch is on |
+| WireGuard files with your private keys | Stored as plain text in the app's own folder | Stored encrypted |
+| Backup file | Not encrypted | Encrypted with AES-256 if you give it a password |
+| Screenshots of pages with a private key | Possible | Blocked |
+| Checking your setup | A simulator shows which rule would apply to a connection | The same simulator, and a leak test that shuts each VPN for a moment and tries to get through |
+| Servers of the maker | Used for its DNS, blocklists and update checks | None |
+
+### When Rethink is the better choice
+
+- **You want something proven.** Rethink has been used by many people for years. Lanefork has not.
+- **You have Android TV, or a phone or tablet without a 64-bit ARM chip.** Lanefork does not run on either.
+- **You want updates to arrive by themselves.** Rethink is on Google Play and F-Droid. Here you download each version yourself.
+- **You want an open-source licence**, or a VPN service from the makers of the app. Lanefork's source can be read, but it is
+  [proprietary](LICENSE).
+
+I have not measured speed or battery of the two side by side, so there is no claim about that here.
+
+### New since 0.88
+
+Changing VPNs without a gap, trying again instead of switching off, passwords for backups and the block on screenshots came with 0.90. So did
+this:
+
+- An app you have just installed waits until its rules are known.
+- If a connection cannot be judged because of an error, it is blocked.
+- Commands from apps like Tasker need a key when Android does not say which app sent them.
+- The log no longer contains the names of your Wi-Fi networks.
+
+The [release page](https://github.com/mmkaya-ui/lanefork/releases/tag/v0.90) has the whole list.
 
 ## For everyone
 
@@ -40,8 +80,8 @@ this list, you blocked it yourself, or its VPN is down. Allow it for an hour, or
 
 ### A kill switch you can test
 
-Any VPN app can say that nothing leaks. Here you press a button: Lanefork shuts each VPN for a moment, checks that nothing gets
-through it, checks that every app and website on that line would wait, and shows you the result.
+Press a button, and Lanefork shuts each VPN for a moment, checks that nothing gets through it, checks that every app and website on that
+line would wait, and shows you the result.
 
 ### Say what you want
 
@@ -88,7 +128,7 @@ home VPN when you are away. If the router does not answer, your usual DNS server
 More than 40 lists from HaGeZi, OISD, AdGuard, Steven Black, 1Hosts and NoCoin, or any list of your own. The phone downloads them and
 does the matching itself.
 
-The interesting part is the **Optimized** versions. Most entries on a big blocklist are names nobody ever looks up, so I kept only
+Some also come in an **Optimized** version. Most entries on a big blocklist are names nobody ever looks up, so I kept only
 the ones that matter:
 
 | | Entries | Optimized | Still blocks, weighted by real traffic |
@@ -183,6 +223,10 @@ wildcard beats a wide one.
 
 ## What it cannot do
 
+- **Android itself has gaps that no VPN app can close.** On Android 16 an app can get a small packet past the VPN. The leak test page explains it
+  and how to switch it off with a computer.
+- **Nothing protects you while the app itself is not running**, except Android's own *Block connections without VPN*. See [Install](#install).
+- **If your VPN runs through another one and that one cannot start**, your VPN connects directly, and a notification tells you.
 - **Android's normal hotspot and USB tethering** bypass every VPN app unless the phone is rooted. That is why "Share a VPN" exists.
 - **Some pages load parts from other addresses.** If you send a website down another line and something is missing there, "Why is this not
   working?" helps you find the address.
