@@ -1,6 +1,6 @@
 # Lanefork
 
-<img src="docs/brand/icon-512.png" width="96" align="right" alt="The Lanefork logo: one line that forks in two">
+![Lanefork: several VPNs at once. Every app and every website gets its own line. Next to it, two screens of the app](docs/brand/banner.png)
 
 **Every app and every website gets its own line. If a line breaks, its traffic waits instead of leaking.**
 
@@ -11,15 +11,20 @@ Lanefork lets you decide that for each app and each website. A "line" on this pa
 free and has no ads, no account and no server behind it.
 
 It starts from [Rethink](https://github.com/celzero/rethink-app) v059 by celzero, which is a firewall, a DNS filter and a WireGuard client in
-one, and which can already run several VPNs side by side and assign apps to them. This page is about what Lanefork adds. (It used to be
-called Rethink Multi.)
+one, and which can already run several VPNs side by side and assign apps to them. This page is about what Lanefork adds.
+
+[Download](https://github.com/mmkaya-ui/lanefork/releases) · [Compared with Rethink](#compared-with-rethink) ·
+[New in the code](#new-in-the-code-not-in-a-download-yet) · [What it cannot do](#what-it-cannot-do) · [Privacy](PRIVACY.md) · [Licence](#licence)
 
 **Status: young.** Version 0.90 passed about 1,800 automated tests, but it has hardly been used on real phones yet. If something looks wrong,
 a screenshot in an [issue](https://github.com/mmkaya-ui/lanefork/issues) is the most useful thing you can send.
 
-| Five choices | Your lines | What was stopped, and why | Leak test |
+| Home | Your lines | What was stopped, and why | Leak test |
 | :-: | :-: | :-: | :-: |
-| ![The simple view](docs/simple.png) | ![The map of all lines](docs/lines.png) | ![What was blocked and why](docs/why.png) | ![Result of the leak test](docs/leaks.png) |
+| ![The home screen says in a few sentences where everything goes](docs/simple.png) | ![The map of all lines](docs/lines.png) | ![What was blocked and why](docs/why.png) | ![Result of the leak test](docs/leaks.png) |
+
+The pictures on this page are the app's own screens, filled with made-up data. They show the code as it is here. In version 0.90 some of
+them look a little different.
 
 ## Compared with Rethink
 
@@ -48,7 +53,29 @@ the code of both.
 
 I have not measured speed or battery of the two side by side, so there is no claim about that here.
 
-### New since 0.88
+### New in the code, not in a download yet
+
+This is in the code and passes its tests, but nobody has used it on a real phone yet. It comes with the next version; 0.90 does not have it.
+
+| What does this app need? | What happens to a connection | Back to an earlier day | Say it, and see what it would change |
+| :-: | :-: | :-: | :-: |
+| ![The app asks whether it works now](docs/find.png) | ![Five steps from the app to the internet](docs/layers.png) | ![Settings saved on the last days](docs/days.png) | ![A sentence turned into two rules](docs/words.png) |
+
+- **Find what an app needs.** An app is broken, and one of 30 blocked addresses is the reason. Lanefork lets part of them through, asks "does
+  it work now?", and halves the rest each time. After about seven answers you know which one it was, and decide whether to allow it.
+- **Follow a connection.** Pick an app and a website and see each step: your own rules, the blocklists, the VPN, and which address the website
+  gets to see. One switch shows what would happen if that VPN stopped.
+- **See what a change would have meant.** Before you confirm, Lanefork counts in its log how many connections of the last 24 hours would have
+  gone another way.
+- **Go back to an earlier day.** All settings are saved once a day, on the phone only, for seven days. How things are now is saved first, so
+  you can return.
+- **Home in a few words.** "Everything goes through Sweden. My Bank stays outside." Tap a name to change it. The big button now pauses for 15
+  minutes, and *Stop* is the small one.
+- **Move over from Rethink.** Your rules, VPNs and settings come along with a backup file from Rethink, in [three steps](docs/move.png).
+- **Also new, and described further down:** the constant check of every connection, a VPN that waits when the one in between is down, taking a
+  VPN to another device, a pause that ends by itself, and the notice about new versions.
+
+### New in 0.90
 
 Changing VPNs without a gap, trying again instead of switching off, passwords for backups and the block on screenshots came with 0.90. So did
 this:
@@ -98,7 +125,7 @@ without sending your words anywhere. The same field finds settings by what they 
 
 | One website, one VPN | Sign in to your VPN | Blocklists, cut down | Your router's DNS, anywhere |
 | :-: | :-: | :-: | :-: |
-| ![Choosing a VPN for one address](docs/address.png) | ![Choosing a VPN service](docs/sign-in.png) | ![Blocklists](docs/blocklists.png) | ![Home DNS](docs/home.png) |
+| ![Choosing a VPN for one address](docs/address.png) | ![Choosing a VPN service](docs/services.png) | ![Blocklists](docs/blocklists.png) | ![Home DNS](docs/home.png) |
 
 ### Rules for single websites, not only for apps
 
@@ -151,7 +178,7 @@ full list where that matters, such as on a child's phone. The same idea for rout
 
 ### Lend someone your VPN
 
-"Share a VPN" opens a separate Wi-Fi network whose guests can reach the internet only through the VPN you picked. No root. Guests
+["Share a VPN"](docs/share.png) opens a separate Wi-Fi network whose guests can reach the internet only through the VPN you picked. No root. Guests
 have to type in a proxy, and apps that ignore proxies stay offline.
 
 ### Trusted places
@@ -196,7 +223,7 @@ pack holds names of apps and websites, never keys or anything else of a VPN.
 So what does it connect to? The DNS server, VPNs and blocklists you pick. The DNS server, at first Quad9, sees the names your apps look up,
 such as those of websites. When you tap to see your public IP address, it asks Mullvad's public checker. When you start the leak test, it
 asks Quad9 for one address through each of your VPNs. When you change the server of a VPN, it asks that VPN's service for its list of
-servers. If the DNS server stops answering, or if you turn on connection checks, it tries a few well-known addresses, such as those of
+servers. Once a week, the edition from GitHub asks GitHub for the number of the latest version. If the DNS server stops answering, or if you turn on connection checks, it tries a few well-known addresses, such as those of
 Google and Cloudflare, to see whether the internet is there. That is the whole list, and [PRIVACY.md](PRIVACY.md) has it in detail.
 
 ## Bugs of the original, fixed
@@ -251,6 +278,15 @@ wildcard beats a wide one.
 - **Two websites on one IP address** can be mixed up. "Advanced DNS filtering" in the DNS settings tells them apart.
 - **Notifications** of apps behind a VPN can be late, because idle VPNs stay silent. You can turn that saving off.
 - **A backup file** holds your VPN keys, so that another phone can restore it. Give it a password: without one, the keys are in there in plain text.
+
+## What is in this repository
+
+| Folder | What it holds |
+| --- | --- |
+| [app](app) | The Android app, in Kotlin and Jetpack Compose. Files that came from Rethink and were changed say so at the top |
+| [engine](engine) | The network engine: what was changed in Firestack, which is written in Go, and the script that builds it |
+| [leaktest](leaktest) | The leak test from the outside: two VPN servers in Go, a recorder, and thirteen checks |
+| [scripts](scripts) | The comparison of the published app with its source, the ranking behind the Optimized lists, and the pictures on this page |
 
 ## Build it
 

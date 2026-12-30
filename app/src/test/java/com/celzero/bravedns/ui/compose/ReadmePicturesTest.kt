@@ -23,11 +23,16 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import com.celzero.bravedns.service.BlocklistCatalog
 import com.celzero.bravedns.service.Blocklists
+import com.celzero.bravedns.service.Culprit
+import com.celzero.bravedns.service.CulpritSearch
+import com.celzero.bravedns.service.EarlierDays
 import com.celzero.bravedns.service.GuestShare
 import com.celzero.bravedns.service.HomeDns
+import com.celzero.bravedns.service.Layers
 import com.celzero.bravedns.service.LeakTest
 import com.celzero.bravedns.service.PlainWords
 import com.celzero.bravedns.service.Road
@@ -45,12 +50,17 @@ import com.celzero.bravedns.ui.compose.dns.HomeDnsTest
 import com.celzero.bravedns.ui.compose.lines.RouteMapContent
 import com.celzero.bravedns.ui.compose.rules.AddressRoutePicker
 import com.celzero.bravedns.ui.compose.rules.RouteTunnel
+import com.celzero.bravedns.ui.compose.simple.EarlierContent
+import com.celzero.bravedns.ui.compose.simple.LayersContent
+import com.celzero.bravedns.ui.compose.simple.LayersState
 import com.celzero.bravedns.ui.compose.simple.LeakTestContent
 import com.celzero.bravedns.ui.compose.simple.MoreContent
+import com.celzero.bravedns.ui.compose.simple.MoveInContent
 import com.celzero.bravedns.ui.compose.simple.SimpleHomeContent
 import com.celzero.bravedns.ui.compose.simple.WhyContent
 import com.celzero.bravedns.ui.compose.simple.WhyState
 import com.celzero.bravedns.ui.compose.wireguard.GuestShareContent
+import com.celzero.bravedns.ui.compose.wireguard.VpnProviderContent
 import com.celzero.bravedns.util.Themes
 import io.mockk.mockk
 import org.junit.Rule
@@ -62,7 +72,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** Draws the screens that docs/ shows. They end up in app/build/reports/screens. */
+/** Draws the screens that docs/ shows, with made-up data. scripts/readme_pictures.py puts them there. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = Application::class, qualifiers = "en-rUS-w380dp-h780dp-xxhdpi")
@@ -118,6 +128,8 @@ class ReadmePicturesTest {
 
     @Test
     fun blocklists() {
+        // the edition for Google Play has no lists against ads
+        org.junit.Assume.assumeTrue(com.celzero.bravedns.BuildConfig.AD_BLOCKING)
         val state = Blocklists.State(
             listOf(Blocklists.Choice(BlocklistCatalog.RECOMMENDED, optimized = true), Blocklists.Choice("hz_tifmini")),
             mapOf(
@@ -168,12 +180,40 @@ class ReadmePicturesTest {
     }
 
     @Test
-    fun words() = picture("words") {
-        val said = PlainWords.read("TV through Sweden, my bank never", listOf(chat, tv, bank, mail), map)
-        MoreContent(said, false, map, true, {}, {}, {}, said.orders.associateWith { com.celzero.bravedns.service.Preview.Effect(214, 3) }) {}
+    fun words() = picture("words", { compose.onNodeWithTag("more_text").performTextInput(SAID); compose.waitForIdle() }) {
+        val said = PlainWords.read(SAID, listOf(chat, tv, bank, mail), map)
+        MoreContent(said, false, map, true, {}, {}, {}, said.orders.withIndex().associate { (i, o) -> o to com.celzero.bravedns.service.Preview.Effect(214 / (i * 4 + 1), 1) }) {}
     }
 
+    @Test
+    fun layers() = picture("layers") {
+        val way = Layers.Way(tv, "video.example.com", null, Layers.Rule.NONE, Layers.Lists.CLEAR, "", listOf(sweden))
+        LayersContent(LayersState(listOf(tv, chat, bank), listOf(chat, tv, bank, mail), listOf("video.example.com", "ads.example.com"), way), mockk(relaxed = true))
+    }
+
+    @Test
+    fun find() = picture("find") {
+        val names = listOf("events.example.com", "login.example.com", "cdn.example.com", "metrics.example.com", "ads.example.com", "push.example.com")
+        val app = WhyBlocked.AppItems(tv.uid, tv.packageName, tv.name, names.map { WhyBlocked.Item(it, true, Cause.LIST, "HaGeZi Pro:privacy", 2, NOW) })
+        WhyContent(WhyState(loading = false, apps = listOf(app), find = Culprit.Running(app, CulpritSearch(names).answer(true), NOW)), NOW, mockk(relaxed = true))
+    }
+
+    @Test
+    fun days() {
+        val now = System.currentTimeMillis()
+        val said = listOf("Everything goes through Sweden. My Bank stays outside.", "Everything goes through Sweden. My Bank stays outside.", "Everything goes through Sweden.", "Only TV goes through Sweden.")
+        picture("days") { EarlierContent(said.mapIndexed { i, s -> EarlierDays.Day("d$i", now - (i + 1) * DAY, false, s) }, EarlierDays.State(), true, mockk(relaxed = true)) }
+    }
+
+    @Test
+    fun move() = picture("move") { MoveInContent(true, mockk(relaxed = true)) }
+
+    @Test
+    fun services() = picture("services") { VpnProviderContent(null, {}, {}, {}, {}, {}) }
+
     private companion object {
+        const val SAID = "TV through Sweden, my bank never"
+        const val DAY = 86_400_000L
         const val NOW = 1_800_000_000_000L
     }
 }

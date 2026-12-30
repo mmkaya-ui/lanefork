@@ -1,9 +1,9 @@
-Lanefork (earlier called Rethink Multi and Makas)
+Lanefork
 Copyright 2026 mmkaya-ui. All rights reserved, see LICENSE.
 
 This product contains the work of others:
 
-Rethink DNS + Firewall + VPN, version v059, commit 26c9c49
+Rethink DNS + Firewall + VPN, version v059, commit 26c9c49, with parts of its pull requests 3354, 3355 and 3362
   https://github.com/celzero/rethink-app
   Copyright RethinkDNS and its authors. Parts: copyright Jigsaw Operations LLC, copyright WireGuard LLC.
   Apache License 2.0, see licenses/Apache-2.0.txt.
