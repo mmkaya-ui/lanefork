@@ -5,22 +5,23 @@
  */
 package com.celzero.bravedns.ui.compose.wireguard
 
+import com.celzero.bravedns.ui.compose.simple.Group
+import com.celzero.bravedns.ui.compose.simple.MainButton
+import com.celzero.bravedns.ui.compose.simple.MenuRow
+import com.celzero.bravedns.ui.compose.simple.SideButton
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -103,22 +104,12 @@ fun VpnProviderContent(
 @Composable
 private fun Services(onChoose: (VpnProvider) -> Unit, onFile: () -> Unit) {
     Text(stringResource(R.string.prov_intro))
-    Card {
-        VpnProvider.entries.forEachIndexed { i, p ->
-            if (i > 0) HorizontalDivider()
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable { onChoose(p) }.testTag("prov_${p.name}")
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(p.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Icon(painterResource(R.drawable.ic_right_arrow_white), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
+    Group {
+        VpnProvider.entries.forEach { p -> MenuRow(p.title, null, null, Modifier.testTag("prov_${p.name}"), help = false) { onChoose(p) } }
     }
     Section(R.string.prov_other)
     Text(stringResource(R.string.prov_other_text))
-    OutlinedButton(onFile, Modifier.fillMaxWidth().testTag("prov_other_file")) { Text(stringResource(R.string.prov_import_file)) }
+    SideButton(stringResource(R.string.prov_import_file), modifier = Modifier.testTag("prov_other_file"), onClick = onFile)
     Section(R.string.prov_without)
     Text(stringResource(R.string.prov_without_text, VpnProvider.WITHOUT_FILE.joinToString()))
 }
@@ -129,7 +120,7 @@ private fun Here(vpns: List<SwitchableVpn>, onChangeServer: (Int) -> Unit) {
     Section(R.string.srv_here)
     Text(stringResource(R.string.srv_here_text))
     vpns.forEach { v ->
-        Button({ onChangeServer(v.id) }, Modifier.fillMaxWidth().testTag("prov_servers_${v.id}")) { Text(stringResource(R.string.srv_change_of, v.name)) }
+        MainButton(stringResource(R.string.srv_change_of, v.name), modifier = Modifier.testTag("prov_servers_${v.id}")) { onChangeServer(v.id) }
     }
 }
 
@@ -140,11 +131,11 @@ private fun Steps(p: VpnProvider, onOpen: (VpnProvider) -> Unit, onFile: () -> U
     val once = VpnServers.Service.entries.any { it.title == p.title }
     Text(stringResource(if (once) R.string.srv_once else R.string.srv_each, p.title))
     Text(stringResource(R.string.prov_changed), style = MaterialTheme.typography.bodySmall)
-    Button({ onOpen(p) }, Modifier.fillMaxWidth().testTag("prov_open")) { Text(stringResource(R.string.prov_open, p.title)) }
+    MainButton(stringResource(R.string.prov_open, p.title), modifier = Modifier.testTag("prov_open")) { onOpen(p) }
     Text(stringResource(R.string.prov_address, p.host), style = MaterialTheme.typography.bodySmall)
     Section(R.string.prov_step_import)
-    Button(onFile, Modifier.fillMaxWidth().testTag("prov_file")) { Text(stringResource(R.string.prov_import_file)) }
-    OutlinedButton(onPaste, Modifier.fillMaxWidth().testTag("prov_paste")) { Text(stringResource(R.string.wg_paste)) }
+    MainButton(stringResource(R.string.prov_import_file), modifier = Modifier.testTag("prov_file"), onClick = onFile)
+    SideButton(stringResource(R.string.wg_paste), modifier = Modifier.testTag("prov_paste"), onClick = onPaste)
     Text(stringResource(R.string.prov_key_tip), style = MaterialTheme.typography.bodySmall)
 }
 

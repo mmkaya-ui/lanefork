@@ -5,6 +5,8 @@
  */
 package com.celzero.bravedns.ui.compose.wireguard
 
+import com.celzero.bravedns.ui.compose.simple.MainButton
+import com.celzero.bravedns.ui.compose.simple.SideButton
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -74,9 +76,7 @@ private fun Setup(state: GuestShare.State, tunnels: List<Pair<GuestShare.WgTunne
         }
     }
     val starting = state is GuestShare.State.Starting
-    Button({ chosen?.let(onStart) }, Modifier.fillMaxWidth().testTag("guest_start"), enabled = chosen != null && !starting) {
-        Text(stringResource(if (starting) R.string.guest_starting else R.string.guest_start))
-    }
+    MainButton(stringResource(if (starting) R.string.guest_starting else R.string.guest_start), modifier = Modifier.testTag("guest_start"), enabled = chosen != null && !starting) { chosen?.let(onStart) }
 }
 
 @Composable
@@ -101,7 +101,7 @@ private fun Sharing(s: GuestShare.Session, onStop: () -> Unit) {
             Text(stringResource(R.string.guest_proxy_password, s.password))
         }
     }
-    OutlinedButton(onStop, Modifier.fillMaxWidth().testTag("guest_stop")) { Text(stringResource(R.string.guest_stop)) }
+    SideButton(stringResource(R.string.guest_stop), modifier = Modifier.testTag("guest_stop"), onClick = onStop)
 }
 
 internal fun qrCode(text: String): Bitmap? =

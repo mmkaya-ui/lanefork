@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.ui.compose.wireguard
 
+import com.celzero.bravedns.ui.compose.simple.SideButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -64,7 +65,7 @@ fun VpnServersContent(state: VpnServersState, onRetry: () -> Unit, onPick: (Plac
 @Composable
 private fun Failed(service: String, onRetry: () -> Unit) {
     Text(stringResource(R.string.srv_failed, service), Modifier.testTag("servers_failed"))
-    OutlinedButton(onRetry, Modifier.padding(top = 8.dp).testTag("servers_retry")) { Text(stringResource(R.string.srv_retry)) }
+    SideButton(stringResource(R.string.srv_retry), modifier = Modifier.padding(top = 8.dp).testTag("servers_retry"), onClick = onRetry)
 }
 
 @Composable

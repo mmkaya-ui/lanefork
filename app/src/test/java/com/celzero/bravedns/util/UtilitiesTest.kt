@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 package com.celzero.bravedns.util
 
 import org.junit.Assert.assertEquals

@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.celzero.bravedns.ui.compose.firewallapps
 import com.celzero.bravedns.ui.compose.simple.PageTitle
