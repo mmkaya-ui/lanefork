@@ -56,6 +56,7 @@ import com.celzero.bravedns.database.EventType
 import com.celzero.bravedns.database.Severity
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.PersistentState
+import com.celzero.bravedns.service.Roads
 import com.celzero.bravedns.service.VpnServers
 import com.celzero.bravedns.service.WireguardManager
 import com.celzero.bravedns.ui.BaseActivity
@@ -95,6 +96,7 @@ class WgMainActivity :
         private val IMPORT_LAUNCH_INPUT = arrayOf("*/*")
         private const val KEY_PROVIDERS = "providers_open"
         private const val KEY_PROVIDER = "provider"
+        private const val KEY_SIDE_BY_SIDE = "side_by_side"
         /** Opened from the bar of the home screen, so it shows the same bar. */
         const val EXTRA_AS_PLACE = "as_place"
     }
@@ -223,7 +225,7 @@ class WgMainActivity :
 
         handleFrostEffectIfNeeded(persistentState.theme)
 
-        init()
+        init(savedInstanceState)
 
         if (isAtleastQ()) {
             val controller = WindowInsetsControllerCompat(window, window.decorView)
@@ -252,8 +254,8 @@ class WgMainActivity :
         if (id != R.id.vpnServers) startActivity(HomeScreenActivity.place(this, id))
     }
 
-    private fun init() {
-        setAdapter()
+    private fun init(saved: Bundle?) {
+        setAdapter(saved?.takeIf { it.containsKey(KEY_SIDE_BY_SIDE) }?.getBoolean(KEY_SIDE_BY_SIDE))
         collapseFab()
         observeConfig()
         observeDnsName()
@@ -273,14 +275,22 @@ class WgMainActivity :
         }
     }
 
-    private fun setAdapter() {
+    /** [last]: the tab that was open before the phone was turned. */
+    private fun setAdapter(last: Boolean?) {
         setOneWgAdapter()
         setGeneralAdapter()
 
-        if (WireguardManager.isAnyWgActive() && !WireguardManager.oneWireGuardEnabled()) {
-            showGeneralToggle()
-        } else {
-            showOneWgToggle()
+        // A VPN that is off starts in the way of the tab it is shown in. In the wrong one it would
+        // take all apps instead of its own, or its own instead of all.
+        io {
+            WireguardManager.load(forceRefresh = false)
+            val sideBySide = if (last == null || WireguardManager.isAnyWgActive()) Roads.sideBySide() else last
+            uiCtx {
+                // unless one was tapped already
+                if (!b.wgGeneralInterfaceList.isVisible && !b.oneWgInterfaceList.isVisible) {
+                    if (sideBySide) showGeneralToggle() else showOneWgToggle()
+                }
+            }
         }
     }
 
@@ -523,6 +533,7 @@ class WgMainActivity :
         super.onSaveInstanceState(outState)
         outState.putBoolean(KEY_PROVIDERS, b.providersOpen)
         outState.putString(KEY_PROVIDER, b.provider?.name)
+        if (b.wgGeneralInterfaceList.isVisible || b.oneWgInterfaceList.isVisible) outState.putBoolean(KEY_SIDE_BY_SIDE, b.wgGeneralInterfaceList.isVisible)
     }
 
     private fun pickFile(launcher: ActivityResultLauncher<Array<String>>) {
@@ -548,7 +559,7 @@ class WgMainActivity :
                 // disable all configs
                 io {
                     if (WireguardManager.canDisableAllActiveConfigs()) {
-                        WireguardManager.disableAllActiveConfigs()
+                        WireguardManager.disableAllActiveConfigs(forGood = !isOneWgToggle)
                         logEvent(
                             "Wireguard disable",
                             "all configs from toggle switch; isOneWgToggle: $isOneWgToggle"

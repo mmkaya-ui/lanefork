@@ -349,13 +349,14 @@ object WireguardManager : KoinComponent {
         var wasActive = false
         val new = change(unmapped.id) {
             wasActive = it.isActive
-            it.copy(isActive = true)
+            it.copy(isActive = true, oneWireGuard = it.isActive && it.oneWireGuard)
         }
         if (new == null) {
             Logger.e(LOG_TAG_PROXY, "enableConfig: wg not found, id: ${unmapped.id}, ${mappings.size}")
             return@uninterrupted
         }
         settle(listOf(new.id))
+        forgetLastOne()
         if (!wasActive) closeOldRoadsTo(listOf(new))
         Logger.i(LOG_TAG_PROXY, "enable wg config: ${new.id}, ${new.name}")
     }
@@ -445,7 +446,7 @@ object WireguardManager : KoinComponent {
                 when {
                     // a VPN that starts is held to be a full one until the tunnel says otherwise
                     it.id == id -> it.copy(isActive = true, oneWireGuard = true, isSplitProxy = it.isActive && it.isSplitProxy)
-                    it.oneWireGuard && it.isActive -> it.copy(isActive = false, oneWireGuard = false)
+                    it.oneWireGuard -> it.copy(isActive = false, oneWireGuard = false)
                     else -> it
                 }
             }
@@ -483,11 +484,18 @@ object WireguardManager : KoinComponent {
         return config.getName()
     }
 
-    suspend fun disableAllActiveConfigs() = mappings.filter { it.isActive }.forEach { disableConfig(it) }
+    /** [forGood]: the one that took everything is a VPN like the others from now on. */
+    suspend fun disableAllActiveConfigs(forGood: Boolean = false) {
+        mappings.filter { it.isActive }.forEach { disableConfig(it) }
+        if (forGood) forgetLastOne()
+    }
 
-    /** Switches a VPN off, also as the one that takes everything; returns once the tunnel knows. */
+    /**
+     * Switches a VPN off; returns once the tunnel knows. The one that took everything keeps its
+     * mark, so that it takes everything again when it is switched on, see [Roads.toggle].
+     */
     suspend fun disableConfig(unmapped: WgConfigFilesImmutable): Unit = uninterrupted {
-        val new = change(unmapped.id) { it.copy(isActive = false, oneWireGuard = false) }
+        val new = change(unmapped.id) { it.copy(isActive = false) }
         if (new == null) {
             Logger.e(LOG_TAG_PROXY, "disableConfig: wg not found, id: ${unmapped.id}, ${mappings.size}")
             return@uninterrupted
@@ -495,6 +503,12 @@ object WireguardManager : KoinComponent {
         settle(listOf(new.id))
         Logger.i(LOG_TAG_PROXY, "disable wg config: ${new.id}, ${new.name}")
     }
+
+    /** Once VPNs run in another way, the one that took everything before and is off is a VPN like the others. */
+    private suspend fun forgetLastOne() =
+        mappings.filter { !it.isActive && it.oneWireGuard }.forEach { last ->
+            edit(last.id) { if (it.isActive) it else it.copy(oneWireGuard = false) }
+        }
 
     // pair - first: proxyId, second - can proceed for next check
     private fun canUseConfig(
@@ -953,6 +967,7 @@ object WireguardManager : KoinComponent {
         }
         if (changed.isEmpty()) return@uninterrupted
         settle(changed.map { it.second.id })
+        if (starting.isNotEmpty()) forgetLastOne()
         closeOldRoads(changed)
         changed.forEach { (_, it) -> Logger.i(LOG_TAG_PROXY, "use of wg ${it.id}: active? ${it.isActive}, catch-all? ${it.isCatchAll}, lockdown? ${it.isLockdown}") }
         VpnController.notifyConnectionMonitor()

@@ -143,8 +143,6 @@ class AntiCensorshipActivity : BaseActivity() {
     private fun initView() {
         updateDialStrategy(persistentState.dialStrategy)
         updateRetryStrategy(persistentState.retryStrategy)
-
-        b.settingsActivityVpnHeadingText.text = getString(R.string.lbl_technique).lowercase()
     }
 
     private fun updateDialStrategy(selectedState: Int) {

@@ -579,6 +579,22 @@ class GoVpnAdapterTest : KoinTest {
     }
 
     @Test
+    fun `another network renews the servers whose connection stays open, and no others`() = runTest {
+        val tunnel = mockk<Tunnel>(relaxed = true)
+        every { tunnel.isConnected } returns true
+        val open = setOf(AppConfig.DnsType.DOH, AppConfig.DnsType.DOT, AppConfig.DnsType.ODOH, AppConfig.DnsType.SMART_DNS)
+        AppConfig.DnsType.entries.forEach { type ->
+            every { appConfig.getDnsType() } returns type
+            val adapter = spyk(newAdapter(tunnel))
+            coEvery { adapter.addTransport(any()) } returns Unit
+
+            adapter.renewDnsConnections("nwChange")
+
+            coVerify(exactly = if (type in open) 1 else 0) { adapter.addTransport("nwChange") }
+        }
+    }
+
+    @Test
     fun `smoke disconnected guard for critical suspend methods`() = runTest {
         val tunnel = mockk<Tunnel>(relaxed = true)
         every { tunnel.isConnected } returns false

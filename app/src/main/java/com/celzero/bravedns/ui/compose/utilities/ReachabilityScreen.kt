@@ -87,7 +87,7 @@ import com.celzero.bravedns.ui.compose.themeColor
         BasicTextField(field.text.toString(), { field.text = it }, Modifier.weight(1f).heightIn(min = 48.dp).testTag(field.tag).semantics { contentDescription = label; originalFieldFamily = "ReachabilityRectangle" }.onFocusChanged { focused = it.isFocused }
             .drawBehind { field.background?.let { background -> drawIntoCanvas { canvas -> background.showState(intArrayOf(if (field.isEnabled) android.R.attr.state_enabled else -android.R.attr.state_enabled, if (focused) android.R.attr.state_focused else -android.R.attr.state_focused)); background.setBounds(0, 0, size.width.toInt(), size.height.toInt()); background.draw(canvas.nativeCanvas) } } }
             .padding(with(density) { padding.left.toDp() }, with(density) { padding.top.toDp() }, with(density) { padding.right.toDp() }, with(density) { padding.bottom.toDp() }),
-            enabled = field.isEnabled, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+            enabled = field.isEnabled, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
             cursorBrush = SolidColor(cursor), textStyle = utilityTextStyle(defaultStyleAttribute = android.R.attr.editTextStyle).copy(color = color))
         if (progress.isVisible) CircularProgressIndicator(Modifier.padding(start = 8.dp).size(24.dp).testTag(progress.tag))
         UtilityImage(status, Modifier.padding(start = 8.dp).size(16.dp), stringResource(R.string.lbl_status))

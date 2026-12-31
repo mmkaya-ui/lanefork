@@ -42,7 +42,6 @@ class AntiCensorshipState {
     val acSplitTcpRl = WgControlState()
     val acSplitTlsRl = WgControlState()
     val acTcpProxyRl = WgControlState()
-    val settingsActivityVpnHeadingText = WgControlState()
     private val checks get() = listOf(acRadioNeverSplit, acRadioSplitAuto, acRadioSplitTcp, acRadioSplitTls, acRadioDesync, acRadioTcpProxy, acRadioNeverRetry, acRadioRetryWithSplit, acRadioRetryAfterSplit)
     fun saveChecks(bundle: Bundle) { checks.forEachIndexed { i, c -> bundle.putBoolean("compose.anticensor.$i", c.isChecked) } }
     fun restoreChecks(bundle: Bundle) { checks.forEachIndexed { i, c -> if (bundle.containsKey("compose.anticensor.$i")) c.isChecked = bundle.getBoolean("compose.anticensor.$i") } }
@@ -52,9 +51,10 @@ class AntiCensorshipState {
 fun AntiCensorshipContent(b: AntiCensorshipState) {
     Surface(color = themeColor(R.attr.background)) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(bottom = 60.dp)) {
-            PageTitle(b.settingsActivityVpnHeadingText.text.toString().ifEmpty { stringResource(R.string.anti_censorship_title) })
+            PageTitle(stringResource(R.string.anti_censorship_title))
             Text(stringResource(R.string.ac_desc), Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            SectionTitle(stringResource(R.string.lbl_technique).replaceFirstChar(Char::titlecase))
             SettingsCard(Modifier.padding(horizontal = 12.dp), contentPadding = 10.dp, horizontalContentPadding = 5.dp) {
                 AntiCensorshipRow("ac_radio_never_split", b.acNeverSplitRl, b.acRadioNeverSplit, stringResource(R.string.settings_app_list_default_app), stringResource(R.string.ac_never_split_desc), 5.dp)
                 AntiCensorshipRow("ac_radio_split_auto", b.acSplitAutoRl, b.acRadioSplitAuto, stringResource(R.string.settings_ip_text_ipv46), stringResource(R.string.ac_split_auto_desc), 5.dp)

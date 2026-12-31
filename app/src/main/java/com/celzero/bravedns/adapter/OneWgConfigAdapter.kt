@@ -560,7 +560,6 @@ class OneWgConfigAdapter(private val context: Context, private val listener: Dns
 
             Logger.i(LOG_TAG_PROXY, "disabling WireGuard, id: ${config.id}")
             WireguardManager.disableConfig(config.toImmutable())
-            config.oneWireGuard = false
             uiCtx { listener.onDnsStatusChanged() }
             logEvent("One-WireGuard disabled", "WG ID: ${config.id}")
         }

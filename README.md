@@ -20,9 +20,11 @@ free and has no ads, no account and no server behind it.
 
 The pictures on this page are the app's own screens, filled with made-up data. [What is new in 0.92](#versions).
 
-**Status: young.** 0.92 passed about 1,930 automated tests and [13 checks on a virtual phone](leaktest/results.md) that record every packet, but
-nobody has used it on a real phone yet. If something looks wrong, a screenshot in an [issue](https://github.com/mmkaya-ui/lanefork/issues) is the
-most useful thing you can send.
+**Status: young.** 0.92 passed about 1,950 automated tests and [13 checks on a virtual phone](leaktest/results.md) that record every packet. It was
+also tried by hand for one evening on a real phone, a Pixel 8 Pro with Android 17: the update, a VPN for one app and for all apps, a website with
+its own line, the tiles, a pause, the leak test in the app, Wi-Fi to mobile data and back, and a restart of the phone. That showed a few more
+faults, and they are fixed. Not tried on a real phone: the widgets, two VPNs at once, and *Change server* with a real account. If something looks
+wrong, a screenshot in an [issue](https://github.com/mmkaya-ui/lanefork/issues) is the most useful thing you can send.
 
 Lanefork starts from [Rethink](https://github.com/celzero/rethink-app) v059 by celzero, which is a firewall, a DNS filter and a WireGuard client
 in one, and which can already run several VPNs side by side and assign apps to them. This page is about what Lanefork adds.
@@ -80,17 +82,20 @@ Tap **+** on the VPNs tab and choose NordVPN, Surfshark, Proton VPN, Mullvad, Pu
 site opens in *your browser*, so this app never sees your password. The app tells you which buttons to press there, and you import the file you
 get. Anything else that hands out a WireGuard file works too: QR code, file or paste.
 
-With Surfshark, NordVPN, Mullvad, IVPN, Windscribe and AirVPN you do this once. After that, tap *Change server* and pick a city, with how busy
-it is where the service says so. Your apps and websites stay on that line. For Proton VPN, PureVPN and IPVanish we know of no list that an app may
-use without your password, so there you bring one file for each place. ExpressVPN, CyberGhost and Private Internet Access do not offer such a file
-on their websites, so they cannot be used here.
+With Surfshark, NordVPN, Mullvad, IVPN, Windscribe and AirVPN you do this once. After that, tap *Change server* and pick a city, with how busy it
+is where the service says so. Your apps and websites stay on that line. One file is enough because these services accept the key in it on all of
+their servers, and publish the list of these. The app gets that list without your account or your key, and changes only the server. For Proton
+VPN, PureVPN and IPVanish we know of no list that an app may use without your password, so there you bring one file for each place. ExpressVPN,
+CyberGhost and Private Internet Access do not offer such a file on their websites, so they cannot be used here.
 
 One VPN can also run through another. If the one in between is down, your VPN waits, unless you allow it to connect directly.
 
 ### Block ads and trackers
 
 More than 40 lists from HaGeZi, OISD, AdGuard, Steven Black, 1Hosts and NoCoin, or any list of your own. They come straight from their makers,
-and the phone does the matching itself. You can turn on several: a name is blocked if one of them has it.
+and the phone does the matching itself. You can turn on several: a name is blocked if one of them has it. The app looks for new versions of your
+lists once a week, or daily, monthly or never if you choose that. It does so while the phone charges on Wi-Fi, and downloads only what has
+changed. *Update now* does it at once.
 
 19 of them also come in an **Optimized** version, among them all the big ad lists. That is the same list cut short, not several lists merged into
 one. Most entries on a big blocklist are names nobody ever looks up, so the phone keeps only those that match the most looked-up names and the most

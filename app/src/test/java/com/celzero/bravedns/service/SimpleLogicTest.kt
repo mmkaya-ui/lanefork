@@ -17,6 +17,7 @@ import com.celzero.bravedns.util.Constants.Companion.UID_EVERYBODY
 import com.celzero.firestack.backend.Backend
 import io.mockk.*
 import kotlinx.coroutines.runBlocking
+import com.celzero.bravedns.ui.compose.simple.joinedAtDots
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Test
@@ -47,6 +48,12 @@ class SimpleLogicTest {
         assertEquals("example.com", Roads.siteOf("*.example.com"))
         assertEquals("example.com", Roads.siteOf("https://me:pw@example.com:8443/x"))
         listOf("", "hello", "hello there.", "https://", "two words.com").forEach { assertNull(it, Roads.siteOf(it)) }
+    }
+
+    @Test
+    fun `a space that the keyboard puts after a dot does no harm`() {
+        assertEquals("example.com", Roads.siteOf(joinedAtDots("www. example. com ")))
+        assertNull(Roads.siteOf(joinedAtDots("two words.com")))
     }
 
     @Test

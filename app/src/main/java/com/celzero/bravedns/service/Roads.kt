@@ -66,7 +66,7 @@ object Roads {
             val takesRest = m.isActive && (m.oneWireGuard || (m.isCatchAll && !one))
             Road(
                 id, m.name.ifEmpty { id }, stateOf(id, m.isActive, running), takesRest,
-                waits = m.isLockdown || (m.oneWireGuard && !m.isSplitProxy),
+                waits = m.isLockdown || (m.isActive && m.oneWireGuard && !m.isSplitProxy),
                 apps = byKey.filter { (uid, _) -> uid !in excluded && id in ProxyManager.getProxyIdsForApp(uid) }.map { it.value.first() }.sortedBy { it.name.lowercase() },
                 sites = sites.filter { it.second.mode == AddressRoute.Mode.VIA && id in it.second.tunnels }.map { it.first }.distinct().sorted()
             )
@@ -194,6 +194,32 @@ object Roads {
 
     fun idOf(road: String): Int? =
         road.takeIf { it.startsWith(ID_WG_BASE) }?.removePrefix(ID_WG_BASE)?.toIntOrNull()
+
+    /** Switches a VPN off, or on again the way it ran before. False when it cannot start. */
+    suspend fun toggle(road: String): Boolean {
+        val id = idOf(road) ?: return false
+        val m = WireguardManager.getAllMappings().find { it.id == id } ?: return false
+        when {
+            // as an ordinary one it would come back without the apps that it had: all of them
+            m.oneWireGuard && !m.isActive -> return WireguardManager.canEnableProxy(id) && WireguardManager.switchOneWireGuard(id)
+            m.oneWireGuard -> WireguardManager.disableConfig(m)
+            // apps that wait for this VPN when it drops also wait while it is switched off here
+            m.isActive -> WireguardManager.setUse(id, active = false, catchAll = m.isCatchAll, lockdown = m.isLockdown)
+            else -> return turnOn(road)
+        }
+        return true
+    }
+
+    /**
+     * Whether the VPNs run side by side, each for what was given to it, and not a single one for
+     * everything. While none runs: whether they did so last, or have something of their own.
+     */
+    suspend fun sideBySide(): Boolean {
+        val all = WireguardManager.getAllMappings()
+        if (all.any { it.isActive }) return !WireguardManager.oneWireGuardEnabled()
+        if (all.any { it.oneWireGuard }) return false
+        return all.any { it.isCatchAll || it.isLockdown } || read().vpns.any { it.apps.isNotEmpty() || it.sites.isNotEmpty() }
+    }
 
     /** False when there is no such VPN, or another one with the same key runs already. */
     suspend fun turnOn(road: String): Boolean {

@@ -102,4 +102,72 @@ class CoreNavigationTest : SafeRootHostTest() {
         compose.runOnIdle { activity.onBackPressedDispatcher.onBackPressed() }
         assertTrue(activity.isFinishing)
     }
+
+    private fun back() = compose.runOnIdle { activity.onBackPressedDispatcher.onBackPressed() }
+
+    private fun assertPlace(id: Int, tab: Int = id) {
+        awaitRootDestination(id)
+        for (place in listOf(R.id.homeScreenFragment, R.id.summaryStatisticsFragment, R.id.configureFragment)) {
+            val button = compose.onNodeWithTag("root_nav_$place")
+            if (place == tab) button.assertIsSelected() else button.assertIsNotSelected()
+        }
+    }
+
+    /** Found on a real phone: Home was shown, the bar still named Settings, and a tap on Settings did nothing. */
+    @Test fun afterGoingBackTheBarNamesTheOpenPageAndTheOldPageOpensAgain() {
+        launch()
+        for (id in listOf(R.id.configureFragment, R.id.summaryStatisticsFragment)) repeat(2) {
+            compose.onNodeWithTag("root_nav_$id").performClick()
+            assertPlace(id)
+            back()
+            assertPlace(R.id.homeScreenFragment)
+        }
+    }
+
+    @Test fun backFromAboutLeadsToTheSettingsAndThenHome() {
+        launch()
+        compose.onNodeWithTag("root_nav_${R.id.configureFragment}").performClick()
+        assertPlace(R.id.configureFragment)
+        compose.runOnIdle { activity.openAbout() }
+        assertPlace(R.id.aboutFragment, tab = R.id.configureFragment)
+        back()
+        assertPlace(R.id.configureFragment)
+        back()
+        assertPlace(R.id.homeScreenFragment)
+        assertFalse(activity.isFinishing)
+    }
+
+    @Test fun aPageWithAStepOfItsOwnGoesBackThatStepFirstAlsoAfterTheAppWasAway() {
+        launch()
+        compose.onNodeWithTag("root_nav_${R.id.summaryStatisticsFragment}").performClick()
+        for (away in listOf(false, true)) {
+            assertPlace(R.id.summaryStatisticsFragment)
+            compose.onNodeWithTag("to_statistics").performClick()
+            compose.onNodeWithTag("to_statistics").assertDoesNotExist()
+            if (away) checkNotNull(host).pause().stop().restart().start().resume()
+            back()
+            assertPlace(R.id.summaryStatisticsFragment)
+            compose.onNodeWithTag("to_statistics").assertExists()
+        }
+        back()
+        assertPlace(R.id.homeScreenFragment)
+    }
+
+    @Test fun goingBackStillWorksAfterTheAppWasAwayAndAfterItWasBuiltAnew() {
+        launch()
+        compose.onNodeWithTag("root_nav_${R.id.configureFragment}").performClick()
+        assertPlace(R.id.configureFragment)
+        checkNotNull(host).pause().stop().restart().start().resume()
+        compose.waitForIdle()
+        back()
+        assertPlace(R.id.homeScreenFragment)
+        compose.onNodeWithTag("root_nav_${R.id.configureFragment}").performClick()
+        assertPlace(R.id.configureFragment)
+        recreateHost()
+        assertPlace(R.id.configureFragment)
+        back()
+        assertPlace(R.id.homeScreenFragment)
+        compose.onNodeWithTag("root_nav_${R.id.configureFragment}").performClick()
+        assertPlace(R.id.configureFragment)
+    }
 }

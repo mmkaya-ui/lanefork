@@ -409,6 +409,19 @@ class WgConfigAdapterTest : KoinTest {
         verify { mockViewHolder.update(lockdownConfig) }
     }
 
+    @Test
+    fun `a VPN that is off says so, also when its apps are locked to it`() {
+        coEvery { ProxyManager.ensureLoaded() } just Runs
+        for (locked in listOf(false, true)) {
+            val row = WgConfigRowState(context)
+            val presenter = realAdapter.WgInterfaceViewHolder(row)
+            presenter.update(createTestWgConfigFiles(id = 3, name = "Berlin", isActive = false, isLockdown = locked))
+            assertEquals("locked: $locked", android.view.View.VISIBLE, row.interfaceStatus.visibility)
+            assertEquals("locked: $locked", "Disabled", row.interfaceStatus.text.toString())
+            presenter.cancelJobIfAny()
+        }
+    }
+
     // === CHIP VISIBILITY TESTS ===
 
     @Test

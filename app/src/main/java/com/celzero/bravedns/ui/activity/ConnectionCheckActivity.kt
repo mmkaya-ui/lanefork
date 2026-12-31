@@ -43,6 +43,7 @@ import com.celzero.bravedns.service.FirewallManager
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.ui.BaseActivity
 import com.celzero.bravedns.ui.compose.RethinkTheme
+import com.celzero.bravedns.ui.compose.simple.AddressKeyboard
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.util.Themes
 import com.celzero.bravedns.util.Utilities.isAtleastQ
@@ -105,12 +106,12 @@ class ConnectionCheckActivity : BaseActivity() {
                 item { Text(stringResource(R.string.connection_check_subtitle), style = MaterialTheme.typography.bodySmall) }
                 item {
                     OutlinedTextField(domain, { domain = it; domainError = false }, Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.connection_check_domain_hint)) }, singleLine = true,
+                        label = { Text(stringResource(R.string.connection_check_domain_hint)) }, singleLine = true, keyboardOptions = AddressKeyboard,
                         isError = domainError, supportingText = { if (domainError) Text(stringResource(R.string.connection_check_err_domain)) })
                 }
                 item {
                     OutlinedTextField(ip, { ip = it; ipError = false }, Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.connection_check_ip_hint)) }, singleLine = true,
+                        label = { Text(stringResource(R.string.connection_check_ip_hint)) }, singleLine = true, keyboardOptions = AddressKeyboard,
                         isError = ipError, supportingText = { if (ipError) Text(stringResource(R.string.connection_check_err_ip)) })
                 }
                 item {

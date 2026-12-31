@@ -3655,6 +3655,11 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
             }
         }
 
+        // not on the first network: the dns server was only just added then
+        if (curnet != null && (isBoundNetworksChanged || isAddressChanged)) {
+            io("renewDns") { vpnAdapter?.renewDnsConnections("nwChange") }
+        }
+
         // now the proxy need to be either paused/resumed/refreshed/readded
         // so no need to check for isRoutesChanged, even though the routes are same,
         // the bound networks have changed, so either of the above operations are needed

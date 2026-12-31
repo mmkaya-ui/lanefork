@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -37,6 +38,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -173,6 +175,12 @@ internal fun sendChanges(had: Set<Int>, ticked: Set<Int>, road: String, move: (S
     if ((had - ticked).isNotEmpty()) move(had - ticked, null)
 }
 
+/** For names and addresses: on an ordinary keyboard "example.com" can become "example. com". */
+internal val AddressKeyboard = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false)
+
+/** What was typed, without the spaces that some keyboards put next to a dot all the same. */
+internal fun joinedAtDots(typed: String): String = typed.replace(Regex("""\s*\.\s*"""), ".")
+
 /** Asks for the name of a website. [onDone] says whether the text was one. */
 @Composable
 internal fun SiteDialog(onDismiss: () -> Unit, onDone: (String) -> Boolean) {
@@ -182,11 +190,11 @@ internal fun SiteDialog(onDismiss: () -> Unit, onDone: (String) -> Boolean) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.mk_add_site)) },
         text = {
-            OutlinedTextField(text, { text = it; wrong = false }, Modifier.fillMaxWidth().testTag("site_name"), singleLine = true, isError = wrong,
+            OutlinedTextField(text, { text = it; wrong = false }, Modifier.fillMaxWidth().testTag("site_name"), singleLine = true, isError = wrong, keyboardOptions = AddressKeyboard,
                 label = { Text(stringResource(R.string.mk_site_hint)) },
                 supportingText = { Text(stringResource(if (wrong) R.string.mk_site_wrong else R.string.mk_site_about)) })
         },
-        confirmButton = { TextButton({ if (onDone(text)) onDismiss() else wrong = true }, Modifier.testTag("site_done")) { Text(stringResource(R.string.mk_add)) } },
+        confirmButton = { TextButton({ if (onDone(joinedAtDots(text))) onDismiss() else wrong = true }, Modifier.testTag("site_done")) { Text(stringResource(R.string.mk_add)) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.lbl_cancel)) } }
     )
 }

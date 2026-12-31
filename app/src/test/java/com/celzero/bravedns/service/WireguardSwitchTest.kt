@@ -110,6 +110,90 @@ class WireguardSwitchTest {
         }
     }
 
+    private fun one() = WireguardManager.getOneWireGuardProxyId()
+
+    private fun mayRun() {
+        mockkObject(WireguardManager)
+        every { WireguardManager.canEnableProxy(any(), any()) } returns true
+    }
+
+    @Test
+    fun `off and on again, the one vpn for everything still takes everything`() = runBlocking {
+        vpns(vpn(1, active = true, one = true), vpn(2))
+        mayRun()
+        assertTrue(Roads.toggle("wg1"))
+        assertEquals(emptyList<Int>(), active())
+        assertNull(one())
+        assertTrue(Roads.toggle("wg1"))
+        assertEquals(1, one())
+        assertEquals(setOf(1), tunnel)
+    }
+
+    @Test
+    fun `off and on again, a vpn with its own apps does not take the others`() = runBlocking {
+        vpns(vpn(1, active = true), vpn(2))
+        mayRun()
+        repeat(2) { assertTrue(Roads.toggle("wg1")) }
+        assertEquals(listOf(1), active())
+        assertNull(one())
+        assertFalse(Roads.toggle("wg9"))
+        assertFalse(Roads.toggle(Roads.OUTSIDE))
+    }
+
+    @Test
+    fun `once vpns ran side by side, none comes back as the one for everything`() = runBlocking {
+        listOf<suspend () -> Unit>(
+            { WireguardManager.enableConfig(vpn(2)) },
+            { WireguardManager.setUse(2, active = true, catchAll = false, lockdown = false) },
+            { WireguardManager.switchOneWireGuard(2) },
+            { WireguardManager.disableAllActiveConfigs(forGood = true) }
+        ).forEach { start ->
+            vpns(vpn(1, active = true, one = true), vpn(2))
+            mayRun()
+            WireguardManager.disableConfig(vpn(1))
+            start()
+            WireguardManager.disableConfig(vpn(2))
+            assertTrue(Roads.toggle("wg1"))
+            assertEquals(listOf(1), active())
+            assertNull(one())
+        }
+    }
+
+    @Test
+    fun `the one that is off starts as an ordinary vpn when it is switched on among the others`() = runBlocking {
+        vpns(vpn(1, one = true), vpn(2))
+        WireguardManager.enableConfig(vpn(1, one = true))
+        assertEquals(listOf(1), active())
+        assertNull(one())
+        // asked again while it runs, it stays what it is
+        WireguardManager.switchOneWireGuard(1)
+        WireguardManager.enableConfig(vpn(1))
+        assertEquals(1, one())
+    }
+
+    @Test
+    fun `while no vpn runs, the way they ran last counts, then what they have of their own`() = runBlocking {
+        mockkObject(Roads)
+        fun has(vararg apps: RoadApp) {
+            coEvery { Roads.read() } returns RoadMap(true, listOf(Road("wg1", "vpn1", Road.State.OFF, apps = apps.toList())))
+        }
+        val app = RoadApp(10001, "org.example", "Example")
+        has(app)
+        vpns(vpn(1), vpn(2))
+        assertTrue(Roads.sideBySide())
+        vpns(vpn(1, one = true), vpn(2))
+        assertFalse(Roads.sideBySide())
+        has()
+        vpns(vpn(1), vpn(2))
+        assertFalse(Roads.sideBySide())
+        vpns(vpn(1, catchAll = true), vpn(2))
+        assertTrue(Roads.sideBySide())
+        vpns(vpn(1, active = true), vpn(2))
+        assertTrue(Roads.sideBySide())
+        vpns(vpn(1, active = true, one = true), vpn(2))
+        assertFalse(Roads.sideBySide())
+    }
+
     @Test
     fun `a vpn that another one goes through starts first`() = runBlocking {
         vpns(vpn(1), vpn(2))

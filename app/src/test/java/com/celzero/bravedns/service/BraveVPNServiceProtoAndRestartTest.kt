@@ -306,6 +306,29 @@ class BraveVPNServiceProtoAndRestartTest : KoinTest {
         assertNull(service.vpnRestartChannel.tryReceive().getOrNull())
     }
 
+    @Test
+    fun `another network renews the connections to the dns server and the same one does not`() = runTest {
+        every { persistentState.internetProtocolType } returns InternetProtocol.ALWAYSv46.id
+        every { appConfig.getInternetProtocol() } returns InternetProtocol.ALWAYSv46
+        every { vpnAdapter.tunMtu() } returns 1500
+        val mobile = makeUnderlyingNetworks(listOf(mockNetProp(100L)), emptyList(), mtu = 1500)
+        val wifi = makeUnderlyingNetworks(listOf(mockNetProp(200L)), emptyList(), mtu = 1500)
+        val sameWifi = makeUnderlyingNetworks(listOf(mockNetProp(200L)), emptyList(), mtu = 1500)
+        setField(service, "builderRoutes", Pair(true, true))
+
+        setField(service, "underlyingNetworks", null)
+        service.onNetworkConnected(mobile, forceRestart = false)
+        Thread.sleep(300)
+        coVerify(exactly = 0) { vpnAdapter.renewDnsConnections(any()) }
+
+        service.onNetworkConnected(wifi, forceRestart = false)
+        coVerify(exactly = 1, timeout = 3000) { vpnAdapter.renewDnsConnections("nwChange") }
+
+        service.onNetworkConnected(sameWifi, forceRestart = false)
+        Thread.sleep(300)
+        coVerify(exactly = 1) { vpnAdapter.renewDnsConnections(any()) }
+    }
+
     // --- Track 6B Tests ---
 
     @Test

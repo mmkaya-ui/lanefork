@@ -76,11 +76,7 @@ abstract class VpnTileService(private val index: Int) : TileService(), KoinCompo
     private fun switch() {
         scope.launch {
             val road = road() ?: return@launch
-            val id = Roads.idOf(road.id) ?: return@launch
-            val m = WireguardManager.getAllMappings().find { it.id == id } ?: return@launch
-            // apps that wait for this VPN when it drops also wait while it is switched off here
-            if (m.isActive) WireguardManager.setUse(id, active = false, catchAll = m.isCatchAll, lockdown = m.isLockdown)
-            else Roads.turnOn(road.id)
+            Roads.toggle(road.id)
             draw()
         }
     }

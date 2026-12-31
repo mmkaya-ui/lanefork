@@ -69,7 +69,7 @@ import com.celzero.bravedns.R
             WgField(b.peerPresharedKey, b.preSharedKeyLabelLayout.hint, expandedHint = false, keyboard = KeyboardType.Password)
             WgField(b.peerPersistentKeepAlive, b.persistentKeepaliveLabelLayout.hint, expandedHint = false, keyboard = KeyboardType.Number)
             WgText(b.keepAliveHint)
-            WgField(b.peerEndpoint, b.endpointLabelLayout.hint)
+            WgField(b.peerEndpoint, b.endpointLabelLayout.hint, keyboard = KeyboardType.Uri)
             WgField(b.peerAllowedIps, b.allowedIpsLabelLayout.hint, maxLines = 12)
             EditorButtons(b.customDialogDismissButton, b.customDialogOkButton)
             if (b.customDialogOkProgress.isVisible) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).size(24.dp))

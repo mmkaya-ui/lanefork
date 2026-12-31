@@ -198,10 +198,11 @@ class WgConfigAdapter(private val context: Context, private val listener: DnsSta
         }
 
         private fun disableInactiveConfig(config: WgConfigFiles) {
+            b.interfaceStatus.visibility = View.VISIBLE
+            b.interfaceStatus.text = context.getString(R.string.lbl_disabled).replaceFirstChar(Char::titlecase)
             if (config.isLockdown) {
                 b.protocolInfoChipGroup.visibility = View.GONE
                 b.interfaceActiveLayout.visibility = View.GONE
-                b.interfaceStatus.visibility = View.GONE
             } else {
                 b.interfaceAppsCount.visibility = View.GONE
                 b.interfaceActiveLayout.visibility = View.GONE
@@ -209,9 +210,6 @@ class WgConfigAdapter(private val context: Context, private val listener: DnsSta
                 b.interfaceDetailCard.strokeWidth = 0
                 b.interfaceSwitch.isChecked = false
                 b.protocolInfoChipGroup.visibility = View.GONE
-                b.interfaceStatus.visibility = View.VISIBLE
-                b.interfaceStatus.text =
-                    context.getString(R.string.lbl_disabled).replaceFirstChar(Char::titlecase)
                 updateProtocolChip(Pair(false, false))
                 updateSplitTunnelChip(false)
                 updateHopSrcChip(config.id)

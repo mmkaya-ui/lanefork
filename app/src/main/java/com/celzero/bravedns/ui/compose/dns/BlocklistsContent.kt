@@ -6,6 +6,7 @@
 package com.celzero.bravedns.ui.compose.dns
 
 import androidx.compose.ui.semantics.onClick
+import com.celzero.bravedns.ui.compose.simple.AddressKeyboard
 import com.celzero.bravedns.ui.compose.simple.Chevron
 import com.celzero.bravedns.ui.compose.simple.MainButton
 import com.celzero.bravedns.ui.compose.simple.PlainCard
@@ -215,7 +216,7 @@ private fun OwnLists(state: Blocklists.State, act: BlocklistActions) {
         OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth().testTag("bl_own_name"), label = { Text(stringResource(R.string.bl_own_name)) }, singleLine = true)
         OutlinedTextField(
             url, { url = it; wrong = false }, Modifier.fillMaxWidth().testTag("bl_own_url"),
-            label = { Text(stringResource(R.string.bl_own_url)) }, singleLine = true, isError = wrong,
+            label = { Text(stringResource(R.string.bl_own_url)) }, singleLine = true, isError = wrong, keyboardOptions = AddressKeyboard,
             supportingText = if (wrong) { { Text(stringResource(R.string.bl_own_url_wrong)) } } else null
         )
         OutlinedButton(
@@ -236,7 +237,7 @@ private fun CheckName(act: BlocklistActions) {
     val found = remember(name) { if (name.contains('.')) act.check(name.trim()) else null }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.bl_check_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-        OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth().testTag("bl_check"), label = { Text(stringResource(R.string.bl_check_hint)) }, singleLine = true)
+        OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth().testTag("bl_check"), label = { Text(stringResource(R.string.bl_check_hint)) }, singleLine = true, keyboardOptions = AddressKeyboard)
         if (found != null) {
             Text(
                 if (found.isEmpty()) stringResource(R.string.bl_check_free) else stringResource(R.string.bl_check_blocked, found.joinToString(", ")),

@@ -125,7 +125,7 @@ internal enum class DnsServerKind { DOH, DOT, ODOH }
             OriginalSpinner(appNames[appIndex], { showApps = true }, Modifier.weight(.7f).testTag("dns_app"))
         }
         DnsField(name, { name = it }, stringResource(R.string.dns_proxy_name), "dns_name", fieldStyle = OriginalFieldStyle.DnsProxy)
-        DnsField(ip, { ip = it }, stringResource(R.string.dns_proxy_ip_address), "dns_ip", fieldStyle = OriginalFieldStyle.DnsProxy)
+        DnsField(ip, { ip = it }, stringResource(R.string.dns_proxy_ip_address), "dns_ip", KeyboardType.Uri, fieldStyle = OriginalFieldStyle.DnsProxy)
         DnsField(port, { port = it }, stringResource(R.string.dns_proxy_port), "dns_port", KeyboardType.Number, fieldStyle = OriginalFieldStyle.DnsProxy)
         DnsError(error)
         DnsCheck(stringResource(R.string.settings_exclude_proxy_apps_heading), forwardApps, { forwardApps = it }, "dns_forward_apps", !lockdown)

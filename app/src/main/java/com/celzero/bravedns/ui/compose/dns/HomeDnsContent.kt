@@ -6,6 +6,7 @@
 package com.celzero.bravedns.ui.compose.dns
 
 import androidx.compose.material3.FilledTonalButton
+import com.celzero.bravedns.ui.compose.simple.AddressKeyboard
 import com.celzero.bravedns.ui.compose.simple.MainButton
 import com.celzero.bravedns.ui.compose.simple.SideButton
 import androidx.compose.foundation.layout.*
@@ -70,7 +71,7 @@ fun HomeDnsContent(
             Heading(R.string.home_dns_server)
             OutlinedTextField(
                 server, { server = it }, Modifier.fillMaxWidth().testTag("home_server"),
-                label = { Text(stringResource(R.string.home_dns_server_hint)) }, singleLine = true,
+                label = { Text(stringResource(R.string.home_dns_server_hint)) }, singleLine = true, keyboardOptions = AddressKeyboard,
                 isError = server.isNotBlank() && address == null,
                 supportingText = if (server.isNotBlank() && address == null) { { Text(stringResource(R.string.home_dns_server_wrong)) } } else null
             )

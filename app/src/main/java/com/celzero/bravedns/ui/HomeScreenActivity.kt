@@ -31,6 +31,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
@@ -225,8 +226,6 @@ class HomeScreenActivity : BaseActivity() {
         }
 
         observeAppState()
-
-        handleOnBackPressed()
 
         NewSettingsManager.handleNewSettings()
     }
@@ -682,9 +681,15 @@ class HomeScreenActivity : BaseActivity() {
         Logger.v(LOG_TAG_UI, "home screen activity is stopped, app going to background")
     }
 
-    private fun handleOnBackPressed() {
+    /**
+     * The Back handler that was added last comes first. This one is added after those of the
+     * navigation library, which know neither the bar nor that About belongs to the settings. It
+     * lives as long as the host of the pages, so that a page with a step of its own to go back
+     * still comes before it, also when the app returns from the background.
+     */
+    private fun handleOnBackPressed(pages: LifecycleOwner) {
         onBackPressedDispatcher.addCallback(
-            this,
+            pages,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
                     val currentId =
@@ -722,6 +727,9 @@ class HomeScreenActivity : BaseActivity() {
         val navController = navigationHost?.navController ?: return
         val btmNavView = findViewById<View>(R.id.container)
         navigationListenerInstalled = true
+        // The bar names the page that is open, however one came to it.
+        navController.addOnDestinationChangedListener { _, page, _ -> selectedNavigationItem = page.id }
+        navigationHost?.let(::handleOnBackPressed)
 
         val homeId = R.id.homeScreenFragment
 

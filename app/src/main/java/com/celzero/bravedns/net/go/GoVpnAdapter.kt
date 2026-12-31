@@ -324,6 +324,19 @@ class GoVpnAdapter : KoinComponent {
         Logger.verbose(LOG_TAG_VPN) { "$TAG addTransport done ($cause, $dnsType)" }
     }
 
+    /**
+     * For when the phone has moved to another network. The engine keeps its connection to an encrypted dns server
+     * open. The one made on the old network gets no answers any more, and the engine waits for 20 seconds before
+     * it opens another; no name is found until then. Adding the server again makes it open one at once.
+     */
+    suspend fun renewDnsConnections(cause: String) {
+        when (appConfig.getDnsType()) {
+            AppConfig.DnsType.DOH, AppConfig.DnsType.DOT, AppConfig.DnsType.ODOH, AppConfig.DnsType.SMART_DNS -> addTransport(cause)
+            // these do not keep one open
+            AppConfig.DnsType.DNSCRYPT, AppConfig.DnsType.DNS_PROXY, AppConfig.DnsType.SYSTEM_DNS -> {}
+        }
+    }
+
     /** Tells the engine about the dns server at home, next to the usual one. */
     suspend fun updateHomeDns(cause: String) {
         if (!tunnel.isConnected) return
