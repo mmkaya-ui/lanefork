@@ -2,6 +2,10 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.wireguard
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.Image
@@ -14,8 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.colorResource
-import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.utilities.utilityImage
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -36,7 +38,8 @@ import com.celzero.bravedns.R
 @Composable fun WgMainContent(b: WgMainState) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-            Column(Modifier.fillMaxSize()) {
+            // behind the choices nothing can be reached, by a finger or by a screen reader
+            Column(Modifier.fillMaxSize().then(if (b.createFab.isVisible) Modifier.clearAndSetSemantics { } else Modifier)) {
                 Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy((-1).dp, Alignment.CenterHorizontally)) { WgToggle(b.oneWgToggleBtn, source = "activity_wireguard_main:one_wg_toggle_btn", selected = b.oneWgInterfaceList.isVisible); WgToggle(b.wgGeneralToggleBtn, source = "activity_wireguard_main:wg_general_toggle_btn", selected = b.wgGeneralInterfaceList.isVisible) }
                 WgText(b.wgWireguardDisclaimer, Modifier.padding(horizontal = 16.dp))
                 if (b.wgGeneralInterfaceList.isVisible) b.wgGeneralInterfaceList.adapter?.Content(Modifier.weight(1f))
@@ -46,14 +49,17 @@ import com.celzero.bravedns.R
                 WgText(b.wgNoConfigText)
                 Image(painterResource(R.drawable.illustrations_no_record), null, Modifier.sizeIn(maxWidth = 280.dp, maxHeight = 280.dp))
             }
-            Column(Modifier.align(Alignment.BottomEnd).verticalScroll(rememberScrollState(), reverseScrolling = true).padding(16.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // the list steps back while the choices are open, and a tap on it closes them
+            val closes = if (b.createFab.isVisible) Modifier.pointerInput(b) { detectTapGestures { b.wgAddFab.performClick() } } else Modifier
+            if (b.createFab.isVisible) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = 0.88f)).then(closes))
+            Column(Modifier.align(Alignment.BottomEnd).then(closes).verticalScroll(rememberScrollState(), reverseScrolling = true).padding(16.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf(b.deleteAllFab, b.shareFab, b.providerFab, b.pasteFab, b.qrCodeFab, b.importFab, b.createFab).forEach { node ->
                     if (node.isVisible) ExtendedFloatingActionButton(
                         onClick = { node.performClick() },
                         // the button hides its label from screen readers
                         modifier = Modifier.semantics { contentDescription = node.text.toString() },
-                        containerColor = if (node === b.deleteAllFab) colorResource(R.color.accentBadLight) else themeColor(R.attr.chipColorBgNormal),
-                        contentColor = if (node === b.deleteAllFab) Color.White else themeColor(R.attr.primaryTextColor),
+                        containerColor = if (node === b.deleteAllFab) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = if (node === b.deleteAllFab) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer,
                         icon = {
                             // XML uses transparent ADD tint, which preserves the drawable's own colors.
                             utilityImage(when (node) { b.deleteAllFab -> android.R.drawable.ic_menu_delete; b.qrCodeFab -> R.drawable.ic_qr_code_scanner; b.importFab -> R.drawable.ic_import_conf; b.pasteFab -> R.drawable.ic_copy; b.shareFab -> R.drawable.ic_share; b.providerFab -> R.drawable.ic_vpn; else -> R.drawable.ic_add }, Modifier.size(24.dp))

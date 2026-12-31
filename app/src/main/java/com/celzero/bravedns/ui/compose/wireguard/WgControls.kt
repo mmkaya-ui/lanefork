@@ -20,7 +20,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -37,7 +36,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -50,8 +48,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
-import com.celzero.bravedns.R
-import com.celzero.bravedns.ui.compose.themeColor
 
 private fun Modifier.wgState(node: WgControlState): Modifier = alpha(if (node.visibility == View.INVISIBLE) 0f else node.alpha)
     .then(if (node.visibility == View.INVISIBLE) Modifier.clearAndSetSemantics { } else Modifier)
@@ -136,9 +132,9 @@ fun wgAnnotatedText(value: CharSequence?): AnnotatedString {
 
 /** Each caller supplies its original child-container padding; the card owns only its style. */
 @Composable fun WgCard(node: WgControlState? = null, modifier: Modifier = Modifier,
-                      contentPadding: PaddingValues, content: @Composable ColumnScope.() -> Unit) {
+                      contentPadding: PaddingValues, outlined: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     if (node?.visibility == View.GONE) return
-    val width = with(LocalDensity.current) { (node?.strokeWidth ?: 0).toDp() }
+    val width = with(LocalDensity.current) { (if (outlined) node?.strokeWidth ?: 0 else 0).toDp() }
     val m = modifier.fillMaxWidth().then(if (node != null) Modifier.wgState(node) else Modifier)
         .then(if (node?.hasClickListener == true) Modifier.clickable(enabled = node.isEnabled && node.isClickable) { node.performClick() } else Modifier)
     com.celzero.bravedns.ui.compose.controls.OriginalCardSurface(

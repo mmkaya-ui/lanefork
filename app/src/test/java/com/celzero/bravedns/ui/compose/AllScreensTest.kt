@@ -84,6 +84,14 @@ class AllScreensTest {
             mapOf(BlocklistCatalog.RECOMMENDED to Blocklists.ListState(240_229, 25_668, System.currentTimeMillis())))
         val share = GuestShare.Session("wg1", "Provider, Sweden", "AndroidShare_4821", "k7wq2mzp", "192.168.49.1", 41234, 41235, "abc234", "k7wq2mzpxy34")
         val vpns = listOf(RouteTunnel("wg1", "Home (Flint 2)", true), RouteTunnel("wg2", "Provider, Sweden", false))
+        val closed = WgMainState(c).apply {
+            listOf(wgGeneralInterfaceList, oneWgInterfaceList, wgEmptyView, createFab, importFab, pasteFab, shareFab, providerFab, qrCodeFab, deleteAllFab).forEach { it.visibility = View.GONE }
+        }
+        val row = WgConfigRowState(c).apply {
+            line = "A"; interfaceNameText.text = "Stockholm"; interfaceIdText.text = "(2)"
+            interfaceStatus.text = "Connected"; interfaceAppsCount.text = "12 apps"; interfaceSwitch.isChecked = true
+            interfaceActiveUptime.text = "Active since 4 min. ago"; interfaceActiveRxTx.text = "4.1 MB"
+        }
         val main = WgMainState(c).apply { listOf(wgGeneralInterfaceList, oneWgInterfaceList, wgEmptyView).forEach { it.visibility = View.GONE } }
         return linkedMapOf(
             "simple" to { SimpleHomeContent(Samples.simple, true, Samples.apps, Samples.apps.take(2), "192.168.8.1", mockk(relaxed = true), newer = "0.91") },
@@ -116,7 +124,9 @@ class AllScreensTest {
             "servers" to { VpnServersContent(VpnServersState("Surfshark", "de-fra", Samples.serverPlaces, Samples.serverPlaces[1].id), {}, {}) },
             "servers-none" to { VpnServersContent(VpnServersState("Surfshark", "de-fra", failed = true), {}, {}) },
             "service-here" to { VpnProviderContent(VpnProvider.SURFSHARK, {}, {}, {}, {}, {}, listOf(SwitchableVpn(1, "de-fra", "Surfshark"))) },
-            "vpns" to { WgMainContent(main) },
+            "vpns" to { WgMainContent(closed) },
+            "vpns-add" to { WgMainContent(main) },
+            "vpns-row" to { WgConfigRow(row) },
             "dns" to { DnsSettingsScreen(DnsSettingsState(), {}, {}) },
             "orbot" to { OrbotSheetContent(OrbotSheetState(c)) },
             "backup" to { BackupRestoreSheetContent(BackupRestoreSheetState(c)) },
@@ -202,7 +212,7 @@ class AllScreensTest {
                 node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
                 for (l in layouts) problem(l)?.let { wrong += "$screen: $it" }
                 val text = layouts.firstOrNull()?.layoutInput?.text?.text.orEmpty()
-                if (text.any { it.isLetterOrDigit() } && !disabled(node) && node.boundsInRoot.height >= node.size.height * 0.9f) {
+                if (text.any { it.isLetterOrDigit() } && !disabled(node) && !behind(node) && node.boundsInRoot.height >= node.size.height * 0.9f) {
                     val contrast = contrast(picture, node.boundsInRoot)
                     if (contrast < READABLE) wrong += "$screen: \"${text.take(40)}\" is hard to read, contrast ${"%.1f".format(contrast)}"
                 }
@@ -212,6 +222,10 @@ class AllScreensTest {
         }
         assertEquals(wrong.joinToString("\n"), 0, wrong.size)
     }
+
+    /** It lies behind something that is open, and nobody can reach it. */
+    private fun behind(node: SemanticsNode): Boolean =
+        generateSequence(node.parent) { it.parent }.any { it.config.isClearingSemantics }
 
     private fun disabled(node: SemanticsNode): Boolean =
         generateSequence(node) { it.parent }.any { it.config.contains(SemanticsProperties.Disabled) }

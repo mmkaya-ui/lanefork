@@ -152,7 +152,8 @@ object Utilities {
     fun getFlagForIp(ip: String, context: Context): String {
         val address = runCatching { HostName(ip).asAddress()?.toInetAddress() }.getOrNull() ?: return ""
         val country = getCountryCode(address, context)
-        return if (country.isNullOrBlank() || country.startsWith("--")) "" else getFlag(country)
+        // a private address has a made-up code, which would show as a flag with a question mark
+        return if (country == null || country !in java.util.Locale.getISOCountries()) "" else getFlag(country)
     }
 
     private fun initCountryMapIfNeeded(context: Context) {

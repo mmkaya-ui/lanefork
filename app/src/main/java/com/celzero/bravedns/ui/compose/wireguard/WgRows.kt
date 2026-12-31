@@ -3,14 +3,14 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.wireguard
 
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.TextOverflow
+
 import com.celzero.bravedns.ui.compose.controls.*
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.sp
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -35,39 +35,68 @@ import com.celzero.bravedns.ui.compose.lines.LineDot
     }
 }
 
+/** The colour of its line, its flag and its name. The number is the one the logs use. */
+@Composable internal fun VpnName(line: String?, flag: WgControlState, name: WgControlState, id: WgControlState, large: Boolean = false) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        line?.let { LineDot(it, Modifier.padding(end = 10.dp)) }
+        if (flag.isVisible && flag.text.isNotBlank()) Text(flag.text.toString(), Modifier.padding(end = 6.dp), style = MaterialTheme.typography.titleMedium)
+        Text(name.text.toString(), Modifier.weight(1f, fill = false), maxLines = 2, overflow = TextOverflow.Ellipsis,
+            color = MaterialTheme.colorScheme.onSurface, style = if (large) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium)
+        Text(id.text.toString(), Modifier.padding(start = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** How the VPN is, in the colour that its card used to have as an outline. */
+@Composable internal fun VpnStatus(card: WgControlState, status: WgControlState) {
+    if (!status.isVisible) return
+    Text(status.text.toString(), Modifier.padding(top = 2.dp),
+        color = if (card.strokeWidth > 0) Color(card.strokeColor) else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+}
+
+/** One thing to know: what it is, small, and what it says. */
+@Composable internal fun Fact(label: WgControlState, value: WgControlState) {
+    if (!value.isVisible) return
+    Column(Modifier.padding(top = 12.dp)) {
+        if (label.isVisible) Text(label.text.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+        WgText(value)
+    }
+}
+
 @Composable fun WgConfigRow(b: WgConfigRowState) {
-    WgCard(b.interfaceDetailCard, contentPadding = PaddingValues(10.dp)) {
+    WgCard(b.interfaceDetailCard, contentPadding = PaddingValues(16.dp), outlined = false) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) { b.line?.let { LineDot(it, Modifier.padding(end = 8.dp)) }; WgText(b.interfaceFlagText); WgText(b.interfaceNameText, Modifier.weight(1f)); WgText(b.interfaceIdText) }
-                WgChips(b.protocolInfoChipGroup, "list_item_wg_general_interface", b.protocolInfoChipIpv4, b.protocolInfoChipIpv6, b.chipSplitTunnel, b.chipAmnezia, b.chipHopSrc, b.chipHopping, b.chipProperties)
-                WgText(b.interfaceStatus)
-                WgText(b.interfaceAppsCount)
-                if (b.interfaceActiveLayout.isVisible) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    WgText(b.interfaceActiveUptime, Modifier.weight(1f).padding(start = 3.dp, end = 5.dp).padding(5.dp))
-                    WgText(b.interfaceActiveRxTx, Modifier.padding(5.dp))
-                }
+            Column(Modifier.weight(1f)) {
+                VpnName(b.line, b.interfaceFlagText, b.interfaceNameText, b.interfaceIdText)
+                VpnStatus(b.interfaceDetailCard, b.interfaceStatus)
             }
             WgCheck(b.interfaceSwitch, b.interfaceNameText.text.toString(), switch = true, compoundSource = "list_item_wg_general_interface:interface_switch")
+        }
+        WgChips(b.protocolInfoChipGroup, "list_item_wg_general_interface", b.protocolInfoChipIpv4, b.protocolInfoChipIpv6, b.chipSplitTunnel, b.chipAmnezia, b.chipHopSrc, b.chipHopping, b.chipProperties)
+        VpnTraffic(b.interfaceAppsCount, b.interfaceActiveLayout, b.interfaceActiveUptime, b.interfaceActiveRxTx)
+    }
+}
+
+@Composable private fun VpnTraffic(apps: WgControlState, active: WgControlState, since: WgControlState, amount: WgControlState) {
+    Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(4.dp)) {
+        WgText(apps)
+        if (active.isVisible) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            WgText(since, Modifier.weight(1f))
+            WgText(amount)
         }
     }
 }
 
 @Composable fun WgOneConfigRow(b: WgOneConfigRowState) {
-    WgCard(b.interfaceDetailCard, contentPadding = PaddingValues(10.dp)) {
+    WgCard(b.interfaceDetailCard, contentPadding = PaddingValues(16.dp), outlined = false) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) { b.line?.let { LineDot(it, Modifier.padding(end = 8.dp)) }; WgText(b.interfaceFlagText); WgText(b.interfaceNameText, Modifier.weight(1f)); WgText(b.interfaceIdText) }
-                WgChips(b.protocolInfoChipGroup, "list_item_wg_one_interface", b.protocolInfoChipIpv4, b.protocolInfoChipIpv6, b.chipSplitTunnel)
-                WgText(b.interfaceStatus)
-                WgText(b.interfaceAppsCount)
-                if (b.interfaceActiveLayout.isVisible) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    WgText(b.interfaceActiveUptime, Modifier.weight(1f).padding(start = 3.dp, end = 5.dp).padding(5.dp))
-                    WgText(b.interfaceActiveRxTx, Modifier.padding(5.dp))
-                }
+            Column(Modifier.weight(1f)) {
+                VpnName(b.line, b.interfaceFlagText, b.interfaceNameText, b.interfaceIdText)
+                VpnStatus(b.interfaceDetailCard, b.interfaceStatus)
             }
             WgCheck(b.oneWgCheck, b.interfaceNameText.text.toString(), compoundSource = "list_item_wg_one_interface:one_wg_check")
         }
+        WgChips(b.protocolInfoChipGroup, "list_item_wg_one_interface", b.protocolInfoChipIpv4, b.protocolInfoChipIpv6, b.chipSplitTunnel)
+        VpnTraffic(b.interfaceAppsCount, b.interfaceActiveLayout, b.interfaceActiveUptime, b.interfaceActiveRxTx)
     }
 }
 
@@ -96,17 +125,17 @@ import com.celzero.bravedns.ui.compose.lines.LineDot
 }
 
 @Composable fun WgPeerRow(b: WgPeerRowState) {
-    WgCard(contentPadding = PaddingValues(start = 15.dp, top = 15.dp, end = 15.dp, bottom = 20.dp)) {
+    WgCard(contentPadding = PaddingValues(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            WgText(b.peerTitle, Modifier.weight(1f))
+            Text(b.peerTitle.text.toString(), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             WgIcon(b.peerEdit, stringResource(R.string.rt_edit_dialog_positive))
             WgIcon(b.peerDelete, stringResource(R.string.lbl_delete))
         }
-        WgText(b.publicKeyLabel); WgText(b.publicKeyText)
-        WgText(b.preSharedKeyLabel); WgText(b.preSharedKeyText)
-        WgText(b.allowedIpsLabel); WgText(b.allowedIpsText)
-        WgText(b.endpointLabel); WgText(b.endpointText)
-        WgText(b.persistentKeepaliveLabel); WgText(b.persistentKeepaliveText)
+        Fact(b.publicKeyLabel, b.publicKeyText)
+        Fact(b.preSharedKeyLabel, b.preSharedKeyText)
+        Fact(b.allowedIpsLabel, b.allowedIpsText)
+        Fact(b.endpointLabel, b.endpointText)
+        Fact(b.persistentKeepaliveLabel, b.persistentKeepaliveText)
     }
 }
 
