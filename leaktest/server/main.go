@@ -163,6 +163,12 @@ func (t *inside) web(c net.Conn, to string, port uint16) {
 	b := make([]byte, 4096)
 	c.SetDeadline(time.Now().Add(20 * time.Second))
 	n, _ := c.Read(b)
+	if port == 53 && n > 2 { // a lookup over TCP begins with its length
+		if a := t.answer(b[2:n], to); a != nil {
+			c.Write(append([]byte{byte(len(a) >> 8), byte(len(a))}, a...))
+		}
+		return
+	}
 	host := ""
 	for _, l := range strings.Split(string(b[:n]), "\r\n") {
 		if len(l) > 5 && strings.EqualFold(l[:5], "host:") {

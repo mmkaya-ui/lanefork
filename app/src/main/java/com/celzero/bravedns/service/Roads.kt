@@ -7,6 +7,7 @@ package com.celzero.bravedns.service
 
 import com.celzero.bravedns.service.ProxyManager.ID_WG_BASE
 import com.celzero.bravedns.service.WireguardManager.Use
+import com.celzero.bravedns.util.Constants.Companion.RETHINK_PACKAGE
 import com.celzero.bravedns.util.Constants.Companion.UID_EVERYBODY
 import com.celzero.bravedns.util.uninterrupted
 import com.celzero.firestack.backend.Backend
@@ -109,10 +110,10 @@ object Roads {
         else -> Road.State.DOWN
     }
 
-    /** Every installed app that can be given a road, one per id, by name. */
+    /** Every installed app that can be given a road, one per id, by name. Not Lanefork: it always goes outside, as it carries the VPNs. */
     suspend fun apps(): List<RoadApp> =
         FirewallManager.getAppInfoSnapshot().values
-            .filter { it.uid > 0 && it.tombstoneTs <= 0L && !FirewallManager.isUnknownPackage(it.uid) }
+            .filter { it.uid > 0 && it.tombstoneTs <= 0L && it.packageName != RETHINK_PACKAGE && !FirewallManager.isUnknownPackage(it.uid) }
             .groupBy { it.uid }
             .map { (uid, same) -> same.minBy { it.appName.length }.let { RoadApp(uid, it.packageName, it.appName) } }
             .sortedBy { it.name.lowercase() }

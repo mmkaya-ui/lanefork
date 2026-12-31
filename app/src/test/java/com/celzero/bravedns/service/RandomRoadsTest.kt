@@ -12,6 +12,7 @@ import android.net.ConnectivityManager
 import com.celzero.bravedns.R
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.data.ConnTrackerMetaData
+import com.celzero.bravedns.database.AppInfo
 import com.celzero.bravedns.database.WgConfigFilesImmutable
 import com.celzero.bravedns.database.WgConfigFilesRepository
 import com.celzero.bravedns.database.WgHopMapRepository
@@ -22,6 +23,7 @@ import com.celzero.bravedns.shadows.ShadowGoSeq
 import com.celzero.bravedns.shadows.ShadowMark
 import com.celzero.bravedns.ui.compose.lines.Lane
 import com.celzero.bravedns.util.Constants.Companion.INVALID_UID
+import com.celzero.bravedns.util.Constants.Companion.RETHINK_PACKAGE
 import com.celzero.bravedns.util.Constants.Companion.UID_EVERYBODY
 import com.celzero.bravedns.wireguard.Config
 import com.celzero.firestack.backend.Backend
@@ -359,6 +361,19 @@ class RandomRoadsTest {
         assertEquals(AppWidget.Companion.Way(Roads.OUTSIDE, R.string.hero_paused), AppWidget.wayOf(map(), true, APP))
         coEvery { FirewallManager.appStatus(any()) } returns FirewallManager.FirewallStatus.EXCLUDE
         assertEquals(AppWidget.Companion.Way(Roads.OUTSIDE, R.string.lane_direct), AppWidget.wayOf(map(), false, APP))
+    }
+
+    /** It is marked as outside when it is installed, and stood on the home screen as if the user had chosen that. */
+    @Test
+    fun `Lanefork is not among the apps that go outside`() = runBlocking {
+        fun app(uid: Int, name: String, outside: Boolean) = AppInfo(name, name, uid, false, 0, "", 0, 0, 0, outside, false, false)
+        val apps = listOf(app(APP, "Chat", false), app(OTHER, "Bank", true), app(OTHER + 1, RETHINK_PACKAGE, true))
+        coEvery { FirewallManager.getAppInfoSnapshot() } returns apps.associateBy { it.uid to it.packageName }
+        every { FirewallManager.isUnknownPackage(any()) } returns false
+        coEvery { DomainRulesManager.getDomainsByUid(any()) } returns emptyList()
+        put(Setup(listOf(Vpn(1, on = true, forRest = true))))
+        assertEquals(listOf("Bank", "Chat"), Roads.apps().map { it.name })
+        assertEquals(listOf("Bank"), Roads.read().outside?.apps?.map { it.name })
     }
 
     /** The constant check must neither raise a false alarm nor miss a connection that got out. */
