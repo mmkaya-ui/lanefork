@@ -14,24 +14,23 @@ It starts from [Rethink](https://github.com/celzero/rethink-app) v059 by celzero
 one, and which can already run several VPNs side by side and assign apps to them. This page is about what Lanefork adds.
 
 [Download](https://github.com/mmkaya-ui/lanefork/releases) · [Compared with Rethink](#compared-with-rethink) ·
-[New in the code](#new-in-the-code-not-in-a-download-yet) · [What it cannot do](#what-it-cannot-do) · [Privacy](PRIVACY.md) · [Licence](#licence)
+[New in 0.91](#new-in-091) · [What it cannot do](#what-it-cannot-do) · [Privacy](PRIVACY.md) · [Licence](#licence)
 
-**Status: young.** Version 0.90 passed about 1,800 automated tests, but it has hardly been used on real phones yet. If something looks wrong,
-a screenshot in an [issue](https://github.com/mmkaya-ui/lanefork/issues) is the most useful thing you can send.
+**Status: young.** Version 0.91 passed about 1,890 automated tests and [13 checks on a virtual phone](leaktest/results.md), but nobody has used it
+on a real phone yet. If something looks wrong, a screenshot in an [issue](https://github.com/mmkaya-ui/lanefork/issues) is the most useful thing you can send.
 
 | Home | Your lines | What was stopped, and why | Leak test |
 | :-: | :-: | :-: | :-: |
 | ![The home screen says in a few sentences where everything goes](docs/simple.png) | ![The map of all lines](docs/lines.png) | ![What was blocked and why](docs/why.png) | ![Result of the leak test](docs/leaks.png) |
 
-The pictures on this page are the app's own screens, filled with made-up data. They show the code as it is here. Version 0.90
-still has the old look.
+The pictures on this page are the app's own screens, filled with made-up data.
 
 ## Compared with Rethink
 
-Lanefork 0.90 next to [Rethink's code of 29 December 2026](https://github.com/celzero/rethink-app/tree/56a8d28a3). Every row was checked in
+Lanefork 0.91 next to [Rethink's code of 29 December 2026](https://github.com/celzero/rethink-app/tree/56a8d28a3). Every row was checked in
 the code of both.
 
-| | Rethink | Lanefork 0.90 |
+| | Rethink | Lanefork 0.91 |
 | --- | --- | --- |
 | You can choose a VPN for | Apps | Apps, websites, IP addresses and whole subnets |
 | Changing the VPN that carries everything | The old one is switched off, then the new one on. Connections made in between can go outside | The new one takes over in the same step |
@@ -40,7 +39,7 @@ the code of both.
 | WireGuard files with your private keys | Stored as plain text in the app's own folder | Stored encrypted |
 | Backup file | Not encrypted | Encrypted with AES-256 if you give it a password |
 | Screenshots of pages with a private key | Possible | Blocked |
-| Checking your setup | A simulator shows which rule would apply to a connection | The same simulator, and a leak test that shuts each VPN for a moment and tries to get through |
+| Checking your setup | A simulator shows which rule would apply to a connection | The same simulator, a leak test that shuts each VPN for a moment and tries to get through, and a constant check of the way each connection took |
 | Servers of the maker | Used for its DNS, blocklists and update checks | None |
 
 ### When Rethink is the better choice
@@ -53,9 +52,9 @@ the code of both.
 
 I have not measured speed or battery of the two side by side, so there is no claim about that here.
 
-### New in the code, not in a download yet
+### New in 0.91
 
-This is in the code and passes its tests, but nobody has used it on a real phone yet. It comes with the next version; 0.90 does not have it.
+A [leak test](leaktest/README.md) that records every packet found faults in 0.90, and 0.91 fixes them. If you have 0.90, please update. This is new, too:
 
 | What does this app need? | What happens to a connection | Back to an earlier day | Say it, and see what it would change |
 | :-: | :-: | :-: | :-: |
@@ -86,7 +85,7 @@ this:
 - Commands from apps like Tasker need a key when Android does not say which app sent them.
 - The log no longer contains the names of your Wi-Fi networks.
 
-The [release page](https://github.com/mmkaya-ui/lanefork/releases/tag/v0.90) has the whole list.
+The [release page](https://github.com/mmkaya-ui/lanefork/releases/latest) has the whole list, for older versions as well.
 
 ## For everyone
 
@@ -234,7 +233,7 @@ Google and Cloudflare, to see whether the internet is there. That is the whole l
 - "Cloudflare Family" over TLS used the addresses of the unfiltered server.
 - A crash while saving could destroy a VPN config.
 - With no usable proxy, the engine reported the wrong DNS error.
-- After version 0.90: some name lookups and connections of one app went through the VPN of another, pings through a VPN were never
+- Fixed in 0.91: some name lookups and connections of one app went through the VPN of another, pings through a VPN were never
   answered, a VPN that runs through another one talked to its server directly for some seconds after the start, and soon after
   each start nothing went through a WireGuard VPN for about three seconds. Found by the
   [leak test](leaktest/README.md#what-it-has-found-so-far).
