@@ -137,7 +137,7 @@ class HomeScreenActivity : BaseActivity() {
             consumeWindowInsets = false
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
-                RethinkTheme {
+                RethinkTheme(wide = true) {
                     HomeChromeLayout(
                         selectedItem = selectedNavigationItem,
                         anchors = anchors,

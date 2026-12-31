@@ -2,6 +2,9 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.chrome
 
+import com.celzero.bravedns.ui.compose.simple.onItsSide
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,13 +49,18 @@ internal fun HomeChromeLayout(
     showNavigation: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    Column(modifier.fillMaxSize().background(themeColor(R.attr.background))) {
-        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().testTag("root_content_viewport")
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-            .consumeWindowInsets(bottomInsets)) {
-            CompositionLocalProvider(LocalHomeNavigationReserved provides true) { content() }
+    val beside = showNavigation && onItsSide()
+    // One structure for all cases: a page that got another place in it would lose its Fragment, and stay empty.
+    Row(modifier.fillMaxSize().background(themeColor(R.attr.background))) {
+        if (beside) HomeSideNavigation(selectedItem, anchors, WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start), onSelect)
+        Column(Modifier.weight(1f).fillMaxHeight()) {
+            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().testTag("root_content_viewport")
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + if (beside) WindowInsetsSides.End else WindowInsetsSides.Horizontal))
+                .consumeWindowInsets(bottomInsets)) {
+                CompositionLocalProvider(LocalHomeNavigationReserved provides true) { content() }
+            }
+            if (showNavigation && !beside) HomeBottomNavigation(selectedItem, anchors, windowInsets = bottomInsets, onSelect = onSelect)
+            else Spacer(Modifier.windowInsetsBottomHeight(bottomInsets))
         }
-        if (showNavigation) HomeBottomNavigation(selectedItem, anchors, windowInsets = bottomInsets, onSelect = onSelect)
-        else Spacer(Modifier.windowInsetsBottomHeight(bottomInsets))
     }
 }

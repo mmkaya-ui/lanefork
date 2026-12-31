@@ -5,6 +5,15 @@
  */
 package com.celzero.bravedns.ui.compose
 
+import com.celzero.bravedns.ui.compose.home.HomeTourAnchors
+import com.celzero.bravedns.ui.compose.chrome.HomeChromeLayout
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.size
 import com.celzero.bravedns.R
 import com.celzero.bravedns.service.EarlierDays
 import com.celzero.bravedns.ui.compose.simple.LayersContent
@@ -204,6 +213,12 @@ class AllScreensTest {
     @Test @Config(sdk = [35], application = Application::class, qualifiers = "en-rUS-w360dp-h2600dp-xhdpi")
     fun `english, dark frost`() = check("en-dark-frost", 1f, Themes.DARK_FROST)
 
+    @Test @Config(sdk = [35], application = Application::class, qualifiers = "en-rUS-w800dp-h360dp-land-xhdpi")
+    fun `english, phone on its side`() = check("en-side", 1f, Themes.LIGHT_PLUS)
+
+    @Test @Config(sdk = [35], application = Application::class, qualifiers = "en-rUS-w900dp-h1200dp-xhdpi")
+    fun `english, tablet`() = check("en-tablet", 1f, Themes.LIGHT_PLUS)
+
     private fun check(name: String, scale: Float, theme: Themes) {
         compose.activity.setTheme(Themes.getTheme(theme.id))
         val all = screens(compose.activity)
@@ -211,7 +226,7 @@ class AllScreensTest {
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
                 // no Surface here: it would set a text colour that the real screens do not get
-                RethinkTheme { Box(Modifier.fillMaxSize().background(if (theme == Themes.DARK_FROST) Color(0xFF101214) else MaterialTheme.colorScheme.background)) { key(shown) { all.getValue(shown)() } } }
+                RethinkTheme(wide = shown in setOf("home", "home-off")) { Box(Modifier.fillMaxSize().background(if (theme == Themes.DARK_FROST) Color(0xFF101214) else MaterialTheme.colorScheme.background)) { key(shown) { all.getValue(shown)() } } }
             }
         }
         val wrong = mutableListOf<String>()
@@ -234,6 +249,45 @@ class AllScreensTest {
             f.outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
         assertEquals(wrong.joinToString("\n"), 0, wrong.size)
+    }
+
+    @Test @Config(sdk = [35], application = Application::class, qualifiers = "en-rUS-w900dp-h1200dp-xhdpi")
+    fun `a page stays in the middle of a tablet, a small one keeps its size`() {
+        compose.activity.setTheme(Themes.getTheme(Themes.DARK.id))
+        var fill by mutableStateOf(true)
+        var wide by mutableStateOf(false)
+        compose.setContent { RethinkTheme(wide) { Box((if (fill) Modifier.fillMaxSize() else Modifier.size(200.dp)).testTag("page")) } }
+        fun page() = compose.onNodeWithTag("page").getUnclippedBoundsInRoot().let { it.left.value to it.right.value }
+        assertEquals(110f to 790f, page())
+        compose.runOnIdle { wide = true }
+        assertEquals(0f to 900f, page())
+        compose.runOnIdle { wide = false; fill = false }
+        assertEquals(0f to 200f, page())
+    }
+
+    @Test @Config(sdk = [35], application = Application::class, qualifiers = "en-rUS-w800dp-h360dp-land-xhdpi")
+    fun `on its side, the page stays when the bar comes and goes`() {
+        compose.activity.setTheme(Themes.getTheme(Themes.DARK.id))
+        val anchors = HomeTourAnchors.forActivity(compose.activity)
+        var bar by mutableStateOf(false)
+        var made = 0
+        compose.setContent {
+            RethinkTheme(wide = true) {
+                HomeChromeLayout(R.id.homeScreenFragment, anchors, {}, WindowInsets(0, 0, 0, 0), showNavigation = bar) {
+                    remember { made++ }
+                    Box(Modifier.fillMaxSize().testTag("page"))
+                }
+            }
+        }
+        compose.onNodeWithTag("root_navigation").assertDoesNotExist()
+        compose.runOnIdle { bar = true }
+        val page = compose.onNodeWithTag("page").getUnclippedBoundsInRoot()
+        val side = compose.onNodeWithTag("root_navigation").getUnclippedBoundsInRoot()
+        assertEquals(side.right, page.left)
+        assertEquals(360f, page.bottom.value)
+        compose.runOnIdle { bar = false }
+        compose.waitForIdle()
+        assertEquals(1, made)
     }
 
     /** It lies behind something that is open, and nobody can reach it. */

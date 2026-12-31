@@ -91,7 +91,7 @@ fun HomeContent(b: HomePresentation, top: @Composable () -> Unit = {}) {
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     // The Activity shell reserves the measured bottom-navigation viewport.
     Column(Modifier.fillMaxSize().background(themeColor(R.attr.background)), horizontalAlignment = Alignment.CenterHorizontally) {
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp), Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f).widthIn(max = 960.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp), Arrangement.spacedBy(12.dp)) {
             ProtectionRow(b)
             top()
             if (wide) {
@@ -130,16 +130,16 @@ private fun SideBySide(least: Dp, other: @Composable () -> Unit, leads: Boolean 
 @Composable
 private fun WideHomeCards(b: HomePresentation) {
     Layout(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), content = {
-        Box(propagateMinConstraints = true) { DnsCard(b, Modifier.fillMaxWidth().padding(start = 2.dp), true) }
-        Box(propagateMinConstraints = true) { AssistCard(b, Modifier.fillMaxWidth(), true) }
-        Box(propagateMinConstraints = true) { RulesCard(b, Modifier.fillMaxWidth().padding(start = 10.dp, end = 2.dp), true) }
+        Box(propagateMinConstraints = true) { DnsCard(b, Modifier.fillMaxWidth(), true) }
+        Box(propagateMinConstraints = true) { AssistCard(b, Modifier.fillMaxWidth().padding(start = 12.dp), true) }
+        Box(propagateMinConstraints = true) { RulesCard(b, Modifier.fillMaxWidth().padding(start = 12.dp), true) }
         Box(propagateMinConstraints = true) {
-            Column(Modifier.fillMaxWidth().padding(start = 10.dp, end = 2.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.fillMaxWidth().padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ProxyCard(b, Modifier.fillMaxWidth(), true)
                 AppsCard(b, true)
             }
         }
-        Box(propagateMinConstraints = true) { LogsCard(b, true, Modifier.fillMaxWidth().padding(start = 2.dp, end = 8.dp)) }
+        Box(propagateMinConstraints = true) { LogsCard(b, true, Modifier.fillMaxWidth()) }
     }) { children, constraints ->
         val width = constraints.maxWidth
         val split = (width * .58f).toInt()

@@ -2,6 +2,9 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.chrome
 
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRail
 import com.celzero.bravedns.ui.compose.resources.obtainOrderedStyledAttributes
 
 import com.celzero.bravedns.ui.compose.controls.*
@@ -95,6 +98,29 @@ fun HomeBottomNavigation(
                     unselectedTextColor = themeColor(R.attr.colorOnSurfaceVariant),
                 ),
                 modifier = Modifier.testTag("root_nav_${item.id}").homeTourAnchor(item.id, anchors),
+            )
+        }
+    }
+}
+
+/** The same places at the side, for a phone on its side: a bar below would take a quarter of the height. */
+@Composable
+internal fun HomeSideNavigation(selectedItem: Int, anchors: HomeTourAnchors, windowInsets: WindowInsets, onSelect: (Int) -> Unit) {
+    NavigationRail(Modifier.testTag("root_navigation").homeTourAnchor(R.id.nav_view, anchors), containerColor = themeColor(R.attr.navBarColor).copy(alpha = 1f), windowInsets = windowInsets) {
+        rootNavigationItems.forEach { item ->
+            NavigationRailItem(
+                selected = selectedItem == item.id,
+                onClick = { onSelect(item.id) },
+                icon = { HelpOnHold(helpTexts[item.label]?.let { stringResource(it) }) { Icon(painterResource(item.icon), null, Modifier.size(24.dp)) } },
+                label = { Text(stringResource(item.label), maxLines = 1, style = rootNavigationLabelStyle(selectedItem == item.id)) },
+                colors = NavigationRailItemDefaults.colors(
+                    selectedIconColor = themeColor(R.attr.colorOnSecondaryContainer),
+                    selectedTextColor = themeColor(MaterialR.attr.colorOnSurface),
+                    indicatorColor = themeColor(R.attr.colorSecondaryContainer),
+                    unselectedIconColor = themeColor(R.attr.colorOnSurfaceVariant),
+                    unselectedTextColor = themeColor(R.attr.colorOnSurfaceVariant),
+                ),
+                modifier = Modifier.weight(1f).testTag("root_nav_${item.id}").homeTourAnchor(item.id, anchors),
             )
         }
     }

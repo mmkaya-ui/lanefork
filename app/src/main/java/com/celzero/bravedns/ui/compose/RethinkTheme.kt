@@ -2,6 +2,7 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose
 
+import com.celzero.bravedns.ui.compose.simple.InTheMiddle
 import com.celzero.bravedns.ui.compose.resources.obtainOrderedStyledAttributes
 
 import androidx.annotation.AttrRes
@@ -30,8 +31,9 @@ fun themeColor(@AttrRes attribute: Int): Color {
     } finally { values.recycle() }
 }
 
+/** [wide]: this page uses the whole width of a tablet itself. All others stay in the middle, see [InTheMiddle]. */
 @Composable
-fun RethinkTheme(content: @Composable () -> Unit) {
+fun RethinkTheme(wide: Boolean = false, content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = lightColorScheme(
             primary = themeColor(androidx.appcompat.R.attr.colorPrimary),
@@ -75,7 +77,9 @@ fun RethinkTheme(content: @Composable () -> Unit) {
         typography = rethinkTypography().expressive(),
     ) {
         // without this, text that is on no Surface is black in the dark themes too
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground, content = content)
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+            if (wide) content() else InTheMiddle(content)
+        }
     }
 }
 

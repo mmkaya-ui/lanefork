@@ -1,6 +1,7 @@
 // Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.utilities
+import com.celzero.bravedns.ui.compose.simple.onItsSide
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -36,21 +37,32 @@ import androidx.compose.ui.focus.onFocusChanged
 
 @Composable fun PauseScreen(ui: PauseUiState) {
     Surface(Modifier.fillMaxSize(), color = themeColor(R.attr.background)) {
-        Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-            Text(ui.pacTimerText.text.toString().replaceFirstChar(Char::titlecase), Modifier.semantics { heading() },
-                color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineMedium)
-            Text(ui.pacTimer.text.toString(), Modifier.padding(top = 8.dp).testTag(ui.pacTimer.tag).semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.primary, maxLines = 1,
-                style = MaterialTheme.typography.displayLarge.copy(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 72.sp, lineHeight = 80.sp, fontFeatureSettings = "tnum"))
-            Row(Modifier.padding(vertical = 24.dp), Arrangement.spacedBy(24.dp), Alignment.CenterVertically) {
-                PauseRepeatControl(ui.pacMinusIv, stringResource(R.string.mk_pause_less), LaneIcons.Minus)
-                PauseRepeatControl(ui.pacPlusIv, stringResource(R.string.mk_pause_more), LaneIcons.Plus)
-            }
-            Text(ui.pacTimerDesc.text.toString(), Modifier.padding(bottom = 32.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-            MainButton(stringResource(R.string.notif_dialog_pause_dialog_positive), LaneIcons.Play, Modifier.testTag(ui.pacStopIv.tag)) { ui.pacStopIv.performClick() }
+        if (onItsSide()) Row(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.spacedBy(24.dp), Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { Clock(ui) }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { Steps(ui) }
+        } else Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+            Clock(ui)
+            Steps(ui)
         }
     }
+}
+
+@Composable private fun Clock(ui: PauseUiState) {
+    Text(ui.pacTimerText.text.toString().replaceFirstChar(Char::titlecase), Modifier.semantics { heading() },
+        color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineMedium)
+    Text(ui.pacTimer.text.toString(), Modifier.padding(top = 8.dp).testTag(ui.pacTimer.tag).semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.primary, maxLines = 1,
+        style = MaterialTheme.typography.displayLarge.copy(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 72.sp, lineHeight = 80.sp, fontFeatureSettings = "tnum"))
+}
+
+@Composable private fun Steps(ui: PauseUiState) {
+    Row(Modifier.padding(vertical = 24.dp), Arrangement.spacedBy(24.dp), Alignment.CenterVertically) {
+        PauseRepeatControl(ui.pacMinusIv, stringResource(R.string.mk_pause_less), LaneIcons.Minus)
+        PauseRepeatControl(ui.pacPlusIv, stringResource(R.string.mk_pause_more), LaneIcons.Plus)
+    }
+    Text(ui.pacTimerDesc.text.toString(), Modifier.padding(bottom = 32.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+    MainButton(stringResource(R.string.notif_dialog_pause_dialog_positive), LaneIcons.Play, Modifier.testTag(ui.pacStopIv.tag)) { ui.pacStopIv.performClick() }
 }
 /** Baseline long-click returns false: a completed long hold also dispatches the release click. */
 @Composable private fun PauseRepeatControl(control: UtilityControl, label: String, icon: ImageVector) {

@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.ui.compose.simple
 
+import androidx.compose.foundation.layout.width
 import com.celzero.bravedns.service.Preview
 import com.celzero.bravedns.ui.compose.lines.MoveDialog
 import com.celzero.bravedns.ui.compose.lines.Moving
@@ -97,9 +98,9 @@ fun SimpleHomeContent(
     var open by rememberSaveable { mutableStateOf("") }
     fun toggle(card: String) { open = if (open == card) "" else card }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = themeColor(R.attr.primaryTextColor)) {
-        Column(Modifier.fillMaxSize()) {
+        WithBar({ HomeBar(act, it) }) { room ->
             Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(top = 16.dp, bottom = 16.dp),
+                room.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(top = 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(stringResource(R.string.app_name), Modifier.padding(bottom = 4.dp).semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
@@ -148,9 +149,15 @@ fun SimpleHomeContent(
                 }
                 }
             }
-            HomeBar(act)
         }
     }
+}
+
+/** The page with its bar below, or beside it on a phone on its side. */
+@Composable
+private fun WithBar(bar: @Composable (beside: Boolean) -> Unit, page: @Composable (Modifier) -> Unit) {
+    if (onItsSide()) Row(Modifier.fillMaxSize()) { page(Modifier.weight(1f).fillMaxHeight()); bar(true) }
+    else Column(Modifier.fillMaxSize()) { page(Modifier.weight(1f)); bar(false) }
 }
 
 @Composable
@@ -185,20 +192,28 @@ private fun Status(state: SimpleMode.State, running: Boolean, act: SimpleActions
 
 /** Where one goes from here, within reach of the thumb. */
 @Composable
-private fun HomeBar(act: SimpleActions) {
+private fun HomeBar(act: SimpleActions, beside: Boolean) {
+    if (beside) {
+        Column(Modifier.width(104.dp).fillMaxHeight().padding(end = 8.dp, top = 16.dp, bottom = 16.dp), Arrangement.spacedBy(8.dp)) {
+            BarPart("why", LaneIcons.Help, R.string.mk_why_button, MaterialTheme.colorScheme.secondaryContainer, Modifier.weight(1.4f).fillMaxWidth(), act::openWhy)
+            BarPart("to_more", LaneIcons.Search, R.string.mk_more, MaterialTheme.colorScheme.surfaceContainerHigh, Modifier.weight(1f).fillMaxWidth(), act::openMore)
+            BarPart("to_advanced", LaneIcons.Tune, R.string.mk_advanced, MaterialTheme.colorScheme.surfaceContainerHigh, Modifier.weight(1f).fillMaxWidth(), act::openAdvanced)
+        }
+        return
+    }
     Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp) {
         Row(Modifier.padding(4.dp).height(IntrinsicSize.Min)) {
-            BarPart("why", LaneIcons.Help, R.string.mk_why_button, 1.6f, MaterialTheme.colorScheme.secondaryContainer, act::openWhy)
-            BarPart("to_more", LaneIcons.Search, R.string.mk_more, 1f, Color.Transparent, act::openMore)
-            BarPart("to_advanced", LaneIcons.Tune, R.string.mk_advanced, 1f, Color.Transparent, act::openAdvanced)
+            BarPart("why", LaneIcons.Help, R.string.mk_why_button, MaterialTheme.colorScheme.secondaryContainer, Modifier.weight(1.6f).fillMaxHeight(), act::openWhy)
+            BarPart("to_more", LaneIcons.Search, R.string.mk_more, Color.Transparent, Modifier.weight(1f).fillMaxHeight(), act::openMore)
+            BarPart("to_advanced", LaneIcons.Tune, R.string.mk_advanced, Color.Transparent, Modifier.weight(1f).fillMaxHeight(), act::openAdvanced)
         }
     }
 }
 
 @Composable
-private fun RowScope.BarPart(tag: String, icon: ImageVector, label: Int, share: Float, ground: Color, onClick: () -> Unit) {
+private fun BarPart(tag: String, icon: ImageVector, label: Int, ground: Color, room: Modifier, onClick: () -> Unit) {
     Column(
-        Modifier.weight(share).fillMaxHeight().clip(RoundedCornerShape(24.dp)).background(ground).clickable(role = Role.Button, onClick = onClick)
+        room.clip(RoundedCornerShape(24.dp)).background(ground).clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 56.dp).padding(horizontal = 6.dp, vertical = 8.dp).testTag(tag),
         Arrangement.spacedBy(4.dp, Alignment.CenterVertically), Alignment.CenterHorizontally
     ) {

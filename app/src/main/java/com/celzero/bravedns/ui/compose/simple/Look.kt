@@ -5,6 +5,16 @@
  */
 package com.celzero.bravedns.ui.compose.simple
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.layout.Layout
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -326,3 +336,38 @@ internal object LaneIcons {
     val Globe by of("globe", "M12 21A9 9 0 1 1 12 3A9 9 0 0 1 12 21Z", "M3 12H21", "M12 3C15 6.5 15 17.5 12 21C9 17.5 9 6.5 12 3Z")
     val Rules by of("rules", "M4 7H20", "M4 12H14", "M4 17H10")
 }
+
+/** Lines longer than this are hard to follow, and a button as wide as a tablet looks lost. */
+private val PAGE_WIDTH = 680.dp
+
+/** Keeps a page in the middle of a wide screen. On a phone held upright, nothing changes. */
+@Composable
+internal fun InTheMiddle(content: @Composable () -> Unit) {
+    val ground = MaterialTheme.colorScheme.background
+    val sides = remember { Sides() }
+    // the camera and Android's own buttons lie in the room at the sides, so the page does not keep clear of them once more
+    Layout(content, Modifier.drawBehind { if (sides.room > 0) drawRect(ground) }.consumeWindowInsets(sides)) { parts, room ->
+        val most = PAGE_WIDTH.roundToPx()
+        val tooWide = room.hasBoundedWidth && room.maxWidth > most
+        val inner = if (tooWide) room.copy(minWidth = minOf(room.minWidth, most), maxWidth = most) else room
+        val pages = parts.map { it.measure(inner) }
+        val widest = pages.maxOfOrNull { it.width } ?: 0
+        // an Activity only asks how wide the page is; one that fills its part gets the whole screen, or it would stick to the edge
+        val width = if (tooWide && widest >= most) room.maxWidth else maxOf(room.minWidth, widest)
+        val height = maxOf(room.minHeight, pages.maxOfOrNull { it.height } ?: 0)
+        sides.room = if (tooWide) (width - most).coerceAtLeast(0) / 2 else 0
+        layout(width, height) { pages.forEach { it.place(sides.room, 0) } }
+    }
+}
+
+private class Sides : WindowInsets {
+    var room by mutableIntStateOf(0)
+    override fun getLeft(density: Density, layoutDirection: LayoutDirection) = room
+    override fun getRight(density: Density, layoutDirection: LayoutDirection) = room
+    override fun getTop(density: Density) = 0
+    override fun getBottom(density: Density) = 0
+}
+
+/** A phone on its side: little height, so what is usually below goes to the side. */
+@Composable
+internal fun onItsSide(): Boolean = LocalConfiguration.current.let { it.screenHeightDp < 480 && it.screenWidthDp >= 600 }

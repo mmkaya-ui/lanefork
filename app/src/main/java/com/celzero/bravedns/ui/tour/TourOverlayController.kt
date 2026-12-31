@@ -75,7 +75,7 @@ class TourOverlayController(
         isAttached = true
         host = ComposeView(activity).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
-            setContent { RethinkTheme { TourOverlay() } }
+            setContent { RethinkTheme(wide = true) { TourOverlay() } }
         }.also { decorRoot.addView(it, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)) }
         showStep(0)
     }

@@ -2,6 +2,7 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.utilities
 
+import com.celzero.bravedns.ui.compose.simple.onItsSide
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -83,8 +84,7 @@ fun WelcomeScreen(state: WelcomeUiState, skip: () -> Unit, start: () -> Unit) {
     LaunchedEffect(pager) {
         snapshotFlow { pager.currentPage }.distinctUntilChanged().collect { if (!state.pending) state.currentItem = it }
     }
-    val titles = listOf(R.string.mk_welcome_vpns, R.string.welcome_dns_title, R.string.mk_welcome_apps, R.string.mk_welcome_add, R.string.hsf_start_dialog_header)
-    val texts = listOf(R.string.mk_welcome_vpns_text, R.string.welcome_dns_text, R.string.mk_welcome_apps_text, R.string.mk_welcome_add_text, R.string.mk_welcome_start_text)
+    val low = onItsSide()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding()) {
         Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp), Alignment.CenterEnd) {
             if (navigation.skipVisibility == android.view.View.VISIBLE) TextButton(skip, Modifier.testTag("welcome.skip")) {
@@ -92,50 +92,73 @@ fun WelcomeScreen(state: WelcomeUiState, skip: () -> Unit, start: () -> Unit) {
             }
         }
         HorizontalPager(pager, Modifier.weight(1f).testTag("welcome.pager")) { page ->
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (page == 0) ThreeRoads(Modifier.padding(vertical = 24.dp))
-                else AndroidView(factory = { WelcomeIllustrationView(it) },
-                    modifier = Modifier.fillMaxWidth().height(if (page == SLIDE_COUNT - 1) 110.dp else 220.dp),
-                    update = {
-                        it.mode = WelcomeIllustrationView.Mode.entries[page]
-                        it.isReadyState = state.ready
-                    })
-                val title = if (page == SLIDE_COUNT - 1) {
-                    val name = if (Utilities.isAlphaBuild()) R.string.app_name_alpha else R.string.app_name
-                    stringResource(titles[page], stringResource(name))
-                } else stringResource(titles[page])
-                Text(title, Modifier.padding(top = 16.dp).semantics { heading() }, color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
-                Text(stringResource(texts[page]), Modifier.padding(top = 12.dp, bottom = 24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-                if (page == SLIDE_COUNT - 1) Group {
-                    state.permissions.forEach { permission ->
-                        PlainCard(onClick = if (permission.granted) null else permission.request) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                                    Text(stringResource(permission.title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
-                                    Text(stringResource(permission.description), Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                                    if (WelcomeActivity.shouldShowOptionalSection(permission.optional)) Text(stringResource(R.string.lbl_optional), Modifier.padding(top = 2.dp),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                                }
-                                Text(stringResource(if (permission.granted) R.string.lbl_allowed else R.string.allow), style = MaterialTheme.typography.titleSmall,
-                                    color = if (permission.granted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary)
-                            }
-                        }
+            if (low) Row(Modifier.fillMaxSize().padding(horizontal = 24.dp), Arrangement.spacedBy(24.dp), Alignment.CenterVertically) {
+                Box(Modifier.weight(1f), Alignment.Center) { WelcomePicture(page, state.ready) }
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) { WelcomeWords(page, state) }
+            } else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                WelcomePicture(page, state.ready)
+                WelcomeWords(page, state)
+            }
+        }
+        val next: @Composable (Modifier) -> Unit = { room ->
+            MainButton(stringResource(navigation.nextTextRes), modifier = room.padding(horizontal = 24.dp, vertical = 16.dp).testTag("welcome.next")) {
+                if (state.currentItem == SLIDE_COUNT - 1) start() else state.goTo(state.currentItem + 1)
+            }
+        }
+        if (low) Row(verticalAlignment = Alignment.CenterVertically) { Dots(state, Modifier.weight(1f)); next(Modifier.weight(1f)) }
+        else { Dots(state, Modifier.fillMaxWidth().padding(top = 16.dp)); next(Modifier) }
+    }
+}
+
+@Composable
+private fun Dots(state: WelcomeUiState, modifier: Modifier) {
+    Row(modifier, Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+        repeat(SLIDE_COUNT) { index ->
+            val here = state.currentItem == index
+            val width by animateDpAsState(if (here) 24.dp else 8.dp, Moves.quick(), label = "page")
+            Box(Modifier.size(width.coerceAtLeast(0.dp), 8.dp).background(if (here) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                .semantics { selected = here; contentDescription = "${index + 1} / $SLIDE_COUNT" })
+        }
+    }
+}
+
+@Composable
+private fun WelcomePicture(page: Int, ready: Boolean) {
+    if (page == 0) ThreeRoads(Modifier.padding(vertical = 24.dp))
+    else AndroidView(factory = { WelcomeIllustrationView(it) },
+        modifier = Modifier.fillMaxWidth().height(if (page == SLIDE_COUNT - 1) 110.dp else 220.dp),
+        update = {
+            it.mode = WelcomeIllustrationView.Mode.entries[page]
+            it.isReadyState = ready
+        })
+}
+
+@Composable
+private fun WelcomeWords(page: Int, state: WelcomeUiState) {
+    val titles = listOf(R.string.mk_welcome_vpns, R.string.welcome_dns_title, R.string.mk_welcome_apps, R.string.mk_welcome_add, R.string.hsf_start_dialog_header)
+    val texts = listOf(R.string.mk_welcome_vpns_text, R.string.welcome_dns_text, R.string.mk_welcome_apps_text, R.string.mk_welcome_add_text, R.string.mk_welcome_start_text)
+    val title = if (page == SLIDE_COUNT - 1) {
+        val name = if (Utilities.isAlphaBuild()) R.string.app_name_alpha else R.string.app_name
+        stringResource(titles[page], stringResource(name))
+    } else stringResource(titles[page])
+    Text(title, Modifier.padding(top = 16.dp).semantics { heading() }, color = MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
+    Text(stringResource(texts[page]), Modifier.padding(top = 12.dp, bottom = 24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+    if (page == SLIDE_COUNT - 1) Group {
+        state.permissions.forEach { permission ->
+            PlainCard(onClick = if (permission.granted) null else permission.request) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text(stringResource(permission.title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(permission.description), Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                        if (WelcomeActivity.shouldShowOptionalSection(permission.optional)) Text(stringResource(R.string.lbl_optional), Modifier.padding(top = 2.dp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
+                    Text(stringResource(if (permission.granted) R.string.lbl_allowed else R.string.allow), style = MaterialTheme.typography.titleSmall,
+                        color = if (permission.granted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary)
                 }
             }
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 16.dp), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            repeat(SLIDE_COUNT) { index ->
-                val here = state.currentItem == index
-                val width by animateDpAsState(if (here) 24.dp else 8.dp, Moves.quick(), label = "page")
-                Box(Modifier.size(width.coerceAtLeast(0.dp), 8.dp).background(if (here) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, CircleShape)
-                    .semantics { selected = here; contentDescription = "${index + 1} / $SLIDE_COUNT" })
-            }
-        }
-        MainButton(stringResource(navigation.nextTextRes), modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp).testTag("welcome.next")) {
-            if (state.currentItem == SLIDE_COUNT - 1) start() else state.goTo(state.currentItem + 1)
         }
     }
 }
