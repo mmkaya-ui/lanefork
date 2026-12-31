@@ -93,7 +93,7 @@ class ConnectionCheckActivity : BaseActivity() {
         val focus = LocalFocusManager.current
         val selectedLabel = apps.firstOrNull { it.uid == selectedUid }?.let {
             "${it.appName} (${it.packageName})"
-        } ?: selectedUid?.let { "Unknown app (uid: $it)" } ?: UNKNOWN_APP_LABEL
+        } ?: selectedUid?.let { "${getString(R.string.mk_watch_unknown_app)} ($it)" } ?: getString(R.string.mk_watch_unknown_app)
         Surface(Modifier.fillMaxSize()) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().safeDrawingPadding().imePadding(),
@@ -157,7 +157,7 @@ class ConnectionCheckActivity : BaseActivity() {
                     OutlinedTextField(appSearch, { appSearch = it }, Modifier.fillMaxWidth(), singleLine = true,
                         label = { Text(stringResource(R.string.connection_check_app_hint)) })
                     LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                        item { Text(UNKNOWN_APP_LABEL, Modifier.fillMaxWidth().clickable { selectedUid = null; showApps = false }.padding(12.dp)) }
+                        item { Text(getString(R.string.mk_watch_unknown_app), Modifier.fillMaxWidth().clickable { selectedUid = null; showApps = false }.padding(12.dp)) }
                         items(apps.filter { it.appName.contains(appSearch, true) || it.packageName.contains(appSearch, true) }, key = { it.uid }) { app ->
                             Text("${app.appName} (${app.packageName})", Modifier.fillMaxWidth().clickable {
                                 selectedUid = app.uid; showApps = false
@@ -187,9 +187,5 @@ class ConnectionCheckActivity : BaseActivity() {
                 loading = false
             }
         }
-    }
-
-    companion object {
-        private const val UNKNOWN_APP_LABEL = "Unknown app (no uid)"
     }
 }

@@ -13,6 +13,8 @@ internal val helpTexts: Map<Int, Int> = mapOf(
     R.string.title_statistics to R.string.help_title_statistics,
     R.string.nav_vpns to R.string.help_nav_vpns,
     R.string.lbl_configure to R.string.help_lbl_configure,
+    R.string.nav_activity to R.string.help_title_statistics,
+    R.string.nav_settings to R.string.help_lbl_configure,
     R.string.title_about to R.string.help_title_about,
     R.string.apps_info_title to R.string.help_apps_info_title,
     R.string.dns_mode_info_title to R.string.help_dns_mode_info_title,

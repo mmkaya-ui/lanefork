@@ -56,8 +56,6 @@ internal object NotificationTrafficFormatter {
     private const val ARG_END = '\uE001'
     private const val GROUP_SEPARATOR = " | "
     private const val ITEM_SEPARATOR = ", "
-    private const val WINDOW_10M = "10m"
-    private const val WINDOW_24H = "24h"
 
     internal data class Templates(
         val lastWindow: String,
@@ -68,7 +66,9 @@ internal object NotificationTrafficFormatter {
         val blockedLower: String,
         val dnsLabel: String,
         val firewallLabel: String,
-        val blocked10mDelta: String
+        val blocked10mDelta: String,
+        val window10m: String = "10m",
+        val window24h: String = "24h"
     ) {
         companion object {
             fun fromContext(context: Context): Templates = Templates(
@@ -80,7 +80,9 @@ internal object NotificationTrafficFormatter {
                 blockedLower = context.getString(R.string.firewall_status_blocked),
                 dnsLabel = context.getString(R.string.app_mode_dns),
                 firewallLabel = context.getString(R.string.app_mode_firewall),
-                blocked10mDelta = context.getString(R.string.notif_traffic_blocked_10m_delta)
+                blocked10mDelta = context.getString(R.string.notif_traffic_blocked_10m_delta),
+                window10m = context.getString(R.string.mk_window_10m),
+                window24h = context.getString(R.string.mk_window_24h)
             )
         }
     }
@@ -181,7 +183,7 @@ internal object NotificationTrafficFormatter {
             line24h = formatRich(
                 templates.lastWindow,
                 locale,
-                WINDOW_24H,
+                templates.window24h,
                 formatTxRx(tx24hStr, rx24hStr).first
             )
             lines.add(line24h)
@@ -245,7 +247,7 @@ internal object NotificationTrafficFormatter {
         val tx10m = summary.txBytes10m.coerceAtLeast(0L)
         val total10m = rx10m + tx10m
         if (total10m == 0L) {
-            return formatRich(templates.lastWindow, locale, WINDOW_10M, bold(templates.trendQuiet))
+            return formatRich(templates.lastWindow, locale, templates.window10m, bold(templates.trendQuiet))
         }
 
         val rx10mStr = formatBytes(rx10m, locale)
@@ -253,7 +255,7 @@ internal object NotificationTrafficFormatter {
         val base = formatRich(
             templates.lastWindow,
             locale,
-            WINDOW_10M,
+            templates.window10m,
             formatTxRx(tx10mStr, rx10mStr).first
         )
         if (summary.activeBuckets24h < MIN_TREND_BUCKETS || summary.avgBytes10m24h <= 0L) {
@@ -286,13 +288,13 @@ internal object NotificationTrafficFormatter {
         val blocked24h = blockedSummary.blocked24h.coerceAtLeast(0L)
         val baseSpannable = SpannableStringBuilder(templates.blockedLabel)
             .append(" (")
-            .append(WINDOW_24H)
+            .append(templates.window24h)
             .append("): ")
             .append(bold(blockedCountStr))
         val basePlain = StringBuilder()
             .append(templates.blockedLabel)
             .append(" (")
-            .append(WINDOW_24H)
+            .append(templates.window24h)
             .append("): ")
             .append(blockedCountStr)
         if (blocked24h > 0L && blockedPctStr != null) {

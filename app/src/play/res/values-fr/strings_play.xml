@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 mmkaya-ui
+     Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
+     permission, see LICENSE. -->
+<!-- texts of Lanefork -->
+<resources>
+    <string name="home_dns_intro">Si votre box répond elle-même au DNS ou donne des noms à vos appareils (un Flint 2, par exemple), le téléphone peut l’interroger au lieu d’un serveur sur Internet.</string>
+    <string name="home_dns_help_text">• Les applications que vous envoyez par un autre VPN gardent le DNS de ce VPN : votre réseau domestique n’apprend donc pas ce qu’elles ouvrent.\n• Sur un routeur GL.iNet, l’adresse est http://192.168.8.1. Créez le serveur WireGuard dans VPN, puis scannez son code QR dans l’onglet VPN.\n• Le VPN de la maison doit être activé, et ses adresses autorisées doivent inclure le routeur.</string>
+    <string name="welcome_dns_title">Un DNS plus sûr</string>
+    <string name="welcome_dns_text">Les noms sont normalement demandés de façon chiffrée. Des listes libres et gratuites arrêtent les logiciels malveillants, l’hameçonnage et les arnaques.</string>
+    <string name="bl_settings_desc">Bloquez les sites dangereux et des thèmes entiers avec des listes libres et gratuites</string>
+    <string name="bl_start_text">HaGeZi Threats Medium arrête la plupart des sites connus de logiciels malveillants, d’hameçonnage et d’arnaque, et gêne rarement.</string>
+    <string name="bl_start_button">Activer HaGeZi Threats Medium</string>
+    <string name="bl_group_security_hint">Logiciels malveillants, hameçonnage et arnaques. Une des trois listes Threats suffit.</string>
+    <string name="help_home_dns_title">Laisse votre propre box répondre, par exemple si elle connaît les noms de vos appareils.</string>
+    <string name="help_bl_title">Listes de noms liés à des sites dangereux ou à des thèmes dont vous ne voulez pas. Les noms d’une liste ne s’ouvrent pas.</string>
+    <string name="mk_block_light_about">Les principaux sites de logiciels malveillants, d’hameçonnage et d’arnaque. Très peu de risques de gêner.</string>
+    <string name="mk_block_balanced_about">Davantage de sites de logiciels malveillants, d’hameçonnage et d’arnaque. Convient à la plupart des gens.</string>
+    <string name="mk_block_strict_about">Tous les sites connus, et les fausses boutiques. Prend plus de place, et il faudra parfois autoriser quelque chose.</string>
+    <string name="mk_q_block">Bloquer les sites dangereux</string>
+    <string name="mk_status_not_blocking">Les sites dangereux ne sont pas bloqués.</string>
+    <string name="mk_find_lists_w">malware, virus, hameçonnage, phishing, arnaque, bloquer, thèmes, jeux d’argent, adulte, hagezi, filtre</string>
+    <string name="mk_find_router_w">maison, box, flint, routeur, réseau</string>
+    <plurals name="mk_status_blocked">
+        <item quantity="one">%1$d requête bloquée aujourd’hui.</item>
+        <item quantity="many">%1$d requêtes bloquées aujourd’hui.</item>
+        <item quantity="other">%1$d requêtes bloquées aujourd’hui.</item>
+    </plurals>
+    <plurals name="mk_weekly">
+        <item quantity="one">Cette semaine : %1$d requête bloquée.</item>
+        <item quantity="many">Cette semaine : %1$d requêtes bloquées.</item>
+        <item quantity="other">Cette semaine : %1$d requêtes bloquées.</item>
+    </plurals>
+    <plurals name="mk_weekly_days">
+        <item quantity="one">%1$d requête bloquée en %2$d jours.</item>
+        <item quantity="many">%1$d requêtes bloquées en %2$d jours.</item>
+        <item quantity="other">%1$d requêtes bloquées en %2$d jours.</item>
+    </plurals>
+    <string name="home_dns_where_text">L’application reconnaît la maison à l’adresse du routeur.</string>
+    <string name="mk_layer_lists">Listes de blocage</string>
+</resources>

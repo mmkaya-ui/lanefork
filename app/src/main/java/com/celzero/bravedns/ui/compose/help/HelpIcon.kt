@@ -46,7 +46,7 @@ private var byTitle: Pair<Locale, Map<String, Int>>? = null
 /** The explanation for the setting that is shown as [title], if there is one. */
 @StringRes
 internal fun helpFor(resources: Resources, title: String): Int? {
-    val locale = resources.configuration.locales[0]
+    val locale = androidx.core.os.ConfigurationCompat.getLocales(resources.configuration)[0] ?: java.util.Locale.getDefault()
     val known = byTitle?.takeIf { it.first == locale }?.second
         // the first one wins where two settings have the same name
         ?: helpTexts.entries.reversed().associate { resources.getText(it.key).toString() to it.value }

@@ -16,6 +16,9 @@
  */
 package com.celzero.bravedns.ui.fragment
 
+import com.celzero.bravedns.ui.compose.simple.isSimpleView
+import com.celzero.bravedns.ui.HomeScreenActivity
+import com.celzero.bravedns.service.SimpleMode
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -67,7 +70,7 @@ class ConfigureFragment : Fragment() {
         b = ConfigureMenuState(inflater.context)
         return ComposeView(inflater.context).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent { RethinkTheme { ConfigureMenuContent(b) } }
+            setContent { RethinkTheme { ConfigureMenuContent(b, isSimpleView()) } }
         }
     }
 
@@ -91,6 +94,13 @@ class ConfigureFragment : Fragment() {
     }
 
     private fun setupClickListeners() {
+        b.about.setOnClickListener { (activity as? HomeScreenActivity)?.openAbout() }
+        b.simpleView.setOnClickListener {
+            SimpleMode.turn(!SimpleMode.isOn())
+            // the change shows on the home screen
+            requireActivity().onBackPressedDispatcher.onBackPressed()
+        }
+
         b.fsAppsCard.setOnClickListener {
             // open apps configuration
             startActivity(ScreenType.APPS)

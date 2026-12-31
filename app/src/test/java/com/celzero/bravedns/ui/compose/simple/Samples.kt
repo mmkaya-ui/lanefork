@@ -40,6 +40,20 @@ internal object Samples {
         place("nl-ams", "Amsterdam", "Netherlands", 18, 4), place("us-bdn", "Bend", "United States", null))
     val simple = SimpleMode.State(map, SimpleMode.Blocking.BALANCED, SimpleMode.VpnFor.EVERYTHING, "wg1", true, false, 412, 3)
 
+    /** the VPN that takes everything has dropped */
+    val down = simple.copy(map = RoadMap(true, listOf(sweden.copy(state = Road.State.DOWN), home, outside)))
+
+    private fun seen(app: RoadApp, target: String, lane: Road, why: WhyBlocked.Item? = null, times: Int = 1) =
+        com.celzero.bravedns.service.LastSeen.Seen(app.uid, app.packageName, app.name, target, lane.id, lane.name, why, NOW, times)
+    val activity by lazy {
+        com.celzero.bravedns.ui.compose.statistics.ActivityState(412, listOf(4, 9, 3, 0, 0, 12, 30, 41, 38, 52, 47, 20).map { com.celzero.bravedns.ui.compose.statistics.Bar(it.toLong(), it * 4L) }, listOf(
+            seen(chat, "chat.example.com", sweden, times = 4),
+            seen(tv, "ads.example.com", outside, item("ads.example.com", Cause.LIST, "HaGeZi Pro:privacy")),
+            seen(bank, "bank.example.com", outside),
+            seen(tv, "video.example.com", home, item("video.example.com", Cause.VPN, "Rule #17")),
+            seen(RoadApp(-1000, "", ""), "tracker.example.org", outside, item("tracker.example.org", Cause.LIST, ""))))
+    }
+
     private fun item(target: String, cause: Cause, detail: String, times: Int = 1) = WhyBlocked.Item(target, true, cause, detail, times, NOW)
 
     val why = WhyState(

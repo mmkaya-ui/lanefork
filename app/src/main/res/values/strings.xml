@@ -4,9 +4,9 @@
     <string name="app_name_small_case" translatable="false">LANEFORK</string>
     <string name="app_name_alpha" translatable="false">LANEFORK α</string>
     <string name="title_about" translatable="true">About</string>
-    <string name="title_settings" translatable="true">Settings</string>
+    <string name="title_settings" translatable="true">Other settings</string>
     <string name="title_statistics" translatable="true">Stats</string>
-    <string name="title_proc" translatable="false">Proc</string>
+    <string name="title_proc">Proc</string>
     <string name="pause_title_desc" translatable="true">taking a nap…</string>
     <string name="settings_title_desc" translatable="true">A highly customizable DNS and Firewall</string>
     <string name="about_title_desc" translatable="true">Detect and block network security threats</string>
@@ -81,7 +81,7 @@
     <string name="lbl_unselect_all" translatable="true">unselect all</string>
     <string name="lbl_active" translatable="true">Active</string>
     <string name="lbl_inactive" translatable="true">Inactive</string>
-    <string name="lbl_checking" translatable="false">Checking…</string>
+    <string name="lbl_checking">Checking…</string>
     <string name="lbl_socks5" translatable="true">SOCKS5</string>
     <string name="lbl_http" translatable="true">HTTP</string>
     <string name="lbl_http_socks5" translatable="true">HTTPS &amp; SOCKS5</string>
@@ -148,7 +148,7 @@
     <string name="lbl_dc" translatable="false">DC</string>
     <string name="lbl_dc_abbr" translatable="false">DNSCrypt</string>
     <string name="lbl_dp" translatable="false">DNS 53</string>
-    <string name="lbl_dp_abbr" translatable="false">DNS Proxy</string>
+    <string name="lbl_dp_abbr">DNS Proxy</string>
     <string name="lbl_odoh_abbr" translatable="false">Oblivious DNS-over-HTTPS</string>
     <string name="lbl_wg" translatable="false">WG</string>
     <string name="lbl_starting" translatable="true">Starting</string>
@@ -167,14 +167,14 @@
     <string name="lbl_test" translatable="true">Test</string>
     <string name="lbl_experimental" translatable="true">(experimental)</string>
     <string name="lbl_service_providers" translatable="true">Service Providers</string>
-    <string name="lbl_search" translatable="false">Search</string>
+    <string name="lbl_search">Search</string>
     <string name="lbl_hop" translatable="true">Relays</string>
     <string name="lbl_manual" translatable="true">Manual</string>
     <string name="lbl_action" translatable="true">Action</string>
     <string name="lbl_connect" translatable="true">Connect</string>
     <string name="lbl_criteria" translatable="true">Criteria</string>
-    <string name="lbl_all_apps" translatable="false">All Apps</string>
-    <string name="lbl_technique" translatable="false">Technique</string>
+    <string name="lbl_all_apps">All Apps</string>
+    <string name="lbl_technique">Technique</string>
 
     <string name="memory_notification_text">Lanefork is experiencing low memory. System actions may be limited.</string>
 
@@ -184,9 +184,9 @@
     <string name="bootstrap_dns_unreachable_notification_title" translatable="true">Bootstrap DNS unreachable</string>
     <string name="bootstrap_dns_unreachable_notification_content" translatable="true">Bootstrap DNS (%1$s) is not responding, which can prevent your encrypted DNS from connecting. Tap to choose a different Bootstrap DNS.</string>
 
-    <string name="rethink_block_notification_title" translatable="false">Lanefork blocked its own traffic</string>
-    <string name="rethink_block_notification_desc" translatable="false">Lanefork is blocked by the "%1$s" rule.</string>
-    <string name="rethink_block_notification_action_dismiss" translatable="false">Don\'t show again</string>
+    <string name="rethink_block_notification_title">Lanefork blocked its own traffic</string>
+    <string name="rethink_block_notification_desc">Lanefork is blocked by the "%1$s" rule.</string>
+    <string name="rethink_block_notification_action_dismiss">Don\'t show again</string>
 
     <string name="symbol_upload" translatable="false">%1$s 🔺</string>
     <string name="symbol_download" translatable="false">%1$s 🔻</string>
@@ -433,7 +433,7 @@
     <string name="download_update_dialog_failure_title" translatable="true">Something went wrong!</string>
 
     <string name="search_firewall_network_log" translatable="true"><font size="12">Search apps, IPs, domains</font></string>
-    <string name="search_event_logs" translatable="false"><font size="12">Search events, messages</font></string>
+    <string name="search_event_logs"><font size="12">Search events, messages</font></string>
     <string name="search_firewall_all_apps" translatable="true"><font size="12">Search apps by uid, name</font></string>
     <string name="search_universal_ips" translatable="true"><font size="12">Search IPs</font></string>
     <string name="search_custom_domains" translatable="true"><font size="12">Search domain names</font></string>
@@ -463,8 +463,8 @@
     <string name="settings_ip_network_heading" translatable="true">Choose IP version</string>
     <string name="settings_ip_network_desc" translatable="true">Choose between Internet Protocol versions.</string>
 
-    <string name="settings_ptrans_new_heading" translatable="false">Perform protocol translations</string>
-    <string name="settings_ptrans_new_desc" translatable="false">Translate outbound traffic to the selected IP version on-device. Enable if you are connected to a network that only supports a specific IP version.</string>
+    <string name="settings_ptrans_new_heading">Perform protocol translations</string>
+    <string name="settings_ptrans_new_desc">Translate outbound traffic to the selected IP version on-device. Enable if you are connected to a network that only supports a specific IP version.</string>
 
     <string name="settings_connectivity_checks" translatable="true">Perform connectivity checks</string>
     <string name="settings_connectivity_checks_desc" translatable="true">Connectivity checks are sent to ascertain reachability.</string>
@@ -532,7 +532,7 @@
     <string name="orbot_install_dialog_neutral" translatable="true">website</string>
     <string name="orbot_website_link" translatable="false">https://guardianproject.info/apps/org.torproject.android/</string>
     <string name="orbot_download_link_website" translatable="false">https://github.com/guardianproject/orbot/releases</string>
-    <string name="orbot_install_activity_error" translatable="false">Something went wrong, try after sometime</string>
+    <string name="orbot_install_activity_error">Something went wrong, try after sometime</string>
 
     <string name="orbot_no_app_toast" translatable="true">Add at least one app to enable Orbot</string>
 
@@ -598,14 +598,14 @@
     <string name="settings_log_lifespan_dialog_option_5" translatable="true">3 days</string>
     <string name="settings_log_lifespan_dialog_option_6" translatable="true">7 days</string>
 
-    <string name="settings_gologger_dialog_option_0" translatable="false">Very verbose</string>
-    <string name="settings_gologger_dialog_option_1" translatable="false">Verbose</string>
-    <string name="settings_gologger_dialog_option_2" translatable="false">Debug</string>
-    <string name="settings_gologger_dialog_option_3" translatable="false">Info (default)</string>
-    <string name="settings_gologger_dialog_option_4" translatable="false">Warn</string>
-    <string name="settings_gologger_dialog_option_5" translatable="false">Error</string>
-    <string name="settings_gologger_dialog_option_6" translatable="false">Stack trace</string>
-    <string name="settings_gologger_dialog_option_7" translatable="false">None</string>
+    <string name="settings_gologger_dialog_option_0">Very verbose</string>
+    <string name="settings_gologger_dialog_option_1">Verbose</string>
+    <string name="settings_gologger_dialog_option_2">Debug</string>
+    <string name="settings_gologger_dialog_option_3">Info (default)</string>
+    <string name="settings_gologger_dialog_option_4">Warn</string>
+    <string name="settings_gologger_dialog_option_5">Error</string>
+    <string name="settings_gologger_dialog_option_6">Stack trace</string>
+    <string name="settings_gologger_dialog_option_7">None</string>
 
     <string name="settings_http_proxy_error_text2" translatable="true">Invalid port</string>
     <string name="settings_http_proxy_error_text3" translatable="true">Hostname is empty</string>
@@ -743,7 +743,7 @@
     <string name="hsf_start_btn_state" translatable="true">start</string>
     <string name="hsf_stop_btn_state" translatable="true">stop</string>
 
-    <string name="hsf_uptime" translatable="false">(active %1$s; protos: %2$s; %3$s; mtu: %4$s; ssid: %5$s)</string>
+    <string name="hsf_uptime">(active %1$s; protos: %2$s; %3$s; mtu: %4$s; ssid: %5$s)</string>
     <string name="hsf_downtime" translatable="true">(inactive since %1$s)</string>
 
     <string name="logs_card_duration" translatable="true">since %1$s</string>
@@ -830,17 +830,17 @@
     <string name="about_bug_no_log_dialog_positive_btn" translatable="true">Send email</string>
 
     <!-- Bug Report Files Bottom Sheet -->
-    <string name="bug_report_files_desc" translatable="false">Select the files you want to include in the bug report email</string>
-    <string name="bug_report_deselect_all" translatable="false">Deselect All</string>
-    <string name="bug_report_no_files_selected" translatable="false">Select at least one file</string>
-    <string name="bug_report_creating_zip" translatable="false">Creating archive…</string>
-    <string name="bug_report_include_proc_info" translatable="false">Include process / memory / thread info (process_info.txt)</string>
-    <string name="bug_report_file_not_found" translatable="false">File not found</string>
-    <string name="bug_report_error_opening_file" translatable="false">Cannot open this file type</string>
-    <string name="bug_report_delete_confirmation" translatable="false">Are you sure you want to delete \"%1$s\"?</string>
-    <string name="bug_report_file_deleted" translatable="false">File \"%1$s\" deleted</string>
-    <string name="bug_report_delete_failed" translatable="false">Failed to delete \"%1$s\"</string>
-    <string name="bug_report_no_files_available" translatable="false">No bug report files available</string>
+    <string name="bug_report_files_desc">Select the files you want to include in the bug report email</string>
+    <string name="bug_report_deselect_all">Deselect All</string>
+    <string name="bug_report_no_files_selected">Select at least one file</string>
+    <string name="bug_report_creating_zip">Creating archive…</string>
+    <string name="bug_report_include_proc_info">Include process / memory / thread info (process_info.txt)</string>
+    <string name="bug_report_file_not_found">File not found</string>
+    <string name="bug_report_error_opening_file">Cannot open this file type</string>
+    <string name="bug_report_delete_confirmation">Are you sure you want to delete \"%1$s\"?</string>
+    <string name="bug_report_file_deleted">File \"%1$s\" deleted</string>
+    <string name="bug_report_delete_failed">Failed to delete \"%1$s\"</string>
+    <string name="bug_report_no_files_available">No bug report files available</string>
 
     <string name="about_github" translatable="true">Contribute on GitHub</string>
     <string name="about_app" translatable="true">App</string>
@@ -990,8 +990,8 @@
     <string name="cd_split_dns_heading" translatable="true">Split DNS (experimental)</string>
     <string name="cd_split_dns_desc" translatable="true">Forward DNS queries from proxied apps to the proxy\'s DNS servers.</string>
 
-    <string name="cd_allowed_dns_record_types_heading" translatable="false">Allowed DNS record types</string>
-    <string name="cd_allowed_dns_record_types_desc" translatable="false">Select which DNS resource record types to allow.</string>
+    <string name="cd_allowed_dns_record_types_heading">Allowed DNS record types</string>
+    <string name="cd_allowed_dns_record_types_desc">Select which DNS resource record types to allow.</string>
 
     <string name="dns_record_types_auto_mode_status" translatable="true">Auto (All types)</string>
 
@@ -1137,17 +1137,17 @@
     <string name="unicode_question_sign" translatable="false">\u2754</string>
     <string name="unicode_check_sign" translatable="false">\u2705</string>
     <string name="unicode_start_sign" translatable="false">\u25b6</string>
-    <string name="fav_icon" translatable="false">fav_icon</string>
+    <string name="fav_icon">fav_icon</string>
 
     <!-- BraveVPN service rules failure -->
     <string name="rules_load_failure_heading" translatable="true">Note</string>
     <string name="rules_load_failure_desc" translatable="true">No firewall rules found</string>
     <string name="rules_load_failure_reload" translatable="true">reload</string>
 
-    <string name="db_corruption_notif_title" translatable="false">Database Error</string>
-    <string name="db_corruption_notif_desc" translatable="false">The app database appears to be corrupted. Rebuilding the database will restore functionality but may reset some app settings to default.</string>
-    <string name="db_corruption_action_clear" translatable="false">Clear &amp; Rebuild</string>
-    <string name="db_corruption_action_dismiss" translatable="false">Dismiss</string>
+    <string name="db_corruption_notif_title">Database Error</string>
+    <string name="db_corruption_notif_desc">The app database appears to be corrupted. Rebuilding the database will restore functionality but may reset some app settings to default.</string>
+    <string name="db_corruption_action_clear">Clear &amp; Rebuild</string>
+    <string name="db_corruption_action_dismiss">Dismiss</string>
 
     <string name="network_log_app_name_unknown" translatable="true">Unknown</string>
     <string name="network_log_app_name_unnamed" translatable="true">Unnamed (%1$s)</string>
@@ -1206,7 +1206,7 @@
     <string name="firewall_rule_paused_app" translatable="true">App Paused</string>
     <string name="firewall_rule_lockdown_wg" translatable="true">Lockdown Proxy</string>
     <string name="firewall_rule_proxy_error" translatable="true">Proxy Error</string>
-    <string name="firewall_rule_temp_allow" translatable="false">Temporary Allow</string>
+    <string name="firewall_rule_temp_allow">Temporary Allow</string>
     <string name="bsct_allow_reason" translatable="true">%1$s</string>
 
     <string name="firewall_rule_no_rule_desc" translatable="true">No firewall rules matched this connection.</string>
@@ -1227,7 +1227,7 @@
     <string name="firewall_rule_block_udp_ntp_desc" translatable="true"><![CDATA[A user-set firewall rule blocked this <i>UDP</i> connection.<br/><br/> To change go to <i>Universal</i> tab.]]></string>
     <string name="firewall_rule_block_dns_bypass_desc" translatable="true"><![CDATA[This connection was blocked because the <i>source app</i> bypassed user-preferred DNS.<br/><br/> To change this behaviour go to <i>Universal</i> tab.]]></string>
     <string name="firewall_rule_exempt_app_bypass_univ_desc" translatable="true"><![CDATA[This connection was allowed because the <i>source app</i> is set to <i>bypass universal</i> firewall rules.<br/><br/> To change go to <i>App-specific Firewall</i> screen.]]></string>
-    <string name="firewall_rule_exempt_dns_proxied_desc" translatable="true"><![CDATA[This DNS connection was proxied and forwarded to user-preferred DNS endpoint.<br/><br/> To change disable <i>Prevent DNS leaks</i> from DNS <i>Configure</i> screen.]]></string>
+    <string name="firewall_rule_exempt_dns_proxied_desc" translatable="true"><![CDATA[This DNS connection was proxied and forwarded to user-preferred DNS endpoint.<br/><br/> To change disable <i>Prevent DNS leaks</i> from the <i>DNS settings</i> screen.]]></string>
     <string name="firewall_rule_exempt_orbot_setup_desc" translatable="true"><![CDATA[This connection was allowed because <i>one-click Tor-as-a-proxy</i> setup via Orbot was in progress.]]></string>
     <string name="firewall_rule_block_http_desc" translatable="true"><![CDATA[This connection was blocked because it likely used <i>insecure HTTP</i>.<br/><br/> To change go to <i>Universal</i> tab.]]></string>
     <string name="firewall_rule_global_lockdown_desc" translatable="true"><![CDATA[This connection was blocked because universal lockdown is set.<br/><br/> To change go to <i>Universal</i> tab.]]></string>
@@ -1236,13 +1236,13 @@
     <string name="firewall_rule_dns_blocked_desc" translatable="true"><![CDATA[This connection was blocked because the <i>domain</i> is blocked by user-preferred DNS.<br/><br/> To change this behaviour go to <i>Configure DNS</i> tab.]]></string>
     <string name="firewall_rule_domain_blocked_univ_desc" translatable="true"><![CDATA[This connection was blocked because the <i>domain</i> is set as blocked in Universal domain rules.<br/><br/> To change this behaviour go to <i>Configure DNS</i> tab.]]></string>
     <string name="firewall_rule_domain_trusted_univ_desc" translatable="true"><![CDATA[This connection was allowed because the <i>domain</i> is set as trusted in Universal domain rules.<br/><br/> To change this behaviour go to <i>Configure DNS</i> tab.]]></string>
-    <string name="firewall_rule_proxied_desc" translatable="true"><![CDATA[This connection was forwarded to user-preferred Proxy.<br/><br/> To change go to <i>Proxy</i> from <i>Configure</i> screen.]]></string>
+    <string name="firewall_rule_proxied_desc" translatable="true"><![CDATA[This connection was forwarded to user-preferred Proxy.<br/><br/> To change go to <i>Proxy</i> from <i>Settings</i> screen.]]></string>
     <string name="firewall_rule_private_dns_desc" translatable="true"><![CDATA[This connection is looking for a <i>Private DNS</i> server that doesn\'t exist.]]></string>
     <string name="firewall_rule_bypass_proxy_desc" translatable="true"><![CDATA[This connection was allowed because the <i>source app</i> is set to <i>bypass proxy</i> rules.<br/><br/> To change go to <i>App-specific Firewall</i> screen.]]></string>
     <string name="firewall_rule_paused_app_desc" translatable="true"><![CDATA[This connection was allowed because the <i>app</i> is in <i>paused</i> state.]]></string>
     <string name="firewall_rule_lockdown_wg_desc" translatable="true"><![CDATA[This connection was blocked because WireGuard is in <i>lockdown</i> mode.<br/><br/> To change go to <i>WireGuard</i> screen.]]></string>
-    <string name="firewall_rule_proxy_error_desc" translatable="true"><![CDATA[This connection was blocked because the <i>proxy</i> selected for the app is not chosen.<br/><br/> To change go to <i>Proxy</i> from <i>Configure</i> screen.]]></string>
-    <string name="firewall_rule_temp_allow_desc" translatable="false"><![CDATA[This connection was allowed temporarily for the app.<br/><br/> To change go to <i>App Info</i> screen.]]></string>
+    <string name="firewall_rule_proxy_error_desc" translatable="true"><![CDATA[This connection was blocked because the <i>proxy</i> selected for the app is not chosen.<br/><br/> To change go to <i>Proxy</i> from <i>Settings</i> screen.]]></string>
+    <string name="firewall_rule_temp_allow_desc"><![CDATA[This connection was allowed temporarily for the app.<br/><br/> To change go to <i>App Info</i> screen.]]></string>
     <!-- New app install Notification -->
     <string name="new_app_bulk_notification_title" translatable="true">Attention</string>
     <string name="new_app_bulk_notification_content" translatable="true">Lanefork blocked %1$s new apps. Tap to view or modify.</string>
@@ -1381,9 +1381,9 @@
     <string name="exclude_apps_from_proxy_failure_toast">This app bypasses proxies</string>
 
     <!-- Temporary Allow Feature -->
-    <string name="temp_allow_label" translatable="false">Allow for 15 minutes</string>
-    <string name="temp_allow_desc" translatable="false">Temporarily allow this app. Auto-reverts after 15 minutes.</string>
-    <string name="temp_allow_active" translatable="false">Active until %1$s</string>
+    <string name="temp_allow_label">Allow for 15 minutes</string>
+    <string name="temp_allow_desc">Temporarily allow this app. Auto-reverts after 15 minutes.</string>
+    <string name="temp_allow_active">Active until %1$s</string>
 
     <!-- app info bottom sheet -->
     <string name="bsac_title_desc" translatable="true">Rules apply to this app only.</string>
@@ -1425,9 +1425,9 @@
     <!-- dns configure fragment -->
     <string name="dc_local_block_enabled" translatable="true">Enabled</string>
 
-    <string name="dc_doh" translatable="false">DNS-over-HTTPS</string>
-    <string name="dc_dns_crypt" translatable="false">DNSCrypt</string>
-    <string name="dc_dns_proxy" translatable="false">DNS Proxy</string>
+    <string name="dc_doh">DNS-over-HTTPS</string>
+    <string name="dc_dns_crypt">DNSCrypt</string>
+    <string name="dc_dns_proxy">DNS Proxy</string>
 
     <string name="dc_setting_dns_cache_heading" translatable="true">DNS booster</string>
     <string name="dc_setting_dns_cache_desc" translatable="true">Coalesce requests, cache responses, resilient error handling.</string>
@@ -1480,7 +1480,7 @@
     <string name="brbs_err_backup_zip_failed" translatable="true">Could not package the backup archive.</string>
     <string name="brbs_err_backup_write_failed" translatable="true">Could not write the backup file to the chosen location.</string>
     <string name="brbs_err_storage_full" translatable="true">Not enough free storage space to complete the operation.</string>
-    <string name="brbs_restore_invalid_file" translatable="false">Invalid backup file. Please select a %1$s backup file for this build.</string>
+    <string name="brbs_restore_invalid_file">Invalid backup file. Please select a %1$s backup file for this build.</string>
     <string name="brbs_restore_no_uri_toast" translatable="true">Restore failed; try again</string>
     <string name="brbs_no_file_picker_backup" translatable="true">No file picker is available and app storage is not writable. Backup was not saved.</string>
     <string name="brbs_backup_saved_app_folder_warning" translatable="true">Backup will be saved to %1$s. Files here are deleted if the app is uninstalled.</string>
@@ -1566,7 +1566,7 @@
     <string name="catch_all_wg_dialog_title" translatable="true">Always-on</string>
     <string name="catch_all_wg_dialog_desc" translatable="true">All connections and apps not routed by other WireGuard VPNs will be routed by this one.</string>
 
-    <string name="lockdown_wg_dialog_desc" translatable="false">Selected apps will only be routed through this WireGuard VPN, regardless of whether the VPN is active or disabled.</string>
+    <string name="lockdown_wg_dialog_desc">Selected apps will only be routed through this WireGuard VPN, regardless of whether the VPN is active or disabled.</string>
 
     <string name="add_remove_apps" translatable="true">Add / Remove (%1$s apps)</string>
     <string name="routing_remaining_apps" translatable="true">Routing remaining apps</string>
@@ -1668,8 +1668,8 @@
     <string name="ac_desync" translatable="true">Desync</string>
     <string name="ac_desync_desc" translatable="true">Send decoy packets as necessary.</string>
 
-    <string name="ac_tcp_proxy" translatable="false">Hybrid</string>
-    <string name="ac_tcp_proxy_desc" translatable="false">Also uses proxy as necessary.</string>
+    <string name="ac_tcp_proxy">Hybrid</string>
+    <string name="ac_tcp_proxy_desc">Also uses proxy as necessary.</string>
 
     <string name="ac_retry_options_title" translatable="true">strategy</string>
     <string name="ac_retry_options_desc" translatable="true">Set how retries work for censored connections.</string>
@@ -1694,13 +1694,13 @@
     <string name="adv_set_dial_timeout_title" translatable="true">Idle timeout</string>
     <string name="adv_set_dial_timeout_desc" translatable="true">Close idle TCP and UDP sockets after this duration.</string>
 
-    <string name="adv_set_experimental_title" translatable="false">Experimental</string>
-    <string name="adv_set_experimental_desc" translatable="false">Experimental features in network engine.</string>
+    <string name="adv_set_experimental_title">Experimental</string>
+    <string name="adv_set_experimental_desc">Experimental features in network engine.</string>
 
     <string name="no_stats_available" translatable="true">No stats</string>
 
     <string name="hop_failure_toast" translatable="true">Relay error: %1$s -> %2$s</string>
-    <string name="hop_failure_notification_title" translatable="false">Relay Failure Notifications</string>
+    <string name="hop_failure_notification_title">Relay Failure Notifications</string>
 
     <string name="wg_setting_use_on_mobile" translatable="true">Mobile only</string>
     <string name="wg_setting_use_on_mobile_desc" translatable="true">Use this WireGuard VPN over mobile data.</string>
@@ -1781,8 +1781,8 @@
     <string name="automation_dns_set_extras" translatable="false">• key=\"dns_type\": rdns, doh, dot, odoh, dnscrypt, dnsproxy, smart, system\n• key=\"dns_id\": numeric ID (optional for system)\nExamples: dns_type=\"rdns\", dns_id=\"2\" | dns_type=\"system\"</string>
     <string name="automation_dns_settings_extras" translatable="false">• key=\"never_proxy_dns\": true | false\n• key=\"split_dns\": true | false\n• key=\"prevent_dns_leaks\": true | false\n• key=\"dns_for_bypass\": bootstrap | global | auto (requires split_dns=true)\nExample: split_dns=true, dns_for_bypass=\"global\"</string>
 
-    <string name="set_auto_dial_title" translatable="false">Set Auto Dial</string>
-    <string name="set_auto_dial_desc" translatable="false">Use parallel dialing to connect to multiple servers at once.</string>
+    <string name="set_auto_dial_title">Set Auto Dial</string>
+    <string name="set_auto_dial_desc">Use parallel dialing to connect to multiple servers at once.</string>
 
     <string name="adv_taster_title" translatable="true">Automation</string>
     <string name="adv_taster_desc" translatable="true">Configure apps that can start or stop Lanefork.</string>
@@ -1851,49 +1851,49 @@
     <string name="wg_ssid_type_wildcard" translatable="true">Matches partially</string>
     <string name="wg_ssid_invalid_error" translatable="true">Wi-Fi identifiers (%1$s) must be 32 characters or less.</string>
     <string name="wg_ssid_delete_confirmation" translatable="true">Delete "%1$s"?</string>
-    <string name="wg_ssid_empty_error" translatable="false">SSID name cannot be empty</string>
-    <string name="wg_ssid_delete_title" translatable="false">Delete SSID</string>
+    <string name="wg_ssid_empty_error">SSID name cannot be empty</string>
+    <string name="wg_ssid_delete_title">Delete SSID</string>
 
     <string name="tombstone_app_title" translatable="true">Remember uninstalled apps</string>
     <string name="tombstone_app_desc" translatable="true">When enabled, keep app rules for 7 days.</string>
 
-    <string name="firewall_bubble_title" translatable="false">Firewall Bubble</string>
-    <string name="firewall_bubble_subtitle" translatable="false">Review blocked apps and allow them temporarily.</string>
-    <string name="firewall_bubble_desc" translatable="false">Shows a floating bubble with recently blocked apps.</string>
-    <string name="firewall_bubble_channel_name" translatable="false">Firewall Bubble Notifications</string>
-    <string name="firewall_bubble_channel_desc" translatable="false">Shows a bubble notification for recently blocked apps</string>
-    <string name="firewall_bubble_text" translatable="false">Tap to view recently blocked apps</string>
-    <string name="firewall_bubble_action_disable" translatable="false">Disable</string>
-    <string name="firewall_bubble_action_enable_bubbles" translatable="false">Enable bubbles</string>
-    <string name="firewall_bubble_notification_permission_toast" translatable="false">Notification permission is required for the Firewall Bubble</string>
-    <string name="firewall_bubble_vpn_off_toast" translatable="false">Firewall Bubble will appear when the VPN is running</string>
-    <string name="firewall_bubble_enable_prompt_text" translatable="false">Tap to enable bubbles in system settings</string>
-    <string name="firewall_bubble_enable_importance_prompt_text" translatable="false">Bubbles require \"High\" notification importance. Tap to fix in settings.</string>
-    <string name="firewall_bubble_action_dismiss" translatable="false">Dismiss</string>
+    <string name="firewall_bubble_title">Firewall Bubble</string>
+    <string name="firewall_bubble_subtitle">Review blocked apps and allow them temporarily.</string>
+    <string name="firewall_bubble_desc">Shows a floating bubble with recently blocked apps.</string>
+    <string name="firewall_bubble_channel_name">Firewall Bubble Notifications</string>
+    <string name="firewall_bubble_channel_desc">Shows a bubble notification for recently blocked apps</string>
+    <string name="firewall_bubble_text">Tap to view recently blocked apps</string>
+    <string name="firewall_bubble_action_disable">Disable</string>
+    <string name="firewall_bubble_action_enable_bubbles">Enable bubbles</string>
+    <string name="firewall_bubble_notification_permission_toast">Notification permission is required for the Firewall Bubble</string>
+    <string name="firewall_bubble_vpn_off_toast">Firewall Bubble will appear when the VPN is running</string>
+    <string name="firewall_bubble_enable_prompt_text">Tap to enable bubbles in system settings</string>
+    <string name="firewall_bubble_enable_importance_prompt_text">Bubbles require \"High\" notification importance. Tap to fix in settings.</string>
+    <string name="firewall_bubble_action_dismiss">Dismiss</string>
 
-    <string name="bubble_fix_proxy_lockdown" translatable="false">Proxy Lockdown</string>
-    <string name="bubble_fix_loopback" translatable="false">Loopback</string>
-    <string name="bubble_fix_loopback_proxy" translatable="false">Loopback Proxy</string>
-    <string name="bubble_fix_custom_ips" translatable="false">Custom Interface IPs</string>
-    <string name="bubble_fix_ip_version" translatable="false">IP Version</string>
-    <string name="bubble_fix_adv_dns" translatable="false">Adv DNS Filter</string>
-    <string name="bubble_fix_unknown_dns" translatable="false">Unknown DNS</string>
-    <string name="bubble_fix_unknown_app" translatable="false">Unknown Apps</string>
-    <string name="bubble_fix_udp" translatable="false">Block UDP</string>
-    <string name="bubble_fix_dns_bypass" translatable="false">DNS Bypass</string>
-    <string name="bubble_fix_metered" translatable="false">Metered Network</string>
-    <string name="bubble_fix_lockdown" translatable="false">Universal Lockdown</string>
+    <string name="bubble_fix_proxy_lockdown">Proxy Lockdown</string>
+    <string name="bubble_fix_loopback">Loopback</string>
+    <string name="bubble_fix_loopback_proxy">Loopback Proxy</string>
+    <string name="bubble_fix_custom_ips">Custom Interface IPs</string>
+    <string name="bubble_fix_ip_version">IP Version</string>
+    <string name="bubble_fix_adv_dns">Adv DNS Filter</string>
+    <string name="bubble_fix_unknown_dns">Unknown DNS</string>
+    <string name="bubble_fix_unknown_app">Unknown Apps</string>
+    <string name="bubble_fix_udp">Block UDP</string>
+    <string name="bubble_fix_dns_bypass">DNS Bypass</string>
+    <string name="bubble_fix_metered">Metered Network</string>
+    <string name="bubble_fix_lockdown">Universal Lockdown</string>
 
-    <string name="bubble_activity_title" translatable="false">Recently Blocked Apps</string>
-    <string name="bubble_empty_state_title" translatable="false">No Blocked Apps</string>
-    <string name="bubble_empty_state_desc" translatable="false">Apps blocked by the firewall will appear here.</string>
-    <string name="bubble_allow_btn" translatable="false">Allow (15 min)</string>
-    <string name="bubble_blocked_count" translatable="false">%d blocked</string>
-    <string name="bubble_time_just_now" translatable="false">Just now</string>
-    <string name="bubble_time_minutes_ago" translatable="false">%d min ago</string>
-    <string name="bubble_time_hours_ago" translatable="false">%d hr ago</string>
+    <string name="bubble_activity_title">Recently Blocked Apps</string>
+    <string name="bubble_empty_state_title">No Blocked Apps</string>
+    <string name="bubble_empty_state_desc">Apps blocked by the firewall will appear here.</string>
+    <string name="bubble_allow_btn">Allow (15 min)</string>
+    <string name="bubble_blocked_count">%d blocked</string>
+    <string name="bubble_time_just_now">Just now</string>
+    <string name="bubble_time_minutes_ago">%d min ago</string>
+    <string name="bubble_time_hours_ago">%d hr ago</string>
 
-    <string name="bubble_allowed_title" translatable="false">Temporarily Allowed Apps</string>
+    <string name="bubble_allowed_title">Temporarily Allowed Apps</string>
     <string name="assist_blocked_title" translatable="true">Recently Blocked</string>
     <string name="assist_blocked_domains_empty" translatable="true">No blocked domains</string>
     <string name="assist_trust_domain_universal_btn" translatable="true">Trust (All)</string>
@@ -1921,76 +1921,76 @@
     <string name="settings_tunnel_metered" translatable="true">Always metered</string>
     <string name="settings_tunnel_metered_desc" translatable="true">Mark Lanefork\'s VPN tunnel as metered to encourage apps to use less data. Caution: This may cause apps to pause large uploads &amp; downloads, like backups.</string>
 
-    <string name="settings_wireguard_lockdown_mode" translatable="false">Proxy Lockdown (experimental)</string>
-    <string name="settings_wireguard_lockdown_mode_desc" translatable="false">When enabled, all traffic is forced through Proxy or blocked.</string>
+    <string name="settings_wireguard_lockdown_mode">Proxy Lockdown (experimental)</string>
+    <string name="settings_wireguard_lockdown_mode_desc">When enabled, all traffic is forced through Proxy or blocked.</string>
 
-    <string name="lockdown_check_dialog_title" translatable="false">Proxy Lockdown Compatibility</string>
-    <string name="lockdown_check_dialog_subtitle" translatable="false">Some settings may conflict with Proxy Lockdown mode. Review below.</string>
-    <string name="lockdown_check_dns_system" translatable="false">System DNS</string>
-    <string name="lockdown_check_dns_system_desc" translatable="false">Using system DNS can bypass the lockdown proxy.</string>
-    <string name="lockdown_check_dns_bootstrap" translatable="false">Bootstrap DNS</string>
-    <string name="lockdown_check_dns_bootstrap_desc" translatable="false">Bootstrap DNS is set to System which can bypass the lockdown proxy.</string>
-    <string name="lockdown_check_dns_proxy" translatable="false">DNS Proxy</string>
-    <string name="lockdown_check_dns_proxy_desc" translatable="false">DNS proxy with app (%1$s) conflicts with lockdown.</string>
-    <string name="dns_proxy_lockdown_conflict_message" translatable="false">The selected DNS proxy is using proxy forwarder app (%1$s) and cannot be enabled while Proxy Lockdown is enabled.</string>
-    <string name="lockdown_check_orbot" translatable="false">Orbot Proxy</string>
-    <string name="lockdown_check_orbot_desc" translatable="false">Orbot proxy conflicts with lockdown mode.</string>
-    <string name="lockdown_check_http_proxy" translatable="false">HTTP Proxy</string>
-    <string name="lockdown_check_http_proxy_desc" translatable="false">HTTP proxy with app (%1$s) conflicts with lockdown.</string>
-    <string name="lockdown_check_socks5" translatable="false">SOCKS5 Proxy</string>
-    <string name="lockdown_check_socks5_desc" translatable="false">SOCKS5 proxy with app (%1$s) conflicts with lockdown mode.</string>
-    <string name="lockdown_check_ac" translatable="false">Anti-Censorship</string>
-    <string name="lockdown_check_ac_desc" translatable="false">Only the \&quot;Hybrid\&quot; dial strategy with \&quot;never retry\&quot; is compatible; disable anti-censorship otherwise.</string>
-    <string name="lockdown_check_ok" translatable="false">Compatible</string>
-    <string name="lockdown_check_conflict" translatable="false">Conflict</string>
-    <string name="lockdown_check_disable_switch" translatable="false">Disable incompatible options</string>
-    <string name="lockdown_check_disable_switch_desc" translatable="false">Apply will disable all conflicting settings shown above.</string>
-    <string name="lockdown_check_apply" translatable="false">Apply</string>
-    <string name="lockdown_check_cancel" translatable="false">Cancel</string>
-    <string name="lockdown_check_all_ok" translatable="false">All checks passed. No conflicts detected.</string>
-    <string name="lockdown_check_setting_disabled" translatable="false">Proxy Lockdown is enabled. This setting cannot be changed.</string>
-    <string name="lockdown_check_no_proxy" translatable="false">No Proxy Enabled</string>
-    <string name="lockdown_check_no_proxy_desc" translatable="false">No proxy (HTTP, SOCKS5, WireGuard, RPN, or Orbot) is enabled. Lockdown mode will block all traffic.</string>
-    <string name="lockdown_check_rethink_bypass" translatable="false">Lanefork Bypass</string>
-    <string name="lockdown_check_rethink_bypass_desc" translatable="false">Lanefork is in loopback mode but is set to bypass the proxy. Traffic will not route through Lanefork.</string>
+    <string name="lockdown_check_dialog_title">Proxy Lockdown Compatibility</string>
+    <string name="lockdown_check_dialog_subtitle">Some settings may conflict with Proxy Lockdown mode. Review below.</string>
+    <string name="lockdown_check_dns_system">System DNS</string>
+    <string name="lockdown_check_dns_system_desc">Using system DNS can bypass the lockdown proxy.</string>
+    <string name="lockdown_check_dns_bootstrap">Bootstrap DNS</string>
+    <string name="lockdown_check_dns_bootstrap_desc">Bootstrap DNS is set to System which can bypass the lockdown proxy.</string>
+    <string name="lockdown_check_dns_proxy">DNS Proxy</string>
+    <string name="lockdown_check_dns_proxy_desc">DNS proxy with app (%1$s) conflicts with lockdown.</string>
+    <string name="dns_proxy_lockdown_conflict_message">The selected DNS proxy is using proxy forwarder app (%1$s) and cannot be enabled while Proxy Lockdown is enabled.</string>
+    <string name="lockdown_check_orbot">Orbot Proxy</string>
+    <string name="lockdown_check_orbot_desc">Orbot proxy conflicts with lockdown mode.</string>
+    <string name="lockdown_check_http_proxy">HTTP Proxy</string>
+    <string name="lockdown_check_http_proxy_desc">HTTP proxy with app (%1$s) conflicts with lockdown.</string>
+    <string name="lockdown_check_socks5">SOCKS5 Proxy</string>
+    <string name="lockdown_check_socks5_desc">SOCKS5 proxy with app (%1$s) conflicts with lockdown mode.</string>
+    <string name="lockdown_check_ac">Anti-Censorship</string>
+    <string name="lockdown_check_ac_desc">Only the \&quot;Hybrid\&quot; dial strategy with \&quot;never retry\&quot; is compatible; disable anti-censorship otherwise.</string>
+    <string name="lockdown_check_ok">Compatible</string>
+    <string name="lockdown_check_conflict">Conflict</string>
+    <string name="lockdown_check_disable_switch">Disable incompatible options</string>
+    <string name="lockdown_check_disable_switch_desc">Apply will disable all conflicting settings shown above.</string>
+    <string name="lockdown_check_apply">Apply</string>
+    <string name="lockdown_check_cancel">Cancel</string>
+    <string name="lockdown_check_all_ok">All checks passed. No conflicts detected.</string>
+    <string name="lockdown_check_setting_disabled">Proxy Lockdown is enabled. This setting cannot be changed.</string>
+    <string name="lockdown_check_no_proxy">No Proxy Enabled</string>
+    <string name="lockdown_check_no_proxy_desc">No proxy (HTTP, SOCKS5, WireGuard, RPN, or Orbot) is enabled. Lockdown mode will block all traffic.</string>
+    <string name="lockdown_check_rethink_bypass">Lanefork Bypass</string>
+    <string name="lockdown_check_rethink_bypass_desc">Lanefork is in loopback mode but is set to bypass the proxy. Traffic will not route through Lanefork.</string>
 
-    <string name="settings_flood_wg" translatable="false">Flood WireGuard</string>
+    <string name="settings_flood_wg">Flood WireGuard</string>
     <string name="settings_flood_wg_desc" translatable="true">When enabled, sends additional WireGuard packets to make tunnel traffic harder to identify and block on restrictive networks.</string>
 
-    <string name="settings_socket_buffer_size" translatable="false">Socket Buffer Size</string>
-    <string name="settings_socket_buffer_size_desc" translatable="false">Adjust the network buffer size used by Lanefork sockets. Larger buffers may improve network throughput in some conditions but use more memory.</string>
+    <string name="settings_socket_buffer_size">Socket Buffer Size</string>
+    <string name="settings_socket_buffer_size_desc">Adjust the network buffer size used by Lanefork sockets. Larger buffers may improve network throughput in some conditions but use more memory.</string>
 
-    <string name="settings_smart_persistent_keepalive" translatable="false">Smart Persistent Keepalive</string>
-    <string name="settings_smart_persistent_keepalive_desc" translatable="false">Proactively maintains WireGuard tunnel connectivity by sending keep-alive probes only when needed, minimizing reconnection delays on intermittent networks.</string>
+    <string name="settings_smart_persistent_keepalive">Smart Persistent Keepalive</string>
+    <string name="settings_smart_persistent_keepalive_desc">Proactively maintains WireGuard tunnel connectivity by sending keep-alive probes only when needed, minimizing reconnection delays on intermittent networks.</string>
 
     <!-- Event Logs -->
-    <string name="event_logs_title" translatable="false">Event Logs</string>
-    <string name="no_events_recorded" translatable="false">No events recorded yet</string>
-    <string name="no_events_desc" translatable="false">Event logs will appear here once the app starts recording system activity</string>
-    <string name="delete_all_events" translatable="false">Delete All Events</string>
-    <string name="delete_all_events_confirmation" translatable="false">Are you sure you want to delete all event logs? This action cannot be undone.</string>
+    <string name="event_logs_title">Event Logs</string>
+    <string name="no_events_recorded">No events recorded yet</string>
+    <string name="no_events_desc">Event logs will appear here once the app starts recording system activity</string>
+    <string name="delete_all_events">Delete All Events</string>
+    <string name="delete_all_events_confirmation">Are you sure you want to delete all event logs? This action cannot be undone.</string>
 
     <!-- Custom Interface IPs -->
-    <string name="custom_lan_ip_title" translatable="false">Custom Interface IPs for VPN</string>
-    <string name="custom_lan_ip_desc" translatable="false">Override default VPN Interface gateway, router, and DNS addresses.</string>
-    <string name="custom_lan_ip_auto_desc" translatable="false">Use automatically assigned VPN Interface IPs.</string>
-    <string name="custom_lan_ip_manual_desc" translatable="false">Manually configure Interface IPs for gateway, router, and DNS.</string>
-    <string name="custom_lan_ip_gateway" translatable="false">Gateway</string>
-    <string name="custom_lan_ip_router" translatable="false">Router</string>
-    <string name="lbl_reset" translatable="false">Reset</string>
-    <string name="lbl_prefix" translatable="false">Prefix</string>
-    <string name="custom_lan_ip_saved_auto" translatable="false">Using automatic Interface IP configuration.</string>
-    <string name="custom_lan_ip_saved_manual" translatable="false">Custom Interface IPs saved</string>
-    <string name="custom_lan_ip_save_error" translatable="false">Could not save custom interface IPs</string>
-    <string name="custom_lan_ip_open_error" translatable="false">Could not open the Custom Interface IPs dialog</string>
-    <string name="custom_lan_ip_validation_error" translatable="false">Invalid IP addresses. Ensure:\n• IPv4 must be private (10.x.x.x, 172.16-31.x.x, or 192.168.x.x)\n• IPv6 must be unique local (fc00::/7)\n• Both IP and prefix must be provided together</string>
+    <string name="custom_lan_ip_title">Custom Interface IPs for VPN</string>
+    <string name="custom_lan_ip_desc">Override default VPN Interface gateway, router, and DNS addresses.</string>
+    <string name="custom_lan_ip_auto_desc">Use automatically assigned VPN Interface IPs.</string>
+    <string name="custom_lan_ip_manual_desc">Manually configure Interface IPs for gateway, router, and DNS.</string>
+    <string name="custom_lan_ip_gateway">Gateway</string>
+    <string name="custom_lan_ip_router">Router</string>
+    <string name="lbl_reset">Reset</string>
+    <string name="lbl_prefix">Prefix</string>
+    <string name="custom_lan_ip_saved_auto">Using automatic Interface IP configuration.</string>
+    <string name="custom_lan_ip_saved_manual">Custom Interface IPs saved</string>
+    <string name="custom_lan_ip_save_error">Could not save custom interface IPs</string>
+    <string name="custom_lan_ip_open_error">Could not open the Custom Interface IPs dialog</string>
+    <string name="custom_lan_ip_validation_error">Invalid IP addresses. Ensure:\n• IPv4 must be private (10.x.x.x, 172.16-31.x.x, or 192.168.x.x)\n• IPv6 must be unique local (fc00::/7)\n• Both IP and prefix must be provided together</string>
 
     <!-- Resubscribe bottom sheet -->
 
     <!-- Subscription UI Strings -->
 
     <!-- Purchase Processing Bottom Sheet Strings -->
-    <string name="close" translatable="false">Close</string>
+    <string name="close">Close</string>
 
     <!-- Pending purchase escalation -->
 
@@ -2007,15 +2007,15 @@
     <!-- Server sync pending banner -->
 
     <!-- Server Selection Screen -->
-    <string name="server_selection_error_retry" translatable="false">Try Again</string>
-    <string name="server_selection_proxy_unavailable" translatable="false">Could not load locations. Proxy may not be ready yet.</string>
+    <string name="server_selection_error_retry">Try Again</string>
+    <string name="server_selection_proxy_unavailable">Could not load locations. Proxy may not be ready yet.</string>
 
     <!-- RPN reset progress dialog (dialog_server_loading layout) -->
 
     <!-- RPN Restore dialog -->
     <!-- Short label shown on the reset button while a reset is running in the background -->
 
-    <string name="loading" translatable="false">Loading…</string>
+    <string name="loading">Loading…</string>
 
     <!-- Server Removal Notification -->
 
@@ -2041,7 +2041,7 @@
     <!-- Subscription banner strings -->
 
     <!-- ServerSelectionFragment proxy / DNS strings -->
-    <string name="server_settings_refresh_servers" translatable="false">Refresh Servers</string>
+    <string name="server_settings_refresh_servers">Refresh Servers</string>
 
     <!-- Auto Exclude Countries bottom sheet -->
 
@@ -2062,7 +2062,7 @@
     <!-- ProxySettingsActivity RPN section -->
 
     <!-- ServerWgConfigDetailActivity live stats card -->
-    <string name="lbl_client_ipv4" translatable="false">Exit IP</string>
+    <string name="lbl_client_ipv4">Exit IP</string>
 
     <!-- Emoji icons used in the privacy exposure card -->
 
@@ -2108,33 +2108,33 @@
     <string name="tour_btn_skip">Skip Tour</string>
 
     <!-- Debug-only strings (never translated) -->
-    <string name="tour_debug_reset_title" translatable="false">Reset Guided Tour</string>
-    <string name="tour_debug_reset_desc" translatable="false">Show the guided tour again on next launch.</string>
-    <string name="tour_debug_reset_done" translatable="false">Tour reset, will show again on next launch ✓</string>
+    <string name="tour_debug_reset_title">Reset Guided Tour</string>
+    <string name="tour_debug_reset_desc">Show the guided tour again on next launch.</string>
+    <string name="tour_debug_reset_done">Tour reset, will show again on next launch ✓</string>
 
     <!-- Step 1: VPN / Protection Toggle -->
-    <string name="tour_step_vpn_title" translatable="false">Your Privacy Shield</string>
-    <string name="tour_step_vpn_desc" translatable="false">Start or stop Lanefork\'s VPN tunnel. When active, your app traffic is routed through your chosen DNS, firewall, and network rules for greater control and privacy.</string>
+    <string name="tour_step_vpn_title">Your Privacy Shield</string>
+    <string name="tour_step_vpn_desc">Start or stop Lanefork\'s VPN tunnel. When active, your app traffic is routed through your chosen DNS, firewall, and network rules for greater control and privacy.</string>
 
     <!-- Step 2: DNS Card -->
-    <string name="tour_step_dns_title" translatable="false">DNS Protection</string>
-    <string name="tour_step_dns_desc" translatable="false">Choose the DNS resolver used by your device and protect connections from known malicious or unwanted domains before they connect.</string>
+    <string name="tour_step_dns_title">DNS Protection</string>
+    <string name="tour_step_dns_desc">Choose the DNS resolver used by your device and protect connections from known malicious or unwanted domains before they connect.</string>
 
     <!-- Step 3: Firewall Card -->
-    <string name="tour_step_firewall_title" translatable="false">Per-App Firewall</string>
-    <string name="tour_step_firewall_desc" translatable="false">Control which apps can access the internet. Allow, restrict, or block network access for individual apps.</string>
+    <string name="tour_step_firewall_title">Per-App Firewall</string>
+    <string name="tour_step_firewall_desc">Control which apps can access the internet. Allow, restrict, or block network access for individual apps.</string>
 
     <!-- Step 4: Proxy Card -->
     <string name="tour_step_proxy_title" translatable="true">Proxy &amp; Routing</string>
-    <string name="tour_step_proxy_desc" translatable="false">Route your traffic through a WireGuard, SOCKS5, or HTTP proxy. Combine proxies with DNS and firewall rules for flexible network control.</string>
+    <string name="tour_step_proxy_desc">Route your traffic through a WireGuard, SOCKS5, or HTTP proxy. Combine proxies with DNS and firewall rules for flexible network control.</string>
 
     <!-- Step 5: Logs Card -->
-    <string name="tour_step_logs_title" translatable="false">Connection Logs</string>
-    <string name="tour_step_logs_desc" translatable="false">See the DNS queries and network connections made by your apps. Understand what is connecting and take action when something looks unexpected.</string>
+    <string name="tour_step_logs_title">Connection Logs</string>
+    <string name="tour_step_logs_desc">See the DNS queries and network connections made by your apps. Understand what is connecting and take action when something looks unexpected.</string>
 
     <!-- Step 6: Universal / Per-App Rules -->
-    <string name="tour_step_rules_title" translatable="false">Universal &amp; Per-App Rules</string>
-    <string name="tour_step_rules_desc" translatable="false">Swipe the rules card to see your universal firewall, IP, and domain rules. Create rules using domains or IP addresses and apply them everywhere or only to selected apps.</string>
+    <string name="tour_step_rules_title">Universal &amp; Per-App Rules</string>
+    <string name="tour_step_rules_desc">Swipe the rules card to see your universal firewall, IP, and domain rules. Create rules using domains or IP addresses and apply them everywhere or only to selected apps.</string>
 
     <!-- Duration labels for one-time purchase plan cards -->
 
@@ -2154,17 +2154,17 @@
     <string name="fs_configure_logs_desc" translatable="true">Review DNS queries and connection logs</string>
 
     <!-- DNS bypass mode bottom sheet -->
-    <string name="bfdm_heading" translatable="false">DNS for bypass</string>
-    <string name="bfdm_desc" translatable="false">Select the DNS to use for trusted and bypassed ips and domains</string>
-    <string name="bfdm_option_bootstrap_label" translatable="false">Use Bootstrap DNS</string>
-    <string name="bfdm_option_bootstrap_desc" translatable="false">Use the bootstrap DNS for trusted and bypassed connections</string>
-    <string name="bfdm_option_global_label" translatable="false">Use Global DNS</string>
-    <string name="bfdm_option_global_desc" translatable="false">Use the globally configured DNS for trusted and bypassed connections</string>
-    <string name="bfdm_option_auto_label" translatable="false">Automatic</string>
-    <string name="bfdm_option_auto_desc" translatable="false">Automatically select DNS based on other settings</string>
-    <string name="bfdm_split_dns_disabled" translatable="false">Split DNS is disabled</string>
+    <string name="bfdm_heading">DNS for bypass</string>
+    <string name="bfdm_desc">Select the DNS to use for trusted and bypassed ips and domains</string>
+    <string name="bfdm_option_bootstrap_label">Use Bootstrap DNS</string>
+    <string name="bfdm_option_bootstrap_desc">Use the bootstrap DNS for trusted and bypassed connections</string>
+    <string name="bfdm_option_global_label">Use Global DNS</string>
+    <string name="bfdm_option_global_desc">Use the globally configured DNS for trusted and bypassed connections</string>
+    <string name="bfdm_option_auto_label">Automatic</string>
+    <string name="bfdm_option_auto_desc">Automatically select DNS based on other settings</string>
+    <string name="bfdm_split_dns_disabled">Split DNS is disabled</string>
 
-    <string name="console_log_include_file_trace" translatable="false">Include stack trace in logs</string>
+    <string name="console_log_include_file_trace">Include stack trace in logs</string>
 
     <!-- Sponsor feature strings -->
 
@@ -2179,29 +2179,29 @@
     <!-- RPN stats bottom sheet -->
     <string name="rpn_stats_view_logs" translatable="true">View connection logs</string>
 
-    <string name="blocklist_count_home_screen" translatable="false">%1$s lists</string>
+    <string name="blocklist_count_home_screen">%1$s lists</string>
 
     <!-- Embedded dolphin signature quotes (visual easter egg, not user-facing copy) -->
 
-    <string name="connection_check_title" translatable="false">Connection check</string>
-    <string name="connection_check_subtitle" translatable="false">Simulate how a domain or app is treated by the current DNS \u0026amp; firewall settings, and find out why it is blocked or allowed.</string>
-    <string name="connection_check_domain_hint" translatable="false">Domain (e.g. example.com)</string>
-    <string name="connection_check_ip_hint" translatable="false">IP address (optional; enables firewall rules)</string>
-    <string name="connection_check_app_hint" translatable="false">App</string>
-    <string name="connection_check_simulate" translatable="false">Simulate</string>
-    <string name="connection_check_running" translatable="false">Checking…</string>
-    <string name="connection_check_verdict_blocked" translatable="false">Blocked</string>
-    <string name="connection_check_verdict_allowed" translatable="false">Allowed</string>
-    <string name="connection_check_config_heading" translatable="false">Effective configuration</string>
-    <string name="connection_check_steps_heading" translatable="false">Reason chain</string>
-    <string name="connection_check_err_domain" translatable="false">Enter a domain to check</string>
-    <string name="connection_check_err_ip" translatable="false">Enter a valid IP address</string>
+    <string name="connection_check_title">Connection check</string>
+    <string name="connection_check_subtitle">Simulate how a domain or app is treated by the current DNS \u0026amp; firewall settings, and find out why it is blocked or allowed.</string>
+    <string name="connection_check_domain_hint">Domain (e.g. example.com)</string>
+    <string name="connection_check_ip_hint">IP address (optional; enables firewall rules)</string>
+    <string name="connection_check_app_hint">App</string>
+    <string name="connection_check_simulate">Simulate</string>
+    <string name="connection_check_running">Checking…</string>
+    <string name="connection_check_verdict_blocked">Blocked</string>
+    <string name="connection_check_verdict_allowed">Allowed</string>
+    <string name="connection_check_config_heading">Effective configuration</string>
+    <string name="connection_check_steps_heading">Reason chain</string>
+    <string name="connection_check_err_domain">Enter a domain to check</string>
+    <string name="connection_check_err_ip">Enter a valid IP address</string>
 
     <string name="welcome_grant_and_start" translatable="true">Grant &amp; Start</string>
     <string name="welcome_perm_local_net_desc" translatable="true">Needed to route local network traffic and reach LAN devices</string>
     <string name="notif_dns_mode_lockdown_error" translatable="true">Cannot switch to DNS-only mode while VPN lockdown is enabled.</string>
     <string name="notif_dns_mode_proxy_error" translatable="true">Cannot switch to DNS-only mode while a proxy is active.</string>
-    <string name="import_rules_fab_desc" translatable="false">Import rules from file</string>
+    <string name="import_rules_fab_desc">Import rules from file</string>
     <string name="dns_settings_refresh_action" translatable="true">Refresh DNS</string>
     <string name="dns_settings_system_info_action" translatable="true">Network DNS information</string>
     <string name="compose_rule_edit" translatable="true">Edit rule</string>

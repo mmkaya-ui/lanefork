@@ -16,6 +16,10 @@
  */
 package com.celzero.bravedns.ui.activity
 
+import com.celzero.bravedns.service.Roads
+import com.celzero.bravedns.ui.compose.lines.AppLane
+import com.celzero.bravedns.ui.compose.lines.Lane
+import com.celzero.bravedns.ui.compose.simple.WhileVisible
 import androidx.activity.compose.setContent
 import com.celzero.bravedns.ui.compose.RethinkTheme
 import com.celzero.bravedns.ui.compose.appdetails.*
@@ -168,7 +172,13 @@ class AppInfoActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         theme.applyStyle(Themes.getCurrentTheme(isDarkThemeOn(), persistentState.theme), true)
         super.onCreate(savedInstanceState)
-        setContent { RethinkTheme { AppDetailsContent(b) } }
+        b.onLane = ::chooseLane
+        setContent {
+            RethinkTheme {
+                WhileVisible { readLane() }
+                AppDetailsContent(b)
+            }
+        }
         // Register once for this Activity. repeatOnLifecycle cancels only its active
         // child on pause and restarts it on resume; new grants/revocations simply
         // change tempAllowExpiryMs, without stacking observers or timer jobs.
@@ -374,11 +384,48 @@ class AppInfoActivity : BaseActivity() {
                 }
 
                 restoreNotesDialogIfNeeded()
+                // the screen looked for the line before the app was known
+                lifecycleScope.launch { readLane() }
 
                 // first insights render now that the adapters (and their
                 // snapshot observers) are wired; later renders are data-driven
 
             }
+        }
+    }
+
+    private var laneBusy = false
+
+    /** Which line the app takes. Our own app has none to choose. */
+    private suspend fun readLane() {
+        if (!::appInfo.isInitialized || laneBusy || appInfo.packageName == RETHINK_PACKAGE || FirewallManager.isUnknownPackage(uid)) return
+        val map = Roads.read()
+        val own = map.roads.firstOrNull { road -> road.id != Roads.OUTSIDE && road.apps.any { it.uid == uid } }
+        val chosen = when {
+            connStatus == FirewallManager.ConnectionStatus.BOTH -> Lane.NONE
+            appStatus == FirewallManager.FirewallStatus.EXCLUDE || map.outside?.apps.orEmpty().any { it.uid == uid } -> Roads.OUTSIDE
+            else -> own?.id ?: Lane.REST
+        }
+        if (!laneBusy) b.lane = AppLane(map, chosen)
+    }
+
+    private fun chooseLane(id: String) {
+        val now = b.lane ?: return
+        if (id == now.chosen || laneBusy) return
+        if (id == Lane.NONE) return updateFirewallStatus(FirewallManager.FirewallStatus.NONE, FirewallManager.ConnectionStatus.BOTH, connStatus)
+        laneBusy = true
+        b.lane = now.copy(chosen = id)
+        lifecycleScope.launch {
+            try {
+                // the line comes first, so that nothing goes another way in between
+                val moved = Roads.moveApp(uid, id.takeIf { it != Lane.REST })
+                if (!moved) Utilities.showToastUiCentered(this@AppInfoActivity, getString(R.string.mk_vpn_failed), Toast.LENGTH_LONG)
+                else if (now.chosen == Lane.NONE || appStatus == FirewallManager.FirewallStatus.EXCLUDE)
+                    updateFirewallStatus(FirewallManager.FirewallStatus.NONE, FirewallManager.ConnectionStatus.ALLOW, connStatus)
+            } finally {
+                laneBusy = false
+            }
+            readLane()
         }
     }
 
@@ -898,7 +945,7 @@ class AppInfoActivity : BaseActivity() {
         b.aadCloseConnsChip.setOnClickListener {
             if (!::appInfo.isInitialized) {
                 Logger.w(LOG_TAG_UI, "AppInfo not initialized yet in aadCloseConnsChip click listener, using uid: $uid")
-                showCloseConnectionDialog(uid, "Unknown App")
+                showCloseConnectionDialog(uid, getString(R.string.mk_watch_unknown_app))
                 return@setOnClickListener
             }
 
@@ -1331,7 +1378,9 @@ class AppInfoActivity : BaseActivity() {
             "Firewall status changed for ${info.appName} (${info.uid}), new status: $aStat, conn status: $cStat"
         )
         lifecycleScope.launch(Dispatchers.Main) {
-            if (!isFinishing && !isDestroyed) updateFirewallStatusUi(aStat, cStat)
+            if (isFinishing || isDestroyed) return@launch
+            updateFirewallStatusUi(aStat, cStat)
+            readLane()
         }
     }
 

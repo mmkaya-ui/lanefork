@@ -23,6 +23,9 @@ class SummaryStatisticsFragmentTest : SafeRootHostTest() {
         awaitRootDestination(R.id.summaryStatisticsFragment)
         assertEquals(R.id.summaryStatisticsFragment, destination)
         assertTrue(navHost.childFragmentManager.primaryNavigationFragment is SummaryStatisticsFragment)
+        // the counts are only made for those who want to see them
+        assertEquals(0, calls.count { it == "statistics-prime" })
+        compose.onNodeWithTag("to_statistics").performClick()
         compose.onNodeWithTag("stats_time_0").assertIsDisplayed()
         assertEquals(1, calls.count { it == "statistics-prime" })
     }
@@ -30,11 +33,14 @@ class SummaryStatisticsFragmentTest : SafeRootHostTest() {
         launch()
         compose.onNodeWithTag("root_nav_${R.id.summaryStatisticsFragment}").performClick()
         awaitRootDestination(R.id.summaryStatisticsFragment)
+        compose.onNodeWithTag("to_statistics").performClick()
         compose.onNodeWithTag("stats_time_1").performClick().assertIsSelected()
         recreateHost()
         awaitRootDestination(R.id.summaryStatisticsFragment)
         compose.onNodeWithTag("stats_time_1").assertIsSelected()
         // The real fragment re-applies the ViewModel category once on restored onResume.
         assertEquals(2, calls.count { it == "statistics-time:1" })
+        compose.runOnIdle { activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithTag("to_statistics").assertIsDisplayed()
     }
 }

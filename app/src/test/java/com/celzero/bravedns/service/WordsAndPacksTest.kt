@@ -125,14 +125,4 @@ class WordsAndPacksTest {
         assertEquals(emptyList<Place>(), search(" "))
     }
 
-    @Test
-    fun `the widget shows the status and the vpns in use`() {
-        val c = ApplicationProvider.getApplicationContext<Application>()
-        val v = StatusWidget.views(c, Samples.simple).apply(c, FrameLayout(c))
-        assertEquals("Protected", v.findViewById<TextView>(R.id.widget_head).text.toString())
-        assertEquals("● Sweden  Runs", v.findViewById<TextView>(R.id.widget_line1).text.toString())
-        assertEquals("● Home (Flint 2)  Down. Its traffic waits.", v.findViewById<TextView>(R.id.widget_line2).text.toString())
-        // the spare one is off
-        assertEquals(View.GONE, v.findViewById<TextView>(R.id.widget_line3).visibility)
-    }
 }

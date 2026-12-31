@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 mmkaya-ui
+     Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
+     permission, see LICENSE. -->
+<!-- texts of Lanefork -->
+<resources>
+    <string name="home_dns_intro">Se o seu roteador responde ao DNS ou dá nome aos seus aparelhos (um Flint 2, por exemplo), o celular pode perguntar a ele em vez de a um servidor na internet.</string>
+    <string name="home_dns_help_text">• Os apps que você envia por outra VPN continuam com o DNS dessa VPN, então sua rede de casa não fica sabendo o que eles abrem.\n• Em um roteador GL.iNet, o endereço é http://192.168.8.1. Crie o servidor WireGuard em VPN e escaneie o código QR dele na guia VPNs.\n• A VPN de casa precisa estar ativada e os endereços permitidos dela precisam incluir o roteador.</string>
+    <string name="welcome_dns_title">DNS mais seguro</string>
+    <string name="welcome_dns_text">Os nomes normalmente são consultados com criptografia. Listas livres e gratuitas barram malware, phishing e golpes.</string>
+    <string name="bl_settings_desc">Bloqueie sites perigosos e temas inteiros com listas livres e gratuitas</string>
+    <string name="bl_start_text">A HaGeZi Threats Medium barra a maioria dos sites conhecidos de malware, phishing e golpes, e raramente atrapalha algo.</string>
+    <string name="bl_start_button">Ativar a HaGeZi Threats Medium</string>
+    <string name="bl_group_security_hint">Malware, phishing e golpes. Uma das três listas Threats basta.</string>
+    <string name="help_home_dns_title">Deixa seu próprio roteador responder, por exemplo um que conhece os nomes dos seus aparelhos.</string>
+    <string name="help_bl_title">Listas de nomes de sites perigosos ou de temas que você não quer. Os nomes de uma lista não abrem.</string>
+    <string name="mk_block_light_about">Os sites mais importantes de malware, phishing e golpes. Muito difícil atrapalhar algo.</string>
+    <string name="mk_block_balanced_about">Mais sites de malware, phishing e golpes. Certo para a maioria das pessoas.</string>
+    <string name="mk_block_strict_about">Todos os conhecidos e as lojas falsas. Ocupa mais espaço, e de vez em quando você terá que permitir algo.</string>
+    <string name="mk_q_block">Bloquear sites perigosos</string>
+    <string name="mk_status_not_blocking">Sites perigosos não são bloqueados.</string>
+    <string name="mk_find_lists_w">malware, vírus, phishing, golpe, bloquear, temas, apostas, adulto, hagezi, filtro</string>
+    <string name="mk_find_router_w">casa, flint, roteador, rede</string>
+    <plurals name="mk_status_blocked">
+        <item quantity="one">%1$d consulta bloqueada hoje.</item>
+        <item quantity="many">%1$d consultas bloqueadas hoje.</item>
+        <item quantity="other">%1$d consultas bloqueadas hoje.</item>
+    </plurals>
+    <plurals name="mk_weekly">
+        <item quantity="one">Esta semana: %1$d consulta bloqueada.</item>
+        <item quantity="many">Esta semana: %1$d consultas bloqueadas.</item>
+        <item quantity="other">Esta semana: %1$d consultas bloqueadas.</item>
+    </plurals>
+    <plurals name="mk_weekly_days">
+        <item quantity="one">%1$d consulta bloqueada em %2$d dias.</item>
+        <item quantity="many">%1$d consultas bloqueadas em %2$d dias.</item>
+        <item quantity="other">%1$d consultas bloqueadas em %2$d dias.</item>
+    </plurals>
+    <string name="home_dns_where_text">O app reconhece sua casa pelo endereço do roteador.</string>
+    <string name="mk_layer_lists">Listas de bloqueio</string>
+</resources>

@@ -2,6 +2,25 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.wireguard
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.semantics.Role
+import com.celzero.bravedns.ui.compose.chrome.homeNavigationClearance
+import com.celzero.bravedns.ui.compose.chrome.pageInsets
+import com.celzero.bravedns.ui.compose.simple.ConnectedChoice
+import com.celzero.bravedns.ui.compose.simple.Group
+import com.celzero.bravedns.ui.compose.simple.MenuRow
+import com.celzero.bravedns.ui.compose.simple.Moves
+import com.celzero.bravedns.ui.compose.simple.PageTitle
+import com.celzero.bravedns.ui.compose.simple.Paint
+import com.celzero.bravedns.ui.compose.simple.mainGround
+import com.celzero.bravedns.ui.compose.simple.onMainGround
 import com.celzero.bravedns.ui.compose.simple.EmptyNote
 import com.celzero.bravedns.ui.compose.simple.LaneIcons
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -37,35 +56,25 @@ import com.celzero.bravedns.R
 }
 
 @Composable fun WgMainContent(b: WgMainState) {
+    val open = b.createFab.isVisible
     Surface(color = MaterialTheme.colorScheme.background) {
-        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-            // behind the choices nothing can be reached, by a finger or by a screen reader
-            Column(Modifier.fillMaxSize().then(if (b.createFab.isVisible) Modifier.clearAndSetSemantics { } else Modifier)) {
-                Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy((-1).dp, Alignment.CenterHorizontally)) { WgToggle(b.oneWgToggleBtn, source = "activity_wireguard_main:one_wg_toggle_btn", selected = b.oneWgInterfaceList.isVisible); WgToggle(b.wgGeneralToggleBtn, source = "activity_wireguard_main:wg_general_toggle_btn", selected = b.wgGeneralInterfaceList.isVisible) }
-                WgText(b.wgWireguardDisclaimer, Modifier.padding(horizontal = 16.dp))
-                if (b.wgGeneralInterfaceList.isVisible) b.wgGeneralInterfaceList.adapter?.Content(Modifier.weight(1f))
-                if (b.oneWgInterfaceList.isVisible) b.oneWgInterfaceList.adapter?.Content(Modifier.weight(1f))
-            }
-            if (b.wgEmptyView.isVisible) EmptyNote(LaneIcons.Lines, b.wgNoConfigText.text.toString(), Modifier.align(Alignment.Center))
-            // the list steps back while the choices are open, and a tap on it closes them
-            val closes = if (b.createFab.isVisible) Modifier.pointerInput(b) { detectTapGestures { b.wgAddFab.performClick() } } else Modifier
-            if (b.createFab.isVisible) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = 0.88f)).then(closes))
-            Column(Modifier.align(Alignment.BottomEnd).then(closes).verticalScroll(rememberScrollState(), reverseScrolling = true).padding(16.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf(b.deleteAllFab, b.shareFab, b.providerFab, b.pasteFab, b.qrCodeFab, b.importFab, b.createFab).forEach { node ->
-                    if (node.isVisible) ExtendedFloatingActionButton(
-                        onClick = { node.performClick() },
-                        // the button hides its label from screen readers
-                        modifier = Modifier.semantics { contentDescription = node.text.toString() },
-                        containerColor = if (node === b.deleteAllFab) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = if (node === b.deleteAllFab) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer,
-                        icon = {
-                            // XML uses transparent ADD tint, which preserves the drawable's own colors.
-                            utilityImage(when (node) { b.deleteAllFab -> android.R.drawable.ic_menu_delete; b.qrCodeFab -> R.drawable.ic_qr_code_scanner; b.importFab -> R.drawable.ic_import_conf; b.pasteFab -> R.drawable.ic_copy; b.shareFab -> R.drawable.ic_share; b.providerFab -> R.drawable.ic_vpn; else -> R.drawable.ic_add }, Modifier.size(24.dp))
-                        },
-                        text = { Text(node.text.toString()) })
+        Column(Modifier.fillMaxSize().pageInsets()) {
+            PageTitle(stringResource(R.string.nav_vpns)) { AddButton(open) { b.wgAddFab.performClick() } }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                // behind the choices nothing can be reached, by a finger or by a screen reader
+                Column(Modifier.fillMaxSize().then(if (open) Modifier.clearAndSetSemantics { } else Modifier)) {
+                    if (b.oneWgToggleBtn.isVisible) ConnectedChoice(listOf(b.oneWgToggleBtn.text.toString(), b.wgGeneralToggleBtn.text.toString()), if (b.wgGeneralInterfaceList.isVisible) 1 else 0,
+                        Modifier.padding(horizontal = 16.dp)) { (if (it == 0) b.oneWgToggleBtn else b.wgGeneralToggleBtn).performClick() }
+                    if (b.wgWireguardDisclaimer.text.isNotBlank()) WgText(b.wgWireguardDisclaimer, Modifier.padding(horizontal = 24.dp, vertical = 10.dp))
+                    if (b.wgGeneralInterfaceList.isVisible) b.wgGeneralInterfaceList.adapter?.Content(Modifier.weight(1f))
+                    if (b.oneWgInterfaceList.isVisible) b.oneWgInterfaceList.adapter?.Content(Modifier.weight(1f))
                 }
-                FloatingActionButton({ b.wgAddFab.performClick() }, Modifier.testTag("wg_add_fab")) {
-                    Icon(painterResource(R.drawable.ic_fab_without_border), stringResource(R.string.lbl_create), Modifier.size(24.dp))
+                if (b.wgEmptyView.isVisible && !open) EmptyNote(LaneIcons.Lines, b.wgNoConfigText.text.toString(), Modifier.align(Alignment.Center))
+                // the list steps back while the choices are open, and a tap on it closes them
+                if (open) {
+                    val closes = Modifier.pointerInput(b) { detectTapGestures { b.wgAddFab.performClick() } }
+                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = 0.92f)).then(closes))
+                    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).then(closes).padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = homeNavigationClearance(24.dp, 16.dp))) { Choices(b) }
                 }
             }
         }
@@ -86,4 +95,32 @@ import com.celzero.bravedns.R
         textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
         // passwords stay out of the keyboard's dictionary, and so must private keys
         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(autoCorrectEnabled = false))
+}
+
+/** All ways to a new VPN, the easiest first. */
+@Composable private fun Choices(b: WgMainState) {
+    Group {
+        Choice(b.providerFab, rememberVectorPainter(LaneIcons.Globe), Paint.BlueTile)
+        Choice(b.importFab, rememberVectorPainter(LaneIcons.Pack), Paint.TealTile)
+        Choice(b.qrCodeFab, painterResource(R.drawable.ic_qr_code_scanner), Paint.OrangeTile)
+        Choice(b.pasteFab, rememberVectorPainter(LaneIcons.Rules), Paint.AmberTile)
+        Choice(b.createFab, rememberVectorPainter(LaneIcons.Plus), Paint.GreyTile)
+    }
+    Spacer(Modifier.height(12.dp))
+    Group {
+        Choice(b.shareFab, rememberVectorPainter(LaneIcons.Outside), Paint.BlueTile)
+        Choice(b.deleteAllFab, rememberVectorPainter(LaneIcons.Block), Paint.RedTile)
+    }
+}
+
+@Composable private fun Choice(node: WgControlState, icon: Painter, tile: Color) {
+    if (node.isVisible) MenuRow(node.text.toString(), null, icon, tile = tile, help = false) { node.performClick() }
+}
+
+/** Opens the choices, and turns into a cross that closes them. */
+@Composable private fun AddButton(open: Boolean, onClick: () -> Unit) {
+    val turn by animateFloatAsState(if (open) 45f else 0f, Moves.quick(), label = "add")
+    Box(Modifier.size(56.dp).clip(RoundedCornerShape(20.dp)).background(mainGround()).clickable(role = Role.Button, onClick = onClick).testTag("wg_add_fab"), Alignment.Center) {
+        Icon(LaneIcons.Plus, stringResource(if (open) R.string.lbl_cancel else R.string.lbl_create), Modifier.size(28.dp).graphicsLayer { rotationZ = turn }, tint = onMainGround())
+    }
 }

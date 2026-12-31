@@ -3,6 +3,9 @@ package com.celzero.bravedns.ui
 
 import android.app.Application
 import androidx.compose.ui.test.*
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.home.HomePages
 import com.celzero.bravedns.ui.fixture.SafeRootHostTest
@@ -57,9 +60,26 @@ class CoreNavigationTest : SafeRootHostTest() {
         compose.runOnIdle { assertTrue(chart.isAttachedToWindow) }
     }
 
+    /** The dark top of the home screen has to reach the edge of the screen, or the light clock stands on a light strip. */
+    @Test fun aPageGoesOnBehindTheClockAndKeepsItsCardsClearOfIt() {
+        launch()
+        val clock = 90
+        compose.runOnIdle {
+            val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, clock, 0, 0)).build()
+            ViewCompat.dispatchApplyWindowInsets(activity.window.decorView, insets)
+        }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            val place = IntArray(2)
+            checkNotNull(navHost.childFragmentManager.primaryNavigationFragment?.view).getLocationInWindow(place)
+            assertEquals(0, place[1])
+        }
+        assertTrue(compose.onNodeWithTag("fhs_card_dns_ll").fetchSemanticsNode().boundsInRoot.top >= clock)
+    }
+
     @Test fun testBottomNavigation() {
         launch()
-        for (id in listOf(R.id.summaryStatisticsFragment, R.id.configureFragment, R.id.aboutFragment, R.id.homeScreenFragment)) {
+        for (id in listOf(R.id.summaryStatisticsFragment, R.id.configureFragment, R.id.homeScreenFragment)) {
             compose.onNodeWithTag("root_nav_$id").performClick()
             awaitRootDestination(id)
             compose.onNodeWithTag("root_nav_$id").assertIsSelected()

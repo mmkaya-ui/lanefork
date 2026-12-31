@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 mmkaya-ui
+     Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
+     permission, see LICENSE. -->
+<!-- texts of Lanefork -->
+<resources>
+    <string name="home_dns_intro">Wenn dein Router selbst DNS beantwortet oder deinen Geräten Namen gibt (zum Beispiel ein Flint 2), kann das Handy ihn fragen statt eines Servers im Internet.</string>
+    <string name="home_dns_help_text">• Apps, die du durch ein anderes VPN schickst, behalten den DNS dieses VPNs. Dein Heimnetz erfährt also nicht, was sie öffnen.\n• Auf einem GL.iNet-Router ist die Adresse http://192.168.8.1. Erstelle dort unter VPN den WireGuard-Server und scanne dann seinen QR-Code im Tab „VPNs“.\n• Das VPN nach Hause muss an sein, und seine erlaubten Adressen müssen den Router enthalten.</string>
+    <string name="welcome_dns_title">Sichereres DNS</string>
+    <string name="welcome_dns_text">Namen werden normalerweise verschlüsselt abgefragt. Kostenlose, offene Listen stoppen Schadsoftware, Phishing und Betrugsseiten.</string>
+    <string name="bl_settings_desc">Blockiere gefährliche Seiten und ganze Themen mit kostenlosen, offenen Listen</string>
+    <string name="bl_start_text">HaGeZi Threats Medium stoppt die meisten bekannten Seiten mit Schadsoftware, Phishing und Betrug und stört selten etwas.</string>
+    <string name="bl_start_button">HaGeZi Threats Medium einschalten</string>
+    <string name="bl_group_security_hint">Schadsoftware, Phishing und Betrug. Eine der drei Threats-Listen genügt.</string>
+    <string name="help_home_dns_title">Lässt deinen eigenen Router antworten, zum Beispiel einen, der die Namen deiner Geräte kennt.</string>
+    <string name="help_bl_title">Listen mit Namen, die zu gefährlichen Seiten oder zu Themen gehören, die du nicht willst. Namen auf einer Liste öffnen sich nicht.</string>
+    <string name="mk_block_light_about">Die wichtigsten Seiten mit Schadsoftware, Phishing und Betrug. Stört höchstwahrscheinlich nichts.</string>
+    <string name="mk_block_balanced_about">Mehr Seiten mit Schadsoftware, Phishing und Betrug. Richtig für die meisten.</string>
+    <string name="mk_block_strict_about">Alle bekannten, dazu falsche Shops. Braucht mehr Speicher, und ab und zu musst du etwas erlauben.</string>
+    <string name="mk_q_block">Gefährliche Seiten blockieren</string>
+    <string name="mk_status_not_blocking">Gefährliche Seiten werden nicht blockiert.</string>
+    <string name="mk_find_lists_w">schadsoftware, malware, phishing, betrug, blockieren, themen, glücksspiel, erwachsene, hagezi, filter</string>
+    <string name="mk_find_router_w">zuhause, heim, flint, router, netzwerk</string>
+    <plurals name="mk_status_blocked">
+        <item quantity="one">Heute %1$d Anfrage blockiert.</item>
+        <item quantity="other">Heute %1$d Anfragen blockiert.</item>
+    </plurals>
+    <plurals name="mk_weekly">
+        <item quantity="one">Diese Woche: %1$d Anfrage blockiert.</item>
+        <item quantity="other">Diese Woche: %1$d Anfragen blockiert.</item>
+    </plurals>
+    <plurals name="mk_weekly_days">
+        <item quantity="one">In %2$d Tagen %1$d Anfrage blockiert.</item>
+        <item quantity="other">In %2$d Tagen %1$d Anfragen blockiert.</item>
+    </plurals>
+    <string name="home_dns_where_text">Die App erkennt dein Zuhause an der Adresse des Routers.</string>
+    <string name="mk_layer_lists">Sperrlisten</string>
+</resources>

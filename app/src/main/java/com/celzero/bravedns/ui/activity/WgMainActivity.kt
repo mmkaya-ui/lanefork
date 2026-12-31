@@ -16,6 +16,15 @@
  */
 package com.celzero.bravedns.ui.activity
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.runtime.remember
+import com.celzero.bravedns.ui.HomeScreenActivity
+import com.celzero.bravedns.ui.compose.chrome.HomeChromeLayout
+import com.celzero.bravedns.ui.compose.home.HomeTourAnchors
+import com.celzero.bravedns.ui.compose.simple.InTheMiddle
 import com.celzero.bravedns.ui.compose.wireguard.*
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.setContent
@@ -86,6 +95,8 @@ class WgMainActivity :
         private val IMPORT_LAUNCH_INPUT = arrayOf("*/*")
         private const val KEY_PROVIDERS = "providers_open"
         private const val KEY_PROVIDER = "provider"
+        /** Opened from the bar of the home screen, so it shows the same bar. */
+        const val EXTRA_AS_PLACE = "as_place"
     }
 
     private val tunnelFileImportResultLauncher =
@@ -201,7 +212,14 @@ class WgMainActivity :
         // Android may close the app while the browser is in front
         b.providersOpen = savedInstanceState?.getBoolean(KEY_PROVIDERS) == true
         b.provider = VpnProvider.entries.find { it.name == savedInstanceState?.getString(KEY_PROVIDER) }
-        setContent { RethinkTheme { WgMainContent(b) } }
+        if (intent?.getBooleanExtra(EXTRA_AS_PLACE, false) != true) setContent { RethinkTheme { WgMainContent(b) } }
+        else setContent {
+            RethinkTheme(wide = true) {
+                HomeChromeLayout(R.id.vpnServers, remember { HomeTourAnchors() }, ::openPlace, WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)) {
+                    InTheMiddle { WgMainContent(b) }
+                }
+            }
+        }
 
         handleFrostEffectIfNeeded(persistentState.theme)
 
@@ -228,6 +246,10 @@ class WgMainActivity :
                 }
             }
         )
+    }
+
+    private fun openPlace(id: Int) {
+        if (id != R.id.vpnServers) startActivity(HomeScreenActivity.place(this, id))
     }
 
     private fun init() {

@@ -4,5 +4,5 @@
      permission, see LICENSE. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <solid android:color="@color/widget_card" />
-    <corners android:radius="20dp" />
+    <corners android:radius="28dp" />
 </shape>

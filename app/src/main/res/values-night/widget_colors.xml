@@ -3,7 +3,9 @@
      Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
      permission, see LICENSE. -->
 <resources>
-    <color name="widget_card">#1D2126</color>
-    <color name="widget_text">#F2F4F7</color>
-    <color name="widget_quiet">#A9B2BD</color>
+    <color name="widget_card">#151F31</color>
+    <color name="widget_text">#EDF2FB</color>
+    <color name="widget_quiet">#A3B0C8</color>
+    <color name="widget_tile">#223049</color>
+    <color name="widget_night">#151F31</color>
 </resources>

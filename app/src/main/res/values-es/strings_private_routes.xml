@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 mmkaya-ui
+     Lanefork, all rights reserved. Proprietary: no copying, changing or sharing without written
+     permission, see LICENSE. -->
+<!-- texts of Lanefork -->
+<resources>
+    <string name="route_heading">VPN para esta dirección</string>
+    <string name="route_auto">Igual que la aplicación</string>
+    <string name="route_auto_desc">Sin regla propia.</string>
+    <string name="route_direct">Fuera de cualquier VPN</string>
+    <string name="route_direct_desc">Se conecta directamente, aunque la aplicación use una VPN.</string>
+    <string name="route_via">Solo por una VPN</string>
+    <string name="route_via_desc">Elige una o varias. Se bloquea mientras no se pueda usar ninguna.</string>
+    <string name="route_avoid">Nunca por una VPN</string>
+    <string name="route_avoid_desc">Elige las VPN que esta dirección debe evitar.</string>
+    <string name="route_direct_if_down">Conectar directamente cuando estén desactivadas</string>
+    <string name="route_direct_if_down_desc">Desactiva el interruptor de corte para esta dirección.</string>
+    <string name="route_removed">La VPN elegida para esta dirección se ha eliminado, así que la dirección está bloqueada. Elige otra VPN.</string>
+    <string name="route_no_vpns">Añade primero una VPN WireGuard.</string>
+    <string name="route_vpn_off">%1$s (desactivada)</string>
+    <string name="route_accuracy">Sitios distintos pueden compartir una misma dirección IP. Si un sitio equivocado acaba en una VPN, activa el filtrado DNS avanzado en los ajustes de DNS.</string>
+    <string name="route_add_button">VPN…</string>
+    <string name="route_summary_direct">Fuera de cualquier VPN</string>
+    <string name="route_summary_via">Solo por %1$s</string>
+    <string name="route_summary_via_fallback">Por %1$s, directo si está desactivada</string>
+    <string name="route_summary_avoid">Nunca por %1$s</string>
+    <string name="route_summary_removed">Bloqueado: su VPN se ha eliminado</string>
+    <string name="app_vpn_only">Solo por VPN</string>
+    <string name="app_vpn_only_desc">Bloquea la aplicación siempre que su VPN no se pueda usar. No tiene efecto mientras la aplicación esté en Excluir.</string>
+    <string name="wg_paste">Pegar</string>
+    <string name="wg_paste_title">Pegar una configuración de WireGuard</string>
+    <string name="wg_paste_hint">[Interface] …</string>
+    <string name="wg_ignore_keepalive">Ignorar el keepalive de las configuraciones</string>
+    <string name="wg_ignore_keepalive_desc">Ahorra batería: una VPN sin uso no envía nada. Desactívalo si las notificaciones llegan tarde por una VPN o si necesitas llegar a este teléfono por una.</string>
+    <string name="guest_title">Compartir una VPN</string>
+    <string name="guest_intro">Crea una red Wi-Fi aparte sin Internet y un proxy en este teléfono que solo lleva a la VPN que elijas. Si la VPN se detiene, los invitados se quedan sin conexión. Las aplicaciones del dispositivo invitado que no respeten su ajuste de proxy siguen sin conexión.</string>
+    <string name="guest_pick">VPN para compartir</string>
+    <string name="guest_none">Activa primero una VPN WireGuard. Solo se pueden compartir las VPN activadas.</string>
+    <string name="guest_no_dns">No se puede compartir: su configuración no tiene servidor DNS, así que los nombres de los sitios que visitan los invitados no se podrían consultar dentro de la VPN.</string>
+    <string name="guest_start">Empezar a compartir</string>
+    <string name="guest_starting">Iniciando…</string>
+    <string name="guest_stop">Dejar de compartir</string>
+    <string name="guest_step_wifi">1. Conéctate a esta red Wi-Fi</string>
+    <string name="guest_step_proxy">2. Pon el proxy de esa red en Manual</string>
+    <string name="guest_wifi_name">Nombre: %1$s</string>
+    <string name="guest_wifi_password">Contraseña: %1$s</string>
+    <string name="guest_proxy_host">Host: %1$s</string>
+    <string name="guest_proxy_http">Puerto HTTP: %1$s</string>
+    <string name="guest_proxy_socks">Puerto SOCKS5: %1$s</string>
+    <string name="guest_proxy_user">Nombre de usuario: %1$s</string>
+    <string name="guest_proxy_password">Contraseña: %1$s</string>
+    <string name="guest_sharing">Compartiendo %1$s</string>
+    <string name="guest_notification">Los invitados de %1$s van por %2$s</string>
+    <string name="guest_err_vpn_off">Lanefork o la VPN elegida están desactivados.</string>
+    <string name="guest_err_permission">Permite el acceso a los dispositivos cercanos y a la red local, e inténtalo de nuevo.</string>
+    <string name="guest_err_wifi">Android no ha podido crear la red Wi-Fi. Desactiva el punto de acceso normal, activa la ubicación e inténtalo de nuevo.</string>
+    <string name="guest_err_proxy">El proxy no ha podido iniciarse.</string>
+    <string name="guest_err_stopped">Se ha dejado de compartir.</string>
+    <string name="default_dns_quad9">Quad9</string>
+</resources>

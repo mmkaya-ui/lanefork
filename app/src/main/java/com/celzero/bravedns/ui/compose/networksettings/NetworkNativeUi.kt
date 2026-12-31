@@ -2,6 +2,7 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.networksettings
 
+import androidx.compose.ui.unit.sp
 import com.celzero.bravedns.ui.compose.resources.obtainOrderedStyledAttributes
 
 import androidx.compose.ui.platform.LocalConfiguration
@@ -238,12 +239,15 @@ fun NetworkContent(node: NetworkNode, modifier: Modifier = Modifier, refreshing:
             }
         }
         NetworkKind.TEXT -> {
+            // the title above a card, as on every other page
+            val section = node.appearance == com.google.android.material.R.style.TextAppearance_Material3_TitleSmall
             val text = @Composable { textModifier: Modifier ->
                 Text(networkAnnotatedText(if (state!!.isAllCaps) state.text.toString().uppercase() else state.text), textModifier,
-                    color = state.textColor?.takeIf { !node.pageTitle }?.let(::Color) ?: themeColor(R.attr.primaryTextColor),
+                    color = state.textColor?.takeIf { !node.pageTitle && !section }?.let(::Color) ?: themeColor(R.attr.primaryTextColor),
                     textAlign = if (node.centerText) TextAlign.Center else if (node.alignEnd) TextAlign.End else TextAlign.Start,
                     maxLines = state.maxLines,
                     style = if (node.pageTitle) MaterialTheme.typography.headlineMedium
+                        else if (section) MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp, lineHeight = 26.sp)
                         else utilityTextStyle(node.appearance, resolvedTextSize, node.fontFamily, node.textWeight, node.letterSpacing))
             }
             val body = @Composable {

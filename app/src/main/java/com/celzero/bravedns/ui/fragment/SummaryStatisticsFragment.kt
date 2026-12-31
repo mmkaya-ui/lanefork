@@ -2,6 +2,21 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.fragment
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.celzero.bravedns.service.LastSeen
+import com.celzero.bravedns.service.LogActivityAggregator
+import com.celzero.bravedns.ui.activity.AppInfoActivity
+import com.celzero.bravedns.ui.activity.NetworkLogsActivity
+import com.celzero.bravedns.ui.compose.simple.WhileVisible
+import com.celzero.bravedns.ui.compose.statistics.ActivityActions
+import com.celzero.bravedns.ui.compose.statistics.ActivityContent
+import com.celzero.bravedns.ui.compose.statistics.ActivityState
+import com.celzero.bravedns.ui.compose.statistics.barsOf
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -42,7 +57,12 @@ import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class SummaryStatisticsFragment : Fragment() {
+class SummaryStatisticsFragment : Fragment(), ActivityActions {
+    private val counts by inject<LogActivityAggregator>()
+    private var activity by mutableStateOf(ActivityState())
+    /** all statistics in the place of the short overview */
+    private var statistics by mutableStateOf(false)
+    private var started = false
     private val viewModel: SummaryStatisticsViewModel by viewModel()
     private val appConfig by inject<AppConfig>()
     private val persistentState by inject<PersistentState>()
@@ -78,14 +98,65 @@ class SummaryStatisticsFragment : Fragment() {
         return ComposeView(inflater.context).apply {
             id = R.id.summary_statistics_compose
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent { RethinkTheme { SummaryStatisticsScreen(state) } }
+            setContent {
+                RethinkTheme {
+                    if (statistics) {
+                        BackHandler { show(false) }
+                        SummaryStatisticsScreen(state) { show(false) }
+                    } else {
+                        WhileVisible { look() }
+                        ActivityContent(activity, this@SummaryStatisticsFragment)
+                    }
+                }
+            }
         }
     }
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        initView()
         observeAppStart()
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // nobody has done it yet while the VPN is off
+                withContext(Dispatchers.IO) { counts.restoreFromDatabase() }
+                counts.activity.collect { activity = activity.copy(blocked = counts.blockedCount24h(), bars = barsOf(it)) }
+            }
+        }
+        started = false
+        show(savedInstanceState?.getBoolean(KEY_STATISTICS) ?: statistics)
+    }
+
+    /** The counts of all statistics are only made once somebody wants to see them. */
+    private fun show(all: Boolean) {
+        statistics = all
+        if (!all || started) return
+        started = true
+        initView()
         initFilterChips()
+        readUsage()
+    }
+
+    private suspend fun look() {
+        val which = activity.which
+        val seen = if (persistentState.logsEnabled) LastSeen.read(which) else emptyList()
+        // another choice may have been made in the meantime
+        if (which == activity.which) activity = activity.copy(seen = seen, logsOn = persistentState.logsEnabled)
+    }
+
+    override fun choose(which: LastSeen.Which) {
+        if (which == activity.which) return
+        activity = activity.copy(which = which, seen = null)
+        viewLifecycleOwner.lifecycleScope.launch { look() }
+    }
+
+    override fun openApp(uid: Int) = startActivity(Intent(requireContext(), AppInfoActivity::class.java).putExtra(Constants.INTENT_UID, uid))
+
+    override fun openStatistics() = show(true)
+
+    override fun openLogs() = startActivity(Intent(requireContext(), NetworkLogsActivity::class.java))
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_STATISTICS, statistics)
     }
     private fun initView() {
         state.mode = StatsViewMode.fromId(persistentState.statsViewMode)
@@ -160,6 +231,9 @@ class SummaryStatisticsFragment : Fragment() {
     }
     override fun onResume() {
         super.onResume()
+        if (started) readUsage()
+    }
+    private fun readUsage() {
         val tc = viewModel.getTimeCategory()
         if (state.timeCategory != tc) selectTimeCategory(tc)
         handleTotalUsagesUi()
@@ -214,5 +288,8 @@ class SummaryStatisticsFragment : Fragment() {
     private fun logEvent(msg: String, details: String) {
         eventLogger.log(EventType.FW_RULE_MODIFIED, Severity.LOW, msg, EventSource.UI, true, details)
     }
-    companion object { fun newInstance() = SummaryStatisticsFragment() }
+    companion object {
+        private const val KEY_STATISTICS = "statistics"
+        fun newInstance() = SummaryStatisticsFragment()
+    }
 }

@@ -2,26 +2,26 @@
 <!-- Changed for Lanefork in 2026, see NOTICE. -->
 <resources>
 
-    <color name="primaryLightColorText">#A8B0BC</color>
+    <color name="primaryLightColorText">#A9B6CE</color>
 
     <color name="colorAmber_900">#F57D92</color>
     <color name="colorRed_A400">#F57D92</color>
 
-    <color name="colorPrimary">#292D34</color>
-    <color name="colorPrimaryDark">#353A43</color>
-    <color name="colorSecondary">#353A43</color>
-    <color name="colorBackgroundFloating">#16181C</color>
+    <color name="colorPrimary">#28364F</color>
+    <color name="colorPrimaryDark">#2D3D5A</color>
+    <color name="colorSecondary">#2D3D5A</color>
+    <color name="colorBackgroundFloating">#1A2640</color>
 
-    <color name="navBarColor">#111317</color>
+    <color name="navBarColor">#0E1626</color>
 
-    <color name="accentGood">#42C8DA</color>
+    <color name="accentGood">#5FACFF</color>
     <color name="colorGolden">#DFB442</color>
     <color name="colorGoldenLight">#856000</color>
     <color name="colorGoldenBlack">#DFB442</color>
     <color name="colorGoldenBlackPlus">#DFB442</color>
     <color name="colorGoldenLightPlus">#856000</color>
     <color name="colorGoldenFrost">#E3B94C</color>
-    <color name="accentBad">#F57D92</color>
+    <color name="accentBad">#FF7F83</color>
 
     <color name="accentWarning">#E0AD46</color>
     <color name="accentInfo">#63ADF0</color>
@@ -40,29 +40,29 @@
     <color name="accentUploadLightPlus">#1964AD</color>
     <color name="accentDownloadLightPlus">#783EC0</color>
 
-    <color name="colorOnPrimaryDark">#061F24</color>
-    <color name="colorOnPrimaryBlack">#071E2B</color>
+    <color name="colorOnPrimaryDark">#0E1726</color>
+    <color name="colorOnPrimaryBlack">#0E1726</color>
     <color name="colorOnPrimaryBlackPlus">#062114</color>
     <color name="colorOnErrorDark">#2A0810</color>
     <color name="colorOnErrorBlackPlus">#2A090B</color>
     <color name="colorOnTertiaryDark">#241904</color>
 
-    <color name="border">#646C7A</color>
+    <color name="border">#67779A</color>
     <color name="textViewBackground">#1A000000</color>
-    <color name="buttonBackground">#42C8DA</color>
-    <color name="chipBackgroundColor">#166875</color>
-    <color name="btmSheetBgColor">#1F2227</color>
-    <color name="btmSheetCardBgColor">#292D34</color>
+    <color name="buttonBackground">#4DA3FF</color>
+    <color name="chipBackgroundColor">#1F3F68</color>
+    <color name="btmSheetBgColor">#1A2640</color>
+    <color name="btmSheetCardBgColor">#28364F</color>
     <color name="btmSheetBorder">#727B8A</color>
 
-    <color name="tabIndicator">#42C8DA</color>
-    <color name="colorControlActivated">#42C8DA</color>
-    <color name="colorControlActivatedBad">#F57D92</color>
-    <color name="colorSwitchThumbNormal">#8D95A2</color>
-    <color name="switchNormal">#8D95A2</color>
-    <color name="colorSurface">#111317</color>
-    <color name="colorSurfaceContainerDark">#1D2026</color>
-    <color name="colorSurfaceVariantDark">#292D34</color>
+    <color name="tabIndicator">#5FACFF</color>
+    <color name="colorControlActivated">#5FACFF</color>
+    <color name="colorControlActivatedBad">#FF7F83</color>
+    <color name="colorSwitchThumbNormal">#8B9AB6</color>
+    <color name="switchNormal">#8B9AB6</color>
+    <color name="colorSurface">#0E1626</color>
+    <color name="colorSurfaceContainerDark">#1A2640</color>
+    <color name="colorSurfaceVariantDark">#28364F</color>
 
     <color name="chipBgPositive">#143326</color>
     <color name="chipTextPositive">#5DD49B</color>
@@ -70,14 +70,14 @@
     <color name="chipTextNegative">#F7879B</color>
     <color name="chipBgNeutral">#362B16</color>
     <color name="chipTextNeutral">#ECC062</color>
-    <color name="chipColorBgNormal">#2E333B</color>
-    <color name="chipColorBgHighlight">#194C56</color>
+    <color name="chipColorBgNormal">#28364F</color>
+    <color name="chipColorBgHighlight">#234B7A</color>
 
-    <color name="primaryText">#ECEFF4</color>
+    <color name="primaryText">#EDF2FB</color>
 
-    <color name="fabBackground">#353A43</color>
+    <color name="fabBackground">#2D3D5A</color>
 
-    <color name="selectedCardBg">#3A404B</color>
+    <color name="selectedCardBg">#2D3D5A</color>
 
     <color name="firewallNoRuleToggleBtnTxt">#72DC9E</color>
     <color name="firewallNoRuleToggleBtnBg">#153324</color>
@@ -87,8 +87,8 @@
     <color name="firewallWhiteListToggleBtnBg">#3B2C12</color>
     <color name="firewallExcludeToggleBtnTxt">#D3A4F9</color>
     <color name="firewallExcludeToggleBtnBg">#331F4A</color>
-    <color name="defaultToggleBtnTxt">#ECEFF4</color>
-    <color name="defaultToggleBtnBg">#292D34</color>
+    <color name="defaultToggleBtnTxt">#EDF2FB</color>
+    <color name="defaultToggleBtnBg">#28364F</color>
 
     <color name="vpnHeaderGradientStart">#33166875</color>
     <color name="vpnHeaderGradientCenter">#3342C8DA</color>
@@ -109,33 +109,33 @@
     <color name="heroWatermarkTintTrueBlack">#4044C987</color>
     <color name="heroWatermarkTintLight">#614A8FC7</color>
 
-    <color name="colorPrimaryLight">#E3E5EA</color>
+    <color name="colorPrimaryLight">#E3EAF6</color>
     <color name="colorPrimaryDarkLight">#0B5DB3</color>
     <color name="colorSecondaryLight">#880B5DB3</color>
-    <color name="colorBackgroundFloatingLight">#F2F3F7</color>
+    <color name="colorBackgroundFloatingLight">#FFFFFF</color>
 
-    <color name="navBarColorLight">#F1F3F7</color>
+    <color name="navBarColorLight">#EDF1F8</color>
 
     <color name="accentGoodLight">#0B5DB3</color>
     <color name="accentBadLight">#BF263B</color>
     <color name="accentWarningLight">#8C5400</color>
 
-    <color name="borderLight">#747985</color>
+    <color name="borderLight">#6B7791</color>
     <color name="textViewBackgroundLight">#1A000000</color>
-    <color name="homeScreenBtnBackgroundLight">#E5ECF6</color>
+    <color name="homeScreenBtnBackgroundLight">#CFE4FF</color>
     <color name="buttonBackgroundLight">#0B5DB3</color>
     <color name="tabIndicatorLight">#0B5DB3</color>
-    <color name="btmSheetBgColorLight">#F2F3F7</color>
+    <color name="btmSheetBgColorLight">#EDF1F8</color>
 
-    <color name="switchNormalLight">#6B707B</color>
+    <color name="switchNormalLight">#667189</color>
     <color name="colorControlActivatedLight">#0B5DB3</color>
     <color name="colorControlActivatedBadLight">#BF263B</color>
-    <color name="colorSwitchThumbNormalLight">#6B707B</color>
-    <color name="colorSurfaceLight">#F1F3F7</color>
+    <color name="colorSwitchThumbNormalLight">#667189</color>
+    <color name="colorSurfaceLight">#EDF1F8</color>
     <color name="colorSurfaceContainerLight">#FFFFFF</color>
-    <color name="colorSurfaceVariantLight">#E3E5EA</color>
+    <color name="colorSurfaceVariantLight">#DDE4F0</color>
 
-    <color name="chipBackgroundColorLight">#DCE7F6</color>
+    <color name="chipBackgroundColorLight">#CFE4FF</color>
 
     <color name="chipBgPositiveLight">#DCEFE4</color>
     <color name="chipTextPositiveLight">#145A32</color>
@@ -143,22 +143,22 @@
     <color name="chipBgNegativeLight">#FBE2E6</color>
     <color name="chipTextNegativeLight">#9E1B2F</color>
 
-    <color name="chipColorBgNormalLight">#E4E6EC</color>
+    <color name="chipColorBgNormalLight">#E3EAF6</color>
 
     <color name="chipBgNeutralLight">#F7EBD2</color>
     <color name="chipTextNeutralLight">#754600</color>
 
     <color name="chipColorBgHighlightLight">#C8DEF7</color>
 
-    <color name="strokeLight">#1A1C20</color>
+    <color name="strokeLight">#0E1726</color>
     <color name="fillLight">#00000000</color>
 
-    <color name="primaryTextLight">#1A1C20</color>
-    <color name="primaryLightColorTextLight">#4B505B</color>
+    <color name="primaryTextLight">#0E1726</color>
+    <color name="primaryLightColorTextLight">#515D76</color>
 
     <color name="fabBackgroundLight">#FFFFFF</color>
 
-    <color name="selectedCardBgLight">#D6D9E0</color>
+    <color name="selectedCardBgLight">#CFE4FF</color>
 
     <color name="firewallNoRuleToggleBtnTxtLight">#195A2B</color>
     <color name="firewallNoRuleToggleBtnBgLight">#D9EFE0</color>
@@ -168,57 +168,57 @@
     <color name="firewallWhiteListToggleBtnBgLight">#F9E6BD</color>
     <color name="firewallExcludeToggleBtnTxtLight">#632482</color>
     <color name="firewallExcludeToggleBtnBgLight">#EEDCF7</color>
-    <color name="defaultToggleBtnTxtLight">#1A1C20</color>
+    <color name="defaultToggleBtnTxtLight">#0E1726</color>
     <color name="defaultToggleBtnBgLight">#F8F9FB</color>
 
     <color name="vpnHeaderGradientStartLight">#990B5DB3</color>
     <color name="vpnHeaderGradientCenterLight">#99165EB0</color>
     <color name="vpnHeaderGradientEndLight">#99438BD6</color>
 
-    <color name="colorPrimaryBlack">#202328</color>
-    <color name="colorPrimaryDarkBlack">#121417</color>
-    <color name="colorSecondaryBlack">#58B9EC</color>
+    <color name="colorPrimaryBlack">#223049</color>
+    <color name="colorPrimaryDarkBlack">#0E1726</color>
+    <color name="colorSecondaryBlack">#5FACFF</color>
 
-    <color name="navBarColorBlack">#0B0C0E</color>
+    <color name="navBarColorBlack">#070C16</color>
 
-    <color name="accentGoodBlack">#58B9EC</color>
-    <color name="accentBadBlack">#F57D92</color>
-    <color name="accentWarningBlack">#E0AD46</color>
+    <color name="accentGoodBlack">#5FACFF</color>
+    <color name="accentBadBlack">#FF7F83</color>
+    <color name="accentWarningBlack">#FFC24D</color>
 
-    <color name="chipBackgroundColorBlack">#132E3B</color>
-    <color name="borderBlack">#5E6470</color>
-    <color name="homeScreenBtnBackgroundBlack">#202328</color>
-    <color name="buttonBackgroundBlack">#58B9EC</color>
-    <color name="textViewBackgroundBlack">#0B0C0E</color>
-    <color name="tabIndicatorBlack">#58B9EC</color>
-    <color name="btmSheetBgColorBlack">#15171A</color>
+    <color name="chipBackgroundColorBlack">#1B3557</color>
+    <color name="borderBlack">#5F6F8E</color>
+    <color name="homeScreenBtnBackgroundBlack">#223049</color>
+    <color name="buttonBackgroundBlack">#4DA3FF</color>
+    <color name="textViewBackgroundBlack">#070C16</color>
+    <color name="tabIndicatorBlack">#5FACFF</color>
+    <color name="btmSheetBgColorBlack">#151F31</color>
 
-    <color name="colorControlActivatedBlack">#58B9EC</color>
-    <color name="colorControlActivatedBadBlack">#F57D92</color>
-    <color name="colorSwitchThumbNormalBlack">#8B919A</color>
-    <color name="switchNormalBlack">#8B919A</color>
-    <color name="colorSurfaceBlack">#0B0C0E</color>
-    <color name="colorSurfaceContainerBlack">#15171A</color>
-    <color name="colorSurfaceVariantBlack">#202328</color>
+    <color name="colorControlActivatedBlack">#5FACFF</color>
+    <color name="colorControlActivatedBadBlack">#FF7F83</color>
+    <color name="colorSwitchThumbNormalBlack">#8B9AB6</color>
+    <color name="switchNormalBlack">#8B9AB6</color>
+    <color name="colorSurfaceBlack">#070C16</color>
+    <color name="colorSurfaceContainerBlack">#151F31</color>
+    <color name="colorSurfaceVariantBlack">#223049</color>
 
-    <color name="strokeBlack">#EEF0F3</color>
+    <color name="strokeBlack">#EDF2FB</color>
     <color name="fillBlack">#00000000</color>
 
-    <color name="primaryTextBlack">#EEF0F3</color>
-    <color name="primaryLightColorTextBlack">#A6ACB5</color>
+    <color name="primaryTextBlack">#EDF2FB</color>
+    <color name="primaryLightColorTextBlack">#A3B0C8</color>
 
     <color name="chipBgPositiveBlack">#133024</color>
     <color name="chipTextPositiveBlack">#5DD49B</color>
     <color name="chipBgNegativeBlack">#381820</color>
     <color name="chipTextNegativeBlack">#F8889C</color>
-    <color name="chipColorBgNormalBlack">#2A2E35</color>
-    <color name="chipColorBgHighlightBlack">#174259</color>
+    <color name="chipColorBgNormalBlack">#223049</color>
+    <color name="chipColorBgHighlightBlack">#1F4470</color>
     <color name="chipBgNeutralBlack">#332712</color>
     <color name="chipTextNeutralBlack">#ECC062</color>
 
-    <color name="fabBackgroundBlack">#2A2E36</color>
+    <color name="fabBackgroundBlack">#223049</color>
 
-    <color name="selectedCardBgBlack">#262A31</color>
+    <color name="selectedCardBgBlack">#26344E</color>
 
     <color name="firewallNoRuleToggleBtnTxtBlack">#83D999</color>
     <color name="firewallNoRuleToggleBtnBgBlack">#17331E</color>
@@ -228,8 +228,8 @@
     <color name="firewallWhiteListToggleBtnBgBlack">#382810</color>
     <color name="firewallExcludeToggleBtnTxtBlack">#D3A4F9</color>
     <color name="firewallExcludeToggleBtnBgBlack">#301B46</color>
-    <color name="defaultToggleBtnTxtBlack">#EEF0F3</color>
-    <color name="defaultToggleBtnBgBlack">#0B0C0E</color>
+    <color name="defaultToggleBtnTxtBlack">#EDF2FB</color>
+    <color name="defaultToggleBtnBgBlack">#070C16</color>
 
     <color name="vpnHeaderGradientStartBlack">#33132E3B</color>
     <color name="vpnHeaderGradientCenterBlack">#33246A8A</color>
@@ -406,9 +406,9 @@
     <color name="tourOverlayLight">#B8212121</color>
     <color name="tourOverlayBlack">#D7000000</color>
 
-    <color name="tourStrokeDark">#42C8DA</color>
+    <color name="tourStrokeDark">#5FACFF</color>
     <color name="tourStrokeLight">#0B5DB3</color>
-    <color name="tourStrokeBlack">#58B9EC</color>
+    <color name="tourStrokeBlack">#5FACFF</color>
     <color name="tourStrokeLightPlus">#0F6E66</color>
     <color name="tourStrokeBlackPlus">#44C987</color>
     <color name="tourStrokeFrost">#66C5F5</color>

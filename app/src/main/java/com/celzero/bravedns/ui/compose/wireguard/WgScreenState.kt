@@ -297,7 +297,7 @@ class WgDetailState(context: Context) : WgFormState() {
     val appsLabel = WgControlState(context, textSource = "activity_wg_detail:apps_label").apply {
         maxLines = 1
         ellipsize = true
-        text = "Apps(0)"
+        text = context.getString(R.string.two_argument_parenthesis, context.getString(R.string.apps_info_title), "0")
         textSizeSp = 12f
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         isAllCaps = false
@@ -310,7 +310,7 @@ class WgDetailState(context: Context) : WgFormState() {
     }
     val hopLabel = WgControlState(context, textSource = "activity_wg_detail:hop_label").apply {
         maxLines = 1
-        text = "Relay"
+        text = context.getString(R.string.cd_dns_crypt_relay_heading)
         textSizeSp = 12f
         textColor = UIUtils.fetchColor(context, R.attr.primaryTextColor)
         isAllCaps = false

@@ -15,6 +15,13 @@
  */
 package com.celzero.bravedns.ui.activity
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.celzero.bravedns.service.RoadMap
+import com.celzero.bravedns.service.Roads
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -78,7 +85,13 @@ class PauseActivity : BaseActivity() {
         observeAppState()
         observeTimer()
         openHomeScreenAndFinishIfNeeded()
-        setContent { RethinkTheme { PauseScreen(b) } }
+        setContent {
+            RethinkTheme(wide = true) {
+                var map by remember { mutableStateOf(RoadMap()) }
+                LaunchedEffect(Unit) { map = Roads.read() }
+                PauseScreen(b, map)
+            }
+        }
     }
 
     private fun openHomeScreenAndFinishIfNeeded() {

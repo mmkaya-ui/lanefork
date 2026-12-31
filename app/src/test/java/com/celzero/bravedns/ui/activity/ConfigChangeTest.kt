@@ -36,7 +36,7 @@ class ConfigChangeTest : SafeRootHostTest() {
         recreateHost()
         awaitRootDestination(R.id.summaryStatisticsFragment)
         compose.onNodeWithTag("root_nav_${R.id.summaryStatisticsFragment}").assertIsSelected()
-        compose.onNodeWithTag("stats_time_0").assertIsDisplayed()
+        compose.onNodeWithTag("to_statistics").assertIsDisplayed()
         assertEquals(R.id.summaryStatisticsFragment, destination)
     }
 }

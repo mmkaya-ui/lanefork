@@ -7,16 +7,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -30,15 +28,15 @@ import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.home.HomeTourAnchors
 import com.celzero.bravedns.ui.compose.themeColor
 
-/** Home-only policy; nested ComposeView propagation has a pending synthetic bridge test. */
-internal val LocalHomeNavigationReserved = staticCompositionLocalOf { false }
+/** The room at the end of a page that the floating bar lies over; null where there is no such bar. */
+internal val LocalBarRoom = staticCompositionLocalOf<Dp?> { null }
 
-/** Keep legacy standalone spacing; the Home shell already reserves its entire navigation bar. */
+/** What a page keeps free at its end: the bar and a gap below the home shell, [legacyPadding] anywhere else. */
 @Composable
 internal fun homeNavigationClearance(legacyPadding: Dp, contentGap: Dp = 0.dp): Dp =
-    if (LocalHomeNavigationReserved.current) contentGap else legacyPadding
+    LocalBarRoom.current?.let { it + contentGap } ?: legacyPadding
 
-/** The destination owns only the viewport above the measured navigation bar and system strip. */
+/** The page fills the screen and runs on under the bar that floats over its end. */
 @Composable
 internal fun HomeChromeLayout(
     selectedItem: Int,
@@ -50,17 +48,26 @@ internal fun HomeChromeLayout(
     content: @Composable () -> Unit,
 ) {
     val beside = showNavigation && onItsSide()
+    val below = showNavigation && !beside
+    val strip = bottomInsets.asPaddingValues().calculateBottomPadding()
     // One structure for all cases: a page that got another place in it would lose its Fragment, and stay empty.
     Row(modifier.fillMaxSize().background(themeColor(R.attr.background))) {
         if (beside) HomeSideNavigation(selectedItem, anchors, WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start), onSelect)
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().testTag("root_content_viewport")
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + if (beside) WindowInsetsSides.End else WindowInsetsSides.Horizontal))
+        Box(Modifier.weight(1f).fillMaxHeight()) {
+            Box(Modifier.fillMaxSize().clipToBounds().testTag("root_content_viewport")
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(if (beside) WindowInsetsSides.End else WindowInsetsSides.Horizontal))
                 .consumeWindowInsets(bottomInsets)) {
-                CompositionLocalProvider(LocalHomeNavigationReserved provides true) { content() }
+                CompositionLocalProvider(LocalBarRoom provides strip + if (below) BAR_ROOM else 0.dp) { content() }
             }
-            if (showNavigation && !beside) HomeBottomNavigation(selectedItem, anchors, windowInsets = bottomInsets, onSelect = onSelect)
-            else Spacer(Modifier.windowInsetsBottomHeight(bottomInsets))
+            if (below) HomeBottomNavigation(selectedItem, anchors, Modifier.align(Alignment.BottomCenter), bottomInsets, onSelect)
         }
     }
 }
+
+/** For pages that are both: a place of the home shell, or a screen of their own. */
+@Composable
+internal fun Modifier.pageInsets(): Modifier = if (LocalBarRoom.current != null) underTheClock() else windowInsetsPadding(WindowInsets.safeDrawing)
+
+/** A page under the home shell goes on behind the clock and Android's own buttons: only its sides keep clear of the camera. */
+@Composable
+internal fun Modifier.underTheClock(): Modifier = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))

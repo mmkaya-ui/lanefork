@@ -62,43 +62,13 @@ import com.celzero.bravedns.ui.compose.lines.LineDot
     }
 }
 
-@Composable fun WgConfigRow(b: WgConfigRowState) {
-    WgCard(b.interfaceDetailCard, contentPadding = PaddingValues(16.dp), outlined = false) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                VpnName(b.line, b.interfaceFlagText, b.interfaceNameText, b.interfaceIdText)
-                VpnStatus(b.interfaceDetailCard, b.interfaceStatus)
-            }
-            WgCheck(b.interfaceSwitch, b.interfaceNameText.text.toString(), switch = true, compoundSource = "list_item_wg_general_interface:interface_switch")
-        }
-        WgChips(b.protocolInfoChipGroup, "list_item_wg_general_interface", b.protocolInfoChipIpv4, b.protocolInfoChipIpv6, b.chipSplitTunnel, b.chipAmnezia, b.chipHopSrc, b.chipHopping, b.chipProperties)
-        VpnTraffic(b.interfaceAppsCount, b.interfaceActiveLayout, b.interfaceActiveUptime, b.interfaceActiveRxTx)
-    }
-}
+@Composable fun WgConfigRow(b: WgConfigRowState) = VpnCard(b.line, b.interfaceDetailCard, b.interfaceFlagText, b.interfaceNameText, b.interfaceIdText, b.interfaceStatus, b.interfaceSwitch,
+    listOf(b.interfaceAppsCount) + (if (b.interfaceActiveLayout.isVisible) listOf(b.interfaceActiveUptime, b.interfaceActiveRxTx) else emptyList()) +
+        (if (b.protocolInfoChipGroup.isVisible) listOf(b.protocolInfoChipIpv4, b.protocolInfoChipIpv6, b.chipSplitTunnel, b.chipAmnezia, b.chipHopSrc, b.chipHopping, b.chipProperties) else emptyList()))
 
-@Composable private fun VpnTraffic(apps: WgControlState, active: WgControlState, since: WgControlState, amount: WgControlState) {
-    Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(4.dp)) {
-        WgText(apps)
-        if (active.isVisible) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            WgText(since, Modifier.weight(1f))
-            WgText(amount)
-        }
-    }
-}
-
-@Composable fun WgOneConfigRow(b: WgOneConfigRowState) {
-    WgCard(b.interfaceDetailCard, contentPadding = PaddingValues(16.dp), outlined = false) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                VpnName(b.line, b.interfaceFlagText, b.interfaceNameText, b.interfaceIdText)
-                VpnStatus(b.interfaceDetailCard, b.interfaceStatus)
-            }
-            WgCheck(b.oneWgCheck, b.interfaceNameText.text.toString(), compoundSource = "list_item_wg_one_interface:one_wg_check")
-        }
-        WgChips(b.protocolInfoChipGroup, "list_item_wg_one_interface", b.protocolInfoChipIpv4, b.protocolInfoChipIpv6, b.chipSplitTunnel)
-        VpnTraffic(b.interfaceAppsCount, b.interfaceActiveLayout, b.interfaceActiveUptime, b.interfaceActiveRxTx)
-    }
-}
+@Composable fun WgOneConfigRow(b: WgOneConfigRowState) = VpnCard(b.line, b.interfaceDetailCard, b.interfaceFlagText, b.interfaceNameText, b.interfaceIdText, b.interfaceStatus, b.oneWgCheck,
+    listOf(b.interfaceAppsCount) + (if (b.interfaceActiveLayout.isVisible) listOf(b.interfaceActiveUptime, b.interfaceActiveRxTx) else emptyList()) +
+        (if (b.protocolInfoChipGroup.isVisible) listOf(b.protocolInfoChipIpv4, b.protocolInfoChipIpv6, b.chipSplitTunnel) else emptyList()))
 
 @Composable fun WgAppRow(b: WgAppRowState) {
     WgCard(b.wgIncludeCard, Modifier.padding(horizontal = 6.dp),

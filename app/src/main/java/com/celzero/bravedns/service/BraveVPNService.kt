@@ -1479,7 +1479,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
             lastRenderedTrafficNotifKey = null
         }
 
-        StatusWidget.refreshNowAndThen(this)
+        Widgets.refreshNowAndThen(this)
         // the time it ends rather than what is left, so that nothing has to be drawn every minute
         TimedRules.current().firstOrNull()?.let {
             builder.setSubText(getString(R.string.mk_notif_timed, it.domain, android.text.format.DateFormat.getTimeFormat(this).format(it.until)))

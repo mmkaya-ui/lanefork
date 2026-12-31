@@ -71,22 +71,35 @@ class SimpleScreensTest {
     }
 
     @Test
-    fun `a tap on a word moves that app, and a pause is one tap away`() {
+    fun `the lines on top show what goes where, and a pause is one tap away`() {
         compose.setContent { RethinkTheme { SimpleHomeContent(Samples.simple, true, Samples.apps, emptyList(), null, simple) } }
-        val words = compose.onNodeWithTag("sentence").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].single()
-        fun tapWord(name: String) = compose.runOnUiThread {
-            val link = words.getLinkAnnotations(0, words.length).first { words.substring(it.start, it.end) == name }.item
-            link.linkInteractionListener!!.onClick(link)
-        }
-        io.mockk.coEvery { simple.past(any()) } returns com.celzero.bravedns.service.Preview.Effect(42, 1)
-        tapWord("My Bank")
-        compose.onNodeWithTag("move_past").assertTextEquals("42 connections in the last 24 hours")
-        compose.onNodeWithTag("move_wg1").performClick()
-        tapWord("Sweden")
-        compose.onNodeWithTag("move_wg2").performClick()
+        compose.onNodeWithTag("station_wg1").assertTextContains("Sweden", substring = true)
+        compose.onNodeWithTag("station_wg2").assertTextContains("No connection, waiting", substring = true)
+        // switched off and without a job
+        compose.onNodeWithTag("station_wg3").assertDoesNotExist()
+        compose.onNodeWithTag("station_direct").assertTextContains("My Bank", substring = true)
+        tap("station_wg1")
         tap("pause")
-        tap("layers")
-        verify { simple.moveApps(setOf(Samples.bank.uid), "wg1"); simple.moveRest("wg2"); simple.pause(); simple.openLayers() }
+        tap("pause_choose")
+        tap("pause_60")
+        verify { simple.openMap(); simple.pause(15); simple.pause(60) }
+    }
+
+    @Test
+    fun `an app takes the line that is tapped`() {
+        val chosen = mutableListOf<String>()
+        compose.setContent { RethinkTheme { com.celzero.bravedns.ui.compose.lines.LanePicker(com.celzero.bravedns.ui.compose.lines.AppLane(Samples.map, "wg1")) { chosen += it } } }
+        compose.onNodeWithTag("lane_wg1").assertIsSelected()
+        listOf("lane_rest", "lane_wg2", "lane_${Roads.OUTSIDE}", "lane_none").forEach { tap(it) }
+        assertEquals(listOf("rest", "wg2", Roads.OUTSIDE, "none"), chosen)
+    }
+
+    @Test
+    fun `the same connection again is one row, and the newest comes first`() {
+        fun seen(target: String, at: Long, blocked: Boolean = false) = com.celzero.bravedns.service.LastSeen.Seen(1, "a", "A", target, Roads.OUTSIDE, "",
+            if (blocked) com.celzero.bravedns.service.WhyBlocked.Item(target, true, com.celzero.bravedns.service.WhyBlocked.Cause.APP, "", 1, at) else null, at)
+        val rows = com.celzero.bravedns.service.LastSeen.pick(listOf(seen("x", 1), seen("y", 2), seen("x", 5), seen("x", 3, blocked = true)))
+        assertEquals(listOf(Triple("x", 5L, 2), Triple("x", 3L, 1), Triple("y", 2L, 1)), rows.map { Triple(it.target, it.at, it.times) })
     }
 
     @Test

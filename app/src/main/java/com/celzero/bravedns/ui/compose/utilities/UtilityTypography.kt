@@ -32,7 +32,8 @@ fun utilityTextStyle(appearance: Int = 0, size: Float? = null, family: String? =
         else with(density) { values(0).getDimension(0, 14.sp.toPx()).toSp().value }
         val name = family ?: values(1).getString(1) ?: "sans-serif"
         val flags = weight ?: values(2).getInt(2, Typeface.NORMAL)
-        val letter = spacing ?: values(3).getFloat(3, 0f)
+        // the letters stand as close as in the headings, not as wide apart as the style of the old views asks
+        val letter = spacing ?: 0f
         // textStyle asks the selected family for its bold face; sans-serif-medium + BOLD is 800,
         // not an explicit numeric 700. Only textFontWeight should force a numeric face.
         val fontWeight = values(4).getInt(4, -1)

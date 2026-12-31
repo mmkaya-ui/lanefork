@@ -7,6 +7,9 @@ import com.celzero.bravedns.ui.stats.StatsViewMode
 import com.celzero.bravedns.data.AppConnection
 class AppDetailListState { var adapter by mutableStateOf<AppConnectionsPresenter?>(null) }
 class AppDetailsState {
+    /** the line of the app; null while it is not known, and for apps that cannot have one */
+    var lane by mutableStateOf<com.celzero.bravedns.ui.compose.lines.AppLane?>(null)
+    var onLane: (String) -> Unit = {}
     var mode by mutableStateOf(StatsViewMode.LIST)
     var onMode: (StatsViewMode) -> Unit = {}
     val insightColors = mutableStateMapOf<AppInsightsSection, List<Int>>()

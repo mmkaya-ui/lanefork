@@ -5,6 +5,15 @@
  */
 package com.celzero.bravedns.ui.compose.simple
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalConfiguration
+import com.celzero.bravedns.ui.compose.SoftDialogWindow
+import com.celzero.bravedns.ui.compose.chrome.homeNavigationClearance
+import com.celzero.bravedns.ui.compose.chrome.underTheClock
+import com.celzero.bravedns.ui.compose.lines.darkClock
+import com.celzero.bravedns.ui.compose.lines.LaneHero
+import com.celzero.bravedns.ui.compose.lines.HeroButton
+import com.celzero.bravedns.ui.compose.lines.stationsOf
 import androidx.compose.foundation.layout.width
 import com.celzero.bravedns.service.Preview
 import com.celzero.bravedns.ui.compose.lines.MoveDialog
@@ -46,18 +55,13 @@ import com.celzero.bravedns.service.SimpleMode.Blocking
 import com.celzero.bravedns.service.SimpleMode.VpnFor
 import com.celzero.bravedns.ui.compose.lines.LineDot
 import com.celzero.bravedns.ui.compose.lines.Points
-import com.celzero.bravedns.ui.compose.lines.RouteMapCard
 import com.celzero.bravedns.ui.compose.lines.lineColor
 import com.celzero.bravedns.ui.compose.themeColor
 
 interface SimpleActions {
-    /** Its connections in the last 24 hours, null when unknown. */
-    suspend fun past(what: Moving): Preview.Effect?
-    fun pause()
+    fun pause(minutes: Int)
     /** Shows what happens to a connection, step by step. */
     fun openLayers()
-    /** Sends what was not given a road over [road]. */
-    fun moveRest(road: String)
     /** Shows the page of the newer version, or puts it off until the next one. */
     fun newVersion(yes: Boolean)
     /** Shows how to take over from Rethink, or never offers it again. */
@@ -97,138 +101,117 @@ fun SimpleHomeContent(
 ) {
     var open by rememberSaveable { mutableStateOf("") }
     fun toggle(card: String) { open = if (open == card) "" else card }
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = themeColor(R.attr.primaryTextColor)) {
-        WithBar({ HomeBar(act, it) }) { room ->
-            Column(
-                room.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(top = 16.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(stringResource(R.string.app_name), Modifier.padding(bottom = 4.dp).semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
-                Status(state, running, act)
-                if (newer != null) NewVersionCard(newer, act::newVersion)
-                if (fromRethink) {
-                    PlainCard(Modifier.testTag("move_card")) {
-                        Text(stringResource(R.string.mk_rethink_here), style = MaterialTheme.typography.titleMedium)
-                        Quiet(stringResource(R.string.mk_rethink_here_about))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton({ act.moveIn(true) }, Modifier.testTag("move_yes")) { Text(stringResource(R.string.mk_rethink_yes)) }
-                            TextButton({ act.moveIn(false) }, Modifier.testTag("move_no")) { Text(stringResource(R.string.mk_rethink_no)) }
-                        }
+    val hero: @Composable (Boolean) -> Unit = { beside -> Hero(state, running, act, beside) }
+    val rest: @Composable () -> Unit = {
+        Column(Modifier.padding(horizontal = 16.dp).padding(top = 14.dp, bottom = homeNavigationClearance(24.dp, 12.dp)), Arrangement.spacedBy(12.dp)) {
+            Actions(running, act)
+            if (newer != null) NewVersionCard(newer, act::newVersion)
+            if (fromRethink) {
+                PlainCard(Modifier.testTag("move_card")) {
+                    Text(stringResource(R.string.mk_rethink_here), style = MaterialTheme.typography.titleMedium)
+                    Quiet(stringResource(R.string.mk_rethink_here_about))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton({ act.moveIn(true) }, Modifier.testTag("move_yes")) { Text(stringResource(R.string.mk_rethink_yes)) }
+                        TextButton({ act.moveIn(false) }, Modifier.testTag("move_no")) { Text(stringResource(R.string.mk_rethink_no)) }
                     }
                 }
-                if (state.extras > 0) Extras(state.extras, act)
-                Group(title = stringResource(R.string.mk_group_ways)) {
-                    if (state.map.vpns.isNotEmpty()) RouteMapCard(state.map, onOpen = act::openMap)
-                    PlainCard(Modifier.testTag("layers"), act::openLayers) {
-                        RowParts(LaneIcons.Layers, { Chevron() }) {
-                            Text(stringResource(R.string.mk_layers_title), style = MaterialTheme.typography.titleMedium)
-                            Quiet(stringResource(R.string.mk_layers_short))
-                        }
-                    }
-                }
-                Group(title = stringResource(R.string.mk_group_choices)) {
-                Choice("blocking", LaneIcons.Shield, R.string.mk_q_block, blockingName(state.blocking), open, ::toggle) {
+            }
+            if (state.extras > 0) Extras(state.extras, act)
+            Group(title = stringResource(R.string.mk_group_choices)) {
+                Choice("blocking", LaneIcons.Shield, tileColor(), R.string.mk_q_block, blockingName(state.blocking), open, ::toggle) {
                     Blocking.entries.forEach { level ->
                         Answer("block_$level", state.blocking == level, blockingName(level), stringResource(blockingAbout(level))) { act.setBlocking(level) }
                     }
                     Quiet(stringResource(R.string.mk_block_source), Modifier.padding(top = 8.dp))
                 }
-                Choice("vpn", LaneIcons.Lock, R.string.mk_q_vpn, vpnSummary(state), open, ::toggle) { VpnChoice(state, apps, act) }
-                Choice("outside", LaneIcons.Outside, R.string.mk_q_outside, outsideSummary(state), open, ::toggle) { OutsideChoice(state, apps, suggestions, act) }
+                Choice("vpn", LaneIcons.Lock, Paint.TealTile, R.string.mk_q_vpn, vpnSummary(state), open, ::toggle) { VpnChoice(state, apps, act) }
+                Choice("outside", LaneIcons.Outside, Paint.OrangeTile, R.string.mk_q_outside, outsideSummary(state), open, ::toggle) { OutsideChoice(state, apps, suggestions, act) }
                 if (router != null || state.routerFilter) {
-                    Choice("router", LaneIcons.Router, R.string.mk_q_router, stringResource(if (state.routerFilter) R.string.mk_yes else R.string.mk_no), open, ::toggle) {
+                    Choice("router", LaneIcons.Router, Paint.AmberTile, R.string.mk_q_router, stringResource(if (state.routerFilter) R.string.mk_yes else R.string.mk_no), open, ::toggle) {
                         Answer("router_yes", state.routerFilter, stringResource(R.string.mk_yes), if (router != null) stringResource(R.string.mk_router_yes, router) else stringResource(R.string.mk_router_yes_plain)) { act.setRouterFilter(true) }
                         Answer("router_no", !state.routerFilter, stringResource(R.string.mk_no), stringResource(R.string.mk_router_no)) { act.setRouterFilter(false) }
                     }
                 }
                 if (state.map.vpns.isNotEmpty()) {
-                    Choice("drop", LaneIcons.Broken, R.string.mk_q_drop, stringResource(if (state.stopOnDrop) R.string.mk_drop_stop else R.string.mk_drop_go), open, ::toggle) {
+                    Choice("drop", LaneIcons.Broken, Paint.RedTile, R.string.mk_q_drop, stringResource(if (state.stopOnDrop) R.string.mk_drop_stop else R.string.mk_drop_go), open, ::toggle) {
                         Answer("drop_stop", state.stopOnDrop, stringResource(R.string.mk_drop_stop), stringResource(R.string.mk_drop_stop_about)) { act.setStopOnDrop(true) }
                         Answer("drop_go", !state.stopOnDrop, stringResource(R.string.mk_drop_go), stringResource(R.string.mk_drop_go_about)) { act.setStopOnDrop(false) }
                     }
                 }
+            }
+            Group(title = stringResource(R.string.mk_group_ways)) {
+                if (state.map.vpns.isNotEmpty()) Way("route_map", LaneIcons.Lines, R.string.mk_map_title, R.string.mk_map_about, act::openMap)
+                Way("layers", LaneIcons.Layers, R.string.mk_layers_title, R.string.mk_layers_short, act::openLayers)
+                Way("why", LaneIcons.Help, R.string.mk_why_button, R.string.mk_why_short, act::openWhy)
+                Way("to_advanced", LaneIcons.Tune, R.string.mk_advanced, R.string.set_detailed_note, act::openAdvanced)
+            }
+        }
+    }
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = themeColor(R.attr.primaryTextColor)) {
+        // on a tablet or a phone on its side, what is happening stays in view beside what can be chosen
+        if (LocalConfiguration.current.screenWidthDp >= 600) Row(Modifier.fillMaxSize()) {
+            Column(Modifier.weight(1f).fillMaxHeight()) { hero(true) }
+            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).underTheClock()) { rest() }
+        } else Column(Modifier.fillMaxSize().darkClock().verticalScroll(rememberScrollState())) {
+            hero(false)
+            rest()
+        }
+    }
+}
+
+@Composable
+private fun Way(tag: String, icon: ImageVector, title: Int, about: Int, onClick: () -> Unit) {
+    PlainCard(Modifier.testTag(tag), onClick) {
+        RowParts(icon, { Chevron() }, tile = Paint.GreyTile) {
+            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+            Quiet(stringResource(about))
+        }
+    }
+}
+
+/** The words of the top: how things stand, in a few of them, and what else is known. */
+internal class Said(val title: String, val note: String, val color: Color)
+
+internal fun saidOf(r: Resources, s: SimpleMode.State, running: Boolean): Said {
+    val status = statusOf(r, s, running, roads = false)
+    val down = if (running) s.map.vpns.filter { it.state == Road.State.DOWN } else emptyList()
+    return when {
+        !running -> Said(r.getString(R.string.hero_off), status.body, Paint.Amber)
+        status.alarm -> Said(r.getQuantityString(R.plurals.hero_down, down.size, down.size), status.head + ". " + status.body, Paint.Red)
+        down.isNotEmpty() -> Said(r.getQuantityString(R.plurals.hero_down, down.size, down.size), down.joinToString(" ") { r.getString(R.string.mk_status_down, it.name) + "." }, Paint.Red)
+        s.blocking == Blocking.OFF && (s.road == null || s.vpnFor == VpnFor.NOTHING) -> Said(r.getString(R.string.hero_plain), status.body, Color.White)
+        else -> Said(r.getString(R.string.hero_on), status.body, Color.White)
+    }
+}
+
+@Composable
+private fun Hero(state: SimpleMode.State, running: Boolean, act: SimpleActions, beside: Boolean) {
+    val said = saidOf(LocalResources.current, state, running)
+    LaneHero(said.title, said.note, stationsOf(state.map, running, stringResource(R.string.mk_road_off)), if (beside) Modifier.fillMaxHeight() else Modifier, said.color, beside,
+        top = { HeroButton(LaneIcons.Search, stringResource(R.string.mk_more), "to_more", act::openMore) }, onStation = { act.openMap() })
+}
+
+/** How long a pause can be, in minutes. The first is what most want. */
+private val PAUSES = listOf(5, 15, 30, 60)
+
+@Composable
+private fun Actions(running: Boolean, act: SimpleActions) {
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    if (!running) ConnectedButtons(ButtonPart(stringResource(R.string.mk_start), LaneIcons.Power, "start_stop", act::startOrStop))
+    // most who press "stop" want it off for a moment only, and then forget to start it again
+    else ConnectedButtons(ButtonPart(stringResource(R.string.mk_pause_15), LaneIcons.Pause, "pause") { act.pause(15) }, others = listOf(
+        ButtonPart(stringResource(R.string.pause_choose), LaneIcons.Down, "pause_choose") { choosing = true },
+        ButtonPart(stringResource(R.string.mk_stop), LaneIcons.Power, "start_stop", act::startOrStop)))
+    if (choosing) AlertDialog({ choosing = false }, confirmButton = {}, dismissButton = { TextButton({ choosing = false }) { Text(stringResource(R.string.lbl_cancel)) } },
+        title = { Text(stringResource(R.string.pause_how_long)) },
+        text = {
+            SoftDialogWindow()
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PAUSES.forEach { m ->
+                    SideButton(pluralStringResource(R.plurals.pause_minutes, m, m), modifier = Modifier.testTag("pause_$m")) { choosing = false; act.pause(m) }
                 }
             }
-        }
-    }
-}
-
-/** The page with its bar below, or beside it on a phone on its side. */
-@Composable
-private fun WithBar(bar: @Composable (beside: Boolean) -> Unit, page: @Composable (Modifier) -> Unit) {
-    if (onItsSide()) Row(Modifier.fillMaxSize()) { page(Modifier.weight(1f).fillMaxHeight()); bar(true) }
-    else Column(Modifier.fillMaxSize()) { page(Modifier.weight(1f)); bar(false) }
-}
-
-@Composable
-private fun Status(state: SimpleMode.State, running: Boolean, act: SimpleActions) {
-    val resources = LocalResources.current
-    val status = statusOf(resources, state, running, roads = false)
-    var moving by remember { mutableStateOf<Moving?>(null) }
-    val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(themeColor(androidx.cardview.R.attr.cardBackgroundColor)).padding(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            val road = state.road?.takeIf { state.vpnFor != VpnFor.NOTHING }
-            Badge(running, status.alarm, if (status.alarm) colors.errorContainer else if (running) colors.primaryContainer else colors.surfaceVariant) {
-                Points(running && road != null, if (running) road?.let { lineColor(it.id) } ?: colors.primary else themeColor(R.attr.primaryLightColorText), Modifier.size(36.dp))
-            }
-            Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }.testTag("status")) {
-                Text(status.head, style = MaterialTheme.typography.headlineSmall, color = if (status.alarm) themeColor(R.attr.accentBad) else themeColor(R.attr.primaryTextColor))
-                if (status.body.isNotEmpty()) Quiet(status.body, Modifier.padding(top = 4.dp))
-            }
-        }
-        if (running) HomeSentence(state.map, { moving = it }, act::openMap, Modifier.padding(top = 16.dp))
-        Spacer(Modifier.height(20.dp))
-        if (running) {
-            // most who press "stop" want it off for a moment only, and then forget to start it again
-            MainButton(stringResource(R.string.mk_pause_15), LaneIcons.Pause, Modifier.testTag("pause"), onClick = act::pause)
-            TextButton(act::startOrStop, Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 48.dp).testTag("start_stop")) { Text(stringResource(R.string.mk_stop)) }
-        } else {
-            MainButton(stringResource(R.string.mk_start), LaneIcons.Play, Modifier.testTag("start_stop"), onClick = act::startOrStop)
-        }
-    }
-    moving?.let { m -> MoveDialog(m, state.map, act::past, { moving = null }) { to -> moving = null; move(m, to, act) } }
-}
-
-/** Where one goes from here, within reach of the thumb. */
-@Composable
-private fun HomeBar(act: SimpleActions, beside: Boolean) {
-    if (beside) {
-        Column(Modifier.width(104.dp).fillMaxHeight().padding(end = 8.dp, top = 16.dp, bottom = 16.dp), Arrangement.spacedBy(8.dp)) {
-            BarPart("why", LaneIcons.Help, R.string.mk_why_button, MaterialTheme.colorScheme.secondaryContainer, Modifier.weight(1.4f).fillMaxWidth(), act::openWhy)
-            BarPart("to_more", LaneIcons.Search, R.string.mk_more, MaterialTheme.colorScheme.surfaceContainerHigh, Modifier.weight(1f).fillMaxWidth(), act::openMore)
-            BarPart("to_advanced", LaneIcons.Tune, R.string.mk_advanced, MaterialTheme.colorScheme.surfaceContainerHigh, Modifier.weight(1f).fillMaxWidth(), act::openAdvanced)
-        }
-        return
-    }
-    Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp) {
-        Row(Modifier.padding(4.dp).height(IntrinsicSize.Min)) {
-            BarPart("why", LaneIcons.Help, R.string.mk_why_button, MaterialTheme.colorScheme.secondaryContainer, Modifier.weight(1.6f).fillMaxHeight(), act::openWhy)
-            BarPart("to_more", LaneIcons.Search, R.string.mk_more, Color.Transparent, Modifier.weight(1f).fillMaxHeight(), act::openMore)
-            BarPart("to_advanced", LaneIcons.Tune, R.string.mk_advanced, Color.Transparent, Modifier.weight(1f).fillMaxHeight(), act::openAdvanced)
-        }
-    }
-}
-
-@Composable
-private fun BarPart(tag: String, icon: ImageVector, label: Int, ground: Color, room: Modifier, onClick: () -> Unit) {
-    Column(
-        room.clip(RoundedCornerShape(24.dp)).background(ground).clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 56.dp).padding(horizontal = 6.dp, vertical = 8.dp).testTag(tag),
-        Arrangement.spacedBy(4.dp, Alignment.CenterVertically), Alignment.CenterHorizontally
-    ) {
-        Icon(icon, null, Modifier.size(22.dp))
-        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
-    }
-}
-
-private fun move(what: Moving, to: String?, act: SimpleActions) {
-    if (to == what.from) return
-    when (what) {
-        is Moving.App -> act.moveApps(setOf(what.app.uid), to)
-        is Moving.Site -> act.moveSite(what.name, to)
-        is Moving.Rest -> if (to != null) act.moveRest(to)
-    }
+        })
 }
 
 internal data class Status(val head: String, val body: String, val alarm: Boolean = false)
@@ -276,18 +259,18 @@ internal fun NewVersionCard(version: String, onAnswer: (Boolean) -> Unit) {
 private fun Extras(n: Int, act: SimpleActions) {
     PlainCard(Modifier.testTag("extras"), act::openAdvanced) {
         RowParts(LaneIcons.Tune, { Chevron() }) {
-            Text(androidx.compose.ui.res.pluralStringResource(R.plurals.mk_extras, n, n), style = MaterialTheme.typography.titleMedium)
+            Text(pluralStringResource(R.plurals.mk_extras, n, n), style = MaterialTheme.typography.titleMedium)
             Quiet(stringResource(R.string.mk_extras_about))
         }
     }
 }
 
 @Composable
-private fun Choice(id: String, icon: ImageVector, title: Int, now: String, open: String, onToggle: (String) -> Unit, content: @Composable ColumnScope.() -> Unit) {
+private fun Choice(id: String, icon: ImageVector, tile: Color, title: Int, now: String, open: String, onToggle: (String) -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val isOpen = open == id
     val said = stringResource(if (isOpen) R.string.mk_is_open else R.string.mk_is_closed)
     PlainCard {
-        RowParts(icon, { Chevron(isOpen) }, Modifier.clickable(role = Role.Button) { onToggle(id) }.semantics { stateDescription = said }.testTag("choice_$id")) {
+        RowParts(icon, { Chevron(isOpen) }, Modifier.clickable(role = Role.Button) { onToggle(id) }.semantics { stateDescription = said }.testTag("choice_$id"), tile) {
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
             if (now.isNotEmpty()) Quiet(now)
         }
@@ -320,7 +303,7 @@ private fun vpnSummary(state: SimpleMode.State): String {
         state.map.vpns.isEmpty() -> stringResource(R.string.mk_vpn_none_yet)
         state.vpnFor == VpnFor.NOTHING -> stringResource(R.string.mk_vpn_nothing)
         state.vpnFor == VpnFor.EVERYTHING -> stringResource(R.string.mk_vpn_now_all, name)
-        else -> androidx.compose.ui.res.pluralStringResource(R.plurals.mk_vpn_now_chosen, state.road?.apps?.size ?: 0, state.road?.apps?.size ?: 0, name)
+        else -> pluralStringResource(R.plurals.mk_vpn_now_chosen, state.road?.apps?.size ?: 0, state.road?.apps?.size ?: 0, name)
     }
 }
 

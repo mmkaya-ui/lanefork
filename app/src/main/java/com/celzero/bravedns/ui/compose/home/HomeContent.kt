@@ -2,6 +2,9 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.home
 
+import com.celzero.bravedns.ui.compose.chrome.homeNavigationClearance
+import com.celzero.bravedns.ui.compose.chrome.underTheClock
+import com.celzero.bravedns.ui.compose.lines.darkClock
 import androidx.compose.ui.platform.LocalLocale
 
 import com.celzero.bravedns.ui.compose.controls.*
@@ -87,12 +90,13 @@ import androidx.compose.foundation.layout.wrapContentHeight
 
 /** Native content can be tested with presentation-only callbacks and a plain Application. */
 @Composable
-fun HomeContent(b: HomePresentation, top: @Composable () -> Unit = {}) {
+fun HomeContent(b: HomePresentation, hero: (@Composable (title: String, note: String, onTitle: () -> Unit) -> Unit)? = null, top: @Composable () -> Unit = {}) {
     val wide = LocalConfiguration.current.screenWidthDp >= 600
-    // The Activity shell reserves the measured bottom-navigation viewport.
     Column(Modifier.fillMaxSize().background(themeColor(R.attr.background)), horizontalAlignment = Alignment.CenterHorizontally) {
-        Column(Modifier.weight(1f).widthIn(max = 960.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp), Arrangement.spacedBy(12.dp)) {
-            ProtectionRow(b)
+        Column(Modifier.weight(1f).fillMaxWidth().then(if (hero != null) Modifier.darkClock() else Modifier.underTheClock()).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+            hero?.invoke(asSentence(b.fhsProtectionLevelTxt), if (b.fhsActiveSinceTxt.isVisible) b.fhsActiveSinceTxt.text?.toString().orEmpty() else "", b.fhsProtectionLevelTxt::performClick)
+        Column(Modifier.widthIn(max = 960.dp).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 24.dp), Arrangement.spacedBy(12.dp)) {
+            if (hero == null) ProtectionRow(b)
             top()
             if (wide) {
                 WideHomeCards(b)
@@ -102,6 +106,7 @@ fun HomeContent(b: HomePresentation, top: @Composable () -> Unit = {}) {
                 LogsCard(b, false)
                 AppsCard(b, false)
             }
+        }
         }
         Controls(b, wide)
     }
@@ -453,11 +458,11 @@ private fun HomeHeatmapCanvas(grid: HomeHeatmap) {
 private fun HeatmapLegend(light: Boolean) {
     val base = themeColor(R.attr.primaryLightColorText)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("less", color = base.copy(alpha = .8f), fontSize = 12.sp)
+        Text(stringResource(R.string.mk_less), color = base.copy(alpha = .8f), fontSize = 12.sp)
         listOf(.3f to if (light) 0x40 else 0x24, .78f to if (light) 0x80 else 0x52, 1f to if (light) 0xB3 else 0x85, 1f to if (light) 0xE6 else 0xCC).forEach { (fraction, alpha) ->
             Box(Modifier.size(width = (6 * fraction).dp, height = (3 * fraction).dp).background(base.copy(alpha = alpha / 255f), CircleShape))
         }
-        Text("more", color = base.copy(alpha = .8f), fontSize = 12.sp)
+        Text(stringResource(R.string.mk_more), color = base.copy(alpha = .8f), fontSize = 12.sp)
     }
 }
 
@@ -552,7 +557,7 @@ private fun HomeHistogramCanvas(histogram: HomeHistogram) {
 
 @Composable
 private fun Controls(b: HomePresentation, wide: Boolean) {
-    Row(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = homeNavigationClearance(12.dp, 0.dp)), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         ControlIcon(b.homeFragmentPauseIcon, LaneIcons.Pause, stringResource(R.string.notification_action_pause_vpn), wide)
         val node = b.fhsDnsOnOffBtn
         val shape = RoundedCornerShape(28.dp)
@@ -565,7 +570,7 @@ private fun Controls(b: HomePresentation, wide: Boolean) {
             Text(asSentence(node), Modifier.padding(12.dp).alpha(node.alpha), color = node.textColor?.let(::Color) ?: themeColor(R.attr.primaryTextColor), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             if (b.borderAnimating && b.fhsAnimatedBorderView.isVisible) StartBorder(b, Modifier.matchParentSize())
         }
-        ControlIcon(b.homeFragmentBottomSheetIcon, LaneIcons.Tune, stringResource(R.string.title_settings), wide)
+        ControlIcon(b.homeFragmentBottomSheetIcon, LaneIcons.Tune, stringResource(R.string.nav_settings), wide)
     }
 }
 

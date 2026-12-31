@@ -685,7 +685,7 @@ class AboutFragment : Fragment(), KoinComponent {
             "Go Stack" to goStackTrace.ifBlank { ctx.getString(R.string.lbl_not_available_short) }
         ))
         AboutDialogBuilder(ctx, R.style.App_Dialog_NoDim)
-            .setTitle("Stacktrace")
+            .setTitle(R.string.settings_gologger_dialog_option_6)
             .setContent { DiagnosticTabsContent(tabs) }
             .setPositiveButton(R.string.fapps_info_dialog_positive_btn) { d, _ -> d.dismiss() }
             .setNegativeButton(R.string.dns_info_neutral) { _, _ ->
@@ -906,7 +906,7 @@ class AboutFragment : Fragment(), KoinComponent {
             "Threads / Proc" to otherSpan
         ), selectableText = true)
         AboutDialogBuilder(ctx, R.style.App_Dialog_NoDim)
-            .setTitle("Proc")
+            .setTitle(R.string.title_proc)
             .setContent { DiagnosticTabsContent(tabs) }
             .setPositiveButton(R.string.fapps_info_dialog_positive_btn) { d, _ -> d.dismiss() }
             .setNegativeButton(R.string.dns_info_neutral) { _, _ ->

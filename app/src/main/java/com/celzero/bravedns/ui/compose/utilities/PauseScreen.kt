@@ -1,6 +1,23 @@
 // Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.utilities
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.em
+import com.celzero.bravedns.service.RoadMap
+import com.celzero.bravedns.ui.compose.lines.LaneHero
+import com.celzero.bravedns.ui.compose.lines.darkClock
+import com.celzero.bravedns.ui.compose.lines.Station
+import com.celzero.bravedns.ui.compose.lines.stationsOf
+import com.celzero.bravedns.ui.compose.simple.ButtonPart
+import com.celzero.bravedns.ui.compose.simple.ConnectedButtons
+import com.celzero.bravedns.ui.compose.simple.Paint
 import com.celzero.bravedns.ui.compose.simple.onItsSide
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
@@ -35,35 +52,36 @@ import com.celzero.bravedns.ui.compose.themeColor
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.onFocusChanged
 
-@Composable fun PauseScreen(ui: PauseUiState) {
+/** [map]: the lines that wait for the end of the pause. */
+@Composable internal fun PauseScreen(ui: PauseUiState, map: RoadMap = RoadMap()) {
+    val stations = stationsOf(map, false, stringResource(R.string.hero_paused))
     Surface(Modifier.fillMaxSize(), color = themeColor(R.attr.background)) {
-        if (onItsSide()) Row(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.spacedBy(24.dp), Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { Clock(ui) }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { Steps(ui) }
-        } else Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-            Clock(ui)
-            Steps(ui)
+        if (LocalConfiguration.current.screenWidthDp >= 600) Row(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f).fillMaxHeight()) { Clock(ui, stations, true) }
+            Column(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End)).verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center) { Steps(ui) }
+        } else Column(Modifier.fillMaxSize().darkClock().verticalScroll(rememberScrollState())) {
+            Clock(ui, stations, false)
+            Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)).padding(16.dp)) { Steps(ui) }
         }
     }
 }
 
-@Composable private fun Clock(ui: PauseUiState) {
-    Text(ui.pacTimerText.text.toString().replaceFirstChar(Char::titlecase), Modifier.semantics { heading() },
-        color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineMedium)
-    Text(ui.pacTimer.text.toString(), Modifier.padding(top = 8.dp).testTag(ui.pacTimer.tag).semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.primary, maxLines = 1,
-        style = MaterialTheme.typography.displayLarge.copy(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 72.sp, lineHeight = 80.sp, fontFeatureSettings = "tnum"))
+@Composable private fun Clock(ui: PauseUiState, stations: List<Station>, beside: Boolean) {
+    LaneHero(stringResource(R.string.hero_paused), "", stations, if (beside) Modifier.fillMaxHeight() else Modifier, Paint.Amber, beside) {
+        Text(ui.pacTimer.text.toString(), Modifier.padding(top = 4.dp).testTag(ui.pacTimer.tag), color = Color.White, maxLines = 1, softWrap = false,
+            style = MaterialTheme.typography.displayMedium.copy(fontSize = 40.sp, lineHeight = 1.15.em, fontFeatureSettings = "tnum"))
+        Text(ui.pacTimerDesc.text.toString(), Modifier.padding(top = 6.dp), color = Paint.OnNavy, style = MaterialTheme.typography.bodyLarge)
+    }
 }
 
 @Composable private fun Steps(ui: PauseUiState) {
-    Row(Modifier.padding(vertical = 24.dp), Arrangement.spacedBy(24.dp), Alignment.CenterVertically) {
+    ConnectedButtons(ButtonPart(stringResource(R.string.notif_dialog_pause_dialog_positive), LaneIcons.Play, ui.pacStopIv.tag) { ui.pacStopIv.performClick() }, ground = Paint.Amber, onGround = Paint.Navy)
+    Row(Modifier.fillMaxWidth().padding(vertical = 20.dp), Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
         PauseRepeatControl(ui.pacMinusIv, stringResource(R.string.mk_pause_less), LaneIcons.Minus)
         PauseRepeatControl(ui.pacPlusIv, stringResource(R.string.mk_pause_more), LaneIcons.Plus)
     }
-    Text(ui.pacTimerDesc.text.toString(), Modifier.padding(bottom = 32.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-    MainButton(stringResource(R.string.notif_dialog_pause_dialog_positive), LaneIcons.Play, Modifier.testTag(ui.pacStopIv.tag)) { ui.pacStopIv.performClick() }
 }
+
 /** Baseline long-click returns false: a completed long hold also dispatches the release click. */
 @Composable private fun PauseRepeatControl(control: UtilityControl, label: String, icon: ImageVector) {
     DisposableEffect(control) { onDispose { control.dispatchTouch(MotionEvent.ACTION_CANCEL) } }

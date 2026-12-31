@@ -219,12 +219,62 @@
         </activity>
         <receiver android:name=".service.StatusWidget"
             android:exported="false"
-            android:label="@string/app_label">
+            android:label="@string/widget_lanes_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/status_widget" />
         </receiver>
+        <receiver android:name=".service.BadgeWidget"
+            android:exported="false"
+            android:label="@string/widget_badge_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_badge" />
+        </receiver>
+        <receiver android:name=".service.TodayWidget"
+            android:exported="false"
+            android:label="@string/widget_today_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today" />
+        </receiver>
+        <receiver android:name=".service.SwitchWidget"
+            android:exported="false"
+            android:label="@string/widget_switch_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_switch" />
+        </receiver>
+        <receiver android:name=".service.BreakWidget"
+            android:exported="false"
+            android:label="@string/widget_break_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_break" />
+        </receiver>
+        <receiver android:name=".service.AppWidget"
+            android:exported="false"
+            android:label="@string/widget_app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_app" />
+        </receiver>
+        <receiver android:name=".service.WidgetTap" android:exported="false" />
+        <!-- opened by the home screen of the phone, which is another app; it only notes which app a widget shows -->
+        <activity android:name=".ui.activity.WidgetAppActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <receiver android:name=".service.WeeklyNote$Off" android:exported="false" />
         <receiver android:name=".service.NewVersion$Off" android:exported="false" />
         <receiver android:name=".service.PauseAlarm$Ring" android:exported="false" />

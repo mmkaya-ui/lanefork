@@ -104,7 +104,7 @@ class WgConfigAdapter(private val context: Context, private val listener: DnsSta
         val owner = LocalLifecycleOwner.current
         DisposableEffect(owner) { lifecycleOwner = owner; onDispose { statusTicker.cancel(); statusHolders.clear(); lifecycleOwner = null } }
         val version = revision
-        LazyColumn(modifier, contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(modifier, contentPadding = com.celzero.bravedns.ui.compose.wireguard.vpnListPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(itemCount) { index ->
                 val item = getItem(index)
                 if (item != null) {

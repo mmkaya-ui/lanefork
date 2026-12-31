@@ -158,8 +158,8 @@ class PrivateScreensTest {
         state.shareFab.setOnClickListener { tapped += "share" }
         show { WgMainContent(state) }
         picture("vpn-list")
-        compose.onNodeWithContentDescription(state.pasteFab.text.toString()).assertIsDisplayed().performClick()
-        compose.onNodeWithContentDescription(state.shareFab.text.toString()).assertIsDisplayed().performClick()
+        compose.onNodeWithText(state.pasteFab.text.toString()).assertIsDisplayed().performClick()
+        compose.onNodeWithText(state.shareFab.text.toString()).assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(listOf("paste", "share"), tapped) }
     }
 

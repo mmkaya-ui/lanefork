@@ -63,7 +63,7 @@ class RethinkWarningSheetState(context: Context) {
 }
 
 class ProxyCountriesSheetState(context: Context) {
-    val title = WgControlState(context).apply { text = "Choose country" }
+    val title = WgControlState(context).apply { text = context.getString(R.string.wg_compose_choose_country) }
     val ipDomainInfo = WgControlState(context)
     var rows: List<String> by mutableStateOf(emptyList())
     private var revision by mutableIntStateOf(0)

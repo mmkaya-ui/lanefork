@@ -119,7 +119,7 @@ object VpnController : KoinComponent {
         if (prevState != state) {
             serviceAppContext()?.let {
                 QuickSettingsTileHelper.requestTileUpdate(it)
-                StatusWidget.refresh(it)
+                Widgets.refresh(it)
             }
         }
     }

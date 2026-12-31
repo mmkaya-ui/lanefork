@@ -18,6 +18,7 @@ package com.celzero.bravedns.ui.tour
 
 import com.celzero.bravedns.R
 import com.celzero.bravedns.service.PersistentState
+import com.celzero.bravedns.service.SimpleMode
 import com.celzero.bravedns.ui.tour.GuidedTourManager.resetForDebug
 import com.celzero.bravedns.ui.tour.GuidedTourManager.shouldShowTour
 
@@ -105,9 +106,12 @@ object GuidedTourManager {
      *  a) It has never been completed ([guidedTourCompleted] == false), OR
      *  b) A newer version of the tour exists ([guidedTourVersion] < [GUIDED_TOUR_CURRENT_VERSION]).
      *
+     * It explains the cards of the detailed view; the simple view says itself what things are.
+     *
      * This runs on the calling thread, it is a simple SharedPreferences read, O(1).
      */
     fun shouldShowTour(state: PersistentState): Boolean {
+        if (state.homeStyle == SimpleMode.SIMPLE) return false
         if (!state.guidedTourCompleted) return true
         return state.guidedTourVersion < PersistentState.GUIDED_TOUR_CURRENT_VERSION
     }

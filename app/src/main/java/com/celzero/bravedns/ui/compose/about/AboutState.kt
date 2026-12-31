@@ -21,7 +21,7 @@ class AboutState(context: Context) {
     val aboutAppNotification = WgControlState(context).apply { text = context.getText(R.string.about_settings_notification); imageResource = R.drawable.ic_notification }
     val aboutStats = WgControlState(context).apply { text = context.getText(R.string.title_statistics); imageResource = R.drawable.ic_log_level }
     val aboutProc = WgControlState(context).apply { text = context.getText(R.string.title_proc); imageResource = R.drawable.ic_proc }
-    val aboutStackTrace = WgControlState(context).apply { text = "Stacktrace"; imageResource = R.drawable.ic_stack_trace }
+    val aboutStackTrace = WgControlState(context).apply { text = context.getText(R.string.settings_gologger_dialog_option_6); imageResource = R.drawable.ic_stack_trace }
     val aboutMemoryProfile = WgControlState(context).apply { text = "Profile Memory"; imageResource = R.drawable.ic_profile_memory }
     val aboutDbStats = WgControlState(context).apply { text = context.getText(R.string.title_database_dump); imageResource = R.drawable.ic_backup }
     val aboutConsoleLogs = WgControlState(context).apply { text = context.getText(R.string.console_log_title); imageResource = R.drawable.ic_app_log }

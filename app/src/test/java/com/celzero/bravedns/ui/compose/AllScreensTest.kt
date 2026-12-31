@@ -5,6 +5,13 @@
  */
 package com.celzero.bravedns.ui.compose
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
+import com.celzero.bravedns.ui.compose.lines.AppLane
+import com.celzero.bravedns.ui.compose.lines.Lane
+import com.celzero.bravedns.ui.compose.lines.LanePicker
+import com.celzero.bravedns.ui.compose.statistics.ActivityContent
+import com.celzero.bravedns.ui.compose.statistics.ActivityState
 import com.celzero.bravedns.ui.compose.home.HomeTourAnchors
 import com.celzero.bravedns.ui.compose.chrome.HomeChromeLayout
 import androidx.compose.runtime.remember
@@ -97,9 +104,12 @@ class AllScreensTest {
             listOf(wgGeneralInterfaceList, oneWgInterfaceList, wgEmptyView, createFab, importFab, pasteFab, shareFab, providerFab, qrCodeFab, deleteAllFab).forEach { it.visibility = View.GONE }
         }
         val row = WgConfigRowState(c).apply {
-            line = "A"; interfaceNameText.text = "Stockholm"; interfaceIdText.text = "(2)"
-            interfaceStatus.text = "Connected"; interfaceAppsCount.text = "12 apps"; interfaceSwitch.isChecked = true
+            line = "1"; interfaceNameText.text = "Stockholm"; interfaceIdText.text = "(2)"
+            interfaceStatus.text = "Connected"; interfaceStatus.visibility = View.VISIBLE; interfaceAppsCount.text = "12 apps"; interfaceSwitch.isChecked = true
             interfaceActiveUptime.text = "Active since 4 min. ago"; interfaceActiveRxTx.text = "4.1 MB"
+        }
+        val rowOff = WgConfigRowState(c).apply {
+            line = "2"; interfaceNameText.text = "Home (Flint 2)"; interfaceIdText.text = "(3)"; interfaceStatus.text = "Off"; interfaceStatus.visibility = View.VISIBLE; interfaceSwitch.isChecked = false
         }
         val main = WgMainState(c).apply { listOf(wgGeneralInterfaceList, oneWgInterfaceList, wgEmptyView).forEach { it.visibility = View.GONE } }
         return linkedMapOf(
@@ -123,7 +133,15 @@ class AllScreensTest {
             "places" to { PlacesContent(Samples.places, "Cafe", false, mockk(relaxed = true)) },
             "packs" to { PacksContent(Samples.map, null, RulePacks.Group(null, listOf("com.example.bank"), emptyList()), Samples.apps.associate { it.packageName to it.name }, null, true, emptySet(), mockk(relaxed = true)) },
             "pack" to { PacksContent(Samples.map, RulePacks.from(Samples.map, "Family"), null, Samples.apps.associate { it.packageName to it.name }, null, true, emptySet(), mockk(relaxed = true)) },
-            "advanced-top" to { AdvancedHomeTopContent(Samples.map, {}, {}, {}, {}) },
+            "simple-down" to { SimpleHomeContent(Samples.down, true, Samples.apps, emptyList(), null, mockk(relaxed = true)) },
+            "simple-off" to { SimpleHomeContent(Samples.simple, false, Samples.apps, emptyList(), null, mockk(relaxed = true)) },
+            "advanced-top" to { Column(Modifier.background(MaterialTheme.colorScheme.background).padding(16.dp)) { AdvancedHomeTopContent({}, {}) } },
+            "advanced-hero" to { AdvancedHeroContent("Protected", "Active since 4 min. ago", true, Samples.map, {}, {}, {}) },
+            "activity" to { ActivityContent(Samples.activity, mockk(relaxed = true)) },
+            "activity-none" to { ActivityContent(ActivityState(seen = emptyList(), logsOn = false), mockk(relaxed = true)) },
+            "app-line" to { Column(Modifier.background(MaterialTheme.colorScheme.background).padding(16.dp)) { LanePicker(AppLane(Samples.map, "wg1")) {} } },
+            "app-offline" to { Column(Modifier.background(MaterialTheme.colorScheme.background).padding(16.dp)) { LanePicker(AppLane(Samples.map, Lane.NONE)) {} } },
+            "widget-app" to { com.celzero.bravedns.ui.activity.WidgetAppContent(Samples.apps) {} },
             "blocklists" to { BlocklistsContent(lists, 7, mockk<BlocklistActions>(relaxed = true)) },
             "home-dns" to { HomeDnsContent(HomeDns.Settings(true, "192.168.8.1:53", emptyList(), 3, false), "192.168.8.1", listOf(3 to "Home (Flint 2)"), HomeDnsTest.Answered(12), true, {}, {}, {}) },
             "address" to { Column { AddressRoutePicker("wg1", vpns, sharedIpHint = true) {} } },
@@ -135,7 +153,7 @@ class AllScreensTest {
             "service-here" to { VpnProviderContent(VpnProvider.SURFSHARK, {}, {}, {}, {}, {}, listOf(SwitchableVpn(1, "de-fra", "Surfshark"))) },
             "vpns" to { WgMainContent(closed) },
             "vpns-add" to { WgMainContent(main) },
-            "vpns-row" to { WgConfigRow(row) },
+            "vpns-row" to { Column(Modifier.background(MaterialTheme.colorScheme.background).padding(16.dp), Arrangement.spacedBy(12.dp)) { WgConfigRow(row); WgConfigRow(rowOff) } },
             "dns" to { DnsSettingsScreen(DnsSettingsState(), {}, {}) },
             "orbot" to { OrbotSheetContent(OrbotSheetState(c)) },
             "backup" to { BackupRestoreSheetContent(BackupRestoreSheetState(c)) },
@@ -153,7 +171,7 @@ class AllScreensTest {
             "anti-censorship" to { AntiCensorshipContent(AntiCensorshipState()) },
             "about" to { AboutContent(AboutState(c)) },
             "record-types" to { DnsRecordTypesContent(DnsRecordTypesState(c)) },
-            "pause" to { PauseScreen(PauseUiState(c)) },
+            "pause" to { PauseScreen(PauseUiState(c).apply { pacTimer.text = "00:12:41" }, Samples.map) },
             "reachability" to { ReachabilityScreen(ReachabilityUiState(c)) },
             "proxies" to { NetworkSettingsScreen(ProxySettingsState(c).layout, title = c.getString(R.string.cd_custom_dns_proxy_name_default)) },
             "settings" to { NetworkSettingsScreen(MiscSettingsState(c).layout, title = c.getString(R.string.title_settings)) },
@@ -204,6 +222,21 @@ class AllScreensTest {
     @Test @Config(sdk = [35], application = Application::class, qualifiers = "tr-rTR-w360dp-h2600dp-xhdpi")
     fun `turkish, small phone and large text`() = check("tr-large", 1.3f, Themes.TRUE_BLACK)
 
+    @Test @Config(sdk = [35], application = Application::class, qualifiers = "de-rDE-w360dp-h2600dp-xhdpi")
+    fun `german, small phone and large text`() = check("de-large", 1.3f, Themes.LIGHT)
+
+    @Test @Config(sdk = [35], application = Application::class, qualifiers = "fr-rFR-w360dp-h2600dp-xhdpi")
+    fun `french, small phone and large text`() = check("fr-large", 1.3f, Themes.LIGHT_PLUS)
+
+    @Test @Config(sdk = [35], application = Application::class, qualifiers = "es-rES-w360dp-h2600dp-xhdpi")
+    fun `spanish, small phone and large text`() = check("es-large", 1.3f, Themes.DARK)
+
+    @Test @Config(sdk = [35], application = Application::class, qualifiers = "pt-rPT-w360dp-h2600dp-xhdpi")
+    fun `portuguese, small phone and large text`() = check("pt-large", 1.3f, Themes.LIGHT_PLUS)
+
+    @Test @Config(sdk = [35], application = Application::class, qualifiers = "pt-rBR-w360dp-h2600dp-xhdpi")
+    fun `brazilian portuguese, small phone and large text`() = check("pt-br-large", 1.3f, Themes.DARK_PLUS)
+
     @Test @Config(sdk = [35], application = Application::class, qualifiers = "en-rUS-w360dp-h2600dp-xhdpi")
     fun `english, light plus`() = check("en-light-plus", 1f, Themes.LIGHT_PLUS)
 
@@ -226,7 +259,7 @@ class AllScreensTest {
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
                 // no Surface here: it would set a text colour that the real screens do not get
-                RethinkTheme(wide = shown in setOf("home", "home-off")) { Box(Modifier.fillMaxSize().background(if (theme == Themes.DARK_FROST) Color(0xFF101214) else MaterialTheme.colorScheme.background)) { key(shown) { all.getValue(shown)() } } }
+                RethinkTheme(wide = shown in WIDE) { Box(Modifier.fillMaxSize().background(if (theme == Themes.DARK_FROST) Color(0xFF101214) else MaterialTheme.colorScheme.background)) { key(shown) { all.getValue(shown)() } } }
             }
         }
         val wrong = mutableListOf<String>()
@@ -321,6 +354,9 @@ class AllScreensTest {
     }
 
     private companion object {
+        /** Pages that fill the whole width, like the home screen. */
+        val WIDE = setOf("home", "home-off", "simple", "simple-new", "simple-down", "simple-off", "advanced-hero", "pause")
+
         /** What WCAG 2 asks of text at level AA. */
         const val READABLE = 4.5
     }

@@ -3,6 +3,7 @@
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package com.celzero.bravedns.ui.compose.about
 
+import com.celzero.bravedns.ui.compose.chrome.pageInsets
 import com.celzero.bravedns.ui.compose.controls.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -39,7 +40,7 @@ fun AboutContent(b: AboutState) {
     Surface(color = themeColor(R.attr.background)) {
         // Home consumes its reserved insets; standalone hosts still need every safe edge.
         LazyColumn(Modifier.fillMaxSize()
-            .safeDrawingPadding()
+            .pageInsets()
             .testTag("about"), contentPadding = PaddingValues(bottom = homeNavigationClearance(60.dp))) {
             item { AboutHeader(b) }
             item { AboutIntroduction() }

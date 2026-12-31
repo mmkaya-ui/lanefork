@@ -4,6 +4,14 @@
      permission, see LICENSE. -->
 <resources>
     <color name="widget_card">#FFFFFF</color>
-    <color name="widget_text">#14181F</color>
-    <color name="widget_quiet">#55606E</color>
+    <color name="widget_text">#0E1726</color>
+    <color name="widget_quiet">#515D76</color>
+    <color name="widget_tile">#E3EAF6</color>
+    <!-- the dark one, with the lines on it -->
+    <color name="widget_night">#0E1726</color>
+    <!-- the same in the light and in the dark -->
+    <color name="widget_ink">#0E1726</color>
+    <color name="widget_blue">#4DA3FF</color>
+    <color name="widget_red">#FF6B6F</color>
+    <color name="widget_grey">#93A1BA</color>
 </resources>

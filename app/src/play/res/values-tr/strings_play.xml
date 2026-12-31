@@ -5,35 +5,35 @@
   The words of the edition for Google Play, which blocks dangerous sites and topics, but no ads.
 -->
 <resources>
-    <string name="home_dns_intro">Yönlendiriciniz DNS\'i kendisi yanıtlıyorsa veya cihazlarınıza ad veriyorsa (örneğin bir Flint 2), telefon internetteki bir sunucu yerine ona sorabilir.</string>
-    <string name="home_dns_help_text">• Başka bir VPN üzerinden gönderdiğiniz uygulamalar o VPN\'in DNS\'ini kullanır; ev ağınız ne açtıklarını öğrenmez.\n• GL.iNet yönlendiricide adres http://192.168.8.1 şeklindedir. VPN altında WireGuard sunucusu oluşturun, sonra QR kodunu VPN\'ler sekmesinde tarayın.\n• Ev VPN\'i açık olmalı ve izin verilen adresleri yönlendiriciyi içermelidir.</string>
+    <string name="home_dns_intro">Modemin DNS\'i kendisi yanıtlıyorsa veya cihazlarına ad veriyorsa (örneğin bir Flint 2), telefon internetteki bir sunucu yerine ona sorabilir.</string>
+    <string name="home_dns_help_text">• Başka bir VPN üzerinden gönderdiğin uygulamalar o VPN\'in DNS\'ini kullanır; ev ağın ne açtıklarını öğrenmez.\n• GL.iNet modemde adres http://192.168.8.1 şeklindedir. VPN altında WireGuard sunucusunu oluştur, sonra QR kodunu VPN\'ler sekmesinde tara.\n• Ev VPN\'i açık olmalı ve izin verilen adresleri modemi içermeli.</string>
     <string name="welcome_dns_title">Daha güvenli DNS</string>
-    <string name="welcome_dns_text">Adlar normalde şifreli olarak sorulur. Ücretsiz, açık listeler kötü amaçlı yazılım, kimlik avı ve dolandırıcı siteleri durdurur.</string>
-    <string name="bl_settings_desc">Tehlikeli siteleri ve istemediğiniz konuları ücretsiz, açık listelerle engelleyin</string>
-    <string name="bl_start_text">HaGeZi Threats Medium, bilinen kötü amaçlı yazılım, kimlik avı ve dolandırıcı sitelerin çoğunu durdurur ve nadiren bir şeyi bozar.</string>
+    <string name="welcome_dns_text">Adlar normalde şifreli olarak sorulur. Ücretsiz, açık listeler zararlı yazılım, kimlik avı ve dolandırıcılık sitelerini durdurur.</string>
+    <string name="bl_settings_desc">Tehlikeli siteleri ve istemediğin konuları ücretsiz, açık listelerle engelle</string>
+    <string name="bl_start_text">HaGeZi Threats Medium, bilinen zararlı yazılım, kimlik avı ve dolandırıcılık sitelerinin çoğunu durdurur ve nadiren bir şeyi bozar.</string>
     <string name="bl_start_button">HaGeZi Threats Medium\'u aç</string>
-    <string name="bl_group_security_hint">Kötü amaçlı yazılım, kimlik avı ve dolandırıcılık. Üç Threats listesinden biri yeterlidir.</string>
-    <string name="help_home_dns_title">Kendi yönlendiriciniz yanıtlar; örneğin cihazlarınızın adlarını bilen bir yönlendirici.</string>
-    <string name="help_bl_title">Tehlikeli sitelere veya istemediğiniz konulara ait ad listeleri. Listedeki adlar açılmaz.</string>
-    <string name="mk_block_light_about">En önemli kötü amaçlı yazılım, kimlik avı ve dolandırıcı siteler. Bir şeyi bozması çok zor.</string>
-    <string name="mk_block_balanced_about">Daha çok kötü amaçlı yazılım, kimlik avı ve dolandırıcı site. Çoğu kişi için doğru seçim.</string>
+    <string name="bl_group_security_hint">Zararlı yazılım, kimlik avı ve dolandırıcılık. Üç Threats listesinden biri yeterlidir.</string>
+    <string name="help_home_dns_title">Kendi modemin yanıtlar; örneğin cihazlarının adlarını bilen bir modem.</string>
+    <string name="help_bl_title">Tehlikeli sitelere veya istemediğin konulara ait ad listeleri. Listedeki adlar açılmaz.</string>
+    <string name="mk_block_light_about">En önemli zararlı yazılım, kimlik avı ve dolandırıcılık siteleri. Bir şeyi bozması çok zor.</string>
+    <string name="mk_block_balanced_about">Daha çok zararlı yazılım, kimlik avı ve dolandırıcılık sitesi. Çoğu kişi için doğru seçim.</string>
     <string name="mk_block_strict_about">Bilinenlerin tümü ve sahte mağazalar. Daha çok yer kaplar, ara sıra bir şeye izin vermen gerekir.</string>
     <string name="mk_q_block">Tehlikeli siteleri engelle</string>
     <string name="mk_status_not_blocking">Tehlikeli siteler engellenmiyor.</string>
     <string name="mk_find_lists_w">zararlı, kimlik avı, dolandırıcılık, engelle, konu, kumar, yetişkin, liste, filtre, hagezi</string>
-    <string name="mk_find_router_w">ev, flint, yönlendirici, ağ</string>
+    <string name="mk_find_router_w">ev, flint, modem, yönlendirici, ağ</string>
     <plurals name="mk_status_blocked">
-        <item quantity="one">Bugün %1$d arama engellendi.</item>
-        <item quantity="other">Bugün %1$d arama engellendi.</item>
+        <item quantity="one">Bugün %1$d sorgu engellendi.</item>
+        <item quantity="other">Bugün %1$d sorgu engellendi.</item>
     </plurals>
     <plurals name="mk_weekly">
-        <item quantity="one">Bu hafta %1$d arama engellendi.</item>
-        <item quantity="other">Bu hafta %1$d arama engellendi.</item>
+        <item quantity="one">Bu hafta %1$d sorgu engellendi.</item>
+        <item quantity="other">Bu hafta %1$d sorgu engellendi.</item>
     </plurals>
     <plurals name="mk_weekly_days">
-        <item quantity="one">%2$d günde %1$d arama engellendi.</item>
-        <item quantity="other">%2$d günde %1$d arama engellendi.</item>
+        <item quantity="one">%2$d günde %1$d sorgu engellendi.</item>
+        <item quantity="other">%2$d günde %1$d sorgu engellendi.</item>
     </plurals>
-    <string name="home_dns_where_text">Uygulama evi yönlendiricinin adresinden tanır.</string>
+    <string name="home_dns_where_text">Uygulama evi modemin adresinden tanır.</string>
     <string name="mk_layer_lists">Engelleme listeleri</string>
 </resources>

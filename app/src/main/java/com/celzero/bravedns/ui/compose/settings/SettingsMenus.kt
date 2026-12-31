@@ -2,6 +2,10 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.settings
 
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import com.celzero.bravedns.ui.compose.simple.LaneIcons
+import androidx.compose.ui.platform.testTag
+import com.celzero.bravedns.ui.compose.chrome.pageInsets
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -39,15 +43,18 @@ class ConfigureMenuState(context: Context) {
     val fsLogsTv = WgControlState().apply { text = context.getString(R.string.lbl_logs) }
     val fsAntiCensorshipCard = WgControlState()
     val fsAntiCensorshipTv = WgControlState().apply { text = context.getString(R.string.anti_censorship_title) }
+    val simpleView = WgControlState()
+    val about = WgControlState()
     val fsAdvancedCard = WgControlState()
     val fsAdvancedTv = WgControlState().apply { text = context.getString(R.string.lbl_advanced) }
 }
 
 @Composable
-fun ConfigureMenuContent(b: ConfigureMenuState) {
+/** [simple]: the home screen shows the simple view. */
+fun ConfigureMenuContent(b: ConfigureMenuState, simple: Boolean = false) {
     Surface(color = themeColor(R.attr.background)) {
-        Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(bottom = homeNavigationClearance(90.dp, contentGap = 10.dp))) {
-            PageTitle(stringResource(R.string.lbl_configure))
+        Column(Modifier.fillMaxSize().pageInsets().verticalScroll(rememberScrollState()).padding(bottom = homeNavigationClearance(90.dp, contentGap = 10.dp))) {
+            PageTitle(stringResource(R.string.nav_settings))
             ConfigureGroup(R.string.fs_configure_category_protection) {
                 if (b.fsDnsCard.isVisible) ConfigureMenuRow(b.fsDnsTv.text.toString(), stringResource(R.string.dns_mode_info_explanation_new), R.drawable.dns_home_screen) { b.fsDnsCard.performClick() }
                 if (b.fsFirewallCard.isVisible) ConfigureMenuRow(b.fsFirewallTv.text.toString(), stringResource(R.string.firewall_mode_info_explanation_new), R.drawable.firewall_home_screen) { b.fsFirewallCard.performClick() }
@@ -62,6 +69,9 @@ fun ConfigureMenuContent(b: ConfigureMenuState) {
                 if (b.fsNetworkCard.isVisible) ConfigureMenuRow(b.fsNetworkTv.text.toString(), stringResource(R.string.fs_configure_network_desc), R.drawable.ic_network_tunnel) { b.fsNetworkCard.performClick() }
                 if (b.fsOthersCard.isVisible) ConfigureMenuRow(b.fsOthersTv.text.toString(), stringResource(R.string.fs_configure_others_desc), R.drawable.ic_other_settings) { b.fsOthersCard.performClick() }
                 if (b.fsAdvancedCard.isVisible) ConfigureMenuRow(b.fsAdvancedTv.text.toString(), stringResource(R.string.fs_configure_advanced_desc), R.drawable.ic_advanced_settings) { b.fsAdvancedCard.performClick() }
+                MenuRow(stringResource(if (simple) R.string.mk_advanced else R.string.mk_simple), stringResource(if (simple) R.string.set_detailed_note else R.string.set_simple_note),
+                    rememberVectorPainter(LaneIcons.Eye), Modifier.testTag("switch_view"), help = false) { b.simpleView.performClick() }
+                MenuRow(stringResource(R.string.title_about), stringResource(R.string.set_about_note), rememberVectorPainter(LaneIcons.Help), Modifier.testTag("to_about"), help = false) { b.about.performClick() }
             }
         }
     }

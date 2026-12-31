@@ -92,6 +92,7 @@ abstract class SafeRootHostTest {
         every { preferences.homeStyle } returns "advanced"
         every { preferences.appVersion } returns BuildConfig.BASE_VERSION_CODE
         every { preferences.appUpdateTimeTs } answers { System.currentTimeMillis() }
+        every { preferences.logsEnabled } returns false
         every { preferences.statsViewMode } returns StatsViewMode.LIST.id
         every { preferences.vpnEnabledLiveData } returns MutableLiveData(false)
         every { config.getBraveMode() } returns AppConfig.BraveMode.DNS_FIREWALL
@@ -116,6 +117,11 @@ abstract class SafeRootHostTest {
             single { preferences }; single { config }; single { statistics }
             single { mockk<com.celzero.bravedns.scheduler.WorkScheduler>(relaxed = true) }
             single { eventLogger }
+            single { mockk<com.celzero.bravedns.service.LogActivityAggregator> {
+                every { activity } returns kotlinx.coroutines.flow.MutableStateFlow(com.celzero.bravedns.service.LogActivityState.empty(0))
+                every { blockedCount24h() } returns 412
+                coEvery { restoreFromDatabase() } just Runs
+            } }
         }) }
         mockkObject(Logger)
         every { Logger.vv(any(), any()) } just Runs

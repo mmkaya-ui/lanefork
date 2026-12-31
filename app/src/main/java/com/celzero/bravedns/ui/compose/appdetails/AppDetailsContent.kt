@@ -2,6 +2,10 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.appdetails
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import com.celzero.bravedns.ui.compose.simple.BackCircle
+import com.celzero.bravedns.ui.compose.simple.BigTitle
+import com.celzero.bravedns.ui.compose.lines.LanePicker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.draw.clip
@@ -62,15 +66,23 @@ private data class Section(val type:AppInsightsSection,val heading:WgControlStat
                 OriginalButton("activity_app_details:aad_rethink_warning_proceed", {b.aadRethinkWarningProceed.performClick()}, Modifier.padding(top=32.dp).testTag("app_warning_proceed")) { Text(stringResource(R.string.app_info_rethink_warning_proceed)) }
             }
             if(b.aadAppParentRl.isVisible) {
-                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 20.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    DrawableImage(b.aadAppDetailIcon.drawable, Modifier.size(64.dp))
-                    Column(Modifier.weight(1f).padding(start = 16.dp)) {
-                        Text(b.aadAppDetailName.text.toString(), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall)
-                        Text(wgAnnotatedText(b.aadFirewallStatus.text), Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
-                        Text(b.aadDataUsageStatus.text.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                        SelectionContainer { Text(b.aadPkgName.text.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
-                    }
+                val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 12.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                    BackCircle { back?.onBackPressed() }
                     IconButton({ b.aadAppInfoIcon.performClick() }) { Icon(painterResource(R.drawable.ic_info_white), stringResource(R.string.about_settings_app_info), Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    DrawableImage(b.aadAppDetailIcon.drawable, Modifier.size(72.dp))
+                    Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                        BigTitle(b.aadAppDetailName.text.toString(), size = 32.sp, beside = 128.dp)
+                        Text(wgAnnotatedText(b.aadFirewallStatus.text), Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+                        Text(b.aadDataUsageStatus.text.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                SelectionContainer { Text(b.aadPkgName.text.toString(), Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
+                b.lane?.let {
+                    SectionTitle(stringResource(R.string.app_lane_title))
+                    LanePicker(it, Modifier.padding(horizontal = 16.dp), b.onLane)
                 }
                 Row(Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     SectionTitle(stringResource(R.string.ada_firewall_title), Modifier.weight(1f))
@@ -88,16 +100,17 @@ private data class Section(val type:AppInsightsSection,val heading:WgControlStat
                         rules.chunked(3).forEachIndexed { row, values -> Row(Modifier.fillMaxWidth()) {
                             values.forEachIndexed { column, (node, label, defaultIcon) ->
                                 Column(Modifier.weight(1f).heightIn(min = 88.dp).clip(MaterialTheme.shapes.medium).alpha(node.alpha).clickable(enabled = node.isEnabled, role = Role.Button) { node.performClick() }
-                                    .padding(horizontal = 4.dp, vertical = 12.dp).testTag("app_rule_${row * 3 + column}"), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    .padding(horizontal = 1.dp, vertical = 12.dp).testTag("app_rule_${row * 3 + column}"), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Image(painterResource(node.imageResource ?: defaultIcon), null, Modifier.size(28.dp))
-                                    Text(stringResource(label), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                                    Text(stringResource(label), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium, letterSpacing = 0.sp, textAlign = TextAlign.Center)
                                 }
                             }
                         } }
                     }
                     RuleCount(b.aadIpBlockHeader, b.aadIpBlockCard, R.string.lbl_ip_rules, LaneIcons.Rules)
                     RuleCount(b.aadDomainBlockHeader, b.aadDomainBlockCard, R.string.lbl_domain_rules, LaneIcons.Globe)
-                    SwitchRow("exclude_proxy_switch", b.excludeProxyRl, b.excludeProxySwitch, R.string.exclude_apps_from_proxy, LaneIcons.Outside, if (b.aadProxyDetails.isVisible) b.aadProxyDetails.text.toString() else "")
+                    // the lines above say the same
+                    if (b.lane == null) SwitchRow("exclude_proxy_switch", b.excludeProxyRl, b.excludeProxySwitch, R.string.exclude_apps_from_proxy, LaneIcons.Outside, if (b.aadProxyDetails.isVisible) b.aadProxyDetails.text.toString() else "")
                     SwitchRow("exclude_proxy_switch", b.vpnOnlyRl, b.vpnOnlySwitch, R.string.app_vpn_only, LaneIcons.Lock, stringResource(R.string.app_vpn_only_desc))
                     SwitchRow("temp_allow_switch", b.tempAllowRl, b.tempAllowSwitch, R.string.temp_allow_label, LaneIcons.Pause, b.tempAllowDesc.text.toString().ifEmpty { stringResource(R.string.temp_allow_desc) })
                 }

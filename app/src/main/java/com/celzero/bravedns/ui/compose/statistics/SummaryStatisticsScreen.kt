@@ -2,6 +2,8 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.statistics
 
+import com.celzero.bravedns.ui.compose.simple.BackCircle
+import com.celzero.bravedns.ui.compose.chrome.pageInsets
 import com.celzero.bravedns.ui.compose.controls.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -46,13 +48,14 @@ import com.celzero.bravedns.util.Utilities
 import com.celzero.bravedns.viewmodel.SummaryStatisticsViewModel.TimeCategory
 
 @Composable
-internal fun SummaryStatisticsScreen(state: SummaryStatisticsState) {
+internal fun SummaryStatisticsScreen(state: SummaryStatisticsState, onBack: (() -> Unit)? = null) {
     Surface(color = themeColor(R.attr.background)) {
         LazyColumn(Modifier.fillMaxSize()
-            .safeDrawingPadding()
+            .pageInsets()
             .testTag("summary_statistics"),
             contentPadding = PaddingValues(bottom = homeNavigationClearance(90.dp, contentGap = 10.dp))) {
             item {
+                if (onBack != null) BackCircle(Modifier.padding(start = 16.dp, top = 12.dp), onBack)
                 PageTitle(stringResource(R.string.title_statistics)) {
                     // The original 32dp buttons share a 1dp stroke and squared inner corners.
                     Row(Modifier.padding(start = 8.dp).heightIn(min = 48.dp).selectableGroup(),

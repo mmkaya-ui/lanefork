@@ -77,20 +77,6 @@ internal fun roadState(road: Road): String = when (road.state) {
     Road.State.DOWN -> stringResource(if (road.waits) R.string.mk_road_down_waits else R.string.mk_road_down_out)
 }
 
-/** The map as it stands on the home screen; it opens the full one. */
-@Composable
-fun RouteMapCard(map: RoadMap, modifier: Modifier = Modifier, onOpen: () -> Unit) {
-    PlainCard(modifier.testTag("route_map"), onOpen) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.mk_map_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Quiet(stringResource(R.string.mk_map_change))
-        }
-        val roads = inUse(map)
-        Start(roads)
-        roads.forEachIndexed { i, road -> Stop(roads, i) { Short(road) } }
-    }
-}
-
 /** A VPN that is off and carries nothing would only add noise. */
 internal fun inUse(map: RoadMap): List<Road> =
     map.roads.filter { it.id == Roads.OUTSIDE || it.state != Road.State.OFF || it.apps.isNotEmpty() || it.sites.isNotEmpty() }

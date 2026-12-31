@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -69,15 +70,15 @@ internal class BlockFreeDnsListState(selectedKey: String, val onItemSelected: (B
     val context = LocalContext.current
     Surface(color = themeColor(R.attr.background)) {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-            PageTitle("Block Free DNS")
-            Text("Select a DNS that passes all queries through without blocking. This is used as a fallback when your active DNS is unavailable.", Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp), color = themeColor(R.attr.primaryLightColorText), fontSize = 14.sp)
+            PageTitle(stringResource(R.string.bfdm_heading))
+            Text(stringResource(R.string.mk_dnsfree_text), Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp), color = themeColor(R.attr.primaryLightColorText), fontSize = 14.sp)
             if (b.bfdSelectedCard.visibility == View.VISIBLE) OriginalCardSurface(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp), cornerRadius = 20.dp, elevation = 0.dp, containerColor = themeColor(R.attr.chipBgColorPositive)) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Selected:", color = themeColor(R.attr.primaryTextColor), fontSize = 12.sp)
+                    Text(stringResource(R.string.rt_filter_parent_selected) + ":", color = themeColor(R.attr.primaryTextColor), fontSize = 12.sp)
                     Text(b.bfdSelectedName.text.toString(), Modifier.padding(start = 6.dp), color = themeColor(R.attr.primaryTextColor), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            val labels = listOf("All", "Rethink", "DoH", "DoT", "DNSCrypt", "ODoH", "DNS Proxy")
+            val labels = listOf(stringResource(R.string.lbl_all), "Rethink", "DoH", "DoT", "DNSCrypt", "ODoH", stringResource(R.string.lbl_dp_abbr))
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 b.bfdFilterChipGroup.ids.forEachIndexed { index, id ->
                     OriginalChip("activity_block_free_dns:" + context.resources.getResourceEntryName(id), b.bfdFilterChipGroup.checkedId == id, { b.bfdFilterChipGroup.check(id) }, { Text(labels[index]) }, Modifier.testTag("blockfree-filter-$id"))
@@ -91,16 +92,16 @@ internal class BlockFreeDnsListState(selectedKey: String, val onItemSelected: (B
                             Column(Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(item.name, Modifier.weight(1f, false), color = themeColor(R.attr.primaryTextColor), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(item.type.label, Modifier.padding(start = 10.dp).background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.small).padding(horizontal = 8.dp, vertical = 3.dp), color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.labelMedium)
+                                    Text(when (item.type) { BlockFreeDnsType.SYSTEM -> stringResource(R.string.about_settings); BlockFreeDnsType.DNS_PROXY -> stringResource(R.string.lbl_dp_abbr); else -> item.type.label }, Modifier.padding(start = 10.dp).background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.small).padding(horizontal = 8.dp, vertical = 3.dp), color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.labelMedium)
                                 }
-                                Text(if (item.type == BlockFreeDnsType.SYSTEM) "Underlying network's DNS" else item.url, Modifier.padding(top = 10.dp), color = themeColor(R.attr.primaryLightColorText), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(if (item.type == BlockFreeDnsType.SYSTEM) stringResource(R.string.mk_dnsfree_network) else item.url, Modifier.padding(top = 10.dp), color = themeColor(R.attr.primaryLightColorText), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             if (checked) Icon(painterResource(R.drawable.ic_tick), null, Modifier.size(32.dp).padding(4.dp)) else Spacer(Modifier.size(32.dp))
                         }
                     }
                 }
             }
-            if (b.bfdEmptyTxt.visibility == View.VISIBLE) Text("No DNS servers found", Modifier.fillMaxWidth().padding(32.dp), color = themeColor(R.attr.primaryLightColorText), fontSize = 12.sp, textAlign = TextAlign.Center)
+            if (b.bfdEmptyTxt.visibility == View.VISIBLE) Text(stringResource(R.string.mk_dnsfree_none), Modifier.fillMaxWidth().padding(32.dp), color = themeColor(R.attr.primaryLightColorText), fontSize = 12.sp, textAlign = TextAlign.Center)
         }
     }
 }

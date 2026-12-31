@@ -21,6 +21,8 @@ import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.data.AppConnection
 import com.celzero.bravedns.database.*
 import com.celzero.bravedns.service.AppKillSwitch
+import com.celzero.bravedns.ui.compose.lines.Lane
+import kotlinx.coroutines.awaitCancellation
 import com.celzero.bravedns.service.*
 import com.celzero.bravedns.ui.compose.appdetails.AppDetailsState
 import com.celzero.bravedns.ui.stats.StatsViewMode
@@ -100,6 +102,9 @@ class AppInfoActivityTest {
     private var vpnOnly = false
     private var unknownPackage = false
     private var emptyLogs = false
+    private var roadMap: RoadMap? = null
+    private var laneWorks = true
+    private val moves = Collections.synchronizedList(mutableListOf<String>())
 
     companion object {
         private const val TEST_UID = 12345
@@ -159,6 +164,10 @@ class AppInfoActivityTest {
         mockkObject(AppKillSwitch)
         coEvery { AppKillSwitch.isOn(any()) } answers { vpnOnly }
         coEvery { AppKillSwitch.set(any(), any()) } answers { vpnOnly = secondArg() }
+        // Not read yet unless a test gives a map: until then the page has the switches it always had.
+        mockkObject(Roads)
+        coEvery { Roads.read() } coAnswers { roadMap ?: awaitCancellation() }
+        coEvery { Roads.moveApp(any(), any()) } answers { moves.add("move " + (secondArg<String?>() ?: Lane.REST)); laneWorks }
         mockkObject(FirewallManager, ProxyManager, VpnController, DomainRulesManager, IpRulesManager, Utilities, UIUtils)
         listOf(TEST_UID, 0, 1000, Int.MAX_VALUE).forEach { apps[it] = syntheticApp(it) }
         coEvery { FirewallManager.getAppInfoByUid(any()) } answers { if (missing) null else apps[firstArg()] }
@@ -172,7 +181,7 @@ class AppInfoActivityTest {
         every { FirewallManager.updateIsProxyExcluded(any(), any()) } just Runs
         coEvery { FirewallManager.updateTempAllow(any(), any()) } just Runs
         coEvery { FirewallManager.updateFirewallStatus(any(), any(), any()) } answers {
-            firewallCommands.add(Triple(firstArg(), secondArg(), thirdArg())); Unit
+            firewallCommands.add(Triple(firstArg(), secondArg(), thirdArg())); moves.add("rule ${thirdArg<Any>()}"); Unit
         }
         every { ProxyManager.getProxyIdForApp(any()) } returns emptyList()
         every { VpnController.uptimeMs() } returns 60_000L
@@ -220,7 +229,7 @@ class AppInfoActivityTest {
         coVerify(exactly = 0) { startupRepository.updateFirewallStatusByUid(any(), any(), any()) }
         verify(exactly = 0) { VpnController.start(any(), any()) }
         verify(exactly = 0) { VpnController.stop(any(), any(), any()) }
-        unmockkObject(AppKillSwitch)
+        unmockkObject(AppKillSwitch, Roads)
         unmockkObject(FirewallManager, ProxyManager, VpnController, DomainRulesManager, IpRulesManager, Utilities, UIUtils)
         unmockkObject(Logger)
         stopKoin(); ShadowDialog.reset(); ShadowProcess.reset()
@@ -306,6 +315,48 @@ class AppInfoActivityTest {
         switchProxy().performClick().assertIsOn()
         awaitMain { !vpnOnly }
         row.performScrollTo().assertIsOff()
+    }
+    private fun lanes() = RoadMap(true, listOf(Road("wg1", "Stockholm", Road.State.RUNS, takesRest = true), Road("wg2", "Home", Road.State.RUNS), Road(Roads.OUTSIDE, "", Road.State.RUNS)))
+    private fun lane(id: String) = compose.onNodeWithTag("lane_$id").performScrollTo()
+    private fun lanesReady() = awaitMain { state().lane != null }
+
+    @Test fun anAppTakesTheLineThatIsTapped() {
+        roadMap = lanes(); launch(); ready(); lanesReady()
+        lane(Lane.REST).assertIsSelected()
+        lane("wg2").performClick()
+        awaitMain { moves.isNotEmpty() }
+        lane(Roads.OUTSIDE).performClick()
+        awaitMain { moves.size == 2 }
+        assertEquals(listOf("move wg2", "move ${Roads.OUTSIDE}"), moves.toList())
+        coVerify { Roads.moveApp(TEST_UID, "wg2") }
+        // it was never offline, so its rule stays as it is
+        assertTrue(firewallCommands.isEmpty())
+    }
+    @Test fun anOfflineAppIsOnItsLineBeforeItIsLetOut() {
+        coEvery { FirewallManager.connectionStatus(any()) } returns FirewallManager.ConnectionStatus.BOTH
+        roadMap = lanes(); launch(); ready(); lanesReady()
+        awaitMain { state().lane?.chosen == Lane.NONE }
+        lane("wg2").performClick()
+        awaitMain { moves.size == 2 }
+        assertEquals(listOf("move wg2", "rule ${FirewallManager.ConnectionStatus.ALLOW}"), moves.toList())
+    }
+    @Test fun anOfflineAppStaysOfflineWhenItsLineCannotBeSwitchedOn() {
+        coEvery { FirewallManager.connectionStatus(any()) } returns FirewallManager.ConnectionStatus.BOTH
+        laneWorks = false
+        roadMap = lanes(); launch(); ready(); lanesReady()
+        awaitMain { state().lane?.chosen == Lane.NONE }
+        lane("wg2").performClick()
+        awaitMain { moves.isNotEmpty() && state().lane?.chosen == Lane.NONE }
+        lane(Lane.NONE).assertIsSelected()
+        assertEquals(listOf("move wg2"), moves.toList())
+    }
+    @Test fun noInternetBlocksTheAppAndLeavesItsLine() {
+        roadMap = lanes(); launch(); ready(); lanesReady()
+        lane(Lane.NONE).performClick()
+        awaitMain { firewallCommands.isNotEmpty() }
+        assertEquals(Triple(TEST_UID, FirewallManager.FirewallStatus.NONE, FirewallManager.ConnectionStatus.BOTH), firewallCommands.single())
+        awaitMain { state().lane?.chosen == Lane.NONE }
+        coVerify(exactly = 0) { Roads.moveApp(any(), any()) }
     }
     @Test fun testLaunchWithInvalidUid() { noApp(INVALID_UID) }
     @Test fun testUiElementsAreDisplayedWithValidData() {

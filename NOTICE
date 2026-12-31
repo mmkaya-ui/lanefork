@@ -19,6 +19,11 @@ Firestack, commit 390ee9e6a7, changed as described in engine/README.md
 IP Geolocation by DB-IP, https://db-ip.com
   Creative Commons Attribution 4.0 (app/src/main/assets/dbip.v4 and dbip.v6)
 
+Roboto Flex, https://github.com/googlefonts/roboto-flex
+  Copyright 2017 The Roboto Flex Project Authors (https://github.com/TypeNetwork/Roboto-Flex)
+  SIL Open Font License 1.1, see licenses/ROBOTO-FLEX-OFL.txt.
+  app/src/main/res/font/roboto_flex_wide.ttf is one style cut out of the original: optical size 40, width 116, weight 800.
+
 app/src/main/assets/blocklists/popular.bin
   An order of hashed names, made from the Cisco Umbrella Popularity List, the Chrome UX Report (Google, Creative Commons
   Attribution 4.0) and the public blocklists named in the app. No rights to this data are claimed here.

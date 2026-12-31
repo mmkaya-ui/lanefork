@@ -2,7 +2,11 @@
 package com.celzero.bravedns.ui.compose
 
 import androidx.annotation.IdRes
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -33,6 +37,8 @@ internal fun ActivityFragmentContainer(
     @IdRes containerId: Int,
     modifier: Modifier = Modifier,
     primaryNavigationHost: Boolean = false,
+    /** the pages go on behind the clock and keep clear of it themselves */
+    behindClock: Boolean = false,
     fragmentTag: (Fragment) -> String? = { null },
     createFragment: () -> Fragment,
     onFragmentReady: (Fragment) -> Unit = {},
@@ -46,7 +52,8 @@ internal fun ActivityFragmentContainer(
     // Own any safe edges not already reserved by the Activity chrome. AndroidView
     // subtracts this measured padding when dispatching insets to the Fragment, so
     // nested Compose screens can also request safeDrawing without double padding.
-    AndroidView(factory = { container }, modifier = modifier.safeDrawingPadding())
+    AndroidView(factory = { container }, modifier = modifier.windowInsetsPadding(
+        if (behindClock) WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal) else WindowInsets.safeDrawing))
 
     DisposableEffect(fragmentManager, container, lifecycle) {
         var installed = false

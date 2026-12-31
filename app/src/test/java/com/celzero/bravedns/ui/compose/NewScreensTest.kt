@@ -166,13 +166,13 @@ class NewScreensTest {
     }
 
     @Test
-    fun `every explanation is there in both languages`() {
+    fun `every explanation is there in every full language`() {
         val app = compose.activity
-        val tr = app.createConfigurationContext(Configuration(app.resources.configuration).apply { setLocale(Locale.forLanguageTag("tr")) })
+        val others = listOf("tr", "de", "fr", "es", "pt", "pt-BR").associateWith { app.createConfigurationContext(Configuration(app.resources.configuration).apply { setLocale(Locale.forLanguageTag(it)) }) }
         helpTexts.forEach { (title, help) ->
             val name = app.resources.getResourceEntryName(help)
             assertTrue(name, app.getString(help).length > 20)
-            assertNotEquals(name, app.getString(help), tr.getString(help))
+            others.forEach { (language, words) -> assertNotEquals("$language $name", app.getString(help), words.getString(help)) }
             // the menu "Firewall" and the mode "Firewall" have the same name
             if (title != R.string.app_mode_firewall) assertEquals(name, help, helpFor(app.resources, app.getString(title)))
         }

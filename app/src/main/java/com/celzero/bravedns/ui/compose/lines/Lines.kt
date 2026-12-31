@@ -35,13 +35,20 @@ import com.celzero.bravedns.ui.compose.themeColor
  * and a name always stands next to a line.
  */
 object Lines {
-    internal val onDark = listOf(0xFF3987E5, 0xFFD95926, 0xFF14A3A0, 0xFFC98500, 0xFF8B6FD6, 0xFFD55181)
     internal val onLight = listOf(0xFF2A78D6, 0xFFC2571A, 0xFF008F8A, 0xFFA87000, 0xFF4A3AA7, 0xFFC43D78)
+
+    /** The same colours as grounds for dark text, for wide lines and whole cards. */
+    internal val fills = listOf(0xFF8AB8FF, 0xFFFF8F52, 0xFF2CC9B8, 0xFFF2B53C, 0xFFB59DFF, 0xFFFF8DBB)
+
+    fun fillOf(vpn: String): Color {
+        val id = vpn.removePrefix(ID_WG_BASE).toIntOrNull() ?: return Color(0xFF93A1BA)
+        return Color(fills[Math.floorMod(id, fills.size)])
+    }
 
     /** [vpn] is the id of a WireGuard VPN, with or without its prefix. */
     fun colorOf(vpn: String, dark: Boolean): Color {
-        val id = vpn.removePrefix(ID_WG_BASE).toIntOrNull() ?: return if (dark) Color(0xFF8A94A6) else Color(0xFF5B6472)
-        val palette = if (dark) onDark else onLight
+        val id = vpn.removePrefix(ID_WG_BASE).toIntOrNull() ?: return if (dark) Color(0xFF93A1BA) else Color(0xFF5B6472)
+        val palette = if (dark) fills else onLight
         return Color(palette[Math.floorMod(id, palette.size)])
     }
 }

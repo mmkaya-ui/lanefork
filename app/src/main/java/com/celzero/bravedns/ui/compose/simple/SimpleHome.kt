@@ -5,6 +5,10 @@
  */
 package com.celzero.bravedns.ui.compose.simple
 
+import androidx.compose.ui.graphics.Color
+import com.celzero.bravedns.ui.compose.lines.LaneHero
+import com.celzero.bravedns.ui.compose.lines.HeroButton
+import com.celzero.bravedns.ui.compose.lines.stationsOf
 import com.celzero.bravedns.ui.compose.lines.Moving
 import com.celzero.bravedns.ui.activity.LayersActivity
 import androidx.compose.runtime.getValue
@@ -48,7 +52,6 @@ import com.celzero.bravedns.ui.activity.RouteMapActivity
 import com.celzero.bravedns.ui.activity.VpnServersActivity
 import com.celzero.bravedns.ui.activity.WgMainActivity
 import com.celzero.bravedns.ui.activity.WhyActivity
-import com.celzero.bravedns.ui.compose.lines.RouteMapCard
 import com.celzero.bravedns.util.Utilities
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -114,7 +117,7 @@ private fun mayAskRouter(context: Context): Boolean =
 
 /** The home screen in simple mode. [onStartOrStop] also asks Android for what it needs. */
 @Composable
-fun SimpleHome(running: Boolean, onStartOrStop: () -> Unit, onPause: () -> Unit) {
+fun SimpleHome(running: Boolean, onStartOrStop: () -> Unit, onPause: (Int) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val home = remember { SimpleHomeState(context, scope) }
@@ -131,10 +134,8 @@ fun SimpleHome(running: Boolean, onStartOrStop: () -> Unit, onPause: () -> Unit)
     val act = remember(home, onStartOrStop, onPause) {
         object : SimpleActions {
             override fun startOrStop() = onStartOrStop()
-            override fun pause() = onPause()
-            override suspend fun past(what: Moving) = what.past()
+            override fun pause(minutes: Int) = onPause(minutes)
             override fun openLayers() = context.startActivity(LayersActivity.intent(context))
-            override fun moveRest(road: String) = home.change { SimpleMode.moveRest(road) }
             override fun setBlocking(level: SimpleMode.Blocking) = home.change { SimpleMode.setBlocking(level); true }
             override fun setVpnFor(what: SimpleMode.VpnFor, vpn: String?) = home.change { SimpleMode.setVpnFor(what, vpn) }
             override fun setStopOnDrop(stop: Boolean) = home.change { SimpleMode.setStopOnDrop(stop); true }
@@ -192,28 +193,37 @@ private fun rememberNewer(): Newer {
     return newer
 }
 
-/** What the advanced home screen shows above its own cards. */
+/** The dark top of the advanced home screen: the same lines as in the simple view. */
 @Composable
-fun AdvancedHomeTop() {
+fun AdvancedHero(title: String, note: String, running: Boolean, onTitle: () -> Unit) {
     val context = LocalContext.current
     var map by remember { mutableStateOf(RoadMap()) }
-    val newer = rememberNewer()
     WhileVisible { map = Roads.read() }
-    newer.version?.let { v -> NewVersionCard(v, newer::answer) }
-    AdvancedHomeTopContent(map, { SimpleMode.turn(true) }, { context.startActivity(Intent(context, WhyActivity::class.java)) }, { context.startActivity(Intent(context, MoreActivity::class.java)) }) {
+    AdvancedHeroContent(title, note, running, map, onTitle, { context.startActivity(Intent(context, MoreActivity::class.java)) }) {
         context.startActivity(Intent(context, RouteMapActivity::class.java))
     }
 }
 
 @Composable
-internal fun AdvancedHomeTopContent(map: RoadMap, onSimple: () -> Unit, onWhy: () -> Unit, onMore: () -> Unit, onMap: () -> Unit) {
-    Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
-        FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-            Small(R.string.mk_why_button, "adv_why", onWhy)
-            Small(R.string.mk_more, "adv_more", onMore)
-            Small(R.string.mk_simple, "to_simple", onSimple)
-        }
-        if (map.vpns.isNotEmpty()) RouteMapCard(map, onOpen = onMap)
+internal fun AdvancedHeroContent(title: String, note: String, running: Boolean, map: RoadMap, onTitle: () -> Unit, onMore: () -> Unit, onMap: () -> Unit) {
+    LaneHero(title, note, stationsOf(map, running, stringResource(R.string.mk_road_off)), color = if (running) Color.White else Paint.Amber, onTitle = onTitle,
+        top = { HeroButton(LaneIcons.Search, stringResource(R.string.mk_more), "adv_more", onMore) }, onStation = { onMap() })
+}
+
+/** What the advanced home screen shows above its own cards. */
+@Composable
+fun AdvancedHomeTop() {
+    val context = LocalContext.current
+    val newer = rememberNewer()
+    newer.version?.let { v -> NewVersionCard(v, newer::answer) }
+    AdvancedHomeTopContent({ SimpleMode.turn(true) }) { context.startActivity(Intent(context, WhyActivity::class.java)) }
+}
+
+@Composable
+internal fun AdvancedHomeTopContent(onSimple: () -> Unit, onWhy: () -> Unit) {
+    FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+        Small(R.string.mk_why_button, "adv_why", onWhy)
+        Small(R.string.mk_simple, "to_simple", onSimple)
     }
 }
 

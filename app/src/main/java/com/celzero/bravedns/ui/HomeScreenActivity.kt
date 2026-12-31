@@ -16,6 +16,8 @@
  */
 package com.celzero.bravedns.ui
 
+import com.celzero.bravedns.service.Widgets
+import com.celzero.bravedns.ui.compose.chrome.rootNavigationItems
 import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
@@ -145,14 +147,13 @@ class HomeScreenActivity : BaseActivity() {
                         bottomInsets = if (isAtleastO_MR1()) {
                             WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
                         } else WindowInsets(0, 0, 0, 0),
-                        // the simple view has no other places to go, but a notification can lead to one
-                        showNavigation = !isSimpleView() || selectedNavigationItem != R.id.homeScreenFragment,
                     ) {
                         ActivityFragmentContainer(
                             fragmentManager = supportFragmentManager,
                             containerId = R.id.fragment_container,
                             modifier = Modifier.fillMaxSize(),
                             primaryNavigationHost = true,
+                            behindClock = true,
                             createFragment = { NavHostFragment.create(R.navigation.app_navigation) },
                             onFragmentReady = { fragment ->
                                 navigationHost = fragment as NavHostFragment
@@ -189,7 +190,7 @@ class HomeScreenActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         installComposeChrome(savedInstanceState)
 
-        // HomeChromeLayout reserves the top safe inset and the bottom navigation strip.
+        // The pages themselves keep clear of the clock and of the bar that floats over their end.
         // Its Compose fragment host is created during composition, not synchronously here.
 
         if (isAtleastQ()) {
@@ -235,6 +236,16 @@ class HomeScreenActivity : BaseActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleIntent()
+        openWantedPlace()
+    }
+
+    /** The bar below the list of VPNs, a screen of its own, leads back to here. */
+    private fun openWantedPlace() {
+        val place = intent?.getIntExtra(EXTRA_PLACE, 0) ?: return
+        // without a listener there is no page yet; the listener asks again once it is there
+        if (place == 0 || !navigationListenerInstalled) return
+        intent.removeExtra(EXTRA_PLACE)
+        if (place != R.id.vpnServers && rootNavigationItems.any { it.id == place }) selectBottomNavigationItem(place)
     }
 
     override fun onResume() {
@@ -667,6 +678,8 @@ class HomeScreenActivity : BaseActivity() {
 
     override fun onStop() {
         super.onStop()
+        // whatever was changed in here
+        Widgets.refresh(applicationContext)
         // mark that app is going to background
         appInBackground = true
         Logger.v(LOG_TAG_UI, "home screen activity is stopped, app going to background")
@@ -686,6 +699,7 @@ class HomeScreenActivity : BaseActivity() {
                         currentId == homeId -> {
                             finish()
                         }
+                        currentId == R.id.aboutFragment -> selectBottomNavigationItem(R.id.configureFragment)
                         else -> {
                             // Navigate home via the item-selected listener; an
                             // extra navigate here would replace the fragment twice.
@@ -717,7 +731,7 @@ class HomeScreenActivity : BaseActivity() {
         selectNavigationItem = selection@ { itemId ->
             if (itemId == R.id.vpnServers) {
                 // the VPN list is a screen of its own, so the highlight stays where it was
-                startActivity(Intent(this, WgMainActivity::class.java))
+                startActivity(Intent(this, WgMainActivity::class.java).putExtra(WgMainActivity.EXTRA_AS_PLACE, true).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION))
                 return@selection false
             }
             // Prevent re-navigating if we are already on this destination.
@@ -745,8 +759,11 @@ class HomeScreenActivity : BaseActivity() {
             }
             true
         }
-
+        openWantedPlace()
     }
+
+    /** About is a page of the settings, so the bar does not name it. */
+    internal fun openAbout() = selectBottomNavigationItem(R.id.aboutFragment)
 
     private fun io(f: suspend () -> Unit) {
         lifecycleScope.launch(Dispatchers.IO) { f() }
@@ -754,5 +771,10 @@ class HomeScreenActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_AUTO_START_VPN = "extra_auto_start_vpn"
+        private const val EXTRA_PLACE = "place"
+
+        /** Leads to one of [rootNavigationItems], in the home screen that is already open. */
+        internal fun place(context: Context, id: Int): Intent =
+            Intent(context, HomeScreenActivity::class.java).putExtra(EXTRA_PLACE, id).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
     }
 }

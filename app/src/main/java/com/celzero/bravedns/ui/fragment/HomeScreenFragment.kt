@@ -16,6 +16,8 @@
  */
 package com.celzero.bravedns.ui.fragment
 
+import com.celzero.bravedns.ui.compose.simple.AdvancedHero
+import com.celzero.bravedns.service.PauseTimer
 import androidx.core.view.isVisible
 import com.celzero.bravedns.data.FIREWALL_ASSIST_HOME_ICON_LIMIT
 import com.celzero.bravedns.data.FirewallAssistSnapshot
@@ -172,9 +174,9 @@ class HomeScreenFragment : Fragment() {
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
-                RethinkTheme(wide = !isSimpleView()) {
+                RethinkTheme(wide = true) {
                     if (isSimpleView()) SimpleHome(running, ::handleMainScreenBtnClickEvent, ::handlePause)
-                    else HomeContent(b) { AdvancedHomeTop() }
+                    else HomeContent(b, { title, note, onTitle -> AdvancedHero(title, note, running, onTitle) }) { AdvancedHomeTop() }
                 }
             }
         }
@@ -617,7 +619,7 @@ class HomeScreenFragment : Fragment() {
         }
     }
 
-    private fun handlePause() {
+    private fun handlePause(minutes: Int = 15) {
         if (!VpnController.hasTunnel()) {
             showToastUiCentered(
                 requireContext(),
@@ -628,6 +630,9 @@ class HomeScreenFragment : Fragment() {
         }
 
         VpnController.pauseApp()
+        // a pause always begins with its usual length
+        val more = TimeUnit.MINUTES.toMillis(minutes.toLong()) - PauseTimer.DEFAULT_PAUSE_TIME_MS
+        if (more > 0) VpnController.increasePauseDuration(more) else if (more < 0) VpnController.decreasePauseDuration(-more)
         persistentState.notificationActionType = NotificationActionType.PAUSE_STOP.action
         openPauseActivity()
     }
