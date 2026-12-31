@@ -233,7 +233,6 @@
     <string name="settings_network_all_networks">使用所有可用网络</string>
     <string name="settings_socks_forwarding_default_desc">正转发连接至 SOCKS5 端点。</string>
     <string name="firewall_card_status_active">%1$s 个应用</string>
-    <string name="contributors_dialog_title">作者</string>
     <string name="cd_dns_proxy_error_text_2">端口应在 1024 与 65535 间</string>
     <string name="cd_dns_crypt_relay_heading">中继</string>
     <string name="cd_dns_crypt_dialog_stamp">印戳</string>
@@ -262,7 +261,6 @@
     <string name="hsf_vpn_prepare_failure">缺少 VPN 权限，或者已有其他应用处于“始终开启的 VPN”模式。</string>
     <string name="about_github">于 GitHub 贡献</string>
     <string name="about_settings_app_info">应用数据</string>
-    <string name="about_app_contributors">作者</string>
     <string name="error_loading_log_file">读取日志文件错误</string>
     <string name="cd_custom_dns_proxy_default_ip" translatable="false">127.0.0.1</string>
     <string name="dns_btm_resolved_doh_no_server">已解析 %1$s</string>

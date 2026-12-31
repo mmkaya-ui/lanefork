@@ -1145,7 +1145,7 @@ class AboutFragment : Fragment(), KoinComponent {
     private fun showContributors() {
         val desc = htmlToSpannedText(getString(R.string.contributors_list))
         AboutDialogBuilder(requireContext(), R.style.App_Dialog_NoDim)
-            .setTitle(getString(R.string.contributors_dialog_title))
+            .setTitle(getString(R.string.about_rethink_authors))
             .setIcon(R.drawable.ic_authors)
             .setContent { AboutRichTextContent(desc, centered = true) }
             .setCancelable(true)

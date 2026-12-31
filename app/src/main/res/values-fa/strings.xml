@@ -402,7 +402,6 @@
     <string name="dc_use_sys_dns_undelegated_heading" translatable="true">از DNS سیستم برای دامنه‌های واگذار نشده استفاده کنید</string>
     <string name="dc_use_sys_dns_undelegated_desc" translatable="true">برای دامنه‌های بدون مجوز مانند <i>.Lan</i>، <i>.داخلی</i> و غیره از DNS سیستم استفاده کنید.</string>
     <string name="dc_filtering_heading" translatable="true">فیلتر کردن</string>
-    <string name="about_app_contributors" translatable="true">سازندگان</string>
     <string name="about_dialog_positive_button" translatable="true">بزن بریم</string>
     <string name="about_mail_bugreport_share_title" translatable="true">انتخاب ارائه‌دهنده ایمیل</string>
     <string name="app_info_error" translatable="true">راه‌اندازی اطلاعات برنامه ممکن نبود.</string>
@@ -448,7 +447,6 @@
     <string name="univ_accessibility_dialog_positive" translatable="true">اعطا کردن</string>
     <string name="univ_firewall_heading" translatable="true">قوانین فراگیر فایروال</string>
     <string name="app_ip_domain_rules" translatable="true">قوانین آی‌پی / دامنه برای هر برنامه</string>
-    <string name="contributors_dialog_title" translatable="true">نویسندگان</string>
     <string name="cd_doh_dialog_checkbox_desc" translatable="true">گواهی‌های TLS سرور را اعتبارسنجی نکنید (فقط در صورتی فعال کنید که می‌دانید چه می‌کنید)</string>
     <string name="cd_dnscrypt_relay_heading" translatable="true">رله‌ها</string>
     <string name="cd_dns_alg_heading" translatable="true">فیلترینگ پیشرفته DNS (آزمایشی)</string>

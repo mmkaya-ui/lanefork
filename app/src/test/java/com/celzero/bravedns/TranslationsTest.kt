@@ -59,4 +59,12 @@ class TranslationsTest {
     @Test fun `every text is there with the same values`() = check("main")
 
     @Test fun `the texts of the Google Play edition are there too`() = check("play")
+
+    @Test fun `the About screen says who made Lanefork and whose authors it lists`() {
+        for (folder in listOf("values") + full.map { "values-$it" }) {
+            val own = texts(File("src/main/res/$folder"))
+            assertTrue(folder, "mmkaya-ui." in own.getValue("about_multi_credits").single())
+            assertTrue(folder, "Rethink" in own.getValue("about_rethink_authors").single())
+        }
+    }
 }

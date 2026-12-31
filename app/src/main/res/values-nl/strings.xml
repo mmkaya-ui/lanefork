@@ -206,7 +206,6 @@
     <string name="app_info_error">Kon App info niet starten.</string>
     <string name="error_loading_log_file">Fout bij het laden van het logbestand</string>
     <string name="log_file_not_available">Geen crash rapport gevonden</string>
-    <string name="contributors_dialog_title">Auteurs</string>
     <string name="cd_custom_doh_url_name_default">DoH</string>
     <string name="cd_custom_doh_url_name">DoH %1$s</string>
     <string name="cd_doh_dialog_heading">DNS over HTTPS toevoegen</string>
@@ -290,7 +289,6 @@
     <string name="about_bug_no_log_dialog_positive_btn">Verzend e-mail</string>
     <string name="about_github">Bijdragen op GitHub</string>
     <string name="about_email">E-mail ons</string>
-    <string name="about_app_contributors">Auteurs</string>
     <string name="about_dialog_positive_button">Laten we gaan</string>
     <string name="about_mail_bugreport_share_title">Selecteer e-mailprovider</string>
     <string name="vpn_profile_error">Kon VPN profiel niet starten.</string>

@@ -71,7 +71,6 @@
     <string name="settings_theme_dialog_title" translatable="true">Зовнішній вигляд</string>
     <string name="firewall_card_status_active" translatable="true">%1$s застосунків</string>
     <string name="hsf_vpn_prepare_failure" translatable="true">Немає дозволу VPN, або інший застосунок працює в режимі постійно увімкненого VPN.</string>
-    <string name="about_app_contributors" translatable="true">Автори</string>
     <string name="app_info_error" translatable="true">Не вдалося запустити інформацію про застосунок.</string>
     <string name="ctbs_app_info_not_available_toast" translatable="true">Сторінку налаштувань застосунку не знайдено</string>
     <string name="ctbs_app_other_apps" translatable="true">%1$s + %2$s інший(-і) застосунок(-ки)</string>
@@ -488,7 +487,6 @@
     <string name="ada_app_bypass_dns_firewall" translatable="true">Обходить DNS &amp; Firewall</string>
     <string name="firewall_rule_bypass_dns_firewall_desc" translatable="true"><![CDATA[This connection was allowed because the <i>Для програми-джерела</i> налаштовано <i>обхід правил DNS та брандмауера</i>.<br/><br/> Щоб змінити, перейдіть на екран <i>Брандмауер для конкретної програми</i>.]]></string>
     <string name="settings_pcap_heading" translatable="true">Перех-ня пакетів</string>
-    <string name="contributors_dialog_title" translatable="true">Автори</string>
     <string name="cd_dns_proxy_mode_internal" translatable="true">Внутрішній</string>
     <string name="cd_dns_proxy_mode_external" translatable="true">Зовнішній</string>
     <string name="cd_dns_crypt_name" translatable="true">DNSCrypt %1$s</string>

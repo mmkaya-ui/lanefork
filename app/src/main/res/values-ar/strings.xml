@@ -82,7 +82,6 @@
     <string name="settings_ip_text_ipv46">أوتوماتيك</string>
     <string name="settings_notification_dialog_title">اختر إجراء الإشعار</string>
     <string name="about_settings_notification">إعدادات الإشعار</string>
-    <string name="about_app_contributors">المؤلفين</string>
     <string name="about_dialog_positive_button">لنذهب</string>
     <string name="notif_dialog_pause_dialog_title">التطبيق مُلبث!</string>
     <string name="cd_no_rule_txt">لا توجد قاعدة</string>
@@ -226,7 +225,6 @@
     <string name="orbot_none_desc">لا شيء مما بالأعلى.</string>
     <string name="settings_autostart_bootup_desc">عند تشغيل الجهاز ، ابدأ Lanefork إذا كان يعمل قبل إيقاف التشغيل.</string>
     <string name="firewall_status_unknown">غير معروف</string>
-    <string name="contributors_dialog_title">المؤلفين</string>
     <string name="fapps_firewall_filter_isolate">معزول</string>
     <string name="other_dns_list_tab1">DoH</string>
     <string name="firewall_rule_block_app">التطبيق محظور</string>

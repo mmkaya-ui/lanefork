@@ -178,7 +178,6 @@
     <string name="dc_dns_leaks_heading" translatable="true">डीएनएस लीक को रोकें</string>
     <string name="about_bug_no_log_dialog_positive_btn" translatable="true">ईमेल भेजें</string>
     <string name="about_github" translatable="true">गिटहब पर योगदान दें</string>
-    <string name="about_app_contributors" translatable="true">लेखक</string>
     <string name="vpn_profile_error" translatable="true">वीपीएन प्रोफ़ाइल लॉन्च नहीं की जा सकी।</string>
     <string name="cd_custom_dns_proxy_name" translatable="true">प्रॉक्सी %1$s</string>
     <string name="cd_dns_proxy_mode_internal" translatable="true">आंतरिक</string>
@@ -451,7 +450,6 @@
     <string name="log_file_not_available" translatable="true">कोई क्रैश रिपोर्ट नहीं मिली</string>
     <string name="error_loading_log_file" translatable="true">लॉग फ़ाइल लोड करने में त्रुटि</string>
     <string name="collecting_logs_progress_text" translatable="true">कैप्चर कर रहे है…</string>
-    <string name="contributors_dialog_title" translatable="true">लेखक</string>
     <string name="cd_custom_doh_url_name_default" translatable="true">डीओएच</string>
     <string name="cd_custom_doh_url_name" translatable="true">डीओएच %1$s</string>
     <string name="cd_custom_dns_proxy_default_app" translatable="true">कोई नहीं</string>

@@ -849,7 +849,6 @@
     <string name="about_settings_app_info" translatable="true">App Info</string>
     <string name="about_settings_vpn_profile" translatable="true">VPN Profile</string>
     <string name="about_settings_notification" translatable="true">Notification Settings</string>
-    <string name="about_app_contributors" translatable="true">Authors</string>
     <string name="about_dialog_positive_button" translatable="true">Let\'s Go</string>
     <string name="about_mail_bugreport_share_title" translatable="true">Select email provider</string>
     <string name="about_github_link" translatable="false">https://github.com/mmkaya-ui/lanefork</string>
@@ -865,7 +864,6 @@
 
     <string name="collecting_logs_progress_text" translatable="true">Capturing…</string>
 
-    <string name="contributors_dialog_title" translatable="true">Authors</string>
     <string name="contributors_list" translatable="true"><![CDATA[The <i>Rethink Open Source Project</i> owes its existence to these volunteers who devote countless hours on its development.<br/>
                                               <br/>🛡️ Android app <br/>
                                               <a href="https://github.com/anthonyryan1">Anthony Ryan</a> /

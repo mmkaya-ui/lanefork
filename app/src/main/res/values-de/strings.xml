@@ -428,7 +428,6 @@
     <string name="log_file_not_available">Kein Absturzbericht gefunden</string>
     <string name="error_loading_log_file">Protokolldatei konnte nicht geladen werden</string>
     <string name="collecting_logs_progress_text">Wird aufgezeichnet…</string>
-    <string name="contributors_dialog_title">Autoren</string>
     <string name="cd_custom_doh_url_name_default">DoH</string>
     <string name="cd_dns_crypt_name_default">DNSCrypt</string>
     <string name="cd_dns_crypt_name">DNSCrypt %1$s</string>
@@ -465,7 +464,6 @@
     <string name="about_settings_app_info">App-Info</string>
     <string name="about_settings_vpn_profile">VPN-Profil</string>
     <string name="about_settings_notification">Benachrichtigungen</string>
-    <string name="about_app_contributors">Autoren</string>
     <string name="about_mail_bugreport_share_title">E-Mail-App auswählen</string>
     <string name="about_github_link" translatable="false">https://github.com/mmkaya-ui/lanefork</string>
     <string name="about_version_install_source" translatable="false">v%1$s (%2$s)</string>

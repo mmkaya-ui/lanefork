@@ -19,7 +19,6 @@
     <string name="settings_ip_text_ipv46">Automático</string>
     <string name="settings_notification_dialog_option_2">\nDNS / DNS + firewall:\nMostra dois botões para alternar rapidamente entre o modo DNS, que economiza bateria, e o modo normal DNS + firewall.</string>
     <string name="about_version_install_source" translatable="false">v%1$s (%2$s)</string>
-    <string name="about_app_contributors">Autores</string>
     <string name="about_github_link" translatable="false">https://github.com/mmkaya-ui/lanefork</string>
     <string name="app_info_error">Não foi possível abrir as informações do app.</string>
     <string name="vpn_profile_error">Não foi possível abrir o perfil de VPN.</string>
@@ -354,7 +353,6 @@
     <string name="log_file_not_available">Nenhum relatório de falha encontrado</string>
     <string name="error_loading_log_file">Erro ao carregar o arquivo de registro</string>
     <string name="collecting_logs_progress_text">Capturando…</string>
-    <string name="contributors_dialog_title">Autores</string>
     <string name="cd_dns_crypt_title">Resolvedores</string>
     <string name="cd_custom_doh_url_name_default">DoH</string>
     <string name="cd_custom_doh_url_name">DoH %1$s</string>

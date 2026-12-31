@@ -179,13 +179,11 @@
     <string name="about_settings_app_info" translatable="true">アプリ情報</string>
     <string name="about_settings_vpn_profile" translatable="true">VPNプロファイル</string>
     <string name="about_settings_notification" translatable="true">通知設定</string>
-    <string name="about_app_contributors" translatable="true">開発者</string>
     <string name="about_dialog_positive_button" translatable="true">レッツゴー</string>
     <string name="about_version_install_source" translatable="false">v%1$s (%2$s)</string>
     <string name="app_info_error" translatable="true">App infoを起動できませんでした。</string>
     <string name="vpn_profile_error" translatable="true">VPNプロファイルを起動できませんでした。</string>
     <string name="error_loading_log_file" translatable="true">ログファイルの読み込み中にエラーが発生しました</string>
-    <string name="contributors_dialog_title" translatable="true">開発者</string>
     <string name="cd_custom_doh_url_name_default" translatable="true">DoH</string>
     <string name="cd_custom_dns_proxy_name_default" translatable="true">プロキシ</string>
     <string name="cd_dns_proxy_mode_internal" translatable="true">内部</string>

@@ -282,9 +282,7 @@
     <string name="hsf_proxy_chip_removed_toast" translatable="true">பதிலாள் அகற்றப்பட்டது</string>
     <string name="dc_custom_block_heading" translatable="true">டொமைன் விதிகள்</string>
     <string name="dc_proxy_dns_desc" translatable="true">எப்போதும் வயர் கார்ட், சாக்ச் 5, HTTP ப்ராக்சிகள் மீது டி.என்.எச்.</string>
-    <string name="about_app_contributors" translatable="true">ஆசிரியர்கள்</string>
     <string name="about_dialog_positive_button" translatable="true">போகலாம்</string>
-    <string name="contributors_dialog_title" translatable="true">ஆசிரியர்கள்</string>
     <string name="cd_dns_proxy_error_text_1" translatable="true">தவறான ஐபி முகவரி</string>
     <string name="cd_dns_crypt_name_default" translatable="true">Dnscrypt</string>
     <string name="cd_dns_crypt_name" translatable="true">Dnscrypt %1$s</string>

@@ -543,8 +543,6 @@
     <string name="dns_proxy_remove_dialog_message">Le proxy DNS sera supprimé de la configuration enregistrée.</string>
     <string name="settings_socks5_desc">Transmet les connexions à un serveur SOCKS5.</string>
     <string name="orbot_stop_dialog_negative">Arrêter Orbot</string>
-    <string name="about_app_contributors">Auteurs</string>
-    <string name="contributors_dialog_title">Auteurs</string>
     <string name="settings_notification_dialog_title">Choisir l’action de la notification</string>
     <string name="firewall_status_block_unmetered">bloquée sur les réseaux non limités (Wi-Fi)</string>
     <string name="ada_noapp_dialog_message">Informations sur l’application manquantes. A-t-elle été désinstallée ?</string>

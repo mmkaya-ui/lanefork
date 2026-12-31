@@ -90,7 +90,6 @@
     <string name="settings_notification_dialog_option_3">\n\nকোনোটিই নয়:\n\nকোনো বোতাম দেখায় না।\n\n</string>
     <string name="hsf_exclude_error">VPN লকডাউন মোডে বাদ দেওয়া সম্ভব নয়</string>
     <string name="about_bug_no_log_dialog_title">বাগ রিপোর্ট</string>
-    <string name="contributors_dialog_title">লেখক</string>
     <string name="fapps_filter_parent_system">সিস্টেম</string>
     <string name="status_protected_with_tor">টর দিয়ে সুরক্ষিত</string>
     <string name="notification_action_stop_vpn">স্টপ</string>
@@ -113,7 +112,6 @@
     <string name="settings_orbot_header">অরবট ❯</string>
     <string name="settings_socks_forwarding_default_desc">SOCKS5 এন্ডপয়েন্টে কানেকশন ফরোয়ার্ড করুন।</string>
     <string name="settings_notification_desc1">পজ/স্টপ (ডিফল্ট)</string>
-    <string name="about_app_contributors">লেখক</string>
     <string name="vpn_profile_error">VPN প্রোফাইল চালু করা যায়নি।</string>
     <string name="collecting_logs_progress_text">ক্যাপচার করা হচ্ছে…</string>
     <string name="cd_dnscrypt_relay_heading">রিলে</string>

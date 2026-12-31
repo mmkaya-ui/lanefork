@@ -214,7 +214,6 @@
     <string name="about_settings_app_info" translatable="true">Informacje o aplikacji</string>
     <string name="about_settings_vpn_profile" translatable="true">Profil VPN</string>
     <string name="about_settings_notification" translatable="true">Ustawienia powiadomień</string>
-    <string name="about_app_contributors" translatable="true">Autorzy</string>
     <string name="about_dialog_positive_button" translatable="true">Let\'s Go</string>
     <string name="about_mail_bugreport_share_title" translatable="true">Wybierz dostawcę poczty elektronicznej</string>
     <string name="log_file_not_available" translatable="true">Nie znaleziono raportu o awarii</string>
@@ -430,7 +429,6 @@
     <string name="dc_dns_leaks_heading" translatable="true">Zapobieganie wyciekom DNS</string>
     <string name="about_app" translatable="true">Aplikacja</string>
     <string name="collecting_logs_progress_text" translatable="true">Przechwytywanie…</string>
-    <string name="contributors_dialog_title" translatable="true">Autorzy</string>
     <string name="cd_dns_crypt_name_default" translatable="true">DNSCrypt</string>
     <string name="cd_dns_crypt_name" translatable="true">DNSCrypt %1$s</string>
     <string name="cd_dns_crypt_dialog_name" translatable="true">Nazwa</string>

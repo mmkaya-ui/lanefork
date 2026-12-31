@@ -565,14 +565,12 @@
     <string name="about_email" translatable="true">ส่งอีเมล์ถึงเรา</string>
     <string name="about_settings" translatable="true">ระบบ</string>
     <string name="about_settings_app_info" translatable="true">ข้อมูลแอป</string>
-    <string name="about_app_contributors" translatable="true">ผู้เขียน</string>
     <string name="about_settings_notification" translatable="true">การตั้งค่าการแจ้งเตือน</string>
     <string name="about_dialog_positive_button" translatable="true">ไปกันเถอะ</string>
     <string name="about_mail_bugreport_share_title" translatable="true">เลือกผู้ให้บริการอีเมล์</string>
     <string name="app_info_error" translatable="true">ไม่สามารถเปิดข้อมูลแอปได้</string>
     <string name="vpn_profile_error" translatable="true">ไม่สามารถเปิดโปรไฟล์ VPN ได้</string>
     <string name="collecting_logs_progress_text" translatable="true">กำลังจับภาพ…</string>
-    <string name="contributors_dialog_title" translatable="true">ผู้เขียน</string>
     <string name="notification_screen_error" translatable="true">ไม่สามารถเปิดหน้าจอการแจ้งเตือนแอปได้</string>
     <string name="intent_launch_error" translatable="true">นับไม่เปิดตัว %1$s</string>
     <string name="cd_custom_dns_proxy_default_app" translatable="true">ไม่มี</string>

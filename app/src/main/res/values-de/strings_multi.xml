@@ -126,7 +126,8 @@
     <string name="about_multi_tagline">Viele VPNs gleichzeitig, deine Regeln, keine Server von uns</string>
     <string name="about_multi_intro">Eine unabhängige App auf der Grundlage von Rethink. Sie hat kein Konto, keine Werbung, nichts zu kaufen und keinen eigenen Server. Sie verbindet sich mit dem DNS-Server, den VPNs und den Sperrlisten deiner Wahl und mit den wenigen Diensten, die in der Datenschutzerklärung stehen.</string>
     <string name="about_privacy">Datenschutzerklärung</string>
-    <string name="about_multi_credits">Beruht auf Rethink DNS + Firewall von Celzero (Apache 2.0) und dessen Engine Firestack (MPL 2.0). Danke an alle, die daran gearbeitet haben. Quellcode und alle Lizenzen: github.com/mmkaya-ui/lanefork</string>
+    <string name="about_multi_credits">Entwickelt von mmkaya-ui. Beruht auf Rethink DNS + Firewall von Celzero (Apache 2.0) und dessen Engine Firestack (MPL 2.0), steht aber in keiner Verbindung zu Celzero. Danke an alle, die Rethink und Firestack entwickelt haben. Quellcode und alle Lizenzen: github.com/mmkaya-ui/lanefork</string>
+    <string name="about_rethink_authors">Autoren von Rethink</string>
     <string name="nav_vpns">VPNs</string>
     <string name="tour_step_vpns_desc">Füge WireGuard-VPNs per QR-Code oder durch Einfügen einer Konfiguration hinzu und wähle, welche App oder Website welches verwendet.</string>
     <string name="usage_access_title">Sehen, welche App verwendet wird</string>

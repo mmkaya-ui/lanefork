@@ -306,7 +306,6 @@
     <string name="hsf_proxy_chip_removed_toast" translatable="true">Đã xoá proxy</string>
     <string name="about_settings_notification" translatable="true">Cài đặt thông báo</string>
     <string name="dc_block_heading" translatable="true">Các quy tắc</string>
-    <string name="about_app_contributors" translatable="true">Tác giả</string>
     <string name="about_bug_report" translatable="true">Báo cáo lỗi</string>
     <string name="about_bug_no_log_dialog_positive_btn" translatable="true">Gửi email</string>
     <string name="about_email" translatable="true">Gửi email cho chúng tôi</string>
@@ -327,7 +326,6 @@
     <string name="cd_dns_proxy_error_text_3" translatable="true">Cổng không hợp lệ</string>
     <string name="notification_screen_error" translatable="true">Không thể khởi chạy màn hình Thông báo ứng dụng.</string>
     <string name="intent_launch_error" translatable="true">Không thể khởi chạy %1$s</string>
-    <string name="contributors_dialog_title" translatable="true">Tác giả</string>
     <string name="cd_dns_crypt_dialog_desc" translatable="true">Mô tả (không bắt buộc)</string>
     <string name="ctbs_dialog_negative_btn" translatable="true">Quay lại</string>
     <string name="dns_btm_sheet_dialog_message" translatable="true"><Data><![CDATA[ <h3><u><font size="8">%1$s</font></u>: %2$s danh sách chặn</h3>%3$s.<br/><br/>]]></Data> \u0020</string>

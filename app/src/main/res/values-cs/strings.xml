@@ -357,14 +357,12 @@
     <string name="about_github" translatable="true">Přispět na GitHubu</string>
     <string name="about_settings_vpn_profile" translatable="true">VPN profil</string>
     <string name="about_settings_notification" translatable="true">Nastavení oznámení</string>
-    <string name="about_app_contributors" translatable="true">Autoři</string>
     <string name="about_dialog_positive_button" translatable="true">Jdeme na to</string>
     <string name="about_mail_bugreport_share_title" translatable="true">Vyberte poskytovatele e-mailu</string>
     <string name="app_info_error" translatable="true">Nelze spustit informace o aplikaci.</string>
     <string name="notification_screen_error" translatable="true">Nelze otevřít obrazovku s oznámeními aplikace.</string>
     <string name="intent_launch_error" translatable="true">Nelze spustit %1$s</string>
     <string name="log_file_not_available" translatable="true">Žádný crash report nenalezen</string>
-    <string name="contributors_dialog_title" translatable="true">Autoři</string>
     <string name="cd_custom_dns_proxy_default_app" translatable="true">Žádná</string>
     <string name="cd_dns_crypt_name_default" translatable="true">DNSCrypt</string>
     <string name="cd_dns_crypt_name" translatable="true">DNSCrypt %1$s</string>

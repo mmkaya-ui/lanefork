@@ -328,7 +328,6 @@
     <string name="about_settings_app_info" translatable="true">Appinformation</string>
     <string name="about_settings_vpn_profile" translatable="true">VPN-profil</string>
     <string name="about_settings_notification" translatable="true">Aviseringsinställningar</string>
-    <string name="about_app_contributors" translatable="true">Upphovspersoner</string>
     <string name="about_dialog_positive_button" translatable="true">Kör i gång</string>
     <string name="about_mail_bugreport_share_title" translatable="true">Välj e-postleverantör</string>
     <string name="app_info_error" translatable="true">Det gick inte att öppna appinformationen.</string>
@@ -338,7 +337,6 @@
     <string name="log_file_not_available" translatable="true">Ingen kraschrapport hittades</string>
     <string name="error_loading_log_file" translatable="true">Fel vid inläsning av loggfilen</string>
     <string name="collecting_logs_progress_text" translatable="true">Samlar in …</string>
-    <string name="contributors_dialog_title" translatable="true">Upphovspersoner</string>
     <string name="cd_dns_crypt_title" translatable="true">Resolvrar</string>
     <string name="cd_custom_doh_url_name_default" translatable="true">DoH</string>
     <string name="cd_custom_doh_url_name" translatable="true">DoH %1$s</string>

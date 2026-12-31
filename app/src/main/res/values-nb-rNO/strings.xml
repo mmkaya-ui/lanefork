@@ -114,7 +114,6 @@
     <string name="about_settings_app_info">Programinfo</string>
     <string name="about_settings_vpn_profile">VPN-profil</string>
     <string name="about_settings_notification">Merknadsinnstillinger</string>
-    <string name="about_app_contributors">Utviklere</string>
     <string name="about_mail_bugreport_share_title">Velg e-posttilbyder</string>
     <string name="about_github_link" translatable="false">https://github.com/mmkaya-ui/lanefork</string>
     <string name="about_version_install_source" translatable="false">v%1$s (%2$s)</string>
@@ -137,7 +136,6 @@
     <string name="cd_dns_crypt_dialog_desc">Beskrivelse (valgfritt)</string>
     <string name="ctbs_dialog_negative_btn">Gå tilbake</string>
     <string name="univ_ip_delete_individual_toast">%1$s slettet.</string>
-    <string name="contributors_dialog_title">Utviklere</string>
     <string name="configure_dns_connected_dns_proxy_status">DNS-mellomtjener</string>
     <string name="search_firewall_all_apps"><font size="12">Søk etter programmer</font></string>
     <string name="cd_custom_dns_proxy_default_ip" translatable="false">127.0.0.1</string>

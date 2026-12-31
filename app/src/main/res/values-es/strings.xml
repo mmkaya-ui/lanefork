@@ -87,7 +87,6 @@
     <string name="ct_bs_app_info_error">No se encuentra la información de la aplicación</string>
     <string name="hsf_vpn_dialog_message">Lanefork usa un túnel VPN local, en el propio dispositivo, para cifrar el DNS, vigilar las conexiones y aplicar las reglas del cortafuegos. Tu tráfico no se envía a ningún servidor VPN remoto, salvo que actives RPN o configures un proxy.</string>
     <string name="dc_custom_block_heading">Reglas de dominio</string>
-    <string name="contributors_dialog_title">Autores</string>
     <string name="slide_2_desc">Lanefork es la forma más fácil de supervisar la actividad de la red, evitar la censura de Internet y controlar las aplicaciones de su dispositivo Android.</string>
     <string name="allow">Permitir</string>
     <string name="block">Bloquear</string>
@@ -326,7 +325,6 @@
     <string name="settings_theme_dialog_title">Apariencia</string>
     <string name="settings_socks_forwarding_default_desc">Reenvía las conexiones a un servidor SOCKS5.</string>
     <string name="about_settings">Sistema</string>
-    <string name="about_app_contributors">Autores</string>
     <string name="settings_theme_dialog_themes_1">Según el sistema</string>
     <string name="settings_socks5_dialog_hint_username">Nombre de usuario (opcional)</string>
     <string name="settings_socks5_dialog_hint_password">Contraseña (opcional)</string>

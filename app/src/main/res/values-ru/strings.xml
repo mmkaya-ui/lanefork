@@ -46,7 +46,6 @@
     <string name="skip">Пропустить</string>
     <string name="status_protected_with_tor">защищено с помощью tor</string>
     <string name="status_protected_with_http">защищено http-прокси</string>
-    <string name="about_app_contributors">Авторы</string>
     <string name="slide_2_desc">Lanefork — это самый простой способ обходить интернет-цензуру, отслеживать и блокировать сетевую активность приложений на вашем Android устройстве.</string>
     <string name="title_about">О приложении</string>
     <string name="next">Далее</string>
@@ -135,7 +134,6 @@
     <string name="lbl_add">Добавить</string>
     <string name="fav_icon" translatable="false">fav_icon</string>
     <string name="conn_track_clear_logs_title">Удалить все сетевые журналы?</string>
-    <string name="contributors_dialog_title">Авторы</string>
     <string name="dns_crypt_custom_url_remove_dialog_title">Удалить резолвер DNSCrypt?</string>
     <string name="dns_proxy_remove_dialog_message">Удалить DNS-прокси из сохраненной конфигурации.</string>
     <string name="fapps_filter_parent_system">Системные</string>

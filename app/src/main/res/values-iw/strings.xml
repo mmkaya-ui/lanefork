@@ -409,7 +409,6 @@
     <string name="lbl_battery_optimization" translatable="true">מיטוב סוללה</string>
     <string name="app_info_error" translatable="true">לא ניתן היה לפתוח את פרטי האפליקציה.</string>
     <string name="hsf_start_dialog_positive" translatable="true">התחלה</string>
-    <string name="about_app_contributors" translatable="true">יוצרים</string>
     <string name="settings_exclude_proxy_apps_heading" translatable="true">העברת תנועה מישומי פרוקסי חזרה דרך המנהרה</string>
     <string name="about_mail_bugreport_share_title" translatable="true">בחר ספק דוא\"ל</string>
     <string name="hsf_pause_vpn_failure" translatable="true">לא ניתן להשהות: Lanefork לא פעיל</string>
@@ -436,7 +435,6 @@
     <string name="cd_doh_dialog_resolver_url" translatable="true">כתובת אתר של פותר</string>
     <string name="dns_log_dialog_positive" translatable="true">מחק יומנים</string>
     <string name="about_dialog_positive_button" translatable="true">בוא נלך</string>
-    <string name="contributors_dialog_title" translatable="true">יוצרים</string>
     <string name="cd_dns_proxy_error_text_2" translatable="true">טווח הפתחות צריך להיות בין 1024–65535</string>
     <string name="cd_dns_proxy_error_text_3" translatable="true">פתחה לא תקפה</string>
     <string name="cd_dns_crypt_name_default" translatable="true">DNSCrypt</string>

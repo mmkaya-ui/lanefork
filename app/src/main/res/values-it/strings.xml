@@ -296,7 +296,6 @@
     <string name="about_settings_app_info">Info applicazione</string>
     <string name="about_settings_vpn_profile">Profilo VPN</string>
     <string name="about_settings_notification">Impostazioni notifiche</string>
-    <string name="about_app_contributors">Autori</string>
     <string name="about_dialog_positive_button">Capito</string>
     <string name="about_mail_bugreport_share_title">Seleziona un servizio di posta</string>
     <string name="about_github_link" translatable="false">https://github.com/mmkaya-ui/lanefork</string>
@@ -306,7 +305,6 @@
     <string name="log_file_not_available">Nessun rapporto di arresto anomalo trovato</string>
     <string name="error_loading_log_file">Errore nel caricamento del file di registro</string>
     <string name="collecting_logs_progress_text">Raccolgo…</string>
-    <string name="contributors_dialog_title">Autori</string>
     <string name="cd_dns_crypt_title">resolver</string>
     <string name="cd_custom_doh_url_name_default">DoH</string>
     <string name="cd_custom_doh_url_name">DoH %1$s</string>

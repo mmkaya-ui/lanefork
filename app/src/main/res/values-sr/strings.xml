@@ -292,13 +292,11 @@
     <string name="about_settings_app_info" translatable="true">Информације о апликацији</string>
     <string name="about_settings_vpn_profile" translatable="true">VPN профил</string>
     <string name="about_settings_notification" translatable="true">Подешавања обавештења</string>
-    <string name="about_app_contributors" translatable="true">Аутори</string>
     <string name="about_dialog_positive_button" translatable="true">Идемо</string>
     <string name="about_mail_bugreport_share_title" translatable="true">Изабери провајдера е-поште</string>
     <string name="vpn_profile_error" translatable="true">Није било могуће покренути VPN профил.</string>
     <string name="intent_launch_error" translatable="true">Није било могуће покренути %1$s</string>
     <string name="log_file_not_available" translatable="true">Није пронађен извештај о грешки</string>
-    <string name="contributors_dialog_title" translatable="true">Аутори</string>
     <string name="cd_custom_dns_proxy_name_default" translatable="true">Прокси</string>
     <string name="cd_custom_dns_proxy_name" translatable="true">Прокси %1$s</string>
     <string name="cd_custom_dns_proxy_default_app" translatable="true">Ништа</string>
