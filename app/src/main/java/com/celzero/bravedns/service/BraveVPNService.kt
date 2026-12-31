@@ -2033,18 +2033,12 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         }
     }
 
-    internal fun mtu(): Int {
-        val overlayMtu = overlayNetworks.mtu
-        val underlyingMtu = underlyingNetworks?.minMtu ?: VPN_INTERFACE_MTU
-        val minMtu = min(overlayMtu, underlyingMtu)
-        Logger.i(LOG_TAG_VPN, "mtu for overlay: $overlayMtu, underlying: $underlyingMtu, min: $minMtu")
-        // min mtu should be at least MIN_MTU (1280)
-        if (minMtu <= MIN_MTU) {
-            Logger.w(LOG_TAG_VPN, "mtu less than or equal to $MIN_MTU, using $MIN_MTU")
-            return MIN_MTU
-        }
-        return minMtu
-    }
+    /**
+     * The size of the largest packet the network under the VPNs takes, which is what the engine asks for.
+     * The size of the VPNs themselves has no place in it: told that, the engine takes it for a change of
+     * the network some seconds after each start, and restarts every WireGuard, which is silent meanwhile.
+     */
+    internal fun linkSize(): Int = max(MIN_MTU, underlyingNetworks?.minMtu ?: VPN_INTERFACE_MTU)
 
     /**
      * The size of the largest packet apps may send. It leaves room for every VPN there is, also those
@@ -2385,7 +2379,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
                     val newMtu = if (persistentState.useMaxMtu && !persistentState.routeRethinkInRethink) {
                         MAX_MTU
                     } else {
-                        mtu()
+                        tunSize()
                     }
                     Logger.i(LOG_TAG_VPN, "use max mtu changed, new mtu: $newMtu")
                     val reason = "useMaxMtu: ${persistentState.useMaxMtu}"
@@ -3028,7 +3022,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
                 } else {
                     tunSize()
                 }
-                val nwMtu = mtu()
+                val nwMtu = linkSize()
                 // attempt seamless hand-off as described in VpnService.Builder.establish() docs
                 // call unlink when the mode is relaxed.
                 // In relaxed mode, if lockdown then tunnel will be restarted else only the
@@ -3652,7 +3646,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         } else {
             // update the network mtu even though no restart is needed
             // can set multiple times, no issues
-            vpnAdapter?.setLinkMtu(mtu())
+            vpnAdapter?.setLinkMtu(linkSize())
             if (curnet?.useActive != networks.useActive || isBoundNetworksChanged) {
                 // Underlying v4/v6 availability or useActive changed without triggering a full VPN restart
                 // (e.g., leaving Auto restored a probe-dropped family, or switching networks

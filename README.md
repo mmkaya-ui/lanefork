@@ -207,7 +207,8 @@ Google and Cloudflare, to see whether the internet is there. That is the whole l
 - A crash while saving could destroy a VPN config.
 - With no usable proxy, the engine reported the wrong DNS error.
 - After version 0.90: some name lookups and connections of one app went through the VPN of another, pings through a VPN were never
-  answered, and a VPN that runs through another one talked to its server directly for some seconds after the start. Found by the
+  answered, a VPN that runs through another one talked to its server directly for some seconds after the start, and soon after
+  each start nothing went through a WireGuard VPN for about three seconds. Found by the
   [leak test](leaktest/README.md#what-it-has-found-so-far).
 - Android's "expanded dark theme" turned highlights inside out.
 - Cut-off words, unfilled placeholders and touching buttons on small phones or with large text.

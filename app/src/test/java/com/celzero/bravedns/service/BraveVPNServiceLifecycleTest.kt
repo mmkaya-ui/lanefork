@@ -199,7 +199,7 @@ class BraveVPNServiceLifecycleTest : KoinTest {
     }
 
     @Test
-    fun `mtu should return at least MIN_MTU`() {
+    fun `the engine is never told of a network smaller than ipv6 allows`() {
         val service = serviceController.create().get()
         
         // Mock underlying networks with very small MTU
@@ -209,13 +209,13 @@ class BraveVPNServiceLifecycleTest : KoinTest {
         every { mockUnderlying.minMtu } returns 500
         underlyingNetworksField.set(service, mockUnderlying)
         
-        val result = service.mtu()
+        val result = service.linkSize()
         // BraveVPNService.MIN_MTU is 1280
         assertEquals(1280, result)
     }
 
     @Test
-    fun `mtu should return minimum of overlay and underlying`() {
+    fun `the engine is told the size of the network and not that of the vpns in it`() {
         val service = serviceController.create().get()
         
         // Set overlay MTU to 1400
@@ -231,8 +231,8 @@ class BraveVPNServiceLifecycleTest : KoinTest {
         every { mockUnderlying.minMtu } returns 1500
         underlyingNetworksField.set(service, mockUnderlying)
         
-        val result = service.mtu()
-        assertEquals(1400, result)
+        assertEquals(1500, service.linkSize())
+        assertEquals("apps still get what fits through the vpns", 1400, service.tunSize())
     }
 
     @Test
