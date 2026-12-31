@@ -42,6 +42,7 @@ class DnsLogFragment : Fragment() {
     private var fromWireGuardScreen = false
     private val dnsLogRepository by inject<DnsLogRepository>()
     private val persistentState by inject<PersistentState>()
+    private val netLogTracker by inject<NetLogTracker>()
     private val appConfig by inject<AppConfig>()
     private val logActivityAggregator by inject<LogActivityAggregator>()
     private lateinit var state: LogScreenState
@@ -139,6 +140,7 @@ class DnsLogFragment : Fragment() {
             .setCancelable(true)
             .setPositiveButton(getString(R.string.dns_log_dialog_positive)) { _, _ ->
                 io {
+                    netLogTracker.forgetDns()
                     dnsLogRepository.clearAllData()
                     // deletion committed; rebuild the home-screen activity
                     // wall so its counts shed the deleted rows

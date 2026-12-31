@@ -297,7 +297,6 @@ dependencies {
     "fullImplementation"(libs.androidxCoreCoreKtx)
     implementation(libs.androidxPreferencePreferenceKtx)
     "fullImplementation"(libs.androidxConstraintlayoutConstraintlayout)
-    "fullImplementation"(libs.androidxSwiperefreshlayoutSwiperefreshlayout)
 
     "fullImplementation"(libs.jetbrainsKotlinxKotlinxCoroutinesCore)
     "fullImplementation"(libs.jetbrainsKotlinxKotlinxCoroutinesAndroid)
@@ -320,23 +319,7 @@ dependencies {
     implementation(libs.googleAndroidMaterialMaterial)
     "fullImplementation"(libs.androidxViewpager2Viewpager2)
 
-    "fullImplementation"(libs.squareupOkhttp3Okhttp)
-    "fullImplementation"(libs.squareupOkhttp3OkhttpDnsoverhttps)
 
-    "fullImplementation"(libs.squareupRetrofit2Retrofit)
-    "fullImplementation"(libs.squareupRetrofit2ConverterGson)
-
-    implementation(libs.squareupOkioOkioJvm)
-    // Glide
-    "fullImplementation"(libs.githubBumptechGlideGlide) {
-        exclude(group = "glide-parent")
-    }
-    "fullImplementation"(libs.githubBumptechGlideOkhttp3Integration) {
-        exclude(group = "glide-parent")
-    }
-
-    // Ref: https://stackoverflow.com/a/46638213
-    "kspFull"(libs.githubBumptechGlideCompiler)
     // Swipe button animation
     "fullImplementation"(libs.facebookShimmerShimmer)
 
@@ -398,9 +381,6 @@ dependencies {
 
     // barcode scanner for wireguard
     "fullImplementation"(libs.journeyappsZxingAndroidEmbedded)
-
-    // for confetti animation
-    "fullImplementation"(libs.nlDionsegijnKonfettiCompose)
 
 
     implementation(platform(libs.androidxComposeComposeBom))

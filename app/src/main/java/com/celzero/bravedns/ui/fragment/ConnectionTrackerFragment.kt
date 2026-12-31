@@ -48,6 +48,7 @@ class ConnectionTrackerFragment : Fragment() {
     private val connectionTrackerRepository by inject<ConnectionTrackerRepository>()
     private val rethinkLogRepository by inject<RethinkLogRepository>()
     private val persistentState by inject<PersistentState>()
+    private val netLogTracker by inject<NetLogTracker>()
     private val logActivityAggregator by inject<LogActivityAggregator>()
     private var fromWireGuardScreen = false
     private var fromProxyScreen = false
@@ -237,8 +238,10 @@ class ConnectionTrackerFragment : Fragment() {
                 .setCancelable(true)
                 .setPositiveButton(getString(R.string.dns_log_dialog_positive)) { _, _ ->
                     io {
+                        netLogTracker.forgetConnections()
                         connectionTrackerRepository.clearAllData()
                         if (MERGE_RETHINK_LOGS) {
+                            netLogTracker.forgetOwnConnections()
                             rethinkLogRepository.clearAllData()
                         }
                         // rebuild the home-screen activity wall

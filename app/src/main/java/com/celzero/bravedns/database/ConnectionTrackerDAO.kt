@@ -23,10 +23,12 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.data.AppConnection
 import com.celzero.bravedns.data.BlockedRuleCount
+import com.celzero.bravedns.data.ConnectionSummary
 import com.celzero.bravedns.data.DataUsage
 import com.celzero.bravedns.data.DataUsageSummary
 import com.celzero.bravedns.data.RecentRoutedAppRow
@@ -52,6 +54,9 @@ private const val MERGED_ORDER_BY = "order by timeStamp desc, id desc, source as
 // initialLoadSize 60 in ConnectionTrackerViewModel); scrolling past the cap
 // degrades to per-arm id order instead of global time order.
 private const val MERGE_SCAN_LIMIT = 2000
+
+// "+isBlocked" in the lists of allowed connections keeps SQLite from using the index on it: most rows
+// are allowed, and with the index all of them would be sorted to show the newest 60.
 
 @Dao
 interface ConnectionTrackerDAO {
@@ -162,6 +167,21 @@ interface ConnectionTrackerDAO {
         ipAddress: String,
         flag: String
     )
+
+    /** As one step: each update on its own is a write to the disk, and has every open list read again. */
+    @Transaction
+    fun updateSummaries(summaries: List<ConnectionSummary>) {
+        summaries.forEach {
+            val ip = it.targetIp
+            if (ip.isNullOrEmpty()) {
+                updateSummary(it.connId, it.pid, it.rpid, it.downloadBytes, it.uploadBytes, it.duration, it.rtt, it.message)
+            } else {
+                updateSummary(
+                    it.connId, it.pid, it.rpid, it.downloadBytes, it.uploadBytes, it.duration, it.rtt, it.message, ip, it.flag.orEmpty()
+                )
+            }
+        }
+    }
 
     @Delete fun delete(connectionTracker: ConnectionTracker)
 
@@ -280,14 +300,14 @@ interface ConnectionTrackerDAO {
     fun getMergedBlockedConnections(query: String): PagingSource<Int, MergedConnectionLog>
 
     @Query(
-        "select * from (select $CT_COLUMNS from ConnectionTracker where isBlocked = 0 order by id desc limit $MERGE_SCAN_LIMIT) " +
+        "select * from (select $CT_COLUMNS from ConnectionTracker where +isBlocked = 0 order by id desc limit $MERGE_SCAN_LIMIT) " +
             "union all select * from (select $RLOG_COLUMNS from RethinkLog where isBlocked = 0 order by id desc limit $MERGE_SCAN_LIMIT) " +
             "$MERGED_ORDER_BY"
     )
     fun getMergedAllowedConnections(): PagingSource<Int, MergedConnectionLog>
 
     @Query(
-        "select * from (select $CT_COLUMNS from ConnectionTracker where isBlocked = 0 and $SEARCH_PREDICATE order by id desc limit $MERGE_SCAN_LIMIT) " +
+        "select * from (select $CT_COLUMNS from ConnectionTracker where +isBlocked = 0 and $SEARCH_PREDICATE order by id desc limit $MERGE_SCAN_LIMIT) " +
             "union all select * from (select $RLOG_COLUMNS from RethinkLog where isBlocked = 0 and $SEARCH_PREDICATE order by id desc limit $MERGE_SCAN_LIMIT) " +
             "$MERGED_ORDER_BY"
     )
@@ -311,14 +331,14 @@ interface ConnectionTrackerDAO {
     ): PagingSource<Int, MergedConnectionLog>
 
     @Query(
-        "select * from (select $CT_COLUMNS from ConnectionTracker where blockedByRule in (:filter) and isBlocked = 0 order by id desc limit $MERGE_SCAN_LIMIT) " +
+        "select * from (select $CT_COLUMNS from ConnectionTracker where blockedByRule in (:filter) and +isBlocked = 0 order by id desc limit $MERGE_SCAN_LIMIT) " +
             "union all select * from (select $RLOG_COLUMNS from RethinkLog where blockedByRule in (:filter) and isBlocked = 0 order by id desc limit $MERGE_SCAN_LIMIT) " +
             "$MERGED_ORDER_BY"
     )
     fun getMergedAllowedConnectionsFiltered(filter: Set<String>): PagingSource<Int, MergedConnectionLog>
 
     @Query(
-        "select * from (select $CT_COLUMNS from ConnectionTracker where blockedByRule in (:filter) and isBlocked = 0 and $SEARCH_PREDICATE order by id desc limit $MERGE_SCAN_LIMIT) " +
+        "select * from (select $CT_COLUMNS from ConnectionTracker where blockedByRule in (:filter) and +isBlocked = 0 and $SEARCH_PREDICATE order by id desc limit $MERGE_SCAN_LIMIT) " +
             "union all select * from (select $RLOG_COLUMNS from RethinkLog where blockedByRule in (:filter) and isBlocked = 0 and $SEARCH_PREDICATE order by id desc limit $MERGE_SCAN_LIMIT) " +
             "$MERGED_ORDER_BY"
     )
@@ -380,20 +400,20 @@ interface ConnectionTrackerDAO {
     @Query("DELETE FROM ConnectionTracker WHERE  timeStamp < :date") fun purgeLogsByDate(date: Long)
 
     @Query(
-        "select * from ConnectionTracker where isBlocked = 0 and  (appName like :query or ipAddress like :query or dnsQuery like :query or flag like :query or proxyDetails like :query or connId like :query) order by id desc"
+        "select * from ConnectionTracker where +isBlocked = 0 and (appName like :query or ipAddress like :query or dnsQuery like :query or flag like :query or proxyDetails like :query or connId like :query) order by id desc"
     )
     fun getAllowedConnections(query: String): PagingSource<Int, ConnectionTracker>
 
-    @Query("select * from ConnectionTracker where isBlocked = 0 order by id desc")
+    @Query("select * from ConnectionTracker where +isBlocked = 0 order by id desc")
     fun getAllowedConnections(): PagingSource<Int, ConnectionTracker>
 
     @Query(
-        "select * from ConnectionTracker where isBlocked = 0 and blockedByRule in (:filter) order by id desc"
+        "select * from ConnectionTracker where +isBlocked = 0 and blockedByRule in (:filter) order by id desc"
     )
     fun getAllowedConnectionsFiltered(filter: Set<String>): PagingSource<Int, ConnectionTracker>
 
     @Query(
-        "select * from ConnectionTracker where isBlocked = 0 and  (appName like :query or ipAddress like :query or dnsQuery like :query or flag like :query or proxyDetails like :query or connId like :query) and blockedByRule in (:filter) order by id desc"
+        "select * from ConnectionTracker where +isBlocked = 0 and (appName like :query or ipAddress like :query or dnsQuery like :query or flag like :query or proxyDetails like :query or connId like :query) and blockedByRule in (:filter) order by id desc"
     )
     fun getAllowedConnectionsFiltered(
         query: String,

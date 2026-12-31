@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2020 RethinkDNS and its authors
  *
@@ -30,18 +31,7 @@ class RethinkLogRepository(private val logDao: RethinkLogDao) {
     }
 
     suspend fun updateBatch(summary: List<ConnectionSummary>) {
-        summary.forEach {
-            logDao.updateSummary(
-                it.connId,
-                it.pid,
-                it.rpid,
-                it.downloadBytes,
-                it.uploadBytes,
-                it.duration,
-                it.rtt,
-                it.message
-            )
-        }
+        logDao.updateSummaries(summary)
     }
 
     suspend fun purgeLogsByDate(date: Long) {

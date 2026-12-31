@@ -35,6 +35,7 @@ class RethinkLogFragment : Fragment() {
     private val viewModel: RethinkLogViewModel by viewModel()
     private val rethinkLogRepository by inject<RethinkLogRepository>()
     private val persistentState by inject<PersistentState>()
+    private val netLogTracker by inject<NetLogTracker>()
     private lateinit var state: LogScreenState
     private var presenter: RethinkLogAdapter? = null
     companion object {
@@ -101,7 +102,10 @@ class RethinkLogFragment : Fragment() {
         builder.setMessage(R.string.conn_track_clear_logs_message)
         builder.setCancelable(true)
         builder.setPositiveButton(getString(R.string.dns_log_dialog_positive)) { _, _ ->
-            io { rethinkLogRepository.clearAllData() }
+            io {
+                netLogTracker.forgetOwnConnections()
+                rethinkLogRepository.clearAllData()
+            }
         }
 
         builder.setNegativeButton(getString(R.string.lbl_cancel)) { _, _ -> }

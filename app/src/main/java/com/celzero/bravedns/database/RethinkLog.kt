@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
 Copyright 2020 RethinkDNS developers
 
@@ -24,9 +25,6 @@ import com.celzero.bravedns.util.Constants.Companion.INIT_TIME_MS
     tableName = "RethinkLog",
     indices =
         [
-            Index(value = arrayOf("ipAddress"), unique = false),
-            Index(value = arrayOf("appName"), unique = false),
-            Index(value = arrayOf("dnsQuery"), unique = false),
             Index(value = arrayOf("connId"), unique = false),
             Index(value = arrayOf("timeStamp"), orders = [Index.Order.DESC], unique = false),
         ]

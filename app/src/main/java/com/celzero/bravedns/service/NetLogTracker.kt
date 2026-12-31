@@ -17,7 +17,6 @@
 
 package com.celzero.bravedns.service
 
-import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_BATCH_LOGGER
 import android.content.Context
 import android.util.Log
@@ -34,14 +33,15 @@ import com.celzero.bravedns.database.RethinkLogRepository
 import com.celzero.bravedns.util.Daemons
 import com.celzero.bravedns.util.NetLogBatcher
 import com.celzero.firestack.backend.DNSSummary
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExecutorCoroutineDispatcher
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import java.util.Calendar
 
@@ -55,23 +55,29 @@ internal constructor(
     private val persistentState: PersistentState
 ) : KoinComponent {
 
-    @Volatile private var scope: CoroutineScope? = null
+    // lives as long as the app: rows still have to be written once the scope of the vpn has ended
+    private val own = CoroutineScope(SupervisorJob() + CoroutineExceptionHandler { _, e ->
+        Log.e(LOG_BATCH_LOGGER, "tracker: ${e.message}", e)
+    })
 
     private val dnsdb: DnsLogTracker = DnsLogTracker(dnsLogRepository, persistentState, context)
     private val ipdb: IPTracker =
         IPTracker(connectionTrackerRepository, rethinkLogRepository, context)
     private val consoleLogDb: ConsoleLogManager = ConsoleLogManager(consoleLogRepository)
 
-    private var dnsBatcher: NetLogBatcher<DnsLog, Nothing>? = null
-    private var ipBatcher: NetLogBatcher<ConnectionTracker, ConnectionSummary>? = null
-    private var rrBatcher: NetLogBatcher<RethinkLog, ConnectionSummary>? = null
-    private var consoleLogBatcher: NetLogBatcher<ConsoleLog, Nothing>? = null
+    @Volatile private var dnsBatcher: NetLogBatcher<DnsLog, Nothing>? = null
+    @Volatile private var ipBatcher: NetLogBatcher<ConnectionTracker, ConnectionSummary>? = null
+    @Volatile private var rrBatcher: NetLogBatcher<RethinkLog, ConnectionSummary>? = null
+    @Volatile private var consoleLogBatcher: NetLogBatcher<ConsoleLog, Nothing>? = null
 
     // dispatch buffer to consumer if greater than batch size for dns, ip and rr logs
     // expected per row size is 100 bytes to 500 bytes, so a batch of 40 rows is around 4KB to 20KB
     private val logBatchSize = 40
+    // batches that may wait while the database is busy, about 2,600 rows of each kind
+    private val logQueueSize = 64
     // dispatch buffer to consumer if greater than batch size, for console logs
     private val consoleLogBatchSize = 4096
+    private val consoleLogQueueSize = 2
 
     // a single thread to run sig and batch co-routines in;
     // to avoid use of mutex/semaphores over shared-state
@@ -80,17 +86,17 @@ internal constructor(
 
     private val consoleLogLooper = Daemons.make("consl")
 
+    /** Collects from now on until [s] ends, and then still writes what was collected. */
     suspend fun restart(s: CoroutineScope) {
-        this.scope = s
         serializer("restart", looper) {
-
             // create new batchers on every new scope as their lifecycle is tied to the scope
-            val b1 = NetLogBatcher<DnsLog, Nothing>("dns", looper, logBatchSize, dnsdb::insertBatch)
+            val b1 = NetLogBatcher<DnsLog, Nothing>("dns", looper, logBatchSize, logQueueSize, dnsdb::insertBatch)
             val b2 =
                 NetLogBatcher<ConnectionTracker, ConnectionSummary>(
                     "ip",
                     looper,
                     logBatchSize,
+                    logQueueSize,
                     ipdb::insertBatch,
                     ipdb::updateBatch
                 )
@@ -99,47 +105,54 @@ internal constructor(
                     "rr",
                     looper,
                     logBatchSize,
+                    logQueueSize,
                     ipdb::insertRethinkBatch,
                     ipdb::updateRethinkBatch
                 )
             val b4 =
-                NetLogBatcher<ConsoleLog, Nothing>("console", consoleLogLooper, consoleLogBatchSize, consoleLogDb::insertBatch)
+                NetLogBatcher<ConsoleLog, Nothing>(
+                    "console",
+                    consoleLogLooper,
+                    consoleLogBatchSize,
+                    consoleLogQueueSize,
+                    consoleLogDb::insertBatch
+                )
+            val new = listOf(b1, b2, b3, b4)
+            new.forEach { it.begin(own) }
 
-            b1.begin(s)
-            b2.begin(s)
-            b3.begin(s)
-            b4.begin(s)
+            val old = listOfNotNull(dnsBatcher, ipBatcher, rrBatcher, consoleLogBatcher)
+            dnsBatcher = b1
+            ipBatcher = b2
+            rrBatcher = b3
+            consoleLogBatcher = b4
+            old.forEach { it.close() }
 
-            this.dnsBatcher = b1
-            this.ipBatcher = b2
-            this.rrBatcher = b3
-            this.consoleLogBatcher = b4
-
-            s.launch(Dispatchers.IO) { monitorCancellation() }
-            Log.d(LOG_BATCH_LOGGER, "tracker: restart, $scope")
+            // closes its own batchers only: when the service starts again at once, the new ones may
+            // be in place before the old scope has ended. Undispatched, or it would never run in a
+            // scope that has ended already.
+            s.launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
+                try {
+                    awaitCancellation()
+                } finally {
+                    // behind the rows that are on their way through looper
+                    own.launch(looper) { new.forEach { it.close() } }
+                }
+            }
+            Log.d(LOG_BATCH_LOGGER, "tracker: restart, $s")
         }
     }
 
-    // stackoverflow.com/a/68905423
-    private suspend fun monitorCancellation() {
-        try {
-            awaitCancellation()
-        } finally {
-            withContext(looper + NonCancellable) {
-                dnsBatcher?.close()
-                ipBatcher?.close()
-                rrBatcher?.close()
-                dnsBatcher = null
-                ipBatcher = null
-                rrBatcher = null
-                Logger.d(LOG_BATCH_LOGGER, "tracker: close scope")
-            }
-            withContext(consoleLogLooper + NonCancellable) {
-                consoleLogBatcher?.close()
-                consoleLogBatcher = null
-                Logger.d(LOG_BATCH_LOGGER, "tracker: close consoleLogLooper")
-            }
-        }
+    /** What is not written yet must not come back after the user has cleared the log. */
+    suspend fun forgetConnections() {
+        ipBatcher?.forget()
+    }
+
+    suspend fun forgetOwnConnections() {
+        rrBatcher?.forget()
+    }
+
+    suspend fun forgetDns() {
+        dnsBatcher?.forget()
     }
 
     fun writeIpLog(info: ConnTrackerMetaData) {
@@ -212,6 +225,5 @@ internal constructor(
     }
 
     private fun serializer(s: String, e: ExecutorCoroutineDispatcher, f: suspend () -> Unit) =
-        scope?.launch(CoroutineName(s) + e) { f() }
-            ?: Log.e(LOG_BATCH_LOGGER, "scope is null", Exception())
+        own.launch(CoroutineName(s) + e) { f() }
 }

@@ -33,10 +33,7 @@ import com.celzero.bravedns.util.Utilities
     tableName = "DnsLogs",
     indices =
         [
-            Index(value = arrayOf("queryStr"), unique = false),
-            Index(value = arrayOf("responseIps"), unique = false),
-            Index(value = arrayOf("isBlocked"), unique = false),
-            Index(value = arrayOf("blockLists"), unique = false),
+            Index(value = arrayOf("isBlocked", "time"), unique = false),
             Index(value = arrayOf("time"), unique = false),
         ]
 )

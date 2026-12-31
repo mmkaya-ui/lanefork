@@ -44,7 +44,7 @@ import kotlin.concurrent.withLock
         Event::class,
         TrafficStatsBucket::class
     ],
-    version = 19,
+    version = 20,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -52,7 +52,7 @@ abstract class LogDatabase : RoomDatabase() {
 
     companion object {
         const val LOGS_DATABASE_NAME = "rethink_logs.db"
-        const val SCHEMA_VERSION = 19
+        const val SCHEMA_VERSION = 20
         private const val PRAGMA = "pragma wal_checkpoint(full)"
         // cap the WAL file size (32MB). This is the high-volume database (connection and
         // DNS logs); without a limit, the -wal file stays at its high-water mark forever
@@ -137,6 +137,7 @@ abstract class LogDatabase : RoomDatabase() {
                 .addMigrations(MIGRATION_16_17)
                 .addMigrations(MIGRATION_17_18)
                 .addMigrations(MIGRATION_18_19)
+                .addMigrations(MIGRATION_19_20)
 
         private fun createRoomCallback(): Callback =
             object : Callback() {
@@ -551,6 +552,23 @@ abstract class LogDatabase : RoomDatabase() {
             object : Migration(18, 19) {
                 override fun migrate(db: SupportSQLiteDatabase) {
                     db.execSQL("DROP TABLE IF EXISTS RemoteServiceLog")
+                }
+            }
+
+        // Only indexes change, no row is touched. The old ones cost time with every connection, and
+        // some made SQLite read all rows of a table where the last hour was asked for. Room compares
+        // the indexes with those of the entities, so none of the old ones may stay.
+        internal val MIGRATION_19_20: Migration =
+            object : Migration(19, 20) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    for (column in listOf("ipAddress", "appName", "dnsQuery", "blockedByRule", "proxyDetails"))
+                        db.execSQL("DROP INDEX IF EXISTS index_ConnectionTracker_$column")
+                    for (column in listOf("ipAddress", "appName", "dnsQuery"))
+                        db.execSQL("DROP INDEX IF EXISTS index_RethinkLog_$column")
+                    for (column in listOf("queryStr", "responseIps", "isBlocked", "blockLists"))
+                        db.execSQL("DROP INDEX IF EXISTS index_DnsLogs_$column")
+                    db.execSQL("CREATE INDEX IF NOT EXISTS index_ConnectionTracker_timeStamp ON ConnectionTracker(timeStamp)")
+                    db.execSQL("CREATE INDEX IF NOT EXISTS index_DnsLogs_isBlocked_time ON DnsLogs(isBlocked, time)")
                 }
             }
 

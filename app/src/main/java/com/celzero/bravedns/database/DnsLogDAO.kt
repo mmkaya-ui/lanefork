@@ -36,6 +36,7 @@ interface DnsLogDAO {
     // the query with temporary index on the table. This is causing the query to be slow.
     // ref: https://stackoverflow.com/a/50776662 (auto covering index)
     // LIMIT 35000 to avoid the query to be slow
+    // "+isBlocked" keeps SQLite from using the index on it, which would sort all rows to show the newest 60
     @Query("select * from DNSLogs order by id desc LIMIT $MAX_LOGS")
     fun getAllDnsLogs(): PagingSource<Int, DnsLog>
 
@@ -64,16 +65,16 @@ interface DnsLogDAO {
     fun getDnsLogsForProxy(proxyId: String, csvToken: String): PagingSource<Int, DnsLog>
 
     @Query(
-        "select * from DNSLogs where isBlocked = 0 and blockLists = '' order by id desc LIMIT $MAX_LOGS"
+        "select * from DNSLogs where +isBlocked = 0 and blockLists = '' order by id desc LIMIT $MAX_LOGS"
     )
     fun getAllowedDnsLogs(): PagingSource<Int, DnsLog>
 
     @Query(
-        "select * from DNSLogs where (queryStr like :searchString or responseIps like :searchString or flag = :searchString or appName like :searchString) and isBlocked = 0 and blockLists = '' order by id desc LIMIT $MAX_LOGS"
+        "select * from DNSLogs where (queryStr like :searchString or responseIps like :searchString or flag = :searchString or appName like :searchString) and +isBlocked = 0 and blockLists = '' order by id desc LIMIT $MAX_LOGS"
     )
     fun getAllowedDnsLogsByName(searchString: String): PagingSource<Int, DnsLog>
 
-    @Query("select * from DNSLogs where isBlocked = 1 order by id desc LIMIT $MAX_LOGS")
+    @Query("select * from DNSLogs where +isBlocked = 1 order by id desc LIMIT $MAX_LOGS")
     fun getBlockedDnsLogs(): PagingSource<Int, DnsLog>
 
     @Query("select * from DNSLogs where isBlocked = 1 and uid = :uid order by id desc LIMIT $MAX_LOGS")

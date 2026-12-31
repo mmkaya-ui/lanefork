@@ -23,8 +23,10 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.celzero.bravedns.data.AppConnection
+import com.celzero.bravedns.data.ConnectionSummary
 import com.celzero.bravedns.data.DataUsage
 import com.celzero.bravedns.util.Constants.Companion.MAX_LOGS
 
@@ -99,6 +101,14 @@ interface RethinkLogDao {
         synack: Long,
         message: String
     )
+
+    /** As one step, see [ConnectionTrackerDAO.updateSummaries]. */
+    @Transaction
+    fun updateSummaries(summaries: List<ConnectionSummary>) {
+        summaries.forEach {
+            updateSummary(it.connId, it.pid, it.rpid, it.downloadBytes, it.uploadBytes, it.duration, it.rtt, it.message)
+        }
+    }
 
     @Delete fun delete(log: RethinkLog)
 

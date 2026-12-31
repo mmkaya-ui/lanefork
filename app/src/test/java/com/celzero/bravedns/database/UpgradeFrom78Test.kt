@@ -113,7 +113,7 @@ class UpgradeFrom78Test {
         val upgraded = LogDatabase.restoreProbeBuilder(context, name)
         try {
             val db = upgraded.openHelper.writableDatabase
-            assertEquals(19, db.version)
+            assertEquals(LogDatabase.SCHEMA_VERSION, db.version)
             assertTrue(!db.has("RemoteServiceLog") && db.has("DnsLogs"))
         } finally {
             upgraded.close()

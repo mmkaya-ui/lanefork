@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 package com.celzero.bravedns.database
 
 import com.celzero.bravedns.data.BlockedRuleCount
@@ -54,6 +55,7 @@ class ConnectionTrackerRepositoryTest {
             flag = "flag"
         )
         
+        every { connectionTrackerDAO.updateSummaries(any()) } answers { callOriginal() }
         repository.updateBatch(listOf(summary))
         
         coVerify {
@@ -77,6 +79,7 @@ class ConnectionTrackerRepositoryTest {
             flag = null
         )
         
+        every { connectionTrackerDAO.updateSummaries(any()) } answers { callOriginal() }
         repository.updateBatch(listOf(summary))
         
         coVerify {
