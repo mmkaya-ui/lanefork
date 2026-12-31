@@ -18,10 +18,9 @@ free and has no ads, no account and no server behind it.
 | :-: | :-: | :-: | :-: |
 | ![The home screen: the phone in the middle, a coloured line to each VPN, and what runs on it](docs/simple.png) | ![The home screen when a VPN is down: its line is broken and red, and its apps wait](docs/down.png) | ![The map of all lines with their apps and websites](docs/lines.png) | ![Result of the leak test](docs/leaks.png) |
 
-The pictures on this page are the app's own screens, filled with made-up data. They show the code as it is now, with a newer
-look than 0.91, the version you can download today. [What else is newer](#versions).
+The pictures on this page are the app's own screens, filled with made-up data. [What is new in 0.92](#versions).
 
-**Status: young.** 0.91 passed about 1,890 automated tests and [13 checks on a virtual phone](leaktest/results.md) that record every packet, but
+**Status: young.** 0.92 passed about 1,930 automated tests and [13 checks on a virtual phone](leaktest/results.md) that record every packet, but
 nobody has used it on a real phone yet. If something looks wrong, a screenshot in an [issue](https://github.com/mmkaya-ui/lanefork/issues) is the
 most useful thing you can send.
 
@@ -130,7 +129,7 @@ list where that matters, such as on a child's phone. The same idea for routers, 
 - **Move over from Rethink.** Your rules, VPNs and settings come along with a backup file from Rethink, in three steps.
 - Share a page from your browser to Lanefork and pick a line for that website. A WireGuard file can be shared the same way.
 - Take one of your VPNs to another device, as a WireGuard file or a QR code.
-- Quick settings tiles for three VPNs, and a widget with your status and lines.
+- Quick settings tiles for three VPNs, and six widgets, such as your lines, a pause, or the line of one app.
 - A pause ends after 15 minutes, also when the phone sleeps or Android has closed the app in the meantime.
 - The notification says which website is allowed for a while, and until when.
 - `nflxvideo.net` is shown as Netflix. Known owners of cryptic addresses get their real names.
@@ -166,10 +165,10 @@ need your location in the background. It is a separate app, `mmkaya.app.lanefork
 
 ## Compared with Rethink
 
-Lanefork 0.91 next to [Rethink's code of 29 December 2026](https://github.com/celzero/rethink-app/tree/56a8d28a3). Every row was checked in the
+Lanefork 0.92 next to [Rethink's code of 29 December 2026](https://github.com/celzero/rethink-app/tree/56a8d28a3). Every row was checked in the
 code of both.
 
-| | Rethink | Lanefork 0.91 |
+| | Rethink | Lanefork 0.92 |
 | --- | --- | --- |
 | You can choose a VPN for | Apps | Apps, websites, IP addresses and whole subnets |
 | Changing the VPN that carries everything | The old one is switched off, then the new one on. Connections made in between can go outside | The new one takes over in the same step |
@@ -243,7 +242,7 @@ That is the whole list, and [PRIVACY.md](PRIVACY.md) has it in detail.
 
 ## Versions
 
-**In the code, and part of the next version**
+**New in 0.92**
 
 - **A home screen that shows where everything goes.** The phone in the middle, a coloured line to each VPN, and on it what runs there. A line
   that is down is broken and red.
@@ -252,6 +251,7 @@ That is the whole list, and [PRIVACY.md](PRIVACY.md) has it in detail.
 - **Six widgets**: your lines, on and off, how much was blocked, changing the line, a pause, and the line of one app.
 - **Six languages besides English**: Turkish, German, French, Spanish, and Portuguese of Brazil and of Portugal. Other languages come from
   Rethink and are translated in part.
+- **A VPN whose server never answers** is shown as down. 0.91 said that it runs.
 - **Android 7 is needed.** 0.91 installs on Android 6, but can close by itself there.
 
 **0.91** brought the [leak test](leaktest/README.md) that records every packet, and fixes the faults it found in 0.90. If you have 0.90, please
