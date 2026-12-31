@@ -624,7 +624,7 @@
     <string name="settings_default_dns_heading" translatable="true">Изабери резервни DNS</string>
     <string name="settings_pcap_heading" translatable="true">Хватање пакета</string>
     <string name="firewall_status_excluded" translatable="true">изузето из dns-а и заштитног зида</string>
-    <string name="firewall_rule_bypass_universal_ip_desc" translatable="true"><![CDATA[Ова конекција је дозвољена јер је <i>одредишна IP</i> подешена да заобиђе сва универзална правила заштитног зида.<br/><br/> За промену иди на <i>IP правила<i> на картици <i>универзално</i>.]]></string>
+    <string name="firewall_rule_bypass_universal_ip_desc" translatable="true"><![CDATA[Ова конекција је дозвољена јер је <i>одредишна IP</i> подешена да заобиђе сва универзална правила заштитног зида.<br/><br/> За промену иди на <i>IP правила</i> на картици <i>универзално</i>.]]></string>
     <string name="firewall_status_block_unmetered" translatable="true">блокирано на неограниченим (wifi) мрежама</string>
     <string name="firewall_status_block_metered" translatable="true">блокирано на ограниченим (мобилним) мрежама</string>
     <string name="firewall_card_status_active" translatable="true">%1$s апликација</string>

@@ -555,7 +555,7 @@
     <string name="firewall_card_text_inactive" translatable="true">Włącz tryb firewalla (zapory).</string>
     <string name="hsf_stop_btn_state" translatable="true">zakończ</string>
     <string name="hsf_uptime" translatable="false">(aktywny od %1$s; protos: %2$s)</string>
-    <string name="firewall_rule_bypass_universal_ip_desc" translatable="true"><![CDATA[To połączenie zostało dopuszczone, ponieważ <i>docelowe IP</i> jest ustawione na omijanie wszystkich uniwersalnych reguł firewalla.<br/><br/> Aby zmienić przejdź do <i>Reguł IP<i> w zakładce <i>Uniwersalne</i>.]]></string>
+    <string name="firewall_rule_bypass_universal_ip_desc" translatable="true"><![CDATA[To połączenie zostało dopuszczone, ponieważ <i>docelowe IP</i> jest ustawione na omijanie wszystkich uniwersalnych reguł firewalla.<br/><br/> Aby zmienić przejdź do <i>Reguł IP</i> w zakładce <i>Uniwersalne</i>.]]></string>
     <string name="cd_toast_deleted" translatable="true">Domena usunięta z listy niestandardowej</string>
     <string name="notif_channel_desc_vpn_failure" translatable="true">Informuj, gdy Lanefork zostanie zatrzymany przez system Android lub inną aplikację VPN</string>
     <string name="notif_channel_vpn_failure" translatable="true">Nieaktywny VPN</string>

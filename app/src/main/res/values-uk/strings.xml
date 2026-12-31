@@ -559,7 +559,7 @@
     <string name="univ_delete_firewall_dialog_title" translatable="true">Видалити усі правила IP?</string>
     <string name="fapps_bypass_dns_firewall_dialog_message" translatable="true">Обійти універсальні правила DNS та фаєрвола для<i>перелічених</i>застосунків?</string>
     <string name="firewall_rule_bypass_dns_firewall" translatable="true">Обхід DNS&amp;Firewall</string>
-    <string name="firewall_rule_bypass_universal_ip_desc" translatable="true"><![CDATA[This connection was allowed because the <i>IP-адреса призначення</i> налаштована на обхід усіх правил універсального брандмауера.<br/><br/> Щоб змінити, перейдіть до <i>Правила IP<i> на вкладці <i>Універсальний</i>.]]></string>
+    <string name="firewall_rule_bypass_universal_ip_desc" translatable="true"><![CDATA[This connection was allowed because the <i>IP-адреса призначення</i> налаштована на обхід усіх правил універсального брандмауера.<br/><br/> Щоб змінити, перейдіть до <i>Правила IP</i> на вкладці <i>Універсальний</i>.]]></string>
     <string name="exclude_apps_from_proxy_failure_toast">Цей застосунок обходить проксі</string>
     <string name="exclude_apps_from_proxy">Застосунок обходить усі проксі-сервери</string>
     <string name="ssv_toast_start_rethink" description="This label will appear on the stats screen as toast to start Rethink app" translatable="true">Щоб продовжити, вімкніть Lanefork</string>
@@ -787,7 +787,7 @@
     <string name="firewall_rule_lockdown_wg" translatable="true">Проксі-сервер блокування</string>
     <string name="firewall_rule_private_dns_desc" translatable="true"><![CDATA[This connection is looking for a <i>Приватний DNS-сервер, якого не існує.]]></string>
     <string name="firewall_rule_bypass_proxy_desc" translatable="true"><![CDATA[This connection was allowed because the <i>Для програми-джерела</i> налаштовано <i>обхід правил проксі-сервера</i>.<br/><br/> Щоб змінити, перейдіть на екран <i>Брандмауер для конкретної програми</i>.]]></string>
-    <string name="firewall_rule_paused_app_desc" translatable="true"><![CDATA[This connection was allowed because the <i>додаток перебуває у стані <i>призупиненого</i>.]]></string>
+    <string name="firewall_rule_paused_app_desc" translatable="true"><![CDATA[This connection was allowed because the <i>додаток перебуває у стані </i>призупиненого</i>.]]></string>
     <string name="firewall_rule_lockdown_wg_desc" translatable="true"><![CDATA[This connection was blocked because WireGuard is in <i>режим блокування.<br/><br/> Щоб змінити, перейдіть на екран <i>WireGuard</i>.]]></string>
     <string name="wireguard_disable_failure_relay" translatable="true">\"Relay WireGuard\" не можна вимкнути</string>
     <string name="config_invalid_desc" translatable="true">Недійсна конфігурація WireGuard</string>

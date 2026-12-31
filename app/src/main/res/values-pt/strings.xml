@@ -405,7 +405,7 @@
     <string name="firewall_rule_trusted_ip">IP fidedigno</string>
     <string name="firewall_rule_new_app_desc"><![CDATA[Esta app ligou-se pela <i>primeira</i> vez.<br/><br/> Para alterar, abra o separador <i>Geral</i>.]]></string>
     <string name="firewall_rule_block_udp_ntp_desc"><![CDATA[Uma das suas regras de firewall bloqueou esta ligação <i>UDP</i>.<br/><br/> Para alterar, abra o separador <i>Geral</i>.]]></string>
-    <string name="firewall_rule_bypass_universal_ip_desc"><![CDATA[Esta ligação foi permitida porque o <i>IP de destino</i> pode ignorar todas as regras gerais da firewall.<br/><br/> Para alterar, abra <i>Regras de IP<i> no separador <i>Geral</i>.]]></string>
+    <string name="firewall_rule_bypass_universal_ip_desc"><![CDATA[Esta ligação foi permitida porque o <i>IP de destino</i> pode ignorar todas as regras gerais da firewall.<br/><br/> Para alterar, abra <i>Regras de IP</i> no separador <i>Geral</i>.]]></string>
     <string name="firewall_rule_foreground_desc"><![CDATA[Esta ligação foi bloqueada porque a app de origem <i>não estava em primeiro plano</i>.<br/><br/> Para alterar, abra o separador <i>Geral</i>.]]></string>
     <string name="firewall_rule_block_dns_bypass_desc"><![CDATA[Esta ligação foi bloqueada porque a <i>app de origem</i> ignorou o DNS que escolheu.<br/><br/> Para alterar, abra o separador <i>Geral</i>.]]></string>
     <string name="firewall_rule_block_http_desc"><![CDATA[Esta ligação foi bloqueada porque provavelmente usava <i>HTTP não seguro</i>.<br/><br/> Para alterar, abra o separador <i>Geral</i>.]]></string>

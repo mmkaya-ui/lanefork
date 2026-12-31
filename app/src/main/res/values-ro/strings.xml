@@ -497,7 +497,7 @@
     <string name="network_log_app_name_unknown" translatable="true">Necunoscut</string>
     <string name="firewall_rule_block_app_exception" translatable="true">Eroare</string>
     <string name="firewall_rule_block_ip_desc" translatable="true"><![CDATA[O regulă firewall setată de utilizator blochează <i>IP-ul destinație</i>.<br><br> Pentru a schimba, mergi la tab-ul <i>Firewall per Aplicație</i>.]]></string>
-    <string name="firewall_rule_bypass_universal_ip_desc" translatable="true"><![CDATA[Această conexiune a fost permisă pentru că <i>IP-ul destinație</i> este setat să ocolească toate regulile firewall.<br/><br/> Pentru a schimba, mergi la <i>Reguli IP<i> în tab-ul <i>Universal</i>.]]></string>
+    <string name="firewall_rule_bypass_universal_ip_desc" translatable="true"><![CDATA[Această conexiune a fost permisă pentru că <i>IP-ul destinație</i> este setat să ocolească toate regulile firewall.<br/><br/> Pentru a schimba, mergi la <i>Reguli IP</i> în tab-ul <i>Universal</i>.]]></string>
     <string name="firewall_rule_bypass_dns_firewall_desc" translatable="true"><![CDATA[Această conexiune a fost permisă pentru că <i>aplicația solicitantă</i> este setată pe <i>ocolirea regulilor dns și firewall</i>.<br><br> Pentru a schimba, mergi la ecranul <i>Firewall per Aplicație</i>.]]></string>
     <string name="firewall_rule_domain_trusted_univ_desc" translatable="true"><![CDATA[Această conexiune a fost permisă pentru că <i>domeniul</i> este setat de încredere de regulile Universale de domeniu.<br><br> Pentru modificare, mergi la tab-ul<i>Configurare DNS</i>.]]></string>
     <string name="new_app_bulk_notification_title" translatable="true">Atenție</string>

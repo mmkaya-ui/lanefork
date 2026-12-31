@@ -116,7 +116,7 @@ class Recorder:
                 w = line.split()
                 if w[:1] == ['at'] and len(w) == 3:
                     vpn.append((float(w[1]), w[2] != '0'))
-                elif len(w) > 5:
+                elif len(w) > 5 and 'timer:(timewait' not in line:  # one that is closed has lost its owner, and would count as Android's
                     uid = next((x[4:] for x in w if x.startswith('uid:')), '0')
                     there, port = address(w[4])
                     whose[address(w[3])[1], there, port] = apps.get(uid, uid) if int(uid) >= 10000 else 'Android'

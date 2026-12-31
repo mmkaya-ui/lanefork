@@ -450,7 +450,7 @@
     <string name="firewall_rule_isolate_desc"><![CDATA[Uma das suas regras de firewall só permite que este <i>app</i> se conecte a <i>IPs confiáveis</i>.<br/><br/> Para mudar, abra a guia <i>Todos os apps</i>.]]></string>
     <string name="firewall_rule_block_ip_univ_desc"><![CDATA[Uma das suas regras de firewall bloqueou o <i>IP ou a porta de destino</i>.<br/><br/> Para mudar, abra a guia <i>Geral</i>.]]></string>
     <string name="firewall_rule_block_ip_desc"><![CDATA[Uma das suas regras de firewall bloqueou o <i>IP de destino</i>.<br/><br/> Para mudar, abra o <i>firewall do app</i>.]]></string>
-    <string name="firewall_rule_bypass_universal_ip_desc"><![CDATA[Esta conexão foi permitida porque o <i>IP de destino</i> pode ignorar todas as regras gerais do firewall.<br/><br/> Para mudar, abra <i>Regras de IP<i> na guia <i>Geral</i>.]]></string>
+    <string name="firewall_rule_bypass_universal_ip_desc"><![CDATA[Esta conexão foi permitida porque o <i>IP de destino</i> pode ignorar todas as regras gerais do firewall.<br/><br/> Para mudar, abra <i>Regras de IP</i> na guia <i>Geral</i>.]]></string>
     <string name="firewall_rule_foreground_desc"><![CDATA[Esta conexão foi bloqueada porque o app de origem <i>não estava em primeiro plano</i>.<br/><br/> Para mudar, abra a guia <i>Geral</i>.]]></string>
     <string name="firewall_rule_unknown_desc"><![CDATA[Esta conexão foi bloqueada porque não foi possível identificar o <i>app de origem</i>.<br/><br/> Para mudar, abra a guia <i>Geral</i>.]]></string>
     <string name="firewall_rule_block_dns_bypass_desc"><![CDATA[Esta conexão foi bloqueada porque o <i>app de origem</i> ignorou o DNS que você escolheu.<br/><br/> Para mudar, abra a guia <i>Geral</i>.]]></string>

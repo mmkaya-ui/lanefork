@@ -695,7 +695,7 @@
     <string name="firewall_rule_trusted_ip_desc" translatable="true"><![CDATA[Kết nối này được cho phép vì <i>địa chỉ IP đích</i> đã được thiết lập là IP đáng tin cậy.<br><br> Để thay đổi, hãy truy cập màn hình <i>Tường lửa dành riêng cho ứng dụng</i>.]]></string>
     <string name="dns_record_types_auto_mode_status" translatable="true">Tự động (tất cả thể loại)</string>
     <string name="firewall_rule_proxy_error" translatable="true">Lỗi Proxy</string>
-    <string name="firewall_rule_bypass_universal_ip_desc" translatable="true"><![CDATA[Kết nối này được cho phép vì <i>địa chỉ IP đích</i> đã được thiết lập để bỏ qua tất cả các quy tắc tường lửa chung.<br/><br/> Để thay đổi, hãy truy cập <i>Quy tắc IP<i> trong tab <i>Chung</i>.]]></string>
+    <string name="firewall_rule_bypass_universal_ip_desc" translatable="true"><![CDATA[Kết nối này được cho phép vì <i>địa chỉ IP đích</i> đã được thiết lập để bỏ qua tất cả các quy tắc tường lửa chung.<br/><br/> Để thay đổi, hãy truy cập <i>Quy tắc IP</i> trong tab <i>Chung</i>.]]></string>
     <string name="firewall_rule_device_lock_desc" translatable="true"><![CDATA[Kết nối này đã bị tường lửa chặn vì <i>thiết bị đã bị khóa</i> vào thời điểm đó.<br><br> Để thay đổi cài đặt này, hãy truy cập vào tab <i>Universal</i>.]]></string>
     <string name="dc_block_unknown_desc" translatable="true">Chặn tất cả các yêu cầu DNS có nguồn gốc từ các ứng dụng không xác định.</string>
     <string name="firewall_rule_exempt_app_bypass_univ" translatable="true">Ứng dụng được bỏ qua</string>
