@@ -2,6 +2,7 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.home
 
+import com.celzero.bravedns.ui.compose.simple.SheetHandle
 import com.celzero.bravedns.ui.compose.simple.EmptyNote
 import com.celzero.bravedns.ui.compose.simple.LaneIcons
 import androidx.compose.ui.platform.LocalLocale
@@ -82,7 +83,7 @@ class LogIntervalPresentation(context: Context) {
 @Composable
 fun LogIntervalContent(b: LogIntervalPresentation) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 28.dp)) {
-        Box(Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp, bottom = 14.dp).size(60.dp, 3.dp).background(themeColor(R.attr.border)))
+        SheetHandle()
         Text(b.bsLaiRange.text?.toString().orEmpty(), Modifier.padding(top = 4.dp), color = themeColor(R.attr.colorOnSurfaceVariant), fontSize = 14.sp)
         if (b.bsLaiRangeCard.isVisible) {
             Row(Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(22.dp)).border(1.dp, themeColor(R.attr.border), RoundedCornerShape(22.dp)), horizontalArrangement = Arrangement.spacedBy((-1).dp)) {

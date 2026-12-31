@@ -2,6 +2,7 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.networksheets
 
+import com.celzero.bravedns.ui.compose.simple.SheetHandle
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.toggleableState
@@ -49,17 +50,10 @@ import com.celzero.bravedns.ui.compose.wireguard.wgTextDimensionSp
 private fun dimen(id: Int) = wgTextDimensionSp(LocalContext.current, id)
 
 @Composable
-private fun SheetHandle(width: Int = 60, height: Int = 3, top: Int = 10, bottom: Int = 10) {
-    Box(Modifier.fillMaxWidth().padding(top = top.dp, bottom = bottom.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(width.dp, height.dp).background(themeColor(R.attr.border)))
-    }
-}
-
-@Composable
 fun OrbotSheetContent(b: OrbotSheetState) {
     Surface(color = themeColor(R.attr.background)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
-            SheetHandle(bottom = 20)
+            SheetHandle()
             Row(Modifier.fillMaxWidth().padding(5.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 OrbotImage(b)
                 OriginalChip("bottom_sheet_orbot:bs_orbot_app", selected = false, selectable = false, onClick = { b.bsOrbotApp.performClick() }, label = {
@@ -176,7 +170,7 @@ private fun BackupRow(control: WgControlState, icon: Int, title: Int, descriptio
 fun RethinkWarningSheetContent(b: RethinkWarningSheetState) {
     Surface(color = themeColor(R.attr.background)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 80.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            SheetHandle(40, 4, 20, 0)
+            SheetHandle()
             Row(Modifier.padding(top = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                 Image(painterResource(R.drawable.ic_loopback), null, Modifier.padding(end = 12.dp).size(48.dp).alpha(.7f))
                 Text(b.tvTitle.text.toString(), Modifier.weight(1f, false), color = themeColor(R.attr.primaryTextColor),

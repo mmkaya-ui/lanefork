@@ -41,7 +41,7 @@ import java.io.Serializable
     selected: Int, displayed: Int, modified: Long, onStatus: (Int) -> Unit, onDelete: () -> Unit, route: @Composable () -> Unit = {}) {
     var deleteOpen by remember { mutableStateOf(false) }
     Surface {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
             Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp).size(40.dp, 4.dp).alpha(0.5f).background(themeColor(R.attr.border)))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (flag != null) Text(flag, fontSize = 30.sp) else RuleAppIcon(app.icon)

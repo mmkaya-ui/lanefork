@@ -792,4 +792,6 @@
     <string name="mk_welcome_start_text">Android önce iznini sorar. Her şeyi sonra değiştirebilirsin.</string>
     <string name="mk_rules_empty_sites">Bir siteyi tüm uygulamalar için engelle, serbest bırak ya da bir VPN’den geçir. Eklemek için + düğmesine dokun.</string>
     <string name="mk_rules_empty_addresses">Bir adresi tüm uygulamalar için engelle, serbest bırak ya da bir VPN’den geçir. Eklemek için + düğmesine dokun.</string>
+    <string name="mk_ssid_empty">Henüz Wi-Fi ağı yok</string>
+    <string name="mk_stats_empty">Bu dönemde sayılan bir şey yok.</string>
 </resources>

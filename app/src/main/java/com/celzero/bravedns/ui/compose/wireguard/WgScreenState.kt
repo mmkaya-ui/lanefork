@@ -531,7 +531,7 @@ class WgSsidState(context: Context) : WgFormState() {
         visibility = View.GONE
     }
     val emptyStateView = WgControlState(context, textSource = "dialog_wg_ssid:emptyStateView").apply {
-        text = context.getString(R.string.country_ssid_empty_state)
+        text = context.getString(R.string.mk_ssid_empty)
         visibility = View.VISIBLE
         textSizeSp = 14f
         textColor = UIUtils.fetchColor(context, R.attr.primaryLightColorText)

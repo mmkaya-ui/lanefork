@@ -28,7 +28,7 @@ class WgProxyRowState(context: Context) {
 
 @Composable fun WgProxySelectionContent(b: WgProxySelectorState) {
     Surface(color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.align(Alignment.CenterHorizontally).width(60.dp).height(3.dp).background(MaterialTheme.colorScheme.outline))
             WgText(b.ipDomainInfo, Modifier.align(Alignment.CenterHorizontally))
             WgText(b.title)

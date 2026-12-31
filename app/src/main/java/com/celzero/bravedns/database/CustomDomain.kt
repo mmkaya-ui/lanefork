@@ -56,7 +56,7 @@ class CustomDomain : Serializable {
             a.forEach {
                 when (it.key) {
                     "domain" -> domain = it.value as String
-                    "uid" -> uid == it.value as Int
+                    "uid" -> uid = it.value as Int
                     "ips" -> ips = it.value as String
                     "status" -> status = it.value as Int
                     "type" -> type = it.value as Int

@@ -214,6 +214,14 @@ internal fun Chevron(open: Boolean? = null) {
         tint = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
+/** The small bar at the top of a sheet: it can be pulled down. */
+@Composable
+internal fun SheetHandle(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().padding(top = 12.dp, bottom = 20.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(32.dp, 4.dp).clip(CircleShape).background(themeColor(com.celzero.bravedns.R.attr.border)))
+    }
+}
+
 /** The one thing to do on a screen. */
 @Composable
 internal fun MainButton(text: String, icon: ImageVector? = null, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {

@@ -2,6 +2,7 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.settings
 
+import com.celzero.bravedns.ui.compose.simple.SheetHandle
 import com.celzero.bravedns.ui.compose.controls.*
 
 import android.content.Context
@@ -81,8 +82,8 @@ class BlockFreeModeState(context: Context) {
 @Composable
 fun HomeModeContent(b: HomeModeState) {
     Surface(color = themeColor(R.attr.background)) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
-            Spacer(Modifier.align(Alignment.CenterHorizontally).padding(vertical = 10.dp).size(60.dp, 3.dp).background(themeColor(R.attr.border)))
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
+            SheetHandle()
             Box(Modifier.fillMaxWidth().padding(5.dp).heightIn(min = 38.dp), contentAlignment = Alignment.Center) {
                 SelectionContainer { Text(stringResource(R.string.app_mode_choose), Modifier.padding(horizontal = 58.dp).semantics { heading() }, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = themeColor(R.attr.primaryLightColorText), textAlign = TextAlign.Center) }
                 val animation = b.bsHomeScreenRefreshIcon.animation
@@ -125,8 +126,8 @@ private fun HomeModeRow(sourceId: String, row: WgControlState, radio: WgControlS
 @Composable
 fun BlockFreeModeContent(b: BlockFreeModeState) {
     Surface(color = themeColor(R.attr.background)) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 100.dp)) {
-            Spacer(Modifier.align(Alignment.CenterHorizontally).padding(top = 20.dp, bottom = 40.dp).size(60.dp, 3.dp).background(themeColor(R.attr.border)))
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
+            SheetHandle()
             Text(stringResource(R.string.bfdm_heading), Modifier.padding(horizontal = 24.dp).padding(bottom = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium, color = themeColor(R.attr.colorOnSurface))
             Text(b.bfdmDesc.text.toString(), Modifier.padding(horizontal = 24.dp).padding(bottom = 16.dp), style = MaterialTheme.typography.bodyMedium, color = themeColor(R.attr.colorOnSurfaceVariant))
             BlockFreeModeRow("bfdm_option_fallback_rb", b.bfdmOptionFallbackRl, b.bfdmOptionFallbackRb, R.string.bfdm_option_bootstrap_label, R.string.bfdm_option_bootstrap_desc)

@@ -2,7 +2,8 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.statistics
 
-import androidx.compose.foundation.Image
+import com.celzero.bravedns.ui.compose.simple.LaneIcons
+import com.celzero.bravedns.ui.compose.simple.EmptyNote
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -12,11 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.utilities.utilityTextStyle
 import com.celzero.bravedns.ui.compose.utilities.utilityDimensionSp
@@ -48,10 +47,9 @@ internal fun PagedStatisticsScreen(title: String, subtitle: String?, empty: Bool
                 }
                 chips()
             }
-            if (empty) Column(Modifier.fillMaxWidth().testTag("statistics_empty").padding(30.dp)) {
-                Text(stringResource(R.string.blocklist_update_check_failure), Modifier.fillMaxWidth().padding(10.dp), textAlign = TextAlign.Center, style = utilityTextStyle(size = utilityDimensionSp(context, R.dimen.heading_font_text_view)))
-                Image(painterResource(R.drawable.illustrations_no_record), null, Modifier.fillMaxWidth())
-            } else LazyColumn(Modifier.fillMaxWidth().weight(1f).testTag("statistics_list"), state = listState) {
+            // nothing counted is no fault, so it does not say that something went wrong
+            if (empty) EmptyNote(LaneIcons.Lines, stringResource(R.string.no_stats_available), Modifier.testTag("statistics_empty"), stringResource(R.string.mk_stats_empty))
+            else LazyColumn(Modifier.fillMaxWidth().weight(1f).testTag("statistics_list"), state = listState) {
                 // Pending pages have no header placeholders that could clamp a restored row index.
                 presenter?.let { rows -> items(rows.itemCount) { rows.RowAt(it) } }
                 items(extraCount) { extraRow(it) }

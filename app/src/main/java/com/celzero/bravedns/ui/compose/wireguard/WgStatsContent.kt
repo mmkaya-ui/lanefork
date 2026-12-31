@@ -18,7 +18,7 @@ import com.celzero.bravedns.ui.compose.themeColor
                 WgToggle(b.tbRecentToggleBtn, source = "fragment_wg_nw_stats:tb_recent_toggle_btn"); WgToggle(b.tbDailyToggleBtn, source = "fragment_wg_nw_stats:tb_daily_toggle_btn"); WgToggle(b.tbWeeklyToggleBtn, source = "fragment_wg_nw_stats:tb_weekly_toggle_btn")
             }
             WgText(b.tbLogsDisabledTv, Modifier.padding(16.dp))
-            WgCard(b.tbStatsCard, Modifier.padding(horizontal = 12.dp), contentPadding = PaddingValues(20.dp)) {
+            WgCard(b.tbStatsCard, Modifier.padding(horizontal = 12.dp), contentPadding = PaddingValues(20.dp), outlined = false) {
                 val accent = themeColor(androidx.appcompat.R.attr.colorAccent)
                 WgProgress(b.fssProgressBar, Modifier.fillMaxWidth().padding(5.dp))
                 FlowRow(horizontalArrangement = Arrangement.SpaceBetween) {

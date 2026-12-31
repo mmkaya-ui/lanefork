@@ -20,7 +20,7 @@ import com.celzero.bravedns.ui.bottomsheet.SummaryStatsFilterBottomSheet.Section
 @Composable
 internal fun SummaryFilterSheetContent(selection: SummaryFilterSelection, providers: Boolean, onApply: () -> Unit) {
     Surface {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
             HorizontalDivider(Modifier.width(60.dp).align(Alignment.CenterHorizontally).padding(bottom = 14.dp), thickness = 3.dp)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_filter), null, Modifier.size(22.dp))

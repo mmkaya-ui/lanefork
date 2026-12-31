@@ -1,13 +1,13 @@
 // Changed for Lanefork in 2026, see NOTICE.
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.firewallapps
+import com.celzero.bravedns.ui.compose.simple.SheetHandle
 import com.celzero.bravedns.util.dimBehind
 import com.celzero.bravedns.ui.compose.controls.*
 import android.app.Activity
 import android.app.Dialog
 import android.view.Window
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.background
 import com.celzero.bravedns.ui.compose.themeColor
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -38,8 +38,8 @@ class FirewallFilterState {
     fun selectSort(value:AppListActivity.SortOption){if(sort==value)return;sort=value;onSort(value)}
 }
 @Composable fun FirewallFilterContent(b:FirewallFilterState) {
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(10.dp).padding(bottom = 40.dp)) {
-        Box(Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp, bottom = 20.dp).size(60.dp, 3.dp).background(themeColor(R.attr.border)))
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(10.dp).padding(bottom = 40.dp)) {
+        SheetHandle()
         Text(stringResource(R.string.fapps_filter_filter_heading),modifier=Modifier.padding(horizontal = 15.dp, vertical = 10.dp), color=themeColor(R.attr.secondaryTextColor), fontSize=14.sp)
         FlowRow(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 5.dp, bottom = 2.dp), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             listOf(R.string.lbl_all,R.string.fapps_filter_parent_installed,R.string.fapps_filter_parent_system).forEachIndexed{i,label->

@@ -2,6 +2,7 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.about
 
+import com.celzero.bravedns.ui.compose.simple.SheetHandle
 import com.celzero.bravedns.ui.compose.controls.*
 import android.content.Context
 import android.os.Bundle
@@ -57,8 +58,8 @@ class BugReportFilesState(context: Context) {
 @Composable
 fun BugReportFilesContent(b: BugReportFilesState) {
     Surface(color = themeColor(R.attr.background)) {
-        Column(Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 10.dp).padding(bottom = 20.dp)) {
-            DiagnosticSheetHandle()
+        Column(Modifier.fillMaxSize().padding(horizontal = 10.dp).padding(bottom = 20.dp)) {
+            SheetHandle()
             Text(stringResource(R.string.about_bug_report), Modifier.padding(horizontal = 25.dp, vertical = 10.dp), fontWeight = FontWeight.Bold, fontSize = 16.sp, color = themeColor(R.attr.primaryLightColorText))
             Text(stringResource(R.string.bug_report_files_desc), Modifier.padding(horizontal = 25.dp).padding(bottom = 10.dp), fontSize = 12.sp, color = themeColor(R.attr.primaryLightColorText))
             Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -99,13 +100,6 @@ fun BugReportFileRow(row: BugReportRowState) {
         }
         IconButton(row.onOpen, Modifier.size(40.dp).testTag("bugreport.open.${row.key}")) { Icon(painterResource(R.drawable.ic_visibility), stringResource(R.string.about_bug_report), Modifier.size(20.dp), tint = themeColor(R.attr.primaryTextColor)) }
         IconButton(row.onDelete, Modifier.size(40.dp).testTag("bugreport.delete.${row.key}")) { Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.lbl_delete), Modifier.size(20.dp), tint = themeColor(R.attr.accentBad)) }
-    }
-}
-
-@Composable
-internal fun DiagnosticSheetHandle() {
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Spacer(Modifier.padding(top = 10.dp, bottom = 20.dp).size(60.dp, 3.dp).background(themeColor(R.attr.border)))
     }
 }
 

@@ -20,7 +20,7 @@ class DomainRuleRowState {
 }
 @Composable fun DomainRuleRowContent(b: DomainRuleRowState) = RuleToggleRow(b.domainText,b.trustIcon,b.blockIcon)
 @Composable fun AppRuleSheetContent(b: AppRuleSheetState) {
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom=60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom=60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         HorizontalDivider(Modifier.padding(vertical=10.dp).width(60.dp), thickness=3.dp)
         Row(Modifier.padding(20.dp), verticalAlignment=Alignment.CenterVertically) {
             if(b.bsacAppIcon.isVisible) DrawableImage(b.bsacAppIcon.drawable,Modifier.size(20.dp))
