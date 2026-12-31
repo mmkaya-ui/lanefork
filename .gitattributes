@@ -1,5 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 
+# scripts for a phone or Linux; Windows line ends would stop them
+*.sh text eol=lf
+
 gradlew binary linguist-generated
 gradlew.bat binary linguist-generated

@@ -43,7 +43,7 @@ nothing later. For all others, the recording must contain the packets of the VPN
 
 ## What it has found so far
 
-All of this is in version 0.90, and fixed in the code since. The fifth was ours, the others are in Rethink's code too
+All of this is in version 0.90, and fixed in 0.91. The fifth was ours, the others are in Rethink's code too
 ([as of 29 December 2026](https://github.com/celzero/rethink-app/tree/56a8d28a3)).
 
 | Found | What happened | Now |
@@ -68,7 +68,7 @@ cd leaktest/server && go build -o leakserver . && ./leakserver &
 ./gradlew -PleakTestEngine=/path/to/engine-x86_64.aar :app:assembleFdroidFullDebug :app:assembleFdroidFullDebugAndroidTest
 adb install -r -g app/build/outputs/apk/fdroidFull/debug/app-fdroid-full-x86_64-debug.apk
 adb install -r app/build/outputs/apk/androidTest/fdroidFull/debug/app-fdroid-full-debug-androidTest.apk
-python leaktest/run.py adb emulator-5554 /tmp/leaktest 0.90
+python leaktest/run.py adb emulator-5554 /tmp/leaktest 0.91
 ```
 
 It takes about ten minutes, erases the app's data on that phone, and restarts the phone once. `ONLY=2,5` runs only
