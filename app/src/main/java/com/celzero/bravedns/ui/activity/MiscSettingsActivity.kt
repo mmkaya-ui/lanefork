@@ -152,7 +152,7 @@ class MiscSettingsActivity : BaseActivity(), PcapFilesBottomSheet.PcapModeSelect
     override fun onCreate(savedInstanceState: Bundle?) {
         theme.applyStyle(getCurrentTheme(isDarkThemeOn(), persistentState.theme), true)
         super.onCreate(savedInstanceState)
-        setContent { RethinkTheme { NetworkSettingsScreen(b.layout) } }
+        setContent { RethinkTheme { NetworkSettingsScreen(b.layout, title = getString(R.string.title_settings)) } }
         if (savedInstanceState != null) {
             isThemeChanged = savedInstanceState.getBoolean(KEY_THEME_CHANGE, false)
         }

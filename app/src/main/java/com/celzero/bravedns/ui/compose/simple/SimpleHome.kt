@@ -23,8 +23,9 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -198,7 +199,7 @@ fun AdvancedHomeTop() {
     var map by remember { mutableStateOf(RoadMap()) }
     val newer = rememberNewer()
     WhileVisible { map = Roads.read() }
-    newer.version?.let { v -> Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) { NewVersionCard(v, newer::answer) } }
+    newer.version?.let { v -> NewVersionCard(v, newer::answer) }
     AdvancedHomeTopContent(map, { SimpleMode.turn(true) }, { context.startActivity(Intent(context, WhyActivity::class.java)) }, { context.startActivity(Intent(context, MoreActivity::class.java)) }) {
         context.startActivity(Intent(context, RouteMapActivity::class.java))
     }
@@ -206,12 +207,17 @@ fun AdvancedHomeTop() {
 
 @Composable
 internal fun AdvancedHomeTopContent(map: RoadMap, onSimple: () -> Unit, onWhy: () -> Unit, onMore: () -> Unit, onMap: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onWhy, Modifier.testTag("adv_why")) { Text(stringResource(R.string.mk_why_button)) }
-            TextButton(onMore, Modifier.testTag("adv_more")) { Text(stringResource(R.string.mk_more)) }
-            TextButton(onSimple, Modifier.testTag("to_simple")) { Text(stringResource(R.string.mk_simple)) }
+    Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
+        FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+            Small(R.string.mk_why_button, "adv_why", onWhy)
+            Small(R.string.mk_more, "adv_more", onMore)
+            Small(R.string.mk_simple, "to_simple", onSimple)
         }
         if (map.vpns.isNotEmpty()) RouteMapCard(map, onOpen = onMap)
     }
+}
+
+@Composable
+private fun Small(text: Int, tag: String, onClick: () -> Unit) {
+    FilledTonalButton(onClick, Modifier.testTag(tag), contentPadding = PaddingValues(horizontal = 14.dp)) { Text(stringResource(text)) }
 }

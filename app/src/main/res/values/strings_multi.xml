@@ -629,6 +629,7 @@
     <string name="mk_rethink_no">No, thanks</string>
     <string name="mk_rethink_w">rethink, import, switch, move, migrate, backup, celzero, bravedns</string>
     <string name="mk_layers_title">What happens to a connection</string>
+    <string name="mk_now">now</string>
     <string name="mk_layers_short">One app, step by step</string>
     <string name="mk_group_ways">Where things go</string>
     <string name="mk_group_choices">Your choices</string>

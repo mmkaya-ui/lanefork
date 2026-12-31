@@ -194,13 +194,6 @@ class AboutFragment : Fragment(), KoinComponent {
 
     @SuppressLint("ClickableViewAccessibility")
     private fun initView() {
-        // Show "α" badge next to the app name when running an alpha build so testers
-        // can immediately identify they are on a pre-release version.
-        if (Utilities.isAlphaBuild()) {
-            b.fhsTitleRethink.setText(R.string.app_name_alpha)
-            b.fhsTitleRethink.isAllCaps = false
-        }
-
         if (DEBUG) {
             b.aboutMemoryProfile.visibility = View.VISIBLE
         } else {

@@ -85,8 +85,8 @@ fun SettingsRow(
         .padding(vertical = verticalPadding), verticalAlignment = Alignment.CenterVertically) {
         Image(painterResource(icon), null, Modifier.padding(5.dp).padding(10.dp).size(24.dp).alpha(iconAlpha))
         Column(Modifier.weight(1f)) {
-            Text(title, color = themeColor(R.attr.primaryTextColor), fontSize = 14.sp)
-            Text(description, Modifier.padding(top = 5.dp), color = themeColor(R.attr.secondaryTextColor), fontSize = 12.sp)
+            Text(title, color = themeColor(R.attr.primaryTextColor), style = MaterialTheme.typography.bodyLarge)
+            Text(description, Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
         HelpIcon(title)
         trailing?.invoke()
@@ -95,8 +95,8 @@ fun SettingsRow(
 
 @Composable
 fun AdvancedSettingsContent(b: AdvancedSettingsState) {
-    SettingsPage(stringResource(R.string.lbl_network)) {
-        SettingsCard {
+    SettingsPage(stringResource(R.string.lbl_advanced).replaceFirstChar(Char::titlecase)) {
+        SettingsCard(Modifier.padding(horizontal = 12.dp)) {
             if (b.settingsExperimentalRl.isVisible) SettingsRow(stringResource(R.string.adv_set_experimental_title),
                 stringResource(R.string.adv_set_experimental_desc), R.drawable.ic_experimental,
                 onClick = { b.settingsExperimentalRl.performClick() }) {

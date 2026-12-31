@@ -12,14 +12,13 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.celzero.bravedns.R
+import com.celzero.bravedns.ui.compose.simple.PageTitle
 import com.celzero.bravedns.ui.compose.themeColor
 import com.google.android.material.R as MaterialR
 
@@ -27,8 +26,7 @@ import com.google.android.material.R as MaterialR
 fun SettingsPage(title: String, content: @Composable ColumnScope.() -> Unit) {
     Surface(color = themeColor(R.attr.background)) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState())) {
-            Text(title, Modifier.padding(start = 60.dp, top = 15.dp, bottom = 10.dp).semantics { heading() },
-                style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            PageTitle(title)
             content()
         }
     }

@@ -17,7 +17,6 @@ internal class StatisticsSection {
     var presenter by mutableStateOf<SummaryStatisticsAdapter?>(null)
 }
 internal class SummaryStatisticsState {
-    var alpha by mutableStateOf(false)
     var mode by mutableStateOf(StatsViewMode.INSIGHTS)
     var timeCategory by mutableStateOf(TimeCategory.ONE_HOUR)
     var providersAvailable by mutableStateOf(false)

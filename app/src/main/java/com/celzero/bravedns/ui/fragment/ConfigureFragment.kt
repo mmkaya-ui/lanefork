@@ -38,7 +38,6 @@ import com.celzero.bravedns.ui.activity.MiscSettingsActivity
 import com.celzero.bravedns.ui.activity.NetworkLogsActivity
 import com.celzero.bravedns.ui.activity.ProxySettingsActivity
 import com.celzero.bravedns.ui.activity.TunnelSettingsActivity
-import com.celzero.bravedns.util.Utilities
 
 class ConfigureFragment : Fragment() {
 
@@ -78,12 +77,6 @@ class ConfigureFragment : Fragment() {
     }
 
     private fun initView() {
-        // Show "α" badge next to the app name when running an alpha build so testers
-        // can immediately identify they are on a pre-release version.
-        if (Utilities.isAlphaBuild()) {
-            b.fhsTitleRethink.text = getString(R.string.app_name_alpha)
-            b.fhsTitleRethink.isAllCaps = false
-        }
         if (DEBUG) {
             b.fsAdvancedCard.visibility = View.VISIBLE
             b.fsAdvancedTv.text = getString(R.string.lbl_advanced).replaceFirstChar(Char::titlecase)

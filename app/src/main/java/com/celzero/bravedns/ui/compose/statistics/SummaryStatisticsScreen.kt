@@ -2,7 +2,6 @@
 package com.celzero.bravedns.ui.compose.statistics
 
 import com.celzero.bravedns.ui.compose.controls.*
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectableGroup
@@ -20,7 +19,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
@@ -35,6 +33,8 @@ import com.celzero.bravedns.data.DataUsageSummary
 import com.celzero.bravedns.ui.compose.NoDimDialogWindow
 import com.celzero.bravedns.ui.compose.appdetails.AppCountryMap
 import com.celzero.bravedns.ui.compose.appdetails.appDonutSweeps
+import com.celzero.bravedns.ui.compose.simple.PageTitle
+import com.celzero.bravedns.ui.compose.simple.PlainCard
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.utilities.utilityTextStyle
 import com.celzero.bravedns.ui.compose.utilities.utilityDimensionSp
@@ -50,19 +50,9 @@ internal fun SummaryStatisticsScreen(state: SummaryStatisticsState) {
         LazyColumn(Modifier.fillMaxSize()
             .safeDrawingPadding()
             .testTag("summary_statistics"),
-            contentPadding = PaddingValues(top = 15.dp, bottom = homeNavigationClearance(90.dp, contentGap = 10.dp))) {
+            contentPadding = PaddingValues(bottom = homeNavigationClearance(90.dp, contentGap = 10.dp))) {
             item {
-                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f).alpha(.5f)) {
-                        val appName = stringResource(if (state.alpha) R.string.app_name_alpha else R.string.app_name_small_case)
-                        val locale = LocalLocale.current.platformLocale
-                        Text(if (state.alpha) appName else appName.uppercase(locale),
-                            Modifier.testTag("stats_header_title"), color = themeColor(R.attr.colorOnSurface),
-                            style = utilityTextStyle(R.style.TextAppearance_Heading_HomeScreen))
-                        Text(stringResource(R.string.about_title_desc), Modifier.testTag("stats_header_subtitle"),
-                            color = themeColor(R.attr.colorOnSurface),
-                            style = utilityTextStyle(R.style.TextAppearance_SubHeading_HomeScreen))
-                    }
+                PageTitle(stringResource(R.string.title_statistics)) {
                     // The original 32dp buttons share a 1dp stroke and squared inner corners.
                     Row(Modifier.padding(start = 8.dp).heightIn(min = 48.dp).selectableGroup(),
                         horizontalArrangement = Arrangement.spacedBy(-dimensionResource(R.dimen.default_stroke_width)),
@@ -88,7 +78,7 @@ internal fun SummaryStatisticsScreen(state: SummaryStatisticsState) {
                     items(TimeCategory.entries.size) { index ->
                         val tc = TimeCategory.entries[index]
                         val amount = when (tc) { TimeCategory.ONE_HOUR -> "1"; TimeCategory.TWENTY_FOUR_HOUR -> "24"; TimeCategory.SEVEN_DAYS -> "7" }
-                        OriginalChip("fragment_summary_statistics:" + when (tc) { TimeCategory.TWENTY_FOUR_HOUR -> "tb_daily_toggle_btn"; TimeCategory.SEVEN_DAYS -> "tb_weekly_toggle_btn"; else -> "tb_recent_toggle_btn" }, segmentIndex = index, segmentCount = 3, containerColor = themeColor(if (state.timeCategory == tc) R.attr.accentGood else R.attr.defaultToggleBtnBg), contentColor = themeColor(if (state.timeCategory == tc) R.attr.homeScreenHeaderTextColor else R.attr.primaryTextColor), selected = state.timeCategory == tc, onClick = { state.onTimeCategory(tc) }, modifier = Modifier.widthIn(min = 100.dp).testTag("stats_time_${tc.value}"), label = { Text(stringResource(R.string.ci_desc, amount, stringResource(if (tc == TimeCategory.SEVEN_DAYS) R.string.lbl_day else R.string.lbl_hour))) })
+                        OriginalChip("fragment_summary_statistics:" + when (tc) { TimeCategory.TWENTY_FOUR_HOUR -> "tb_daily_toggle_btn"; TimeCategory.SEVEN_DAYS -> "tb_weekly_toggle_btn"; else -> "tb_recent_toggle_btn" }, segmentIndex = index, segmentCount = 3, containerColor = themeColor(if (state.timeCategory == tc) R.attr.accentGood else R.attr.defaultToggleBtnBg), contentColor = themeColor(if (state.timeCategory == tc) R.attr.invertedPrimaryTextColor else R.attr.primaryTextColor), selected = state.timeCategory == tc, onClick = { state.onTimeCategory(tc) }, modifier = Modifier.widthIn(min = 100.dp).testTag("stats_time_${tc.value}"), label = { Text(stringResource(R.string.ci_desc, amount, stringResource(if (tc == TimeCategory.SEVEN_DAYS) R.string.lbl_day else R.string.lbl_hour))) })
                     }
                 }
             }
@@ -98,17 +88,15 @@ internal fun SummaryStatisticsScreen(state: SummaryStatisticsState) {
                 val visible = state.sectionAvailable(type) && if (state.mode == StatsViewMode.INSIGHTS) section.items.isNotEmpty() else section.visible
                 if (visible) {
                     item(key = "header_${type.tid}") {
-                        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp).testTag("stats_section_${type.tid}"), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 16.dp).testTag("stats_section_${type.tid}"), verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(statisticsTitle(type)), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                             if (type == Type.TOP_ACTIVE_CONNS) {
-                                OriginalButton("fragment_summary_statistics:" + if (state.mode == StatsViewMode.INSIGHTS) "fss_ia_close_conns_chip" else "fss_close_conns_chip",
-                                    onClick = state.onClose, modifier = Modifier.testTag("stats_close_all")) { Text(stringResource(R.string.close_all)) }
-                                Spacer(Modifier.width(6.dp))
+                                TextButton(state.onClose, Modifier.testTag("stats_close_all")) { Text(stringResource(R.string.close_all), color = themeColor(R.attr.accentBad)) }
                             }
-                            OriginalButton(statisticsDetailSource(type, state.mode), onClick = { state.onDetail(type) }, modifier = Modifier.testTag("stats_detail_${type.tid}")) { Text(stringResource(R.string.ssv_see_more)) }
+                            TextButton({ state.onDetail(type) }, Modifier.testTag("stats_detail_${type.tid}")) { Text(stringResource(R.string.ssv_see_more)) }
                         }
                     }
-                    if (state.mode == StatsViewMode.INSIGHTS) item(key = "insights_${type.tid}") { Box(Modifier.padding(horizontal = 16.dp)) { SummaryInsights(type, section.items) } }
+                    if (state.mode == StatsViewMode.INSIGHTS) item(key = "insights_${type.tid}") { PlainCard(Modifier.padding(horizontal = 16.dp)) { SummaryInsights(type, section.items) } }
                     else section.presenter?.let { presenter -> items(presenter.itemCount, key = { "row_${type.tid}_$it" }) { Box(Modifier.padding(horizontal = 16.dp)) { presenter.RowAt(it) } } }
                 }
             }
@@ -128,37 +116,9 @@ private fun StatsModeButton(selected: Boolean, description: Int, tag: String, on
         onClick = { if (!selected) onClick() }, modifier = Modifier.testTag(tag).semantics { contentDescription = label },
         selected = selected, segmentIndex = if (tag == "stats_mode_list") 0 else 1, segmentCount = 2, grouped = true,
         containerColor = themeColor(if (selected) R.attr.accentGood else R.attr.defaultToggleBtnBg),
-        iconTint = themeColor(if (selected) R.attr.homeScreenHeaderTextColor else R.attr.defaultToggleBtnTxt)) { }
+        iconTint = themeColor(if (selected) R.attr.invertedPrimaryTextColor else R.attr.defaultToggleBtnTxt)) { }
 
 }
-/** Each action retains its own XML instance, including positive/negative chip overrides. */
-internal fun statisticsDetailSource(type: Type, mode: StatsViewMode): String = "fragment_summary_statistics:" +
-    if (mode == StatsViewMode.INSIGHTS) when (type) {
-        Type.TOP_ACTIVE_CONNS -> "fss_ia_active_conns_chip"
-        Type.MOST_CONNECTED_APPS -> "fss_ia_allowed_apps_chip"
-        Type.MOST_BLOCKED_APPS -> "fss_ia_blocked_apps_chip"
-        Type.MOST_CONTACTED_COUNTRIES -> "fss_ia_countries_chip"
-        Type.MOST_CONNECTED_ASN -> "fss_ia_asn_allowed_chip"
-        Type.MOST_BLOCKED_ASN -> "fss_ia_asn_blocked_chip"
-        Type.MOST_BLOCKED_BLOCKLISTS -> "fss_ia_blocklists_chip"
-        Type.MOST_CONTACTED_DOMAINS -> "fss_ia_domains_allowed_chip"
-        Type.MOST_BLOCKED_DOMAINS -> "fss_ia_domains_blocked_chip"
-        Type.MOST_CONTACTED_IPS -> "fss_ia_ips_allowed_chip"
-        Type.MOST_BLOCKED_IPS -> "fss_ia_ips_blocked_chip"
-    } else when (type) {
-        Type.TOP_ACTIVE_CONNS -> "fss_active_apps_chip"
-        Type.MOST_CONNECTED_APPS -> "fss_app_info_chip"
-        Type.MOST_BLOCKED_APPS -> "fss_app_info_chip_second"
-        Type.MOST_CONTACTED_COUNTRIES -> "fss_countries_logs_chip"
-        Type.MOST_CONNECTED_ASN -> "fss_asn_chip"
-        Type.MOST_BLOCKED_ASN -> "fss_asn_chip_second"
-        Type.MOST_BLOCKED_BLOCKLISTS -> "fss_blocklist_chip"
-        Type.MOST_CONTACTED_DOMAINS -> "fss_dns_logs_chip"
-        Type.MOST_BLOCKED_DOMAINS -> "fss_dns_logs_chip_second"
-        Type.MOST_CONTACTED_IPS -> "fss_network_logs_chip"
-        Type.MOST_BLOCKED_IPS -> "fss_network_logs_chip_second"
-    }
-
 @Composable
 private fun StatsFilterBadge(count: Int, modifier: Modifier = Modifier) {
     val badgeColor = colorResource(R.color.accentBad)
@@ -180,10 +140,9 @@ private fun TrafficUsage(usage: DataUsageSummary?, insights: Boolean) {
     val markerColor = themeColor(R.attr.accentGood)
     val markerColors = listOf(markerColor, markerColor.copy(alpha = .5f), markerColor)
     // MaterialCardView's theme owns fill, elevation, and compat shadow/corner clearance.
-    // The source instance supplies only its 16dp radius and 1dp secondary-text border.
-    OriginalCardSurface(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)
+    OriginalCardSurface(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp)
         .testTag(if (insights) "stats_usage_insights" else "stats_usage_list"),
-        cornerRadius = 16.dp, border = BorderStroke(1.dp, themeColor(R.attr.secondaryTextColor))) {
+        cornerRadius = 24.dp) {
         if (insights) {
             val context = LocalContext.current
             val valueStyle = utilityTextStyle(size = utilityDimensionSp(context, R.dimen.heading_font_text_view),
@@ -195,7 +154,7 @@ private fun TrafficUsage(usage: DataUsageSummary?, insights: Boolean) {
                 .testTag("stats_usage_columns"), verticalAlignment = Alignment.CenterVertically) {
                 entries.forEachIndexed { index, (label, bytes) ->
                     if (index > 0) Box(Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
-                        .fillMaxHeight().width(1.dp).background(themeColor(R.attr.secondaryTextColor))
+                        .fillMaxHeight().width(1.dp).background(MaterialTheme.colorScheme.outlineVariant)
                         .testTag("stats_usage_divider_$index"))
                     Column(Modifier.weight(1f).testTag("stats_usage_column_$index"),
                         horizontalAlignment = Alignment.CenterHorizontally) {

@@ -695,7 +695,7 @@ class HomeScreenFragment : Fragment() {
             // come from the active theme so light/dark variants stay legible
             // uppercased here: textAllCaps from XML is not reliably applied to
             // programmatically-set MaterialButton text
-            btn.text = getString(R.string.hsf_stop_btn_state).uppercase()
+            btn.text = getString(R.string.hsf_stop_btn_state)
             btn.strokeWidth = (1f * resources.displayMetrics.density).toInt()
             btn.strokeColor = ColorStateList.valueOf(UIUtils.fetchColor(ctx, R.attr.colorOutline))
             btn.backgroundTintList =
@@ -704,7 +704,7 @@ class HomeScreenFragment : Fragment() {
             stopBorderAnimation()
         } else {
             // Stopped: accent-filled, high-visibility call-to-action
-            btn.text = getString(R.string.hsf_start_btn_state).uppercase()
+            btn.text = getString(R.string.hsf_start_btn_state)
             btn.strokeWidth = 0
             // resolve accentGood from the theme attribute (not the fixed color)
             // so the accent tracks the active theme
@@ -3480,7 +3480,7 @@ class HomeScreenFragment : Fragment() {
         if (view == null || !isAdded) return
         val ctx = context ?: return
         if (canRethinkBlockItself) {
-            b.fhsProtectionLevelTxt.text = getString(R.string.rethink_home_screen_warning).capitalizeWords()
+            b.fhsProtectionLevelTxt.text = getString(R.string.rethink_home_screen_warning)
             return
         }
         val vpnState = VpnController.state()
@@ -3539,15 +3539,15 @@ class HomeScreenFragment : Fragment() {
 
         if (persistentState.wgGlobalLockdown) {
             val stat = getString(statusId).lowercase()
-            val s  = stat.replaceFirst(getString(R.string.status_protected), getString(R.string.firewall_rule_global_lockdown), true).capitalizeWords()
+            val s  = stat.replaceFirst(getString(R.string.status_protected), getString(R.string.firewall_rule_global_lockdown), true)
             b.fhsProtectionLevelTxt.text = s
         } else {
-            val s = getString(statusId).capitalizeWords()
+            val s = getString(statusId)
             b.fhsProtectionLevelTxt.text = s
         }
         val isUnderlyingVpnNwEmpty = VpnController.isUnderlyingVpnNetworkEmpty()
         if (isUnderlyingVpnNwEmpty) {
-            b.fhsProtectionLevelTxt.text = getString(R.string.status_no_network).capitalizeWords()
+            b.fhsProtectionLevelTxt.text = getString(R.string.status_no_network)
         }
         updateActiveSinceUi()
     }

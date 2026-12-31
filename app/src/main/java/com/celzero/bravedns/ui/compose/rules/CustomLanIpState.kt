@@ -174,7 +174,7 @@ internal class CustomLanIpState(private val context: Context, private val persis
 
     private fun selectToggleBtnUi(mb: WgControlState) {
         mb.backgroundTintList = ColorStateList.valueOf(fetchToggleBtnColors(context, R.color.accentGood))
-        mb.setTextColor(fetchColor(context, R.attr.homeScreenHeaderTextColor))
+        mb.setTextColor(fetchColor(context, R.attr.invertedPrimaryTextColor))
     }
 
     private fun unselectToggleBtnUi(mb: WgControlState) {

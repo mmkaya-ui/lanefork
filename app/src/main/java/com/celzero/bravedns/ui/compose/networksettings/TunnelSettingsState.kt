@@ -215,12 +215,12 @@ class TunnelSettingsState(context: Context) {
     val settingsCustomLanIpImg = WgControlState(context, checkable = false) .apply { imageResource = R.drawable.ic_right_arrow_white }
     val layout = NetworkNode(NetworkKind.SCROLL, control = node0, fillWidth = true, children = listOf(
         NetworkNode(NetworkKind.COLUMN, control = node1, fillWidth = true, children = listOf(
-            NetworkNode(NetworkKind.ROW, control = node2, margin = NetworkInsets(55f, 10f, 20f, 0f), fillWidth = true, children = listOf(
-                NetworkNode(NetworkKind.TEXT, control = settingsActivityVpnHeadingText, key = "network.settings_activity_vpn_heading_text", appearance = R.style.TextAppearance_Material3_TitleSmall, padding = NetworkInsets(5f, 5f, 5f, 5f), flexible = true),
+            NetworkNode(NetworkKind.ROW, control = node2, margin = NetworkInsets(15f, 16f, 12f, 0f), fillWidth = true, children = listOf(
+                NetworkNode(NetworkKind.TEXT, control = settingsActivityVpnHeadingText, key = "network.settings_activity_vpn_heading_text", pageTitle = true, padding = NetworkInsets(5f, 5f, 5f, 5f), flexible = true),
                 NetworkNode(NetworkKind.ICON, control = settingsRestoreDefaults, key = "network.settings_restore_defaults", padding = NetworkInsets(5f, 5f, 5f, 5f), trailing = true)
             )),
-            NetworkNode(NetworkKind.TEXT, control = settingsActivityVpnLockdownDesc, key = "network.settings_activity_vpn_lockdown_desc", appearance = R.style.TextAppearance_Material3_BodyMedium, leadingIcon = R.drawable.dis_allowed, iconGap = 10f, padding = NetworkInsets(10f, 10f, 10f, 10f), fillWidth = true),
-            NetworkNode(NetworkKind.CARD, control = node6, margin = NetworkInsets(4f, 4f, 4f, 4f), fillWidth = true, cornerRadius = 8f, children = listOf(
+            NetworkNode(NetworkKind.TEXT, control = settingsActivityVpnLockdownDesc, key = "network.settings_activity_vpn_lockdown_desc", appearance = R.style.TextAppearance_Material3_BodyMedium, leadingIcon = R.drawable.dis_allowed, iconGap = 12f, padding = NetworkInsets(20f, 10f, 20f, 10f), fillWidth = true),
+            NetworkNode(NetworkKind.CARD, control = node6, margin = NetworkInsets(12f, 4f, 12f, 4f), fillWidth = true, children = listOf(
                 NetworkNode(NetworkKind.COLUMN, control = node7, padding = NetworkInsets(0f, 5f, 0f, 5f), fillWidth = true, children = listOf(
                     NetworkNode(NetworkKind.ROW, control = settingsStallNoNwRl, key = "network.settings_stall_no_nw_rl", padding = NetworkInsets(0f, 15f, 0f, 15f), children = listOf(
                         NetworkNode(NetworkKind.ICON, control = settingsStallNoNwIcon, key = "network.settings_stall_no_nw_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),
@@ -313,8 +313,8 @@ class TunnelSettingsState(context: Context) {
                     ))
                 ))
             )),
-            NetworkNode(NetworkKind.TEXT, control = settingsActivityWireguardText, key = "network.settings_activity_wireguard_text", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(55f, 10f, 0f, 5f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
-            NetworkNode(NetworkKind.CARD, control = node72, margin = NetworkInsets(4f, 4f, 4f, 4f), fillWidth = true, cornerRadius = 8f, children = listOf(
+            NetworkNode(NetworkKind.TEXT, control = settingsActivityWireguardText, key = "network.settings_activity_wireguard_text", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(27f, 14f, 16f, 3f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
+            NetworkNode(NetworkKind.CARD, control = node72, margin = NetworkInsets(12f, 4f, 12f, 4f), fillWidth = true, children = listOf(
                 NetworkNode(NetworkKind.COLUMN, control = node73, padding = NetworkInsets(0f, 5f, 0f, 5f), fillWidth = true, children = listOf(
                     NetworkNode(NetworkKind.ROW, control = settingsActivityExcludeProxyAppsRl, key = "network.settings_activity_exclude_proxy_apps_rl", padding = NetworkInsets(0f, 15f, 0f, 15f), children = listOf(
                         NetworkNode(NetworkKind.ICON, control = settingsActivityExcludeProxyAppsIcon, key = "network.settings_activity_exclude_proxy_apps_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),
@@ -380,8 +380,8 @@ class TunnelSettingsState(context: Context) {
                     ))
                 ))
             )),
-            NetworkNode(NetworkKind.TEXT, control = settingsActivityTcpText, key = "network.settings_activity_tcp_text", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(55f, 10f, 0f, 5f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
-            NetworkNode(NetworkKind.CARD, control = node116, margin = NetworkInsets(4f, 4f, 4f, 80f), fillWidth = true, cornerRadius = 8f, children = listOf(
+            NetworkNode(NetworkKind.TEXT, control = settingsActivityTcpText, key = "network.settings_activity_tcp_text", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(27f, 14f, 16f, 3f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
+            NetworkNode(NetworkKind.CARD, control = node116, margin = NetworkInsets(12f, 4f, 12f, 80f), fillWidth = true, children = listOf(
                 NetworkNode(NetworkKind.COLUMN, control = node117, padding = NetworkInsets(0f, 0f, 0f, 10f), fillWidth = true, children = listOf(
                     NetworkNode(NetworkKind.ROW, control = dvTcpKeepAliveRl, key = "network.dv_tcp_keep_alive_rl", padding = NetworkInsets(0f, 15f, 0f, 15f), children = listOf(
                         NetworkNode(NetworkKind.ICON, control = dvTcpKeepAliveIcon, key = "network.dv_tcp_keep_alive_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),

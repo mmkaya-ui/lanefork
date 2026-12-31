@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.ui.compose
 
+import com.celzero.bravedns.R
 import com.celzero.bravedns.service.EarlierDays
 import com.celzero.bravedns.ui.compose.simple.LayersContent
 import android.app.Application
@@ -135,8 +136,8 @@ class AllScreensTest {
             "record-types" to { DnsRecordTypesContent(DnsRecordTypesState(c)) },
             "pause" to { PauseScreen(PauseUiState(c)) },
             "reachability" to { ReachabilityScreen(ReachabilityUiState(c)) },
-            "proxies" to { NetworkSettingsScreen(ProxySettingsState(c).layout) },
-            "settings" to { NetworkSettingsScreen(MiscSettingsState(c).layout) },
+            "proxies" to { NetworkSettingsScreen(ProxySettingsState(c).layout, title = c.getString(R.string.cd_custom_dns_proxy_name_default)) },
+            "settings" to { NetworkSettingsScreen(MiscSettingsState(c).layout, title = c.getString(R.string.title_settings)) },
             "network" to { NetworkSettingsScreen(TunnelSettingsState(c).layout) },
             "app-details" to { com.celzero.bravedns.ui.compose.appdetails.AppDetailsContent(com.celzero.bravedns.ui.compose.appdetails.AppDetailsState()) },
             "home" to { com.celzero.bravedns.ui.compose.home.HomeContent(com.celzero.bravedns.ui.compose.home.HomePresentation(c)) },

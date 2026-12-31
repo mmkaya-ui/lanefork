@@ -18,14 +18,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.help.HelpIcon
+import com.celzero.bravedns.ui.compose.simple.Chevron
+import com.celzero.bravedns.ui.compose.simple.Group
+import com.celzero.bravedns.ui.compose.simple.PageTitle
+import com.celzero.bravedns.ui.compose.simple.PlainCard
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.wireguard.WgControlState
 
@@ -93,19 +95,20 @@ class UniversalFirewallState {
 fun UniversalFirewallContent(b: UniversalFirewallState) {
     Surface(color = themeColor(R.attr.background)) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(bottom = 5.dp)) {
-            Text(stringResource(R.string.firewall_act_universal_tab), Modifier.padding(start = 45.dp, top = 15.dp, bottom = 10.dp).semantics { heading() },
-                style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            Text(stringResource(R.string.universal_firewall_explanation), Modifier.padding(horizontal = 2.dp).padding(10.dp).alpha(.88f),
-                color = themeColor(R.attr.primaryLightColorText), fontSize = 12.sp)
-            UniversalRuleRow("firewall_all_apps_check", stringResource(R.string.univ_firewall_rule_1), R.drawable.ic_device_lock, b.firewallAllAppsTxt, b.firewallAllAppsCheck, b.firewallDeviceLockedRl, b.firewallDeviceLockedStats, b.deviceLockedProgress, b.firewallDeviceLockedShimmerLayout)
-            UniversalRuleRow("firewall_background_mode_check", stringResource(R.string.univ_firewall_rule_2), R.drawable.ic_foreground, b.firewallBackgroundModeTxt, b.firewallBackgroundModeCheck, b.firewallNotInUseRl, b.firewallNotInUseStats, b.notInUseProgress, b.firewallNotInUseShimmerLayout)
-            UniversalRuleRow("firewall_unknown_connection_mode_check", stringResource(R.string.univ_firewall_rule_3), R.drawable.ic_unknown_app, b.firewallUnknownConnectionModeTxt, b.firewallUnknownConnectionModeCheck, b.firewallUnknownRl, b.firewallUnknownStats, b.unknownProgress, b.firewallUnknownShimmerLayout)
-            UniversalRuleRow("firewall_udp_connection_mode_check", stringResource(R.string.univ_firewall_rule_4), R.drawable.ic_udp, b.firewallUdpConnectionModeTxt, b.firewallUdpConnectionModeCheck, b.firewallUdpRl, b.firewallUdpStats, b.udpProgress, b.firewallUdpShimmerLayout)
-            UniversalRuleRow("firewall_disallow_dns_bypass_mode_check", stringResource(R.string.univ_firewall_rule_5), R.drawable.ic_prevent_dns_leaks, b.firewallDisallowDnsBypassModeTxt, b.firewallDisallowDnsBypassModeCheck, b.firewallDnsBypassRl, b.firewallDnsBypassStats, b.dnsBypassProgress, b.firewallDnsBypassShimmerLayout)
-            UniversalRuleRow("firewall_block_new_app_check", stringResource(R.string.univ_firewall_rule_6), R.drawable.ic_app_info, b.firewallBlockNewAppTxt, b.firewallBlockNewAppCheck, b.firewallNewAppRl, b.firewallNewAppStats, b.newAppProgress, b.firewallNewAppShimmerLayout)
-            UniversalRuleRow("firewall_block_metered_check", stringResource(R.string.univ_firewall_rule_9), R.drawable.ic_univ_metered, b.firewallBlockMeteredTxt, b.firewallBlockMeteredCheck, b.firewallMeteredRl, b.firewallMeteredStats, b.meteredProgress, b.firewallMeteredShimmerLayout)
-            UniversalRuleRow("firewall_block_http_check", stringResource(R.string.univ_firewall_rule_8), R.drawable.ic_http, b.firewallBlockHttpTxt, b.firewallBlockHttpCheck, b.firewallHttpRl, b.firewallHttpStats, b.httpProgress, b.firewallHttpShimmerLayout)
-            UniversalRuleRow("firewall_univ_lockdown_check", stringResource(R.string.univ_firewall_rule_10), R.drawable.ic_global_lockdown, b.firewallUnivLockdownTxt, b.firewallUnivLockdownCheck, b.firewallLockdownRl, b.firewallLockdownStats, b.lockdownProgress, b.firewallLockdownShimmerLayout)
+            PageTitle(stringResource(R.string.univ_firewall_heading))
+            Text(stringResource(R.string.universal_firewall_explanation), Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            Group(Modifier.padding(horizontal = 16.dp)) {
+                UniversalRuleRow("firewall_all_apps_check", stringResource(R.string.univ_firewall_rule_1), R.drawable.ic_device_lock, b.firewallAllAppsTxt, b.firewallAllAppsCheck, b.firewallDeviceLockedRl, b.firewallDeviceLockedStats, b.deviceLockedProgress, b.firewallDeviceLockedShimmerLayout)
+                UniversalRuleRow("firewall_background_mode_check", stringResource(R.string.univ_firewall_rule_2), R.drawable.ic_foreground, b.firewallBackgroundModeTxt, b.firewallBackgroundModeCheck, b.firewallNotInUseRl, b.firewallNotInUseStats, b.notInUseProgress, b.firewallNotInUseShimmerLayout)
+                UniversalRuleRow("firewall_unknown_connection_mode_check", stringResource(R.string.univ_firewall_rule_3), R.drawable.ic_unknown_app, b.firewallUnknownConnectionModeTxt, b.firewallUnknownConnectionModeCheck, b.firewallUnknownRl, b.firewallUnknownStats, b.unknownProgress, b.firewallUnknownShimmerLayout)
+                UniversalRuleRow("firewall_udp_connection_mode_check", stringResource(R.string.univ_firewall_rule_4), R.drawable.ic_udp, b.firewallUdpConnectionModeTxt, b.firewallUdpConnectionModeCheck, b.firewallUdpRl, b.firewallUdpStats, b.udpProgress, b.firewallUdpShimmerLayout)
+                UniversalRuleRow("firewall_disallow_dns_bypass_mode_check", stringResource(R.string.univ_firewall_rule_5), R.drawable.ic_prevent_dns_leaks, b.firewallDisallowDnsBypassModeTxt, b.firewallDisallowDnsBypassModeCheck, b.firewallDnsBypassRl, b.firewallDnsBypassStats, b.dnsBypassProgress, b.firewallDnsBypassShimmerLayout)
+                UniversalRuleRow("firewall_block_new_app_check", stringResource(R.string.univ_firewall_rule_6), R.drawable.ic_app_info, b.firewallBlockNewAppTxt, b.firewallBlockNewAppCheck, b.firewallNewAppRl, b.firewallNewAppStats, b.newAppProgress, b.firewallNewAppShimmerLayout)
+                UniversalRuleRow("firewall_block_metered_check", stringResource(R.string.univ_firewall_rule_9), R.drawable.ic_univ_metered, b.firewallBlockMeteredTxt, b.firewallBlockMeteredCheck, b.firewallMeteredRl, b.firewallMeteredStats, b.meteredProgress, b.firewallMeteredShimmerLayout)
+                UniversalRuleRow("firewall_block_http_check", stringResource(R.string.univ_firewall_rule_8), R.drawable.ic_http, b.firewallBlockHttpTxt, b.firewallBlockHttpCheck, b.firewallHttpRl, b.firewallHttpStats, b.httpProgress, b.firewallHttpShimmerLayout)
+                UniversalRuleRow("firewall_univ_lockdown_check", stringResource(R.string.univ_firewall_rule_10), R.drawable.ic_global_lockdown, b.firewallUnivLockdownTxt, b.firewallUnivLockdownCheck, b.firewallLockdownRl, b.firewallLockdownStats, b.lockdownProgress, b.firewallLockdownShimmerLayout)
+            }
         }
     }
 }
@@ -113,27 +116,32 @@ fun UniversalFirewallContent(b: UniversalFirewallState) {
 @Composable
 private fun UniversalRuleRow(sourceId: String, title: String, icon: Int, titleControl: WgControlState, checked: WgControlState,
     statsRow: WgControlState, stats: WgControlState, progress: WgControlState, shimmer: WgControlState) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp).padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f).clickable { titleControl.performClick() }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(icon), null, Modifier.size(24.dp))
-            Text(title, Modifier.weight(1f).padding(start = 10.dp), color = themeColor(R.attr.primaryTextColor), fontSize = 14.sp)
-            HelpIcon(title)
-        }
-        OriginalSwitch("activity_universal_firewall_settings:$sourceId", checked.isChecked, { checked.performClick() })
-    }
-    Box(Modifier.fillMaxWidth().clickable { statsRow.performClick() }) {
-        Row(Modifier.fillMaxWidth().padding(start = 45.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            LinearProgressIndicator(progress = { progress.progress / 100f }, modifier = Modifier.weight(1f).padding(8.dp).alpha(.5f),
-                color = themeColor(R.attr.accentGood), trackColor = themeColor(R.attr.background))
-            Row(Modifier.padding(5.dp).alpha(.88f), verticalAlignment = Alignment.CenterVertically) {
-                Text(stats.text.toString(), color = themeColor(R.attr.primaryLightColorText))
-                Image(painterResource(R.drawable.ic_right_arrow_white), null, Modifier.size(24.dp))
+    // with large letters the words need the whole width
+    val large = LocalDensity.current.fontScale > 1.2f
+    PlainCard {
+        Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).clickable { titleControl.performClick() }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (!large) Image(painterResource(icon), null, Modifier.size(24.dp))
+                Text(title, Modifier.weight(1f).padding(start = if (large) 0.dp else 16.dp), color = themeColor(R.attr.primaryTextColor), style = MaterialTheme.typography.bodyLarge)
+                if (!large) HelpIcon(title)
             }
+            OriginalSwitch("activity_universal_firewall_settings:$sourceId", checked.isChecked, { checked.performClick() })
         }
-        if (shimmer.isVisible) {
-            val transition = rememberInfiniteTransition(label = "rule loading")
-            val shimmerAlpha by transition.animateFloat(.35f, 1f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "shimmer")
-            Spacer(Modifier.fillMaxWidth().height(28.dp).alpha(if (shimmer.isIndeterminate) shimmerAlpha else 1f).background(themeColor(R.attr.homeScreenBtnBackground)))
+        Box(Modifier.fillMaxWidth().clickable { statsRow.performClick() }) {
+            Row(Modifier.fillMaxWidth().padding(start = if (large) 0.dp else 40.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (large) HelpIcon(title)
+                LinearProgressIndicator(progress = { progress.progress / 100f }, modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    color = themeColor(R.attr.accentGood), trackColor = MaterialTheme.colorScheme.outlineVariant)
+                Row(Modifier.padding(5.dp).alpha(.88f), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stats.text.toString(), color = themeColor(R.attr.primaryLightColorText))
+                    Chevron()
+                }
+            }
+            if (shimmer.isVisible) {
+                val transition = rememberInfiniteTransition(label = "rule loading")
+                val shimmerAlpha by transition.animateFloat(.35f, 1f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "shimmer")
+                Spacer(Modifier.fillMaxWidth().height(28.dp).alpha(if (shimmer.isIndeterminate) shimmerAlpha else 1f).background(themeColor(R.attr.homeScreenBtnBackground)))
+            }
         }
     }
 }

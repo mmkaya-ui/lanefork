@@ -59,12 +59,12 @@ class ProxySettingsState(context: Context) {
     fun stopRefresh(control: WgControlState) { refreshing.remove(control) }
     val layout = NetworkNode(NetworkKind.SCROLL, control = node0, fillWidth = true, children = listOf(
         NetworkNode(NetworkKind.COLUMN, control = node1, margin = NetworkInsets(0f, 10f, 0f, 0f), fillWidth = true, children = listOf(
-            NetworkNode(NetworkKind.TEXT, control = settingsActivityVpnLockdownDesc, key = "network.settings_activity_vpn_lockdown_desc", appearance = androidx.appcompat.R.style.TextAppearance_AppCompat_Subhead, textSizeRes = R.dimen.default_font_text_view, leadingIcon = R.drawable.dis_allowed, iconGap = 10f, margin = NetworkInsets(4f, 0f, 4f, 0f), padding = NetworkInsets(10f, 10f, 10f, 10f), fillWidth = true),
+            NetworkNode(NetworkKind.TEXT, control = settingsActivityVpnLockdownDesc, key = "network.settings_activity_vpn_lockdown_desc", appearance = androidx.appcompat.R.style.TextAppearance_AppCompat_Subhead, textSizeRes = R.dimen.default_font_text_view, leadingIcon = R.drawable.dis_allowed, iconGap = 10f, margin = NetworkInsets(10f, 0f, 10f, 0f), padding = NetworkInsets(10f, 10f, 10f, 10f), fillWidth = true),
             NetworkNode(NetworkKind.ROW, control = wgHeader, key = "network.wg_header", fillWidth = true, children = listOf(
-                NetworkNode(NetworkKind.TEXT, control = settingsWireguardTitle, key = "network.settings_wireguard_title", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(55f, 10f, 0f, 5f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
+                NetworkNode(NetworkKind.TEXT, control = settingsWireguardTitle, key = "network.settings_wireguard_title", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(27f, 14f, 16f, 3f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
                 NetworkNode(NetworkKind.ICON, control = wgRefresh, key = "network.wg_refresh", margin = NetworkInsets(0f, 0f, 20f, 0f), padding = NetworkInsets(5f, 5f, 5f, 5f), trailing = true)
             )),
-            NetworkNode(NetworkKind.CARD, control = node17, margin = NetworkInsets(4f, 4f, 4f, 4f), fillWidth = true, cornerRadius = 8f, children = listOf(
+            NetworkNode(NetworkKind.CARD, control = node17, margin = NetworkInsets(12f, 4f, 12f, 4f), fillWidth = true, children = listOf(
                 NetworkNode(NetworkKind.COLUMN, control = node18, fillWidth = true, children = listOf(
                     NetworkNode(NetworkKind.ROW, control = settingsActivityWireguardContainer, key = "network.settings_activity_wireguard_container", padding = NetworkInsets(0f, 15f, 0f, 15f), children = listOf(
                         NetworkNode(NetworkKind.ICON, control = settingsActivityWireguardIcon, key = "network.settings_activity_wireguard_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),
@@ -76,8 +76,8 @@ class ProxySettingsState(context: Context) {
                     ))
                 ))
             )),
-            NetworkNode(NetworkKind.TEXT, control = orbotTitle, key = "network.orbot_title", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(55f, 10f, 0f, 5f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
-            NetworkNode(NetworkKind.CARD, control = node26, margin = NetworkInsets(4f, 4f, 4f, 4f), fillWidth = true, cornerRadius = 8f, children = listOf(
+            NetworkNode(NetworkKind.TEXT, control = orbotTitle, key = "network.orbot_title", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(27f, 14f, 16f, 3f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
+            NetworkNode(NetworkKind.CARD, control = node26, margin = NetworkInsets(12f, 4f, 12f, 4f), fillWidth = true, children = listOf(
                 NetworkNode(NetworkKind.COLUMN, control = node27, fillWidth = true, children = listOf(
                     NetworkNode(NetworkKind.ROW, control = settingsActivityOrbotContainer, key = "network.settings_activity_orbot_container", padding = NetworkInsets(0f, 15f, 0f, 20f), children = listOf(
                         NetworkNode(NetworkKind.ICON, control = settingsActivityOrbotIcon, key = "network.settings_activity_orbot_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),
@@ -89,8 +89,8 @@ class ProxySettingsState(context: Context) {
                     ))
                 ))
             )),
-            NetworkNode(NetworkKind.TEXT, control = otherTitle, key = "network.other_title", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(55f, 10f, 0f, 5f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
-            NetworkNode(NetworkKind.CARD, control = node35, margin = NetworkInsets(4f, 4f, 4f, 4f), fillWidth = true, cornerRadius = 8f, children = listOf(
+            NetworkNode(NetworkKind.TEXT, control = otherTitle, key = "network.other_title", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(27f, 14f, 16f, 3f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
+            NetworkNode(NetworkKind.CARD, control = node35, margin = NetworkInsets(12f, 4f, 12f, 4f), fillWidth = true, children = listOf(
                 NetworkNode(NetworkKind.COLUMN, control = node36, fillWidth = true, children = listOf(
                     NetworkNode(NetworkKind.ROW, control = settingsActivitySocks5Rl, key = "network.settings_activity_socks5_rl", padding = NetworkInsets(0f, 15f, 0f, 15f), children = listOf(
                         NetworkNode(NetworkKind.ICON, control = settingsActivitySocks5Icon, key = "network.settings_activity_socks5_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),

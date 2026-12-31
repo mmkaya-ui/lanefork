@@ -81,8 +81,17 @@ object Roads {
 
     private suspend fun stateOf(id: String, active: Boolean, running: Boolean): Road.State {
         if (!active || !running) return Road.State.OFF
-        return stateOf(VpnController.getProxyStatusById(id).first)
+        val state = stateOf(VpnController.getProxyStatusById(id).first)
+        if (state != Road.State.RUNS) return state
+        val stats = VpnController.getProxyStats(id) ?: return state
+        return if (noWordYet(stats.lastOK, System.currentTimeMillis() - stats.since)) Road.State.STARTING else state
     }
+
+    /** The engine says "up" as soon as it has started a VPN, before the server has answered at all. */
+    internal fun noWordYet(lastOk: Long, age: Long) = lastOk <= 0L && age in 0 until FIRST_WORD_MS
+
+    // by then the engine itself has found out that nobody answers
+    private const val FIRST_WORD_MS = 120_000L
 
     internal fun stateOf(status: Int?): Road.State = when (status) {
         // idle is fine: the VPN wakes up with the first packet

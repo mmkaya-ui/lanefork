@@ -25,6 +25,7 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.text.KeyboardOptions
@@ -65,6 +66,7 @@ import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.help.HelpIcon
 import com.celzero.bravedns.ui.compose.help.HelpOnHold
 import com.celzero.bravedns.ui.compose.help.helpFor
+import com.celzero.bravedns.ui.compose.simple.PageTitle
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.settings.SettingsCard
 import com.celzero.bravedns.ui.compose.utilities.utilityTextStyle
@@ -151,6 +153,7 @@ data class NetworkNode(
     val description: CharSequence? = null,
     val editableBackground: Boolean = false,
     val cornerRadius: Float? = null,
+    val pageTitle: Boolean = false,
 )
 
 fun networkAnnotatedText(value: CharSequence): AnnotatedString {
@@ -170,9 +173,12 @@ fun networkAnnotatedText(value: CharSequence): AnnotatedString {
 }
 
 @Composable
-fun NetworkSettingsScreen(layout: NetworkNode, refreshing: Map<WgControlState, NetworkRefreshState> = emptyMap()) {
+fun NetworkSettingsScreen(layout: NetworkNode, refreshing: Map<WgControlState, NetworkRefreshState> = emptyMap(), title: String? = null) {
     Surface(color = themeColor(R.attr.background)) {
-        NetworkContent(layout, Modifier.fillMaxSize().safeDrawingPadding(), refreshing)
+        Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState())) {
+            if (title != null) PageTitle(title)
+            NetworkContent(layout, refreshing = refreshing, scrollContainer = false)
+        }
     }
 }
 
@@ -234,10 +240,11 @@ fun NetworkContent(node: NetworkNode, modifier: Modifier = Modifier, refreshing:
         NetworkKind.TEXT -> {
             val text = @Composable { textModifier: Modifier ->
                 Text(networkAnnotatedText(if (state!!.isAllCaps) state.text.toString().uppercase() else state.text), textModifier,
-                    color = state.textColor?.let(::Color) ?: themeColor(R.attr.primaryTextColor),
+                    color = state.textColor?.takeIf { !node.pageTitle }?.let(::Color) ?: themeColor(R.attr.primaryTextColor),
                     textAlign = if (node.centerText) TextAlign.Center else if (node.alignEnd) TextAlign.End else TextAlign.Start,
                     maxLines = state.maxLines,
-                    style = utilityTextStyle(node.appearance, resolvedTextSize, node.fontFamily, node.textWeight, node.letterSpacing))
+                    style = if (node.pageTitle) MaterialTheme.typography.headlineMedium
+                        else utilityTextStyle(node.appearance, resolvedTextSize, node.fontFamily, node.textWeight, node.letterSpacing))
             }
             val body = @Composable {
                 val title = state!!.text.toString()
@@ -298,7 +305,7 @@ fun NetworkContent(node: NetworkNode, modifier: Modifier = Modifier, refreshing:
                 }
             }
         }
-        NetworkKind.DIVIDER -> HorizontalDivider(m, color = themeColor(com.google.android.material.R.attr.colorOutlineVariant))
+        NetworkKind.DIVIDER -> HorizontalDivider(m)
         NetworkKind.PROGRESS -> CircularProgressIndicator(m.size(32.dp))
     }
 }

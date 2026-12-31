@@ -43,7 +43,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -79,6 +78,12 @@ import com.celzero.bravedns.ui.compose.utilities.utilityTextStyle
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.log10
 import kotlin.math.max
+import com.celzero.bravedns.ui.compose.simple.Chevron
+import com.celzero.bravedns.ui.compose.simple.LaneIcons
+import com.celzero.bravedns.ui.compose.simple.Quiet
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.layout.wrapContentHeight
 
 /** Native content can be tested with presentation-only callbacks and a plain Application. */
 @Composable
@@ -86,27 +91,39 @@ fun HomeContent(b: HomePresentation, top: @Composable () -> Unit = {}) {
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     // The Activity shell reserves the measured bottom-navigation viewport.
     Column(Modifier.fillMaxSize().background(themeColor(R.attr.background)), horizontalAlignment = Alignment.CenterHorizontally) {
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp), Arrangement.spacedBy(12.dp)) {
             ProtectionRow(b)
             top()
             if (wide) {
                 WideHomeCards(b)
             } else {
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                    DnsCard(b, Modifier.weight(.62f), false)
-                    AssistCard(b, Modifier.weight(.38f).padding(end = 2.dp).fillMaxHeight(), false)
-                }
-                Row(Modifier.fillMaxWidth().padding(start = 2.dp).heightIn(min = 120.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RulesCard(b, Modifier.weight(1f), false)
-                    ProxyCard(b, Modifier.weight(1f).padding(end = 2.dp), false)
-                }
-                LogsCard(b, false, Modifier.fillMaxWidth().padding(horizontal = 2.dp))
-                AppsCard(b, false, Modifier.fillMaxWidth().padding(horizontal = 2.dp))
+                SideBySide(84.dp, { AssistCard(b, Modifier, false) }) { DnsCard(b, Modifier.fillMaxWidth(), false) }
+                SideBySide(RULES, { RulesCard(b, Modifier, false) }, leads = false) { ProxyCard(b, Modifier.fillMaxWidth(), false) }
+                LogsCard(b, false)
+                AppsCard(b, false)
             }
         }
         Controls(b, wide)
     }
     HomeDialogs(b)
+}
+
+private val RULES = 136.dp
+
+/** Two cards of the same width, as high as [measure] needs; the [other] fills that height (it may hold pages, which cannot be asked how high they are). */
+@Composable
+private fun SideBySide(least: Dp, other: @Composable () -> Unit, leads: Boolean = true, measure: @Composable () -> Unit) {
+    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    Layout({ Box(propagateMinConstraints = true) { measure() }; Box(propagateMinConstraints = true) { other() } }, Modifier.fillMaxWidth()) { parts, room ->
+        val gap = 12.dp.roundToPx()
+        val width = (room.maxWidth - gap) / 2
+        val one = parts[0].measure(Constraints(width, width, (least * scale).roundToPx()))
+        val two = parts[1].measure(Constraints.fixed(width, one.height))
+        layout(room.maxWidth, one.height) {
+            one.placeRelative(if (leads) 0 else width + gap, 0)
+            two.placeRelative(if (leads) width + gap else 0, 0)
+        }
+    }
 }
 
 /** Match w600dp's two guidelines and bottom barrier without intrinsic measurement of pagers. */
@@ -148,20 +165,21 @@ private fun WideHomeCards(b: HomePresentation) {
 
 @Composable
 private fun ProtectionRow(b: HomePresentation) {
-    Row(Modifier.fillMaxWidth().padding(top = 16.dp, start = 26.dp, end = 26.dp).heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        HomeText(b.fhsProtectionLevelTxt, Modifier.weight(1f).clickable { b.fhsProtectionLevelTxt.performClick() })
-        HomeText(b.fhsActiveSinceTxt, Modifier.widthIn(max = 120.dp))
+    val head = b.fhsProtectionLevelTxt
+    Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        Text(asSentence(head), Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { head.performClick() }.heightIn(min = 48.dp).wrapContentHeight().semantics { heading() },
+            color = head.textColor?.let(::Color) ?: themeColor(R.attr.primaryTextColor), style = MaterialTheme.typography.headlineSmall)
+        if (b.fhsActiveSinceTxt.isVisible) Quiet(b.fhsActiveSinceTxt.text?.toString().orEmpty())
     }
 }
 
 @Composable
-private fun HomeCard(node: HomeNode, modifier: Modifier = Modifier, radius: Dp = 18.dp, wide: Boolean = false, elevationOverride: Dp? = null, content: @Composable ColumnScope.() -> Unit) {
+private fun HomeCard(node: HomeNode, modifier: Modifier = Modifier, wide: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     if (!node.isVisible) return
-    val shape = RoundedCornerShape(radius)
+    val shape = RoundedCornerShape(24.dp)
     val stroke = when (val color = node.strokeColor) { is Int -> color; is ColorStateList -> color.defaultColor; else -> null }
-    var m = modifier.homeTourAnchor(node.id).padding(rememberHomeCardPadding(radius, elevationOverride))
+    var m = modifier.homeTourAnchor(node.id)
         .testTag(node.context.resources.getResourceEntryName(node.id))
-        .shadow(rememberHomeCardElevation(elevationOverride), shape, clip = false)
         .clip(shape).background(themeColor(if (wide) R.attr.colorSurfaceContainer else androidx.cardview.R.attr.cardBackgroundColor))
     if (stroke != null && node.strokeWidth > 0) m = m.border(with(LocalDensity.current) { node.strokeWidth.toDp() }, Color(stroke), shape)
     if (node.click != null) m = m.clickable(enabled = node.isEnabled, onClick = node::performClick)
@@ -170,8 +188,8 @@ private fun HomeCard(node: HomeNode, modifier: Modifier = Modifier, radius: Dp =
 
 @Composable
 private fun DnsCard(b: HomePresentation, modifier: Modifier, wide: Boolean) {
-    HomeCard(b.fhsCardDnsLl, modifier, 24.dp, wide) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp).heightIn(min = if (wide) 56.dp else 40.dp), verticalArrangement = Arrangement.Center) {
+    HomeCard(b.fhsCardDnsLl, modifier, wide) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).heightIn(min = 60.dp), verticalArrangement = Arrangement.Center) {
             HomeText(b.fhsCardDnsConnectedDns)
             HomeText(b.fhsCardDnsLatency)
         }
@@ -183,7 +201,7 @@ private fun AssistCard(b: HomePresentation, modifier: Modifier, wide: Boolean) {
     val card = b.fhsCardAssist
     HomeCard(card, modifier.alpha(card.alpha).semantics {
         card.contentDescription?.let { contentDescription = it.toString() }
-    }, 16.dp, wide, elevationOverride = 0.dp) {
+    }, wide) {
         Column(
             Modifier.fillMaxSize().padding(4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -216,12 +234,12 @@ private fun AssistCard(b: HomePresentation, modifier: Modifier, wide: Boolean) {
 @Composable
 private fun RulesCard(b: HomePresentation, modifier: Modifier, wide: Boolean) {
     val pages = b.fhsFirewallRulesPager.adapter as? HomeRulesPages
-    HomeCard(b.fhsCardFirewallRulesCard, modifier.height(if (wide) 80.dp else 84.dp).alpha(b.fhsFirewallBadgesRow.alpha).homeTourAnchor(R.id.fhs_card_firewall_ll), wide = wide, elevationOverride = 0.dp) {
-        Column(Modifier.fillMaxSize().padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 8.dp)) {
-            if (pages != null) NativePager(b.fhsFirewallRulesPager, Modifier.fillMaxWidth().weight(1f, false)) { page ->
-                Row(Modifier.fillMaxWidth().clickable { pages.onRulePageTapped?.invoke(page) }.padding(start = 10.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(pages.counts[page], color = themeColor(R.attr.primaryTextColor), style = utilityTextStyle(size = 16f, family = "monospace", weight = Typeface.BOLD), maxLines = 1)
-                    BasicText(pages.labels[page].replaceFirstChar { if (it.isLowerCase()) it.titlecase(LocalLocale.current.platformLocale) else it.toString() }, Modifier.weight(1f).padding(start = 6.dp), style = utilityTextStyle(size = 12f, spacing = .02f).copy(color = themeColor(R.attr.primaryTextColor)), maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(8.sp, 12.sp, 1.sp))
+    HomeCard(b.fhsCardFirewallRulesCard, modifier.height(RULES * LocalDensity.current.fontScale.coerceAtLeast(1f)).alpha(b.fhsFirewallBadgesRow.alpha).homeTourAnchor(R.id.fhs_card_firewall_ll), wide = wide) {
+        Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
+            if (pages != null) NativePager(b.fhsFirewallRulesPager, Modifier.fillMaxWidth().weight(1f)) { page ->
+                Column(Modifier.fillMaxSize().clickable { pages.onRulePageTapped?.invoke(page) }, Arrangement.Center) {
+                    Text(pages.counts[page], color = themeColor(R.attr.primaryTextColor), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
+                    Quiet(pages.labels[page].replaceFirstChar { if (it.isLowerCase()) it.titlecase(LocalLocale.current.platformLocale) else it.toString() })
                 }
             }
             else Spacer(Modifier.fillMaxWidth().weight(1f))
@@ -241,30 +259,26 @@ private fun ProxyCard(b: HomePresentation, modifier: Modifier, wide: Boolean) {
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                     autoSize = TextAutoSize.StepBased(8.sp, if (wide) 24.sp else 12.sp, 1.sp))
             }
-        } else Column(Modifier.fillMaxWidth().heightIn(min = 120.dp).padding(12.dp)) {
+        } else Column(Modifier.fillMaxWidth().heightIn(min = 120.dp).padding(16.dp), Arrangement.spacedBy(4.dp)) {
             HomeText(b.fhsCardOtherProxyCount, animated = true)
-            if (b.fhsProxyHeaderSpace.isVisible) Spacer(Modifier.height(18.dp))
             if (b.fhsProxyHealthContainer.isVisible) {
-                val counts = listOf(b.fhsProxyLiveCount, b.fhsProxyIdleCount, b.fhsProxyFailingCount, b.fhsProxyStoppedCount)
-                val bars = listOf(b.fhsProxyBarActive, b.fhsProxyBarIdle, b.fhsProxyBarFailing, b.fhsProxyBarStopped)
-                val labels = listOf(R.string.lbl_active, R.string.lbl_idle, R.string.status_failing, R.string.lbl_stopped)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    counts.forEachIndexed { index, count ->
-                        if (index != 3 || b.fhsProxyStoppedColumn.isVisible) {
-                            val color = bars[index].fillColor?.let(::Color) ?: themeColor(R.attr.primaryLightColorText)
-                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Box(Modifier.fillMaxWidth().height(4.dp).background(color))
-                                Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(5.dp).background(color, CircleShape))
-                                    HomeText(count, Modifier.padding(start = 2.dp))
-                                }
-                                BasicText(stringResource(labels[index]).uppercase(LocalLocale.current.platformLocale), Modifier.fillMaxWidth(), style = utilityTextStyle(size = 8f, spacing = .05f).copy(color = themeColor(R.attr.primaryLightColorText).copy(alpha = .85f), textAlign = TextAlign.Center), maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(6.sp, 8.sp, 1.sp))
-                            }
-                        }
-                    }
-                }
+                Tally(b.fhsProxyLiveCount, b.fhsProxyBarActive, R.string.lbl_active)
+                Tally(b.fhsProxyIdleCount, b.fhsProxyBarIdle, R.string.lbl_idle)
+                Tally(b.fhsProxyFailingCount, b.fhsProxyBarFailing, R.string.status_failing)
+                if (b.fhsProxyStoppedColumn.isVisible) Tally(b.fhsProxyStoppedCount, b.fhsProxyBarStopped, R.string.lbl_stopped)
             }
         }
+    }
+}
+
+/** How many are in this state, in its colour. */
+@Composable
+private fun Tally(count: HomeNode, bar: HomeNode, label: Int) {
+    val locale = LocalLocale.current.platformLocale
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(8.dp).background(bar.fillColor?.let(::Color) ?: themeColor(R.attr.primaryLightColorText), CircleShape))
+        Text(count.text?.toString().orEmpty().ifEmpty { "0" }, style = MaterialTheme.typography.titleSmall, color = themeColor(R.attr.primaryTextColor))
+        Quiet(stringResource(label).replaceFirstChar { it.titlecase(locale) })
     }
 }
 
@@ -313,7 +327,7 @@ private fun AppsMetricGrid(b: HomePresentation, modifier: Modifier, verticalGap:
 
 @Composable
 private fun AppsArrow() {
-    Text("›", Modifier.padding(start = 10.dp).alpha(.88f), color = themeColor(R.attr.primaryLightColorText), style = utilityTextStyle(size = 20f))
+    Chevron()
 }
 
 @Composable
@@ -394,7 +408,7 @@ private fun ActivityPage(page: HomeLogsPage) {
         }
         if (page.fhsLogsHourAxis.isVisible) Row(Modifier.fillMaxWidth().padding(top = 16.dp)) {
             listOf(page.fhsLogsHourStart, page.fhsLogsHourStartPlus6, page.fhsLogsHourStartPlus12, page.fhsLogsHourStartPlus18).forEach { HomeText(it, Modifier.weight(1f)) }
-            Text("now", color = themeColor(R.attr.primaryLightColorText).copy(alpha = .88f), fontSize = 10.sp)
+            Text(stringResource(R.string.mk_now), color = themeColor(R.attr.primaryLightColorText).copy(alpha = .88f), fontSize = 10.sp)
         }
         if (page.fhsLogsGrid.isVisible) HomeHeatmapCanvas(page.fhsLogsGrid)
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -538,8 +552,8 @@ private fun HomeHistogramCanvas(histogram: HomeHistogram) {
 
 @Composable
 private fun Controls(b: HomePresentation, wide: Boolean) {
-    Row(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp).heightIn(min = 64.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        ControlIcon(b.homeFragmentPauseIcon, R.drawable.ic_pause, stringResource(R.string.notification_action_pause_vpn), wide)
+    Row(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        ControlIcon(b.homeFragmentPauseIcon, LaneIcons.Pause, stringResource(R.string.notification_action_pause_vpn), wide)
         val node = b.fhsDnsOnOffBtn
         val shape = RoundedCornerShape(28.dp)
         val density = LocalDensity.current
@@ -548,17 +562,17 @@ private fun Controls(b: HomePresentation, wide: Boolean) {
             .background(node.backgroundTintList?.defaultColor?.let(::Color) ?: themeColor(R.attr.accentGood))
             .then(if (node.strokeWidth > 0 && stroke != null) Modifier.border(with(density) { node.strokeWidth.toDp() }, Color(stroke), shape) else Modifier)
             .clickable(enabled = node.isEnabled, role = Role.Button, onClick = node::performClick), contentAlignment = Alignment.Center) {
-            HomeText(node, Modifier.padding(horizontal = 12.dp, vertical = 12.dp), align = TextAlign.Center)
+            Text(asSentence(node), Modifier.padding(12.dp).alpha(node.alpha), color = node.textColor?.let(::Color) ?: themeColor(R.attr.primaryTextColor), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             if (b.borderAnimating && b.fhsAnimatedBorderView.isVisible) StartBorder(b, Modifier.matchParentSize())
         }
-        ControlIcon(b.homeFragmentBottomSheetIcon, R.drawable.ic_arrow_down, stringResource(R.string.title_settings), wide)
+        ControlIcon(b.homeFragmentBottomSheetIcon, LaneIcons.Tune, stringResource(R.string.title_settings), wide)
     }
 }
 
 @Composable
-private fun ControlIcon(node: HomeNode, drawable: Int, description: String, wide: Boolean) {
-    Box(Modifier.size(width = 50.dp, height = 56.dp).clip(RoundedCornerShape(16.dp)).background(themeColor(if (wide) R.attr.colorSurfaceContainer else androidx.cardview.R.attr.cardBackgroundColor)).clickable(enabled = node.isEnabled, role = Role.Button, onClick = node::performClick).testTag(node.context.resources.getResourceEntryName(node.id)), contentAlignment = Alignment.Center) {
-        Icon(painterResource(drawable), description, Modifier.size(20.dp), tint = themeColor(R.attr.primaryTextColor))
+private fun ControlIcon(node: HomeNode, icon: ImageVector, description: String, wide: Boolean) {
+    Box(Modifier.size(56.dp).clip(CircleShape).background(themeColor(if (wide) R.attr.colorSurfaceContainer else androidx.cardview.R.attr.cardBackgroundColor)).clickable(enabled = node.isEnabled, role = Role.Button, onClick = node::performClick).testTag(node.context.resources.getResourceEntryName(node.id)), contentAlignment = Alignment.Center) {
+        Icon(icon, description, Modifier.size(22.dp), tint = themeColor(R.attr.primaryTextColor))
     }
 }
 
@@ -593,6 +607,19 @@ private fun StartBorder(b: HomePresentation, modifier: Modifier) {
         drawRoundRect(ShaderBrush(androidShader), topLeft = Offset(1.25.dp.toPx(), 1.25.dp.toPx()), size = Size(size.width - 2.5.dp.toPx(), size.height - 2.5.dp.toPx()), cornerRadius = CornerRadius(size.height / 2), style = Stroke(2.5.dp.toPx()))
     }
 }
+
+@Composable
+private fun asSentence(node: HomeNode): String {
+    val locale = LocalLocale.current.platformLocale
+    return inSentence(node.text?.toString().orEmpty(), locale)
+}
+
+/** The states are kept in small letters, names included. */
+internal fun inSentence(text: String, locale: java.util.Locale): String =
+    NAMES.entries.fold(text) { all, (small, name) -> all.replace(Regex("\\b$small\\b", RegexOption.IGNORE_CASE), name) }
+        .replaceFirstChar { it.titlecase(locale) }
+
+private val NAMES = mapOf("wireguard" to "WireGuard", "dns" to "DNS", "tor" to "Tor", "http" to "HTTP", "socks5" to "SOCKS5")
 
 @Composable
 private fun HomeText(node: HomeNode, modifier: Modifier = Modifier, align: TextAlign? = null, animated: Boolean = false) {

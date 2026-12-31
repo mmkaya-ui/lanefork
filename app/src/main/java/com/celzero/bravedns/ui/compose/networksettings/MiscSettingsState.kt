@@ -151,8 +151,8 @@ class MiscSettingsState(context: Context) {
     val settingsActivityAutoStartSwitch = WgControlState(context, checkable = true) .apply { switchThemeOverlay = R.style.CustomCompoundButtonSwitch }
     val layout = NetworkNode(NetworkKind.SCROLL, control = node0, fillWidth = true, children = listOf(
         NetworkNode(NetworkKind.COLUMN, control = node1, fillWidth = true, children = listOf(
-            NetworkNode(NetworkKind.TEXT, control = settingsHeading, key = "network.settings_heading", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(55f, 10f, 0f, 5f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
-            NetworkNode(NetworkKind.CARD, control = node3, margin = NetworkInsets(4f, 4f, 4f, 4f), fillWidth = true, cornerRadius = 8f, children = listOf(
+            NetworkNode(NetworkKind.TEXT, control = settingsHeading, key = "network.settings_heading", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(27f, 14f, 16f, 3f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
+            NetworkNode(NetworkKind.CARD, control = node3, margin = NetworkInsets(12f, 4f, 12f, 4f), fillWidth = true, children = listOf(
                 NetworkNode(NetworkKind.COLUMN, control = node4, padding = NetworkInsets(0f, 5f, 0f, 5f), fillWidth = true, children = listOf(
                     NetworkNode(NetworkKind.ROW, control = settingsActivityImportExportRl, key = "network.settings_activity_import_export_rl", padding = NetworkInsets(0f, 15f, 0f, 15f), children = listOf(
                         NetworkNode(NetworkKind.ICON, control = settingsActivityImportExportIcon, key = "network.settings_activity_import_export_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),
@@ -183,8 +183,8 @@ class MiscSettingsState(context: Context) {
                     NetworkNode(NetworkKind.DIVIDER, control = dividerFirewallBubble, key = "network.divider_firewall_bubble", margin = NetworkInsets(56f, 5f, 16f, 5f), fillWidth = true)
                 ))
             )),
-            NetworkNode(NetworkKind.TEXT, control = settingsHeadingLogs, key = "network.settings_heading_logs", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(55f, 10f, 0f, 5f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
-            NetworkNode(NetworkKind.CARD, control = node40, margin = NetworkInsets(4f, 4f, 4f, 4f), fillWidth = true, cornerRadius = 8f, children = listOf(
+            NetworkNode(NetworkKind.TEXT, control = settingsHeadingLogs, key = "network.settings_heading_logs", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(27f, 14f, 16f, 3f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
+            NetworkNode(NetworkKind.CARD, control = node40, margin = NetworkInsets(12f, 4f, 12f, 4f), fillWidth = true, children = listOf(
                 NetworkNode(NetworkKind.COLUMN, control = node41, padding = NetworkInsets(0f, 5f, 0f, 5f), fillWidth = true, children = listOf(
                     NetworkNode(NetworkKind.ROW, control = settingsActivityPcapRl, key = "network.settings_activity_pcap_rl", padding = NetworkInsets(0f, 15f, 0f, 15f), children = listOf(
                         NetworkNode(NetworkKind.ICON, control = settingsActivityPcapIcon, key = "network.settings_activity_pcap_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),
@@ -241,8 +241,8 @@ class MiscSettingsState(context: Context) {
                     ))
                 ))
             )),
-            NetworkNode(NetworkKind.TEXT, control = settingsHeadingNotification, key = "network.settings_heading_notification", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(55f, 10f, 0f, 5f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
-            NetworkNode(NetworkKind.CARD, control = node77, margin = NetworkInsets(4f, 4f, 4f, 4f), fillWidth = true, cornerRadius = 8f, children = listOf(
+            NetworkNode(NetworkKind.TEXT, control = settingsHeadingNotification, key = "network.settings_heading_notification", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(27f, 14f, 16f, 3f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
+            NetworkNode(NetworkKind.CARD, control = node77, margin = NetworkInsets(12f, 4f, 12f, 4f), fillWidth = true, children = listOf(
                 NetworkNode(NetworkKind.COLUMN, control = node78, padding = NetworkInsets(0f, 5f, 0f, 5f), fillWidth = true, children = listOf(
                     NetworkNode(NetworkKind.ROW, control = settingsActivityNotificationRl, key = "network.settings_activity_notification_rl", padding = NetworkInsets(0f, 15f, 0f, 15f), children = listOf(
                         NetworkNode(NetworkKind.ICON, control = settingsActivityNotificationIcon, key = "network.settings_activity_notification_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),
@@ -280,8 +280,8 @@ class MiscSettingsState(context: Context) {
                     ))
                 ))
             )),
-            NetworkNode(NetworkKind.TEXT, control = settingsHeadingCustomize, key = "network.settings_heading_customize", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(55f, 10f, 0f, 5f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
-            NetworkNode(NetworkKind.CARD, control = node100, margin = NetworkInsets(4f, 4f, 4f, 80f), fillWidth = true, cornerRadius = 8f, children = listOf(
+            NetworkNode(NetworkKind.TEXT, control = settingsHeadingCustomize, key = "network.settings_heading_customize", appearance = R.style.TextAppearance_Material3_TitleSmall, margin = NetworkInsets(27f, 14f, 16f, 3f), padding = NetworkInsets(5f, 5f, 5f, 5f)),
+            NetworkNode(NetworkKind.CARD, control = node100, margin = NetworkInsets(12f, 4f, 12f, 80f), fillWidth = true, children = listOf(
                 NetworkNode(NetworkKind.COLUMN, control = node101, padding = NetworkInsets(0f, 5f, 0f, 5f), fillWidth = true, children = listOf(
                     NetworkNode(NetworkKind.ROW, control = settingsActivityThemeRl, key = "network.settings_activity_theme_rl", padding = NetworkInsets(0f, 15f, 0f, 15f), children = listOf(
                         NetworkNode(NetworkKind.ICON, control = settingsActivityThemeIcon, key = "network.settings_activity_theme_icon", margin = NetworkInsets(5f, 5f, 5f, 5f), padding = NetworkInsets(10f, 10f, 10f, 10f)),

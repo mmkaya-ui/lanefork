@@ -19,8 +19,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.dp
@@ -29,14 +27,15 @@ import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.help.HelpIcon
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.settings.SettingsCard
+import com.celzero.bravedns.ui.compose.simple.PageTitle
+import com.celzero.bravedns.ui.compose.simple.SectionTitle
 import com.celzero.bravedns.ui.compose.settings.NoDimDialogWindow
 
 @Composable
 fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDns: (String) -> Unit) {
     Surface(color = themeColor(R.attr.background)) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState())) {
-            Row(Modifier.fillMaxWidth().padding(start = 55.dp, top = 10.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.dc_global_heading), Modifier.weight(1f).padding(5.dp).semantics { heading() }, color = themeColor(androidx.appcompat.R.attr.colorPrimary), style = MaterialTheme.typography.titleSmall)
+            PageTitle(stringResource(R.string.dns_mode_info_title)) {
                 IconButton(onClick = b.dcRestoreDefaults.onClick, modifier = Modifier.testTag("dns-restore")) { Icon(painterResource(R.drawable.ic_backup_restore), stringResource(R.string.restore_defaults_dialog_title), tint = Color.Unspecified) }
                 val rotation = if (b.refreshing) {
                     val transition = rememberInfiniteTransition(label = "dns-refresh")
@@ -53,7 +52,8 @@ fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDn
                     }
                 }
             }
-            SettingsCard(Modifier.padding(4.dp), contentPadding = 10.dp, cornerRadius = 8.dp) {
+            DnsHeading(R.string.dc_global_heading)
+            SettingsCard(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), contentPadding = 10.dp) {
                 val choose = { c: DnsControl ->
                     // the old choice is cleared at once, not only when the new one is saved
                     listOf(b.quad9DnsRb, b.customDnsRb, b.networkDnsRb, b.smartDnsRb).forEach { it.isChecked = it === c }
@@ -68,15 +68,15 @@ fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDn
                     Text(b.connectedStatusTitleUrl.text, Modifier.weight(1f).padding(5.dp), textAlign = TextAlign.End, fontSize = 14.sp, color = themeColor(R.attr.primaryTextColor))
                 }
             }
-            SettingsCard(Modifier.padding(4.dp), cornerRadius = 8.dp) {
+            SettingsCard(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
                 DnsSettingRow("dcHomeDnsRl", b.dcHomeDnsRl, R.string.home_dns_title, b.dcHomeDnsDesc.text.ifEmpty { stringResource(R.string.home_dns_row_off) }, R.drawable.ic_home_black_24dp, null, count = b.dcHomeDnsCount)
             }
             DnsHeading(R.string.dc_block_heading)
-            SettingsCard(Modifier.padding(4.dp), cornerRadius = 8.dp) {
+            SettingsCard(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
                 DnsSettingRow("dcLocalBlocklistRl", b.dcLocalBlocklistRl, R.string.bl_title, b.dcLocalBlocklistDesc.text.ifEmpty { stringResource(R.string.bl_settings_desc) }, R.drawable.ic_local_blocklist, null, count = b.dcLocalBlocklistCount)
             }
             DnsHeading(R.string.dc_filtering_heading)
-            SettingsCard(Modifier.padding(4.dp), cornerRadius = 8.dp) {
+            SettingsCard(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
                 DnsSettingRow("dcAlgRl", b.dcAlgRl, R.string.cd_dns_alg_heading, stringResource(R.string.cd_dns_alg_desc), R.drawable.ic_adv_dns_filter, b.dcAlgSwitch)
                 if (b.dcAlgRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp))
                 DnsSettingRow("dcSplitDnsRl", b.dcSplitDnsRl, R.string.cd_split_dns_heading, stringResource(R.string.cd_split_dns_desc), R.drawable.ic_split_dns, b.dcSplitDnsSwitch)
@@ -84,7 +84,7 @@ fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDn
                 DnsSettingRow("dcAllowedRecordTypesRl", b.dcAllowedRecordTypesRl, R.string.cd_allowed_dns_record_types_heading, b.dcAllowedRecordTypesDesc.text.ifEmpty { stringResource(R.string.cd_allowed_dns_record_types_desc) }, R.drawable.ic_allow_dns_records, null)
             }
             DnsHeading(R.string.lbl_advanced)
-            SettingsCard(Modifier.padding(4.dp), cornerRadius = 8.dp) {
+            SettingsCard(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
                 DnsSettingRow("dcEnableCacheRl", b.dcEnableCacheRl, R.string.dc_setting_dns_cache_heading, stringResource(R.string.dc_setting_dns_cache_desc), R.drawable.ic_auto_start, b.dcEnableCacheSwitch)
                 if (b.dcEnableCacheRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp))
                 DnsSettingRow("dcProxyDnsRl", b.dcProxyDnsRl, R.string.dc_proxy_dns_heading, stringResource(R.string.dc_proxy_dns_desc), R.drawable.ic_prevent_dns_proxy, b.dcProxyDnsSwitch)
@@ -106,7 +106,7 @@ fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDn
 }
 
 @Composable private fun DnsHeading(title: Int) {
-    Text(stringResource(title), Modifier.padding(start = 60.dp, top = 15.dp, bottom = 10.dp).semantics { heading() }, color = themeColor(androidx.appcompat.R.attr.colorPrimary), style = MaterialTheme.typography.titleSmall)
+    SectionTitle(stringResource(title))
 }
 
 @Composable private fun DnsChoice(control: DnsControl, label: Int, key: String, onChoose: (DnsControl) -> Unit, onInfo: (() -> Unit)? = null) {
@@ -128,10 +128,10 @@ fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDn
         Icon(painterResource(icon), null, Modifier.padding(horizontal = 15.dp).size(24.dp), tint = Color.Unspecified)
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(title), Modifier.weight(1f), color = themeColor(R.attr.primaryTextColor), fontSize = 14.sp)
+                Text(stringResource(title), Modifier.weight(1f), color = themeColor(R.attr.primaryTextColor), style = MaterialTheme.typography.bodyLarge)
                 count?.let { Text(it.text, color = it.color?.let(::Color) ?: themeColor(R.attr.secondaryTextColor), fontSize = 12.sp) }
             }
-            Text(description, Modifier.padding(top = 5.dp), fontSize = 12.sp, color = themeColor(R.attr.primaryTextColor))
+            Text(description, Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
         HelpIcon(title)
         if (toggle != null) OriginalSwitch("fragment_dns_configure:" + requireNotNull(dnsSwitchSources[key]), toggle.isChecked, { toggle.isChecked = it }, Modifier.testTag("dns-switch-$key"), enabled = toggle.isEnabled && toggle.isClickable)

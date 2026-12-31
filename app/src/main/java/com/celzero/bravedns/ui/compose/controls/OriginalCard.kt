@@ -81,11 +81,12 @@ fun OriginalCardSurface(
     }
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     // the same corners as on our own screens; what is square on purpose, or already rounder, stays
-    val radius = if (cornerRadius == null && appearance.radius > 2.dp) appearance.radius.coerceAtLeast(20.dp) else appearance.radius
+    val radius = if (appearance.radius > 2.dp) appearance.radius.coerceAtLeast(20.dp) else appearance.radius
     Surface(modifier.padding(appearance.outside), shape = RoundedCornerShape(radius),
         color = containerColor ?: appearance.fill ?: themeColor(R.attr.colorSurfaceContainer),
         contentColor = contentColor ?: themeColor(R.attr.primaryTextColor), tonalElevation = 0.dp,
-        shadowElevation = appearance.elevation,
+        // the ground is darker or lighter than the card, a shadow says it twice
+        shadowElevation = 0.dp,
         border = (border ?: appearance.stroke?.takeIf { appearance.strokeWidth > 0.dp }?.let { BorderStroke(appearance.strokeWidth, it) })?.takeIf { it.width > 0.dp }) {
         Column(Modifier.padding(start = if (rtl) appearance.right else appearance.left,
             top = appearance.top, end = if (rtl) appearance.left else appearance.right, bottom = appearance.bottom), content = content)

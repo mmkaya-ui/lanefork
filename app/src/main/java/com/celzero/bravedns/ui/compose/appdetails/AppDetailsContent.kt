@@ -128,7 +128,7 @@ private data class Section(val type:AppInsightsSection,val heading:WgControlStat
         onClick, Modifier.semantics { contentDescription = description }, selected = selected,
         segmentIndex = if (icon == R.drawable.ic_view_list) 0 else 1, segmentCount = 2,
         containerColor = themeColor(if(selected)R.attr.accentGood else R.attr.defaultToggleBtnBg),
-        leadingIcon = { Icon(painterResource(icon),null,Modifier.size(24.dp),tint=themeColor(if(selected)R.attr.homeScreenHeaderTextColor else R.attr.defaultToggleBtnTxt)) }) { }
+        leadingIcon = { Icon(painterResource(icon),null,Modifier.size(24.dp),tint=themeColor(if(selected)R.attr.invertedPrimaryTextColor else R.attr.defaultToggleBtnTxt)) }) { }
 
 }
 @Composable private fun Chip(label:String,node:WgControlState, sourceId:String) {

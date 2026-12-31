@@ -103,7 +103,7 @@ class ProxySettingsActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         theme.applyStyle(getCurrentTheme(isDarkThemeOn(), persistentState.theme), true)
         super.onCreate(savedInstanceState)
-        setContent { RethinkTheme { NetworkSettingsScreen(b.layout, b.refreshing.toMap()) } }
+        setContent { RethinkTheme { NetworkSettingsScreen(b.layout, title = getString(R.string.cd_custom_dns_proxy_name_default), refreshing = b.refreshing.toMap()) } }
 
         handleFrostEffectIfNeeded(persistentState.theme)
 

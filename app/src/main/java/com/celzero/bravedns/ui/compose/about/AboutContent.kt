@@ -5,40 +5,34 @@ package com.celzero.bravedns.ui.compose.about
 
 import com.celzero.bravedns.ui.compose.controls.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.chrome.homeNavigationClearance
+import com.celzero.bravedns.ui.compose.simple.Chevron
+import com.celzero.bravedns.ui.compose.simple.Group
+import com.celzero.bravedns.ui.compose.simple.MenuRow
+import com.celzero.bravedns.ui.compose.simple.PageTitle
+import com.celzero.bravedns.ui.compose.simple.PlainCard
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.utilities.utilityDimensionSp
 import com.celzero.bravedns.ui.compose.utilities.utilityTextStyle
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.Dp
-import com.celzero.bravedns.ui.compose.wireguard.WgCard
 import com.celzero.bravedns.ui.compose.wireguard.WgControlState
-import com.celzero.bravedns.ui.compose.wireguard.resolveWgText
 
 @Composable
 fun AboutContent(b: AboutState) {
@@ -48,135 +42,49 @@ fun AboutContent(b: AboutState) {
             .safeDrawingPadding()
             .testTag("about"), contentPadding = PaddingValues(bottom = homeNavigationClearance(60.dp))) {
             item { AboutHeader(b) }
-            item { AboutIntroduction(b) }
+            item { AboutIntroduction() }
             item { AboutQuickActions(b) }
-            item { AboutSection(R.string.about_app, groupTop = 10.dp) }
-            item { AboutRow(b.aboutAppContributors) }
-            item { AboutRow(b.aboutGithub) }
-            item { AboutRow(b.aboutPrivacy) }
-            item { Spacer(Modifier.height(16.dp)) }
-            item { AboutSection(R.string.about_settings) }
-            item { AboutRow(b.aboutAppInfo) }
-            item { AboutRow(b.aboutVpnProfile) }
-            item { AboutRow(b.aboutAppNotification) }
-            item { Spacer(Modifier.height(16.dp)) }
-            item { AboutSection(R.string.title_statistics) }
-            item { AboutRow(b.aboutStats) }
-            item { AboutRow(b.aboutProc) }
-            item { AboutRow(b.aboutStackTrace, startMargin = 21.dp, iconGap = 22.dp) }
-            item { AboutRow(b.aboutMemoryProfile, iconGap = 22.dp) }
-            item { AboutRow(b.aboutDbStats) }
-            item { AboutRow(b.aboutConsoleLogs) }
-            item { AboutRow(b.aboutEventLogs) }
-            item { Spacer(Modifier.height(16.dp)) }
+            item { AboutGroup(R.string.about_app, b.aboutAppContributors, b.aboutGithub, b.aboutPrivacy) }
+            item { AboutGroup(R.string.about_settings, b.aboutAppInfo, b.aboutVpnProfile, b.aboutAppNotification) }
+            item { AboutGroup(R.string.title_statistics, b.aboutStats, b.aboutProc, b.aboutStackTrace, b.aboutMemoryProfile, b.aboutDbStats, b.aboutConsoleLogs, b.aboutEventLogs) }
             item { AboutFooter(b) }
         }
     }
 }
 
-/** The original TextViews own their typography; do not inherit Compose bodyLarge defaults. */
 @Composable
 internal fun AboutHeader(b: AboutState) {
-    Column(Modifier.padding(15.dp)) {
-        Text(if (b.fhsTitleRethink.isAllCaps) b.fhsTitleRethink.text.toString().uppercase() else b.fhsTitleRethink.text.toString(),
-            Modifier.fillMaxWidth().alpha(.88f).clickable { b.fhsTitleRethink.performClick() }
-                .padding(horizontal = 7.dp).testTag("about.title"),
-            style = utilityTextStyle(appearance = R.style.TextAppearance_Heading_HomeScreen),
-            color = themeColor(R.attr.colorOnSurface))
-        Text(stringResource(R.string.about_multi_tagline), Modifier.alpha(.88f).padding(horizontal = 10.dp),
-            style = utilityTextStyle(appearance = R.style.TextAppearance_SubHeading_HomeScreen),
-            color = themeColor(R.attr.colorOnSurface))
-    }
+    PageTitle(stringResource(R.string.app_name), Modifier.clickable { b.fhsTitleRethink.performClick() }.testTag("about.title"),
+        stringResource(R.string.about_multi_tagline))
 }
 
 @Composable
-internal fun AboutIntroduction(b: AboutState) {
-    WgCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), contentPadding = PaddingValues(0.dp)) {
-        // Preserve fragment_about's inner wrapper, paragraph margins and 5dp line spacing.
-        Column(Modifier.padding(horizontal = 6.dp, vertical = 5.dp)) {
-            AboutDescription(stringResource(R.string.about_multi_intro),
-                Modifier.padding(top = 20.dp, bottom = 20.dp), "about.description.intro")
-            AboutDescription(stringResource(R.string.about_multi_credits),
-                Modifier.padding(bottom = 20.dp), "about.description.authors")
-        }
+internal fun AboutIntroduction() {
+    PlainCard(Modifier.padding(horizontal = 16.dp)) {
+        Text(stringResource(R.string.about_multi_intro), Modifier.testTag("about.description.intro"), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.about_multi_credits), Modifier.padding(top = 16.dp).testTag("about.description.authors"),
+            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
 @Composable
 internal fun AboutQuickActions(b: AboutState) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 20.dp, bottom = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
-        Column(Modifier.weight(1f).testTag("about.report-column")) {
-            if (b.progressLayout.isVisible) Row(Modifier.align(Alignment.CenterHorizontally)
-                .padding(10.dp).testTag("about.report-progress"), verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(24.dp))
-                Text(stringResource(R.string.collecting_logs_progress_text), Modifier.padding(2.dp),
-                    style = utilityTextStyle(), color = themeColor(com.google.android.material.R.attr.colorSecondary))
-            }
-            AboutFramedAction(b.aboutCrashLog, "about.report")
-            AboutActionSubtitle(R.string.about_share_logs_desc, "about.report-subtitle")
+    val report = b.aboutCrashLog
+    if (!report.isVisible) return
+    val busy = b.progressLayout.isVisible
+    MenuRow(report.text.toString(), stringResource(if (busy) R.string.collecting_logs_progress_text else R.string.about_share_logs_desc),
+        report.imageResource?.let { painterResource(it) }, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).testTag("about.report"), help = false,
+        end = { if (busy) CircularProgressIndicator(Modifier.size(24.dp)) else Chevron() },
+        onClick = if (report.isEnabled && report.isClickable) ({ report.performClick() }) else null)
+}
+
+@Composable
+private fun AboutGroup(title: Int, vararg rows: WgControlState) {
+    Group(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), stringResource(title)) {
+        rows.filter { it.isVisible }.forEach { row ->
+            MenuRow(row.text.toString(), null, row.imageResource?.let { painterResource(it) }, help = false,
+                onClick = if (row.isEnabled && row.isClickable) ({ row.performClick() }) else null)
         }
-    }
-}
-
-@Composable
-private fun AboutDescription(text: String, modifier: Modifier, tag: String) {
-    Text(text, modifier.fillMaxWidth().padding(horizontal = 20.dp).testTag(tag),
-        style = utilityTextStyle(appearance = androidx.appcompat.R.style.TextAppearance_AppCompat_Subhead,
-            size = utilityDimensionSp(LocalContext.current, R.dimen.large_font_text_view), lineExtraDp = 5f),
-        color = themeColor(R.attr.primaryTextColor))
-}
-
-@Composable
-private fun AboutActionSubtitle(label: Int, tag: String) {
-    // These two XML labels have no explicit TextAppearance or textColor. Preserve the themed
-    // TextView defaults rather than turning the secondary caption into primary body text.
-    val defaults = resolveWgText(LocalContext.current, LocalDensity.current, source = null)
-    Text(stringResource(label), Modifier.fillMaxWidth().padding(top = 3.dp, bottom = 10.dp).testTag(tag),
-        style = defaults.style.copy(fontSize = utilityDimensionSp(LocalContext.current, R.dimen.large_font_text_view).sp),
-        color = Color(defaults.colors.defaultColor), textAlign = TextAlign.Center)
-}
-
-@Composable
-private fun AboutSection(label: Int, groupTop: Dp = 16.dp) {
-    Text(stringResource(label), Modifier.padding(top = groupTop).padding(start = 60.dp, top = 16.dp, bottom = 8.dp)
-        .padding(5.dp).semantics { heading() },
-        style = utilityTextStyle(appearance = com.google.android.material.R.style.TextAppearance_Material3_TitleSmall),
-        color = MaterialTheme.colorScheme.primary)
-}
-
-/** TextView's 24dp drawableStart and -15dp drawablePadding leave a 9dp label offset.
- * Keep the icon at the edge and the label centered, rather than centering an icon/text cluster. */
-@Composable
-internal fun AboutFramedAction(node: WgControlState, tag: String, modifier: Modifier = Modifier,
-    startPadding: Dp = 16.dp, tint: Color = themeColor(R.attr.primaryTextColor), iconTint: Color = tint) {
-    if (!node.isVisible) return
-    val shape = RoundedCornerShape(16.dp)
-    Box(modifier.fillMaxWidth().clip(shape).border(.75.dp, themeColor(R.attr.border), shape)
-        .clickable(enabled = node.isEnabled && node.isClickable, role = Role.Button) { node.performClick() }
-        .testTag(tag).heightIn(min = 48.dp)
-        .padding(start = startPadding, top = 12.dp, end = 16.dp, bottom = 12.dp),
-        contentAlignment = Alignment.CenterStart) {
-        node.imageResource?.let { Icon(painterResource(it), null, Modifier.size(24.dp), tint = iconTint) }
-        Text(node.text.toString(), Modifier.fillMaxWidth()
-            .padding(start = if (node.imageResource != null) 9.dp else 0.dp),
-            style = utilityTextStyle(appearance = androidx.appcompat.R.style.TextAppearance_AppCompat_Subhead,
-                size = utilityDimensionSp(LocalContext.current, R.dimen.large_font_text_view)),
-            color = tint, textAlign = TextAlign.Center)
-    }
-}
-
-@Composable
-private fun AboutRow(node: WgControlState, startMargin: Dp = 16.dp, iconGap: Dp = 20.dp) {
-    if (!node.isVisible) return
-    Row(Modifier.fillMaxWidth().padding(start = startMargin, end = 16.dp)
-        .clickable(enabled = node.isEnabled && node.isClickable) { node.performClick() }
-        .heightIn(min = 48.dp).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        node.imageResource?.let { Icon(painterResource(it), null, Modifier.size(24.dp), tint = Color.Unspecified) }
-        Text(node.text.toString(), Modifier.weight(1f).padding(start = iconGap),
-            style = utilityTextStyle(appearance = androidx.appcompat.R.style.TextAppearance_AppCompat_Subhead,
-                size = utilityDimensionSp(LocalContext.current, R.dimen.large_font_text_view), lineExtraDp = 5f),
-            color = themeColor(R.attr.primaryTextColor))
     }
 }
 

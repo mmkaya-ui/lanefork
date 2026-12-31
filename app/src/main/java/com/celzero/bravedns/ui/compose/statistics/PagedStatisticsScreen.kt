@@ -11,18 +11,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.style.TextAlign
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.utilities.utilityTextStyle
 import com.celzero.bravedns.ui.compose.utilities.utilityDimensionSp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.appdetails.AppConnectionsPresenter
 
@@ -34,18 +33,16 @@ internal fun PagedStatisticsScreen(title: String, subtitle: String?, empty: Bool
     selectableTitle: Boolean = false) {
     val listState = rememberLazyListState()
     val context = LocalContext.current
-    val titleStyle = utilityTextStyle(appearance = androidx.appcompat.R.style.TextAppearance_AppCompat_Subhead,
-        size = utilityDimensionSp(context, R.dimen.extra_large_font_text_view), family = "sans-serif-smallcaps", lineExtraDp = 5f)
+    val titleStyle = MaterialTheme.typography.headlineSmall
     Surface {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(Modifier.fillMaxWidth().padding(15.dp)) {
-                Text(stringResource(R.string.app_name_small_case).uppercase(LocalLocale.current.platformLocale), Modifier.alpha(.88f).padding(horizontal = 7.dp), color = themeColor(R.attr.colorOnSurface), style = utilityTextStyle(appearance = R.style.TextAppearance_Heading_HomeScreen))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     if (selectableTitle) {
                         // Domain connection headings were selectable in the original TextView.
-                        SelectionContainer(Modifier.weight(1f)) { Text(title, Modifier.padding(10.dp), color = themeColor(R.attr.primaryLightColorText), style = titleStyle) }
+                        SelectionContainer(Modifier.weight(1f)) { Text(title, Modifier.padding(horizontal = 5.dp, vertical = 10.dp).semantics { heading() }, color = MaterialTheme.colorScheme.onSurface, style = titleStyle) }
                     } else {
-                        Text(title, Modifier.weight(1f).padding(10.dp), color = themeColor(R.attr.primaryLightColorText), style = titleStyle)
+                        Text(title, Modifier.weight(1f).padding(horizontal = 5.dp, vertical = 10.dp).semantics { heading() }, color = MaterialTheme.colorScheme.onSurface, style = titleStyle)
                     }
                     if (subtitle != null) Text(subtitle, Modifier.padding(horizontal = 12.dp), color = themeColor(R.attr.primaryLightColorText), style = utilityTextStyle(size = utilityDimensionSp(context, R.dimen.default_font_text_view)))
                 }

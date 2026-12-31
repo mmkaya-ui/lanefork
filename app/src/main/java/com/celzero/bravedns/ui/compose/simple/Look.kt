@@ -34,7 +34,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -49,6 +51,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.util.lerp
 import kotlin.math.cos
 import kotlin.math.sin
+import com.celzero.bravedns.ui.compose.help.HelpIcon
 import com.celzero.bravedns.ui.compose.themeColor
 
 /*
@@ -130,9 +133,51 @@ internal fun PlainCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = n
     )
 }
 
+/** The name of a page, large, with what can be done there at the end. */
+@Composable
+internal fun PageTitle(title: String, modifier: Modifier = Modifier, note: String? = null, end: (@Composable RowScope.() -> Unit)? = null) {
+    Row(modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 20.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, Modifier.semantics { heading() }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineMedium)
+            if (note != null) Text(note, Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        }
+        end?.invoke(this)
+    }
+}
+
+/** The name of the card below, in line with what the card says. */
+@Composable
+internal fun SectionTitle(title: String, modifier: Modifier = Modifier) {
+    Text(title, modifier.padding(start = 32.dp, end = 16.dp, top = 16.dp, bottom = 8.dp).semantics { heading() },
+        color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall)
+}
+
+/** A row that leads to another page. */
+@Composable
+internal fun MenuRow(title: String, note: String?, icon: Painter?, modifier: Modifier = Modifier, help: Boolean = true, end: @Composable () -> Unit = { Chevron() }, onClick: (() -> Unit)?) {
+    PlainCard(modifier, onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) {
+                IconTile(icon)
+                Spacer(Modifier.width(16.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
+                if (note != null) Text(note, Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            }
+            if (help) HelpIcon(title)
+            end()
+        }
+    }
+}
+
 /** The picture at the start of a row. */
 @Composable
-internal fun IconTile(icon: ImageVector, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
+internal fun IconTile(icon: ImageVector, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) =
+    IconTile(rememberVectorPainter(icon), modifier, color)
+
+@Composable
+internal fun IconTile(icon: Painter, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
     Box(modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(color.copy(alpha = 0.15f)), Alignment.Center) {
         Icon(icon, null, Modifier.size(22.dp), tint = color)
     }

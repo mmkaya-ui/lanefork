@@ -52,6 +52,9 @@ class SimpleLogicTest {
     fun `an idle vpn runs, an unknown one does not`() {
         assertEquals(Road.State.RUNS, Roads.stateOf(Backend.TZZ))
         assertEquals(Road.State.STARTING, Roads.stateOf(Backend.TUP))
+        assertTrue("just started, no answer yet", Roads.noWordYet(0, 5_000))
+        assertFalse("it has answered", Roads.noWordYet(1_767_000_000_000, 5_000))
+        assertFalse("from here on the engine knows better", Roads.noWordYet(0, 120_000))
         assertEquals(Road.State.DOWN, Roads.stateOf(null as Int?))
         assertEquals(Road.State.DOWN, Roads.stateOf(Backend.TNT))
     }
@@ -205,5 +208,16 @@ class SimpleLogicTest {
         proxy(0, true) { assertTrue(LeakTest.isAnswered(it, "abc", "secret")) }
         proxy(0, false) { assertFalse(LeakTest.isAnswered(it, "abc", "secret")) }
         proxy(5, true) { assertFalse(LeakTest.isAnswered(it, "abc", "secret")) }
+    }
+
+    @Test
+    fun `the state on the home screen reads like a sentence`() {
+        val en = java.util.Locale.ENGLISH
+        val say = { text: String -> com.celzero.bravedns.ui.compose.home.inSentence(text, en) }
+        assertEquals("Protected with WireGuard & private DNS", say("protected with wireguard & private dns"))
+        assertEquals("Protected with Tor", say("protected with tor"))
+        assertEquals("DNS error", say("dns error"))
+        assertEquals("No network", say("no network"))
+        assertEquals("", say(""))
     }
 }
