@@ -1070,7 +1070,6 @@
     <string name="adv_taster_desc">Elige las aplicaciones que pueden iniciar o detener Lanefork.</string>
     <string name="close_conns_dialog_title">Cerrar conexiones</string>
     <string name="close_conns_dialog_desc">¿Cerrar todas las conexiones de %1$s?</string>
-    <string name="about_license">Con licencia Apache-2.0</string>
     <string name="smart_dns">DNS inteligente</string>
     <string name="vpn_policy_relaxed">Relajado</string>
     <string name="copied_clipboard">Copiado</string>

@@ -813,7 +813,6 @@
     <string name="close_conns_dialog_desc" translatable="true">Stäng alla anslutningar för %1$s?</string>
     <string name="fail_open_network_title" translatable="true">Stoppa vid nätverksbortfall</string>
     <string name="fail_open_network_desc" translatable="true">När detta är aktiverat stoppar Lanefork all data när ingen anslutning finns, till exempel i <i>flygplansläge</i>.</string>
-    <string name="about_license" translatable="true">Licensierad under Apache-2.0</string>
     <string name="close_all" translatable="true">Stäng alla</string>
     <string name="smart_dns" translatable="true">Smart DNS</string>
     <string name="processing_dialog_desc" translatable="true">Vänta medan begäran bearbetas.</string>

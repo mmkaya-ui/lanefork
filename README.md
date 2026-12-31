@@ -18,13 +18,14 @@ free and has no ads, no account and no server behind it.
 | :-: | :-: | :-: | :-: |
 | ![The home screen: the phone in the middle, a coloured line to each VPN, and what runs on it](docs/simple.png) | ![The home screen when a VPN is down: its line is broken and red, and its apps wait](docs/down.png) | ![The map of all lines with their apps and websites](docs/lines.png) | ![Result of the leak test](docs/leaks.png) |
 
-The pictures on this page are the app's own screens, filled with made-up data. [What is new in 0.92](#versions).
+The pictures on this page are the app's own screens, filled with made-up data. [What is new](#versions).
 
-**Status: young.** 0.92 passed about 1,950 automated tests and [13 checks on a virtual phone](leaktest/results.md) that record every packet. It was
-also tried by hand for one evening on a real phone, a Pixel 8 Pro with Android 17: the update, a VPN for one app and for all apps, a website with
-its own line, the tiles, a pause, the leak test in the app, Wi-Fi to mobile data and back, and a restart of the phone. That showed a few more
-faults, and they are fixed. Not tried on a real phone: the widgets, two VPNs at once, and *Change server* with a real account. If something looks
-wrong, a screenshot in an [issue](https://github.com/mmkaya-ui/lanefork/issues) is the most useful thing you can send.
+**Status: young.** 0.93 is 0.92 with a corrected About page. 0.92 passed about 1,950 automated tests and [13 checks on a virtual
+phone](leaktest/results.md) that record every packet. It was also tried by hand for one evening on a real phone, a Pixel 8 Pro with Android
+17: the update, a VPN for one app and for all apps, a website with its own line, the tiles, a pause, the leak test in the app, Wi-Fi to
+mobile data and back, and a restart of the phone. That showed a few more faults, and they are fixed. Not tried on a real phone: the widgets,
+two VPNs at once, and *Change server* with a real account. If something looks wrong, a screenshot in an
+[issue](https://github.com/mmkaya-ui/lanefork/issues) is the most useful thing you can send.
 
 Lanefork starts from [Rethink](https://github.com/celzero/rethink-app) v059 by celzero, which is a firewall, a DNS filter and a WireGuard client
 in one, and which can already run several VPNs side by side and assign apps to them. This page is about what Lanefork adds.
@@ -173,10 +174,10 @@ need your location in the background. It is a separate app, `mmkaya.app.lanefork
 
 ## Compared with Rethink
 
-Lanefork 0.92 next to [Rethink's code of 29 December 2026](https://github.com/celzero/rethink-app/tree/56a8d28a3). Every row was checked in the
+Lanefork 0.93 next to [Rethink's code of 29 December 2026](https://github.com/celzero/rethink-app/tree/56a8d28a3). Every row was checked in the
 code of both.
 
-| | Rethink | Lanefork 0.92 |
+| | Rethink | Lanefork 0.93 |
 | --- | --- | --- |
 | You can choose a VPN for | Apps | Apps, websites, IP addresses and whole subnets |
 | Changing the VPN that carries everything | The old one is switched off, then the new one on. Connections made in between can go outside | The new one takes over in the same step |
@@ -249,6 +250,11 @@ I have not measured speed or battery of the two side by side, so there is no cla
 That is the whole list, and [PRIVACY.md](PRIVACY.md) has it in detail.
 
 ## Versions
+
+**New in 0.93**
+
+- **The About page shows the licences**: Lanefork's own, and those of every library in it. Until 0.92 it said there that the app is under
+  Apache 2.0. That is the licence of the parts from Rethink, not of Lanefork.
 
 **New in 0.92**
 

@@ -873,7 +873,6 @@
     <string name="hop_failure_toast" translatable="true">Kesalahan relay: %1$s -&gt; %2$s</string>
     <string name="close_conns_dialog_title" translatable="true">Tutup Koneksi</string>
     <string name="fail_open_network_title" translatable="true">Terhenti saat jaringan hilang</string>
-    <string name="about_license" translatable="true">Dilindungi lisensi Apache-2.0</string>
     <string name="lbl_action" translatable="true">Tindakan</string>
     <string name="lbl_connect" translatable="true">Hubungkan</string>
     <string name="lbl_criteria" translatable="true">Kriteria</string>

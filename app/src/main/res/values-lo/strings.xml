@@ -921,7 +921,6 @@
     <string name="close_conns_dialog_desc" translatable="true">ປິດການເຊື່ອມຕໍ່ທັງໝົດສຳລັບ %1$s ບໍ?</string>
     <string name="fail_open_network_title" translatable="true">ຢຸດສະງັກເມື່ອເຄືອຂ່າຍຫຼຸດ</string>
     <string name="fail_open_network_desc" translatable="true">ເມື່ອເປີດໃຊ້, Lanefork ຈະຢຸດຂໍ້ມູນທັງໝົດເມື່ອບໍ່ມີການເຊື່ອມຕໍ່, ເຊັ່ນໃນ <i>ໂໝດເຄື່ອງບິນ (Airplane Mode)</i>.</string>
-    <string name="about_license" translatable="true">ອະນຸຍາດພາຍໃຕ້ Apache-2.0</string>
     <string name="close_all" translatable="true">ປິດທັງໝົດ</string>
     <string name="smart_dns" translatable="true">Smart DNS</string>
     <string name="processing_dialog_desc" translatable="true">ກະລຸນາລໍຖ້າໃນຂະນະທີ່ພວກເຮົາປະມວນຜົນຄຳຂໍຂອງທ່ານ.</string>

@@ -839,7 +839,6 @@
     <string name="close_conns_dialog_desc" translatable="true">Закрити всі з’єднання для %1$s?</string>
     <string name="fail_open_network_title" translatable="true">Зупинка через втрату мережі</string>
     <string name="fail_open_network_desc" translatable="true">Коли функцію ввімкнено, Lanefork зупиняє всі дані, коли немає з’єднання, наприклад, у режимі <i>У літаку</i>.</string>
-    <string name="about_license" translatable="true">Ліцензовано під Apache-2.0</string>
     <string name="close_all" translatable="true">Закрити все</string>
     <string name="smart_dns" translatable="true">Розумний DNS</string>
     <string name="processing_dialog_desc" translatable="true">Будь ласка, зачекайте, поки ми обробимо ваш запит.</string>

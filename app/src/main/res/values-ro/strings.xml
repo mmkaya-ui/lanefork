@@ -840,7 +840,6 @@
     <string name="close_conns_dialog_desc" translatable="true">Închizi toate conexiunile pentru %1$s?</string>
     <string name="fail_open_network_title" translatable="true">Blocare la pierderea rețelei</string>
     <string name="fail_open_network_desc" translatable="true">Când este activat, Lanefork blochează toate datele când conectivitatea este întreruptă, ca în <i>Modul Avion</i>.</string>
-    <string name="about_license" translatable="true">Licențiat sub Apache-2.0</string>
     <string name="close_all" translatable="true">Închide tot</string>
     <string name="smart_dns" translatable="true">Smart DNS</string>
     <string name="processing_dialog_desc" translatable="true">Te rog să aștepți până procesăm cererea ta.</string>

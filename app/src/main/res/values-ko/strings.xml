@@ -725,7 +725,6 @@
     <string name="do_not_randomize_listen_port_desc" translatable="true">고급 모드에서 WireGuard 수신 포트를 고정한(무작위로 섞지 않은) 채로 유지합니다.</string>
     <string name="tcp_keep_alive_title" translatable="true">TCP 활성 시간 단축</string>
     <string name="tcp_keep_alive_desc" translatable="true">최근 활동이 없는 TCP 소켓을 빠르게 닫습니다.</string>
-    <string name="about_license" translatable="true">Apache-2.0 라이선스</string>
     <string name="close_all" translatable="true">모두 닫기</string>
     <string name="smart_dns" translatable="true">스마트 DNS</string>
     <string name="processing_dialog_desc" translatable="true">요청을 처리할 동안 잠시 기다려주세요.</string>

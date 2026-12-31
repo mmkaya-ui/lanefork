@@ -854,7 +854,6 @@
     <string name="close_conns_dialog_desc" translatable="true">Закрыть все соединения за %1$s?</string>
     <string name="fail_open_network_title" translatable="true">Останавливать при потере сети</string>
     <string name="fail_open_network_desc" translatable="true">Когда включено, Lanefork блокирует все данные при отсутствии подключения, как в режиме <i> В самолёте</i>.</string>
-    <string name="about_license" translatable="true">Лицензировано под Apache-2.0</string>
     <string name="close_all" translatable="true">Закрыть все</string>
     <string name="smart_dns" translatable="true">Умный DNS</string>
     <string name="processing_dialog_desc" translatable="true">Пожалуйста, подождите, пока мы обработаем ваш запрос.</string>

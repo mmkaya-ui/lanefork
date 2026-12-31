@@ -67,4 +67,11 @@ class TranslationsTest {
             assertTrue(folder, "Rethink" in own.getValue("about_rethink_authors").single())
         }
     }
+
+    @Test fun `no language says that Lanefork is under the licence of Rethink`() {
+        val folders = File("src/main/res").listFiles { f -> f.name.startsWith("values") }!!
+        val lines = folders.associate { it.name to texts(it)["about_license"].orEmpty() }.filterValues { it.isNotEmpty() }
+        assertEquals((listOf("values") + full.map { "values-$it" }).toSet(), lines.keys)
+        lines.forEach { (folder, text) -> assertTrue(folder, text.none { "Apache" in it }) }
+    }
 }

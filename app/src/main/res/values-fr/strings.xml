@@ -1143,7 +1143,6 @@
     <string name="close_conns_dialog_desc">Fermer toutes les connexions de %1$s ?</string>
     <string name="fail_open_network_title">Mettre en attente sans réseau</string>
     <string name="fail_open_network_desc">Si activé, Lanefork retient toutes les données quand il n’y a pas de connexion, comme en <i>mode Avion</i>.</string>
-    <string name="about_license">Sous licence Apache-2.0</string>
     <string name="smart_dns">DNS intelligent</string>
     <string name="processing_dialog_desc">Merci de patienter, votre demande est en cours de traitement.</string>
     <string name="smart_dns_desc">Choisit automatiquement le bon DNS selon vos filtres</string>

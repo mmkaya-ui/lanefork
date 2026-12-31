@@ -937,7 +937,6 @@
     <string name="close_conns_dialog_desc">Alle Verbindungen von %1$s schließen?</string>
     <string name="fail_open_network_title">Bei Netzausfall anhalten</string>
     <string name="fail_open_network_desc">Wenn an, hält Lanefork alle Daten zurück, solange es keine Verbindung gibt, etwa im <i>Flugmodus</i>.</string>
-    <string name="about_license">Lizenziert unter Apache-2.0</string>
     <string name="close_all">Alle schließen</string>
     <string name="smart_dns">Smart-DNS</string>
     <string name="processing_dialog_desc">Bitte warte, deine Anfrage wird bearbeitet.</string>

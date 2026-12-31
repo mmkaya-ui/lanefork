@@ -1271,7 +1271,6 @@
     <string name="set_auto_dial_title">Ligação em paralelo</string>
     <string name="set_auto_dial_desc">Liga-se a vários servidores ao mesmo tempo.</string>
     <string name="adv_taster_title">Automatização</string>
-    <string name="about_license">Licenciado sob Apache-2.0</string>
     <string name="ssid_location_error_action">Ativar a localização</string>
     <string name="location_disclosure_title">Autorização de localização para funcionalidades de Wi-Fi</string>
     <string name="location_disclosure_message">O Lanefork trata as informações da rede Wi-Fi (SSID/BSSID) como dados de localização. A localização em segundo plano permite que a app aplique sozinha a automatização do proxy quando o seu Wi-Fi muda, mesmo que não esteja aberta. O Lanefork NÃO recolhe, guarda nem partilha a sua localização por GPS.</string>

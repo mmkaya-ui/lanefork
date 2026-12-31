@@ -864,7 +864,6 @@
     <string name="close_conns_dialog_desc" translatable="true">是否关闭 %1$s 的所有连接？</string>
     <string name="fail_open_network_title" translatable="true">断网时暂停运行</string>
     <string name="fail_open_network_desc" translatable="true">启用后，当设备无网络连接，如处于<i>飞行模式</i>时，Lanefork 将暂停所有数据传输。</string>
-    <string name="about_license" translatable="true">基于 Apache-2.0 协议授权</string>
     <string name="processing_dialog_desc" translatable="true">正在处理你的请求，请稍候。</string>
     <string name="wg_mobile_only_hop_err" translatable="true">中继功能暂不支持仅移动网络模式</string>
     <string name="wg_setting_ssid_desc" translatable="true">仅在连接至指定无线标识（%1$s）之一或 Wi-Fi时，启用该 WireGuard VPN。</string>

@@ -1021,7 +1021,6 @@
     <string name="ac_tcp_proxy_desc">Também usa o proxy quando necessário.</string>
     <string name="no_stats_available">Sem estatísticas</string>
     <string name="ac_retry_options_desc">Define como as conexões censuradas são tentadas de novo.</string>
-    <string name="about_license">Licenciado sob Apache-2.0</string>
     <string name="vpn_policy_auto_desc">Reage às mudanças importantes de rede e conexão.</string>
     <string name="ssid_location_error_action">Ativar a localização</string>
     <string name="ac_split_tcp_desc">Alterar os pacotes TCP.</string>

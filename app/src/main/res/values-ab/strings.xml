@@ -800,7 +800,6 @@
     <string name="close_conns_dialog_title" translatable="true">Еицаталарақәа аахәымҧш</string>
     <string name="fail_open_network_title" translatable="true">Амшынра аҵыхәтәи аиҩымҵмра</string>
     <string name="fail_open_network_desc" translatable="true">Уаахыжьуа, Риthink аушьааит жьынчъеижьыр адгьыл ауахьтәи, иахьатәи ауахьтәи ауахьтәи ауахь ауахь ауахь ауахь ауахь ахь анхыжьуа, еиԥш <i>Авиаҩылатә режим</i> аҟны.</string>
-    <string name="about_license" translatable="true">Апача-2.0 аишьҭаҭырала</string>
     <string name="close_all" translatable="true">Уахмра Амлара</string>
     <string name="smart_dns" translatable="true">Smart DNS</string>
     <string name="processing_dialog_desc" translatable="true">Иҟасҳәаа, аҧҧшра азинтә жәаҧшра аанурҵәа.</string>

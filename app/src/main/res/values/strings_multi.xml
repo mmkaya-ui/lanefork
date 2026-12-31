@@ -129,6 +129,11 @@
     <string name="about_privacy_link" translatable="false">https://github.com/mmkaya-ui/lanefork/blob/main/PRIVACY.md</string>
     <string name="about_multi_credits">Made by mmkaya-ui. Based on Rethink DNS + Firewall by Celzero (Apache 2.0) and its engine Firestack (MPL 2.0), but not affiliated with Celzero. Thank you to everyone who made them. Source code and all licences: github.com/mmkaya-ui/lanefork</string>
     <string name="about_rethink_authors">Authors of Rethink</string>
+    <string name="about_license">Proprietary, with open-source parts</string>
+    <string name="licences_title">Licences</string>
+    <string name="licences_own">Lanefork\'s own licence</string>
+    <string name="licences_others">What comes from others</string>
+    <string name="licences_libraries">Libraries</string>
     <string name="nav_vpns">VPNs</string>
     <string name="tour_step_vpns_desc">Add WireGuard VPNs by scanning a QR code or pasting a config, and choose which app or website uses which one.</string>
     <string name="usage_access_title">See which app is in use</string>

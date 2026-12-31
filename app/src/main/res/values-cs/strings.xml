@@ -872,7 +872,6 @@
     <string name="close_conns_dialog_desc" translatable="true">Uzavřít všechna připojení pro %1$s?</string>
     <string name="fail_open_network_title" translatable="true">Zastavit při ztrátě sítě</string>
     <string name="fail_open_network_desc" translatable="true">Když je povoleno, Lanefork zastaví veškerý datový přenos, pokud není k dispozici žádné připojení, například v <i>režimu Letadlo</i>.</string>
-    <string name="about_license" translatable="true">Licencováno pod Apache-2.0</string>
     <string name="close_all" translatable="true">Zavřít vše</string>
     <string name="smart_dns" translatable="true">Chytré DNS</string>
     <string name="processing_dialog_desc" translatable="true">Počkejte prosím, zpracováváme váš požadavek.</string>

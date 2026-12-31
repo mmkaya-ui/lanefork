@@ -45,7 +45,7 @@ fun AboutContent(b: AboutState) {
             item { AboutHeader(b) }
             item { AboutIntroduction() }
             item { AboutQuickActions(b) }
-            item { AboutGroup(R.string.about_app, b.aboutAppContributors, b.aboutGithub, b.aboutPrivacy) }
+            item { AboutGroup(R.string.about_app, b.aboutAppContributors, b.aboutGithub, b.aboutPrivacy, b.aboutLicences) }
             item { AboutGroup(R.string.about_settings, b.aboutAppInfo, b.aboutVpnProfile, b.aboutAppNotification) }
             item { AboutGroup(R.string.title_statistics, b.aboutStats, b.aboutProc, b.aboutStackTrace, b.aboutMemoryProfile, b.aboutDbStats, b.aboutConsoleLogs, b.aboutEventLogs) }
             item { AboutFooter(b) }

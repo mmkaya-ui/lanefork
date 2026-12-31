@@ -208,6 +208,7 @@ class AboutFragment : Fragment(), KoinComponent {
         b.aboutGithub.setOnClickListener(::onClick)
         b.aboutPrivacy.setOnClickListener(::onClick)
         b.aboutLicense.setOnClickListener(::onClick)
+        b.aboutLicences.setOnClickListener(::onClick)
         b.aboutAppInfo.setOnClickListener(::onClick)
         b.aboutAppNotification.setOnClickListener(::onClick)
         b.aboutVpnProfile.setOnClickListener(::onClick)
@@ -294,8 +295,8 @@ class AboutFragment : Fragment(), KoinComponent {
             b.aboutAppContributors -> {
                 showContributors()
             }
-            b.aboutLicense -> {
-                openUrl(requireContext(), getString(R.string.about_license_link))
+            b.aboutLicense, b.aboutLicences -> {
+                showLicences(requireContext())
             }
             b.aboutStats -> {
                 openStatsDialog()

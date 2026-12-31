@@ -836,7 +836,6 @@
     <string name="close_conns_dialog_desc" translatable="true">%1$s க்கான அனைத்து இணைப்புகளையும் மூடவா?</string>
     <string name="fail_open_network_title" translatable="true">பிணைய இழப்பை நிறுத்த வேண்டாம்</string>
     <string name="fail_open_network_desc" translatable="true">முடக்கப்படும்போது, <i> விமானப் பயன்முறை </i> ஐப் போல, இணைப்பு எதுவும் கிடைக்காதபோது எல்லா தரவையும் மறுபரிசீலனை செய்கிறது.</string>
-    <string name="about_license" translatable="true">APLV2 இன் கீழ் உரிமம் பெற்றது</string>
     <string name="close_all" translatable="true">அனைத்தையும் மூடு</string>
     <string name="smart_dns" translatable="true">அறிவுள்ள டி.என்.எச்</string>
     <string name="processing_dialog_desc" translatable="true">உங்கள் கோரிக்கையை நாங்கள் செயலாக்கும்போது காத்திருங்கள்.</string>

@@ -837,7 +837,6 @@
     <string name="close_conns_dialog_desc" translatable="true">Bezárja az összes kapcsolatot ehhez: %1$s?</string>
     <string name="fail_open_network_title" translatable="true">A hálózati kapcsolat elvesztése esetén megállítás</string>
     <string name="fail_open_network_desc" translatable="true">Ha engedélyezve van, a Lanefork minden adatforgalmat leállít, amikor nincs elérhető hálózati kapcsolat, például <i>repülőgép üzemmódban</i>.</string>
-    <string name="about_license" translatable="true">Licencelve Apache-2.0 alatt</string>
     <string name="smart_dns" translatable="true">Smart DNS</string>
     <string name="processing_dialog_desc" translatable="true">Kérjük, várjon, amíg feldolgozzuk a kérését.</string>
     <string name="smart_dns_desc" translatable="true">A <i>Smart DNS</i> véletlenszerűen használja az alábbi DNS feloldók valamelyikét:</string>

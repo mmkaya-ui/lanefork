@@ -1,7 +1,7 @@
 Libraries in Lanefork
 
 Lanefork is built with the libraries below. Each one belongs to its makers and stays under its own licence. This list
-was made from what the app of version 0.92 is built with; the parts written by Rethink and Firestack, the font and the
+was made from what the app of version 0.93 is built with; the parts written by Rethink and Firestack, the font and the
 data are in NOTICE.
 
 ====================================================================================================

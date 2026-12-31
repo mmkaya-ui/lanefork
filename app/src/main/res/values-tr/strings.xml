@@ -889,7 +889,6 @@
     <string name="close_conns_dialog_desc">%1$s için tüm bağlantılar kapatılsın mı?</string>
     <string name="fail_open_network_title">Ağ kesilince beklet</string>
     <string name="fail_open_network_desc">Açıkken, <i>uçak modu</i> gibi bağlantı olmayan durumlarda Lanefork tüm veriyi bekletir.</string>
-    <string name="about_license">Apache-2.0 lisansı altında</string>
     <string name="close_all">Tümünü kapat</string>
     <string name="smart_dns" translatable="true">Akıllı DNS</string>
     <string name="processing_dialog_desc">İsteğin işleniyor, lütfen bekle.</string>

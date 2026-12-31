@@ -128,6 +128,11 @@
     <string name="about_privacy">Gizlilik politikası</string>
     <string name="about_multi_credits">Geliştiren: mmkaya-ui. Celzero\'nun Rethink DNS + Firewall uygulamasına (Apache 2.0) ve motoru Firestack\'e (MPL 2.0) dayanır, ancak Celzero ile bağlantısı yoktur. Bunları hazırlayan herkese teşekkürler. Kaynak kod ve bütün lisanslar: github.com/mmkaya-ui/lanefork</string>
     <string name="about_rethink_authors">Rethink\'e katkıda bulunanlar</string>
+    <string name="about_license">Tescilli yazılım, açık kaynaklı bölümler içerir</string>
+    <string name="licences_title">Lisanslar</string>
+    <string name="licences_own">Lanefork\'un kendi lisansı</string>
+    <string name="licences_others">Başkalarından gelenler</string>
+    <string name="licences_libraries">Kütüphaneler</string>
     <string name="nav_vpns">VPN\'ler</string>
     <string name="tour_step_vpns_desc">QR kodu tarayarak veya yapılandırma yapıştırarak WireGuard VPN ekle; hangi uygulamanın veya sitenin hangisini kullanacağını seç.</string>
     <string name="usage_access_title">Hangi uygulamanın kullanıldığını gör</string>
