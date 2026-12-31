@@ -16,8 +16,18 @@ Firestack, commit 390ee9e6a7, changed as described in engine/README.md
   Source code of the version used here, with all changes: the address above, engine/build.sh and engine/firestack.patch, at
   https://github.com/mmkaya-ui/lanefork/tree/main/engine
 
+Libraries in the app and in the network engine
+  licenses/LIBRARIES.txt lists each one with its version, its makers and its licence, and holds the licence texts.
+  They are under the Apache License 2.0, MIT and BSD licences, the Mozilla Public License 2.0, and for some classes of Java the
+  GNU General Public License 2 with the "Classpath" exception, see licenses/GPL-2.0-Classpath.txt.
+
 IP Geolocation by DB-IP, https://db-ip.com
   Creative Commons Attribution 4.0 (app/src/main/assets/dbip.v4 and dbip.v6)
+
+Roboto Flex, https://github.com/googlefonts/roboto-flex
+  Copyright 2017 The Roboto Flex Project Authors (https://github.com/TypeNetwork/Roboto-Flex)
+  SIL Open Font License 1.1, see licenses/ROBOTO-FLEX-OFL.txt.
+  app/src/main/res/font/roboto_flex_wide.ttf is one style cut out of the original: optical size 40, width 116, weight 800.
 
 app/src/main/assets/blocklists/popular.bin
   An order of hashed names, made from the Cisco Umbrella Popularity List, the Chrome UX Report (Google, Creative Commons

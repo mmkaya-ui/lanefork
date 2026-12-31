@@ -16,6 +16,11 @@ Firestack, commit 390ee9e6a7, changed as described in engine/README.md
   Source code of the version used here, with all changes: the address above, engine/build.sh and engine/firestack.patch, at
   https://github.com/mmkaya-ui/lanefork/tree/main/engine
 
+Libraries in the app and in the network engine
+  licenses/LIBRARIES.txt lists each one with its version, its makers and its licence, and holds the licence texts.
+  They are under the Apache License 2.0, MIT and BSD licences, the Mozilla Public License 2.0, and for some classes of Java the
+  GNU General Public License 2 with the "Classpath" exception, see licenses/GPL-2.0-Classpath.txt.
+
 IP Geolocation by DB-IP, https://db-ip.com
   Creative Commons Attribution 4.0 (app/src/main/assets/dbip.v4 and dbip.v6)
 

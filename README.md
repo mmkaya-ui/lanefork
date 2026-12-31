@@ -312,7 +312,8 @@ or reusing any of it, in whatever project, needs written permission first, and c
 
 Two parts belong to others and stay under their own licences: the code that comes from Rethink
 ([Apache License 2.0](licenses/Apache-2.0.txt)) and the network engine, including the changes made to it here
-([Mozilla Public License 2.0](licenses/MPL-2.0.txt)). [NOTICE](NOTICE) names everyone whose work is in here.
+([Mozilla Public License 2.0](licenses/MPL-2.0.txt)). [NOTICE](NOTICE) names everyone whose work is in here, and
+[this list](licenses/LIBRARIES.txt) has every library with its licence.
 
 Thank you to [celzero](https://github.com/celzero) and everyone who built Rethink. This is an independent project, not affiliated with
 or endorsed by them, or by any VPN service named here.
