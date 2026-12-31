@@ -777,4 +777,19 @@
     <string name="mk_export_save">Save as a file</string>
     <string name="mk_export_saved">Saved. Delete the file when the other device has it.</string>
     <string name="mk_export_failed">The file could not be written.</string>
+    <string name="mk_pause_less">Pause for a shorter time</string>
+    <string name="mk_pause_more">Pause for a longer time</string>
+    <string name="mk_welcome_vpns">Several VPNs at the same time</string>
+    <string name="mk_welcome_vpns_text">You choose which app uses which VPN, and which app uses none.</string>
+    <string name="mk_welcome_bank">Bank</string>
+    <string name="mk_welcome_bank_way">without a VPN</string>
+    <string name="mk_welcome_browser">Browser</string>
+    <string name="mk_welcome_browser_way">through Sweden</string>
+    <string name="mk_welcome_mail">Mail</string>
+    <string name="mk_welcome_mail_way">through Switzerland</string>
+    <string name="mk_welcome_apps">Decide which app goes online</string>
+    <string name="mk_welcome_apps_text">Block an app completely, only on mobile data, or only for certain websites. The log shows what each app connects to.</string>
+    <string name="mk_welcome_add">Add your VPNs</string>
+    <string name="mk_welcome_add_text">Scan a QR code, open a file, or paste the text your VPN service gives you. WireGuard, SOCKS5 and HTTP work.</string>
+    <string name="mk_welcome_start_text">Android asks for your permission first. You can change everything later.</string>
 </resources>

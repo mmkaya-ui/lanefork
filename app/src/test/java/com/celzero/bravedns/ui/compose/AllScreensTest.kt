@@ -157,6 +157,9 @@ class AllScreensTest {
             "countries" to { ProxyCountriesSheetContent(ProxyCountriesSheetState(c)) },
             "vpn-wifi" to { WgSsidContent(WgSsidState(c), null) },
             "welcome" to { WelcomeScreen(WelcomeUiState(), {}, {}) },
+            "welcome-apps" to { WelcomeScreen(WelcomeUiState().apply { currentItem = 2 }, {}, {}) },
+            "welcome-add" to { WelcomeScreen(WelcomeUiState().apply { currentItem = 3 }, {}, {}) },
+            "welcome-start" to { WelcomeScreen(WelcomeUiState().apply { currentItem = 4 }, {}, {}) },
             "vpn-notice" to { VpnNoticeContent({}, {}, {}) },
         )
     }

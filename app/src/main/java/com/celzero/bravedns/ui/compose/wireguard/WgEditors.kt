@@ -2,6 +2,12 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.wireguard
 
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.celzero.bravedns.ui.compose.simple.MainButton
+import java.util.Locale
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -22,10 +28,23 @@ import com.celzero.bravedns.R
     else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { first(Modifier.weight(.6f)); second(Modifier.weight(.4f)) }
 }
 
+@Composable private fun EditorTitle(title: WgControlState) {
+    if (title.isVisible) Text(title.text.toString(), Modifier.padding(vertical = 8.dp).semantics { heading() },
+        color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineMedium)
+}
+
+@Composable private fun EditorButtons(leave: WgControlState, save: WgControlState) {
+    fun WgControlState.say() = text.toString().lowercase(Locale.getDefault()).replaceFirstChar(Char::titlecase)
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        if (leave.isVisible) TextButton({ leave.performClick() }, Modifier.weight(1f), leave.isEnabled) { Text(leave.say(), style = MaterialTheme.typography.titleMedium) }
+        if (save.isVisible) MainButton(save.say(), modifier = Modifier.weight(1f), enabled = save.isEnabled) { save.performClick() }
+    }
+}
+
 @Composable fun WgEditorContent(b: WgEditorState) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            WgText(b.interfaceTitle)
+            EditorTitle(b.interfaceTitle)
             WgField(b.interfaceNameText, b.interfaceNameLayout.hint)
             WgField(b.privateKeyText, b.privateKeyTextLayout.hint, keyboard = KeyboardType.Password, trailing = {
                 IconButton({ b.privateKeyTextLayout.onEndIconClick?.invoke() }) { Icon(painterResource(R.drawable.ic_refresh_white), stringResource(R.string.wg_compose_generate_key), tint = com.celzero.bravedns.ui.compose.themeColor(R.attr.colorOnSurfaceVariant)) }
@@ -37,7 +56,7 @@ import com.celzero.bravedns.R
             WgEditorPair({ WgField(b.addressesLabelText, b.addressesLabelLayout.hint, it) }, { WgField(b.listenPortText, b.listenPortLabelLayout.hint, it, expandedHint = false, textAlign = androidx.compose.ui.text.style.TextAlign.Center, keyboard = KeyboardType.Number) })
             WgEditorPair({ WgField(b.dnsServersText, b.dnsServersLabelLayout.hint, it, expandedHint = false) }, { WgField(b.mtuText, b.mtuLabelLayout.hint, it, expandedHint = false, textAlign = androidx.compose.ui.text.style.TextAlign.Center, keyboard = KeyboardType.Number) })
             WgText(b.amzProps)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) { WgAction(b.dismissBtn, source = "activity_wg_config_editor:dismiss_btn"); WgAction(b.saveTunnel, source = "activity_wg_config_editor:save_tunnel") }
+            EditorButtons(b.dismissBtn, b.saveTunnel)
         }
     }
 }
@@ -45,18 +64,15 @@ import com.celzero.bravedns.R
 @Composable fun WgPeerContent(b: WgPeerState) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            WgText(b.peerTitle)
+            EditorTitle(b.peerTitle)
             WgField(b.peerPublicKey, b.publicKeyLabelLayout.hint)
             WgField(b.peerPresharedKey, b.preSharedKeyLabelLayout.hint, expandedHint = false, keyboard = KeyboardType.Password)
             WgField(b.peerPersistentKeepAlive, b.persistentKeepaliveLabelLayout.hint, expandedHint = false, keyboard = KeyboardType.Number)
             WgText(b.keepAliveHint)
             WgField(b.peerEndpoint, b.endpointLabelLayout.hint)
             WgField(b.peerAllowedIps, b.allowedIpsLabelLayout.hint, maxLines = 12)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                WgAction(b.customDialogDismissButton, source = "dialog_wg_add_peer:custom_dialog_dismiss_button")
-                WgAction(b.customDialogOkButton, source = "dialog_wg_add_peer:custom_dialog_ok_button")
-                if (b.customDialogOkProgress.isVisible) CircularProgressIndicator(Modifier.size(24.dp))
-            }
+            EditorButtons(b.customDialogDismissButton, b.customDialogOkButton)
+            if (b.customDialogOkProgress.isVisible) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).size(24.dp))
         }
     }
 }

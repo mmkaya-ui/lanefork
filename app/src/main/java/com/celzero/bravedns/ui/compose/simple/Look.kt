@@ -298,6 +298,8 @@ internal object LaneIcons {
     val Tune by of("tune", "M4 8H12", "M18 8H20", "M15 10A2 2 0 1 0 15 6A2 2 0 0 0 15 10Z", "M4 16H6", "M12 16H20", "M9 18A2 2 0 1 0 9 14A2 2 0 0 0 9 18Z")
     val Bell by of("bell", "M6 16V11A6 6 0 0 1 18 11V16L20 18H4Z", "M10.5 21H13.5")
     val Pause by of("pause", "M9 6V18", "M15 6V18")
+    val Plus by of("plus", "M12 5V19", "M5 12H19")
+    val Minus by of("minus", "M5 12H19")
     val Play by of("play", "M8 5L19 12L8 19Z")
     val Phone by of("phone", "M8 3H16A2 2 0 0 1 18 5V19A2 2 0 0 1 16 21H8A2 2 0 0 1 6 19V5A2 2 0 0 1 8 3Z", "M11 18H13")
     val Globe by of("globe", "M12 21A9 9 0 1 1 12 3A9 9 0 0 1 12 21Z", "M3 12H21", "M12 3C15 6.5 15 17.5 12 21C9 17.5 9 6.5 12 3Z")

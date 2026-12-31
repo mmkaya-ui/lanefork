@@ -1,5 +1,17 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.utilities
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.celzero.bravedns.ui.compose.simple.LaneIcons
+import com.celzero.bravedns.ui.compose.simple.MainButton
 import android.view.MotionEvent
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -23,26 +35,27 @@ import androidx.compose.ui.focus.onFocusChanged
 
 @Composable fun PauseScreen(ui: PauseUiState) {
     Surface(Modifier.fillMaxSize(), color = themeColor(R.attr.background)) {
-        Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(25.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            UtilityText(ui.fhsTitleRethink, Modifier.padding(top = 10.dp).semantics { heading() })
-            UtilityText(ui.fhsTitleRethinkDesc)
-            Spacer(Modifier.height(64.dp))
-            UtilityText(ui.pacTimerText)
-            Text(ui.pacTimer.text.toString(), Modifier.testTag(ui.pacTimer.tag).semantics { liveRegion = LiveRegionMode.Polite }, style = utilityTextStyle(ui.pacTimer.textAppearance, 75f), color = themeColor(R.attr.secondaryTextColor), textAlign = TextAlign.Center)
-            Row(Modifier.padding(vertical = 20.dp), horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
-                PauseRepeatControl(ui.pacMinusIv, "Decrease pause duration", 48)
-                IconButton({ ui.pacStopIv.performClick() }, Modifier.size(80.dp).testTag(ui.pacStopIv.tag)) { UtilityImage(ui.pacStopIv, Modifier.size(80.dp), stringResource(R.string.notification_action_resume_vpn), tagged = false) }
-                PauseRepeatControl(ui.pacPlusIv, "Increase pause duration", 48)
+        Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+            Text(ui.pacTimerText.text.toString().replaceFirstChar(Char::titlecase), Modifier.semantics { heading() },
+                color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineMedium)
+            Text(ui.pacTimer.text.toString(), Modifier.padding(top = 8.dp).testTag(ui.pacTimer.tag).semantics { liveRegion = LiveRegionMode.Polite },
+                color = MaterialTheme.colorScheme.primary, maxLines = 1,
+                style = MaterialTheme.typography.displayLarge.copy(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Bold, fontSize = 72.sp, lineHeight = 80.sp, fontFeatureSettings = "tnum"))
+            Row(Modifier.padding(vertical = 24.dp), Arrangement.spacedBy(24.dp), Alignment.CenterVertically) {
+                PauseRepeatControl(ui.pacMinusIv, stringResource(R.string.mk_pause_less), LaneIcons.Minus)
+                PauseRepeatControl(ui.pacPlusIv, stringResource(R.string.mk_pause_more), LaneIcons.Plus)
             }
-            UtilityText(ui.pacTimerDesc, Modifier.padding(top = 16.dp))
+            Text(ui.pacTimerDesc.text.toString(), Modifier.padding(bottom = 32.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+            MainButton(stringResource(R.string.notification_action_resume_vpn), LaneIcons.Play, Modifier.testTag(ui.pacStopIv.tag)) { ui.pacStopIv.performClick() }
         }
     }
 }
 /** Baseline long-click returns false: a completed long hold also dispatches the release click. */
-@Composable private fun PauseRepeatControl(control: UtilityControl, label: String, size: Int) {
+@Composable private fun PauseRepeatControl(control: UtilityControl, label: String, icon: ImageVector) {
     DisposableEffect(control) { onDispose { control.dispatchTouch(MotionEvent.ACTION_CANCEL) } }
     var hadFocus by remember { mutableStateOf(false) }
-    Box(Modifier.size(size.dp).testTag(control.tag).semantics {
+    Box(Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer).testTag(control.tag).semantics {
         role = Role.Button; contentDescription = label
         onClick { control.performClick(); true }
         onLongClick { control.performLongClick(); control.dispatchTouch(MotionEvent.ACTION_UP); control.performClick(); true }
@@ -58,5 +71,5 @@ import androidx.compose.ui.focus.onFocusChanged
             control.dispatchTouch(if (released) MotionEvent.ACTION_UP else MotionEvent.ACTION_CANCEL)
             if (released) control.performClick()
         })
-    }, contentAlignment = Alignment.Center) { UtilityImage(control, Modifier.fillMaxSize(), tagged = false) }
+    }, contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer) }
 }

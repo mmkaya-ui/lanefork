@@ -775,4 +775,19 @@
     <string name="mk_export_save">Dosya olarak kaydet</string>
     <string name="mk_export_saved">Kaydedildi. Diğer cihaz dosyayı alınca onu sil.</string>
     <string name="mk_export_failed">Dosya yazılamadı.</string>
+    <string name="mk_pause_less">Daha kısa duraklat</string>
+    <string name="mk_pause_more">Daha uzun duraklat</string>
+    <string name="mk_welcome_vpns">Aynı anda birden fazla VPN</string>
+    <string name="mk_welcome_vpns_text">Hangi uygulamanın hangi VPN\'i kullanacağını, hangisinin VPN kullanmayacağını sen seçersin.</string>
+    <string name="mk_welcome_bank">Banka</string>
+    <string name="mk_welcome_bank_way">VPN olmadan</string>
+    <string name="mk_welcome_browser">Tarayıcı</string>
+    <string name="mk_welcome_browser_way">İsveç üzerinden</string>
+    <string name="mk_welcome_mail">E-posta</string>
+    <string name="mk_welcome_mail_way">İsviçre üzerinden</string>
+    <string name="mk_welcome_apps">Hangi uygulama internete çıkacak, sen karar ver</string>
+    <string name="mk_welcome_apps_text">Bir uygulamayı tamamen, yalnızca mobil veride ya da yalnızca belirli siteler için engelle. Günlük, her uygulamanın nereye bağlandığını gösterir.</string>
+    <string name="mk_welcome_add">VPN\'lerini ekle</string>
+    <string name="mk_welcome_add_text">QR kodu tara, dosya aç ya da VPN hizmetinin verdiği metni yapıştır. WireGuard, SOCKS5 ve HTTP çalışır.</string>
+    <string name="mk_welcome_start_text">Android önce iznini sorar. Her şeyi sonra değiştirebilirsin.</string>
 </resources>
