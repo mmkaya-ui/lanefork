@@ -78,25 +78,25 @@ fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDn
             DnsHeading(R.string.dc_filtering_heading)
             SettingsCard(Modifier.padding(4.dp), cornerRadius = 8.dp) {
                 DnsSettingRow("dcAlgRl", b.dcAlgRl, R.string.cd_dns_alg_heading, stringResource(R.string.cd_dns_alg_desc), R.drawable.ic_adv_dns_filter, b.dcAlgSwitch)
-                if (b.dcAlgRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp), color = themeColor(R.attr.primaryLightColorText).copy(alpha = .12f))
+                if (b.dcAlgRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp))
                 DnsSettingRow("dcSplitDnsRl", b.dcSplitDnsRl, R.string.cd_split_dns_heading, stringResource(R.string.cd_split_dns_desc), R.drawable.ic_split_dns, b.dcSplitDnsSwitch)
-                if (b.dcSplitDnsRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp), color = themeColor(R.attr.primaryLightColorText).copy(alpha = .12f))
+                if (b.dcSplitDnsRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp))
                 DnsSettingRow("dcAllowedRecordTypesRl", b.dcAllowedRecordTypesRl, R.string.cd_allowed_dns_record_types_heading, b.dcAllowedRecordTypesDesc.text.ifEmpty { stringResource(R.string.cd_allowed_dns_record_types_desc) }, R.drawable.ic_allow_dns_records, null)
             }
             DnsHeading(R.string.lbl_advanced)
             SettingsCard(Modifier.padding(4.dp), cornerRadius = 8.dp) {
                 DnsSettingRow("dcEnableCacheRl", b.dcEnableCacheRl, R.string.dc_setting_dns_cache_heading, stringResource(R.string.dc_setting_dns_cache_desc), R.drawable.ic_auto_start, b.dcEnableCacheSwitch)
-                if (b.dcEnableCacheRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp), color = themeColor(R.attr.primaryLightColorText).copy(alpha = .12f))
+                if (b.dcEnableCacheRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp))
                 DnsSettingRow("dcProxyDnsRl", b.dcProxyDnsRl, R.string.dc_proxy_dns_heading, stringResource(R.string.dc_proxy_dns_desc), R.drawable.ic_prevent_dns_proxy, b.dcProxyDnsSwitch)
-                if (b.dcProxyDnsRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp), color = themeColor(R.attr.primaryLightColorText).copy(alpha = .12f))
+                if (b.dcProxyDnsRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp))
                 DnsSettingRow("dcPreventDnsLeaksRl", b.dcPreventDnsLeaksRl, R.string.dc_dns_leaks_heading, stringResource(R.string.dc_dns_leaks_desc), R.drawable.ic_prevent_dns_leaks, b.dcPreventDnsLeaksSwitch)
-                if (b.dcPreventDnsLeaksRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp), color = themeColor(R.attr.primaryLightColorText).copy(alpha = .12f))
+                if (b.dcPreventDnsLeaksRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp))
                 DnsSettingRow("dcBlockHeadingRl", b.dcBlockHeadingRl, R.string.dc_block_unknown_heading, stringResource(R.string.dc_block_unknown_desc), R.drawable.ic_block_unknown_dns, b.dcBlockUnknownSwitch)
-                if (b.dcBlockHeadingRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp), color = themeColor(R.attr.primaryLightColorText).copy(alpha = .12f))
+                if (b.dcBlockHeadingRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp))
                 DnsSettingRow("dcUndelegatedDomainsRl", b.dcUndelegatedDomainsRl, R.string.dc_use_sys_dns_undelegated_heading, stringResource(R.string.dc_use_sys_dns_undelegated_desc), R.drawable.ic_undelegated_domain, b.dcUndelegatedDomainsSwitch)
-                if (b.dcUndelegatedDomainsRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp), color = themeColor(R.attr.primaryLightColorText).copy(alpha = .12f))
+                if (b.dcUndelegatedDomainsRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp))
                 DnsSettingRow("dcCaptivePortalRl", b.dcCaptivePortalRl, R.string.dc_use_sys_dns_captive_heading, stringResource(R.string.dc_use_sys_dns_captive_desc), R.drawable.ic_captive_portal_setting, b.dcCaptivePortalSwitch)
-                if (b.dcCaptivePortalRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp), color = themeColor(R.attr.primaryLightColorText).copy(alpha = .12f))
+                if (b.dcCaptivePortalRl.visible) HorizontalDivider(Modifier.padding(start = 60.dp))
                 DnsSettingRow("dcBlockFreeDnsRl", b.dcBlockFreeDnsRl, R.string.bfdm_heading, b.dcBlockFreeDnsDesc.text.ifEmpty { "" }, R.drawable.ic_use_fallback_bypass, null)
             }
         }

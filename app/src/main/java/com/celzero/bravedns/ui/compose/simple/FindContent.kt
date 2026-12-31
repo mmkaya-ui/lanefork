@@ -88,6 +88,6 @@ fun FindContent(r: Culprit.Running, act: FindActions) {
 
 @Composable
 private fun Wide(text: Int, tag: String, main: Boolean, onClick: () -> Unit) {
-    val m = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 56.dp).testTag(tag)
-    if (main) Button(onClick, m) { Text(stringResource(text)) } else FilledTonalButton(onClick, m) { Text(stringResource(text)) }
+    val m = Modifier.padding(top = 12.dp).testTag(tag)
+    if (main) MainButton(stringResource(text), modifier = m, onClick = onClick) else SideButton(stringResource(text), modifier = m, onClick = onClick)
 }

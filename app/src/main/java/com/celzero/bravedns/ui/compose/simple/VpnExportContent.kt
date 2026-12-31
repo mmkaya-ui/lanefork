@@ -7,10 +7,7 @@ package com.celzero.bravedns.ui.compose.simple
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +30,6 @@ fun VpnExportContent(name: String, qr: Bitmap?, onSave: () -> Unit) {
             Image(qr.asImageBitmap(), stringResource(R.string.mk_export_qr), Modifier.size(280.dp).align(Alignment.CenterHorizontally).testTag("export_qr"))
             Quiet(stringResource(R.string.mk_export_qr))
         }
-        Button(onSave, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("export_save")) { Text(stringResource(R.string.mk_export_save)) }
+        MainButton(stringResource(R.string.mk_export_save), modifier = Modifier.testTag("export_save"), onClick = onSave)
     }
 }

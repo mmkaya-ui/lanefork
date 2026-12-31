@@ -627,6 +627,9 @@
     <string name="mk_rethink_no">Hayır, teşekkürler</string>
     <string name="mk_rethink_w">rethink, içe aktar, geçiş, taşı, yedek, celzero, bravedns</string>
     <string name="mk_layers_title">Bir bağlantıya ne olur</string>
+    <string name="mk_layers_short">Tek bir uygulama, adım adım</string>
+    <string name="mk_group_ways">Ne nereden geçiyor</string>
+    <string name="mk_group_choices">Seçimlerin</string>
     <string name="mk_layers_about">Bir uygulama seç ve onu bu telefondan internete kadar izle. Değiştirmek için adıma dokun.</string>
     <string name="mk_layers_other">Başka bir uygulama</string>
     <string name="mk_layers_sites">%1$s son zamanlarda şu siteleri istedi</string>

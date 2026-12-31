@@ -16,6 +16,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -83,7 +85,8 @@ fun MoreContent(reading: PlainWords.Reading?, done: Boolean, map: RoadMap, weekl
     var text by rememberSaveable { mutableStateOf("") }
     val words = Place.entries.associateWith { stringResource(it.title) + " " + stringResource(it.words) }
     PlainScreen(R.string.mk_more) {
-        OutlinedTextField(text, { text = it; onType(it) }, Modifier.fillMaxWidth().testTag("more_text"), label = { Text(stringResource(R.string.mk_more_hint)) },
+        OutlinedTextField(text, { text = it; onType(it) }, Modifier.fillMaxWidth().testTag("more_text"), placeholder = { Text(stringResource(R.string.mk_more_hint)) },
+            leadingIcon = { Icon(LaneIcons.Search, null) }, shape = RoundedCornerShape(28.dp),
             supportingText = { Text(stringResource(R.string.mk_more_example)) })
         val orders = reading?.orders.orEmpty()
         if (orders.isNotEmpty()) {
@@ -99,11 +102,13 @@ fun MoreContent(reading: PlainWords.Reading?, done: Boolean, map: RoadMap, weekl
         }
         val found = find(text) { words.getValue(it) }
         if (text.isNotBlank() && found.isEmpty() && orders.isEmpty()) Quiet(stringResource(R.string.mk_find_nothing), Modifier.testTag("find_nothing"))
-        found.forEach { PlaceCard(it, onOpen) }
+        if (found.isNotEmpty()) Group { found.forEach { PlaceCard(it, onOpen) } }
         if (text.isBlank()) {
-            Place.FEATURED.forEach { PlaceCard(it, onOpen) }
-            SwitchCard("weekly", R.string.mk_weekly_title, R.string.mk_weekly_about, weekly, onWeekly)
-            if (versions != null) SwitchCard("versions", R.string.mk_version_title, R.string.mk_version_about, versions, onVersions)
+            Group { Place.FEATURED.forEach { PlaceCard(it, onOpen) } }
+            Group {
+                SwitchCard("weekly", R.string.mk_weekly_title, R.string.mk_weekly_about, weekly, onWeekly)
+                if (versions != null) SwitchCard("versions", R.string.mk_version_title, R.string.mk_version_about, versions, onVersions)
+            }
         }
     }
 }
@@ -112,7 +117,7 @@ fun MoreContent(reading: PlainWords.Reading?, done: Boolean, map: RoadMap, weekl
 fun SwitchCard(tag: String, @StringRes title: Int, @StringRes about: Int, on: Boolean, onTurn: (Boolean) -> Unit) {
     PlainCard {
         Row(Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = onTurn).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f).padding(end = 16.dp)) {
                 Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
                 Quiet(stringResource(about))
             }
@@ -123,18 +128,36 @@ fun SwitchCard(tag: String, @StringRes title: Int, @StringRes about: Int, on: Bo
 
 @Composable
 private fun PlaceCard(p: Place, onOpen: (Place) -> Unit) {
-    PlainCard(Modifier.testTag("place_$p"), { onOpen(p) }) {
-        Text(stringResource(p.title), style = MaterialTheme.typography.titleMedium)
-        val about = when (p) {
-            Place.LEAKS -> R.string.mk_prove_short
-            Place.DAYS -> R.string.mk_days_short
-            Place.UPDATES -> R.string.mk_updates_short
-            Place.PLACES -> R.string.mk_places_short
-            Place.PACKS -> R.string.mk_packs_short
-            else -> null
-        }
-        if (about != null) Quiet(stringResource(about))
+    val about = when (p) {
+        Place.LEAKS -> R.string.mk_prove_short
+        Place.DAYS -> R.string.mk_days_short
+        Place.UPDATES -> R.string.mk_updates_short
+        Place.PLACES -> R.string.mk_places_short
+        Place.PACKS -> R.string.mk_packs_short
+        Place.LAYERS -> R.string.mk_layers_short
+        else -> null
     }
+    PlainCard(Modifier.testTag("place_$p"), { onOpen(p) }) {
+        RowParts(p.icon, { Chevron() }) {
+            Text(stringResource(p.title), style = MaterialTheme.typography.titleMedium)
+            if (about != null) Quiet(stringResource(about))
+        }
+    }
+}
+
+private val Place.icon: ImageVector get() = when (this) {
+    Place.LEAKS -> LaneIcons.Drop
+    Place.DAYS -> LaneIcons.Days
+    Place.UPDATES, Place.LOGS -> LaneIcons.Eye
+    Place.PLACES -> LaneIcons.Pin
+    Place.PACKS, Place.MOVE -> LaneIcons.Pack
+    Place.LAYERS -> LaneIcons.Layers
+    Place.DNS, Place.CENSORSHIP -> LaneIcons.Globe
+    Place.APPS -> LaneIcons.Phone
+    Place.FIREWALL -> LaneIcons.Shield
+    Place.PROXY -> LaneIcons.Lock
+    Place.NETWORK -> LaneIcons.Router
+    else -> LaneIcons.Tune
 }
 
 /** What the order would have changed in the last 24 hours. */
@@ -236,7 +259,7 @@ fun PlacesContent(state: Places.State, current: String?, mayRead: Boolean, act: 
             state.vpns.forEach { v -> Answer("places_${v.id}", v.id == vpn, v.name, lead = { LineDot(v.id) }) { vpn = v.id; if (state.on) act.turn(true, v.id, names) } }
         }
         val chosen = vpn
-        if (state.on) OutlinedButton({ chosen?.let { act.turn(false, it, names) } }, Modifier.fillMaxWidth().testTag("places_off")) { Text(stringResource(R.string.mk_places_off)) }
+        if (state.on) SideButton(stringResource(R.string.mk_places_off), modifier = Modifier.testTag("places_off")) { chosen?.let { act.turn(false, it, names) } }
         else Button({ chosen?.let { act.turn(true, it, names) } }, Modifier.fillMaxWidth().testTag("places_on"), enabled = names.isNotEmpty() && chosen != null) { Text(stringResource(R.string.mk_places_on)) }
         Quiet(stringResource(R.string.mk_places_own))
     }
@@ -269,15 +292,17 @@ fun PacksContent(
         if (pack != null) {
             Text(pack.name, style = MaterialTheme.typography.titleLarge)
             Quiet(stringResource(R.string.mk_packs_choose))
-            pack.groups.forEach { g -> GroupCard(g.line ?: stringResource(R.string.mk_outside), g, g in applied, names) { choosing = g } }
+            Group { pack.groups.forEach { g -> GroupCard(g.line ?: stringResource(R.string.mk_outside), g, g in applied, names) { choosing = g } } }
         } else {
             Quiet(stringResource(R.string.mk_packs_about))
             if (banks != null) GroupCard(stringResource(R.string.mk_packs_banks), banks, banks in applied, names) { choosing = banks }
-            RulePacks.READY.forEach { (name, sites) ->
-                val g = RulePacks.Group(name, emptyList(), sites)
-                GroupCard(name, g, g in applied, names) { choosing = g }
+            Group {
+                RulePacks.READY.forEach { (name, sites) ->
+                    val g = RulePacks.Group(name, emptyList(), sites)
+                    GroupCard(name, g, g in applied, names) { choosing = g }
+                }
             }
-            OutlinedButton(act::scan, Modifier.fillMaxWidth().testTag("pack_scan")) { Text(stringResource(R.string.mk_packs_scan)) }
+            SideButton(stringResource(R.string.mk_packs_scan), modifier = Modifier.testTag("pack_scan"), onClick = act::scan)
             PlainCard {
                 Text(stringResource(R.string.mk_packs_mine), style = MaterialTheme.typography.titleMedium)
                 Quiet(stringResource(when {

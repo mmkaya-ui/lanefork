@@ -37,7 +37,9 @@ import com.celzero.bravedns.service.Roads
 import com.celzero.bravedns.ui.compose.simple.Answer
 import com.celzero.bravedns.ui.compose.simple.AppIcon
 import com.celzero.bravedns.ui.compose.simple.AppPicker
+import com.celzero.bravedns.ui.compose.simple.LaneIcons
 import com.celzero.bravedns.ui.compose.simple.PlainCard
+import com.celzero.bravedns.ui.compose.simple.SideButton
 import com.celzero.bravedns.ui.compose.simple.PlainScreen
 import com.celzero.bravedns.ui.compose.simple.Quiet
 import com.celzero.bravedns.ui.compose.simple.SiteDialog
@@ -129,9 +131,9 @@ fun RouteMapContent(map: RoadMap, apps: List<RoadApp>, act: RoadActions) {
                 }
             }
         }
-        OutlinedButton(act::openLayers, Modifier.fillMaxWidth().testTag("map_layers")) { Text(stringResource(R.string.mk_layers_title)) }
+        SideButton(stringResource(R.string.mk_layers_title), LaneIcons.Layers, Modifier.testTag("map_layers"), onClick = act::openLayers)
         if (map.vpns.isNotEmpty()) {
-            OutlinedButton(act::prove, Modifier.fillMaxWidth().testTag("map_prove")) { Text(stringResource(R.string.mk_prove_title)) }
+            SideButton(stringResource(R.string.mk_prove_title), LaneIcons.Drop, Modifier.testTag("map_prove"), onClick = act::prove)
             TextButton(act::openVpns, Modifier.fillMaxWidth()) { Text(stringResource(R.string.mk_manage_vpns)) }
         }
     }

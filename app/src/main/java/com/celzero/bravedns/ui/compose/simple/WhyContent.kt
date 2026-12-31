@@ -79,8 +79,8 @@ fun WhyContent(state: WhyState, now: Long, act: WhyActions) {
         }
         // the app that was used last is most likely the one that does not work
         val shown = open ?: state.apps.firstOrNull()?.uid
-        state.apps.forEach { app -> AppCard(app, app.uid == shown, state, act) { open = if (app.uid == shown) Int.MIN_VALUE else app.uid } }
-        OutlinedButton(act::refresh, Modifier.fillMaxWidth().testTag("why_refresh")) { Text(stringResource(R.string.mk_look_again)) }
+        if (state.apps.isNotEmpty()) Group { state.apps.forEach { app -> AppCard(app, app.uid == shown, state, act) { open = if (app.uid == shown) Int.MIN_VALUE else app.uid } } }
+        SideButton(stringResource(R.string.mk_look_again), modifier = Modifier.testTag("why_refresh"), onClick = act::refresh)
         TextButton(act::openDays, Modifier.fillMaxWidth().testTag("why_days")) { Text(stringResource(R.string.mk_days_why)) }
     }
 }
@@ -108,7 +108,7 @@ private fun AppCard(app: AppItems, open: Boolean, state: WhyState, act: WhyActio
                 Text(name, style = MaterialTheme.typography.titleMedium)
                 Quiet(pluralStringResource(R.plurals.mk_held_back, app.items.size, app.items.size))
             }
-            Text(if (open) "–" else "+", style = MaterialTheme.typography.titleLarge)
+            Chevron(open)
         }
         if (!open) return@PlainCard
         if (app.uid in state.findable) {

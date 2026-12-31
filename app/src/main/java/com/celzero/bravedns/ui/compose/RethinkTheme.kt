@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.celzero.bravedns.R
+import com.celzero.bravedns.ui.compose.simple.LaneShapes
+import com.celzero.bravedns.ui.compose.simple.expressive
 import com.google.android.material.R as MaterialR
 
 /** Uses the host's selected Activity or Dialog theme, including Plus/Frost/alpha. */
@@ -68,8 +70,9 @@ fun RethinkTheme(content: @Composable () -> Unit) {
             surfaceContainerHigh = themeColor(R.attr.colorSurfaceContainerHigh),
             surfaceContainerHighest = themeColor(R.attr.colorSurfaceContainerHighest),
             surfaceContainerLowest = themeColor(R.attr.colorSurfaceContainerLowest),
-        ),
-        typography = rethinkTypography(),
+        ).expressive(),
+        shapes = LaneShapes,
+        typography = rethinkTypography().expressive(),
     ) {
         // without this, text that is on no Surface is black in the dark themes too
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground, content = content)

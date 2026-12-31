@@ -6,11 +6,7 @@
 package com.celzero.bravedns.ui.compose.simple
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,10 +30,10 @@ fun MoveInContent(hasRethink: Boolean, act: MoveInActions) {
         Quiet(stringResource(R.string.mk_rethink_about))
         Step(R.string.mk_rethink_1, R.string.mk_rethink_1_about)
         if (hasRethink) {
-            FilledTonalButton(act::openRethink, Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("move_open")) { Text(stringResource(R.string.mk_rethink_open)) }
+            SideButton(stringResource(R.string.mk_rethink_open), modifier = Modifier.testTag("move_open"), onClick = act::openRethink)
         }
         Step(R.string.mk_rethink_2, R.string.mk_rethink_2_about)
-        Button(act::chooseFile, Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("move_file")) { Text(stringResource(R.string.mk_rethink_file)) }
+        MainButton(stringResource(R.string.mk_rethink_file), modifier = Modifier.testTag("move_file"), onClick = act::chooseFile)
         Step(R.string.mk_rethink_3, R.string.mk_rethink_3_about)
         Quiet(stringResource(R.string.mk_rethink_not), Modifier.padding(top = 8.dp))
     }

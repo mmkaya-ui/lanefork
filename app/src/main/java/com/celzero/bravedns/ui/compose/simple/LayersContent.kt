@@ -36,6 +36,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -149,7 +150,7 @@ private fun Layer(step: Step, way: Layers.Way, broken: String?, onChange: () -> 
     Row(
         Modifier.fillMaxWidth().drawBehind {
             val x = 14.dp.toPx()
-            val y = 30.dp.toPx()
+            val y = 36.dp.toPx()
             val r = 9.dp.toPx()
             drawLine(below, Offset(x, y), Offset(x, size.height + y), 5.dp.toPx())
             // a square says "ends here", for eyes that do not see the red
@@ -158,10 +159,22 @@ private fun Layer(step: Step, way: Layers.Way, broken: String?, onChange: () -> 
         }.padding(start = 36.dp, bottom = 10.dp)
     ) {
         PlainCard(Modifier.testTag("layer_$step"), if (step == Step.APP) null else onChange) {
-            Text(title, color = themeColor(if (beyond) R.attr.primaryLightColorText else R.attr.primaryTextColor), style = MaterialTheme.typography.titleMedium)
-            Quiet(body)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconTile(step.icon, color = if (beyond) themeColor(R.attr.primaryLightColorText) else if (stopped) themeColor(R.attr.accentBad) else line)
+                Text(title, Modifier.weight(1f), color = themeColor(if (beyond) R.attr.primaryLightColorText else R.attr.primaryTextColor), style = MaterialTheme.typography.titleMedium)
+                if (step != Step.APP) Chevron()
+            }
+            Quiet(body, Modifier.padding(top = 8.dp))
         }
     }
+}
+
+private val Step.icon: ImageVector get() = when (this) {
+    Step.APP -> LaneIcons.Phone
+    Step.RULES -> LaneIcons.Rules
+    Step.LISTS -> LaneIcons.Shield
+    Step.VPN -> LaneIcons.Lock
+    Step.INTERNET -> LaneIcons.Globe
 }
 
 @Composable

@@ -22,7 +22,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.celzero.bravedns.R
 import com.celzero.bravedns.service.LeakTest
@@ -54,9 +53,7 @@ fun LeakTestContent(
                 CircularProgressIndicator(Modifier.size(24.dp))
                 Text(stringResource(R.string.mk_prove_running, state.name), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
-            else -> Button(onRun, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("prove_run")) {
-                Text(stringResource(if (state is LeakTest.State.Done) R.string.mk_prove_again else R.string.mk_prove_run))
-            }
+            else -> MainButton(stringResource(if (state is LeakTest.State.Done) R.string.mk_prove_again else R.string.mk_prove_run), modifier = Modifier.testTag("prove_run"), onClick = onRun)
         }
         if (running) Watch(watch)
         PlainCard {
@@ -94,13 +91,17 @@ private fun Watch(s: RouteWatch.State) {
 @Composable
 private fun Results(results: List<LeakTest.Result>) {
     val passed = results.count { it.passed }
+    val good = passed == results.size
+    val color = themeColor(if (good) R.attr.chipTextPositive else R.attr.accentBad)
+    Row(Modifier.padding(vertical = 8.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+    Badge(good, !good, color.copy(alpha = 0.18f), 64.dp) { Icon(if (good) LaneIcons.Shield else LaneIcons.Drop, null, Modifier.size(30.dp), tint = color) }
     Text(
-        if (passed == results.size) pluralStringResource(R.plurals.mk_prove_all, passed, passed) else stringResource(R.string.mk_prove_some, passed, results.size),
-        Modifier.testTag("prove_result").semantics { liveRegion = LiveRegionMode.Polite },
-        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-        color = themeColor(if (passed == results.size) R.attr.chipTextPositive else R.attr.accentBad)
+        if (good) pluralStringResource(R.plurals.mk_prove_all, passed, passed) else stringResource(R.string.mk_prove_some, passed, results.size),
+        Modifier.weight(1f).testTag("prove_result").semantics { liveRegion = LiveRegionMode.Polite },
+        style = MaterialTheme.typography.titleLarge, color = color
     )
-    results.forEach { r ->
+    }
+    Group { results.forEach { r ->
         PlainCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LineDot(r.road.id)
@@ -119,7 +120,7 @@ private fun Results(results: List<LeakTest.Result>) {
                 Quiet(names.joinToString(", "))
             }
         }
-    }
+    } }
 }
 
 private fun titleOf(v: Verdict): Int = when (v) {

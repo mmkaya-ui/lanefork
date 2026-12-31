@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.controls
 
@@ -79,7 +80,9 @@ fun OriginalCardSurface(
         } finally { explicit?.recycle(); defaults.recycle() }
     }
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-    Surface(modifier.padding(appearance.outside), shape = RoundedCornerShape(appearance.radius),
+    // the same corners as on our own screens; what is square on purpose, or already rounder, stays
+    val radius = if (cornerRadius == null && appearance.radius > 2.dp) appearance.radius.coerceAtLeast(20.dp) else appearance.radius
+    Surface(modifier.padding(appearance.outside), shape = RoundedCornerShape(radius),
         color = containerColor ?: appearance.fill ?: themeColor(R.attr.colorSurfaceContainer),
         contentColor = contentColor ?: themeColor(R.attr.primaryTextColor), tonalElevation = 0.dp,
         shadowElevation = appearance.elevation,

@@ -6,10 +6,11 @@
 package com.celzero.bravedns.ui.compose.simple
 
 import android.graphics.drawable.Drawable
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,22 +18,26 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
@@ -43,16 +48,37 @@ import com.celzero.bravedns.util.Utilities
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** A whole screen of our own: a title, and content that scrolls. */
+/** A whole screen of our own: a large title that shrinks into the bar, and content that scrolls. */
 @Composable
 internal fun PlainScreen(@StringRes title: Int, messages: SnackbarHostState? = null, content: @Composable ColumnScope.() -> Unit) {
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = themeColor(R.attr.primaryTextColor)) {
-        Column(
-            Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-            content()
+    val ground = MaterialTheme.colorScheme.background
+    val scroll = rememberScrollState()
+    val gone = with(LocalDensity.current) { 40.dp.toPx() }
+    val shrunk by remember { derivedStateOf { scroll.value > gone } }
+    val shown by animateFloatAsState(if (shrunk) 1f else 0f, Moves.color(), label = "title")
+    val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    val name = stringResource(title)
+    Surface(Modifier.fillMaxSize(), color = ground, contentColor = themeColor(R.attr.primaryTextColor)) {
+        Column(Modifier.fillMaxSize()) {
+            Row(
+                Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                    .heightIn(min = 56.dp).padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (back != null) IconButton(back::onBackPressed, Modifier.testTag("back")) { Icon(LaneIcons.Back, stringResource(R.string.prov_back)) }
+                // the large title below is the one that is read out
+                Text(name, Modifier.weight(1f).padding(horizontal = 8.dp).alpha(shown).clearAndSetSemantics { },
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+            }
+            HorizontalDivider(Modifier.alpha(shown), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+            Column(
+                Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+                    .verticalScroll(scroll).padding(horizontal = 16.dp).padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(name, Modifier.padding(bottom = 4.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+                content()
+            }
         }
         if (messages != null) Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.BottomCenter) { SnackbarHost(messages) }
     }
@@ -63,20 +89,13 @@ internal fun Quiet(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier, color = themeColor(R.attr.primaryLightColorText), style = MaterialTheme.typography.bodyMedium)
 }
 
-@Composable
-internal fun PlainCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(themeColor(androidx.cardview.R.attr.cardBackgroundColor))
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(16.dp),
-        content = content
-    )
-}
-
 /** One of several answers, of which exactly one holds. */
 @Composable
 internal fun Answer(tag: String, selected: Boolean, title: String, about: String? = null, lead: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected, role = Role.RadioButton, onClick = onClick).padding(vertical = 6.dp).testTag(tag),
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(MaterialTheme.shapes.medium)
+            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+            .selectable(selected, role = Role.RadioButton, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RadioButton(selected, null)

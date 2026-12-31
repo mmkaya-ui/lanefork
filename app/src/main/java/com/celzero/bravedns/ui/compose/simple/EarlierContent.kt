@@ -10,13 +10,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -62,15 +60,19 @@ fun EarlierContent(days: List<EarlierDays.Day>?, state: EarlierDays.State, keep:
         }
         val idle = state.now == Now.IDLE
         if (keep && days?.isEmpty() == true) Quiet(stringResource(R.string.mk_days_none), Modifier.testTag("days_none"))
-        days.orEmpty().forEach { d ->
-            PlainCard(Modifier.testTag("day_${d.id}"), { if (idle) asked = d.id }) {
-                Text(whenOf(d), style = MaterialTheme.typography.titleMedium)
-                if (d.undo) Quiet(stringResource(R.string.mk_days_undo))
-                if (d.said != null) Quiet(d.said)
+        if (!days.isNullOrEmpty()) Group {
+            days.forEach { d ->
+                PlainCard(Modifier.testTag("day_${d.id}"), { if (idle) asked = d.id }) {
+                    RowParts(if (d.undo) LaneIcons.Back else LaneIcons.Days, { Chevron() }) {
+                        Text(whenOf(d), style = MaterialTheme.typography.titleMedium)
+                        if (d.undo) Quiet(stringResource(R.string.mk_days_undo))
+                        if (d.said != null) Quiet(d.said)
+                    }
+                }
             }
         }
         if (keep) {
-            OutlinedButton(act::saveNow, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("days_save"), enabled = idle) { Text(stringResource(R.string.mk_days_save)) }
+            SideButton(stringResource(R.string.mk_days_save), modifier = Modifier.testTag("days_save"), enabled = idle, onClick = act::saveNow)
         }
         PlainCard {
             Row(Modifier.fillMaxWidth().toggleable(keep, idle, Role.Switch, onValueChange = act::keep).testTag("days_keep"), verticalAlignment = Alignment.CenterVertically) {

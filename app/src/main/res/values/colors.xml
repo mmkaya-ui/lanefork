@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Changed for Lanefork in 2026, see NOTICE. -->
 <resources>
 
     <color name="primaryLightColorText">#A8B0BC</color>
@@ -11,7 +12,7 @@
     <color name="colorSecondary">#353A43</color>
     <color name="colorBackgroundFloating">#16181C</color>
 
-    <color name="navBarColor">#16181C</color>
+    <color name="navBarColor">#111317</color>
 
     <color name="accentGood">#42C8DA</color>
     <color name="colorGolden">#DFB442</color>
@@ -59,8 +60,8 @@
     <color name="colorControlActivatedBad">#F57D92</color>
     <color name="colorSwitchThumbNormal">#8D95A2</color>
     <color name="switchNormal">#8D95A2</color>
-    <color name="colorSurface">#16181C</color>
-    <color name="colorSurfaceContainerDark">#1F2227</color>
+    <color name="colorSurface">#111317</color>
+    <color name="colorSurfaceContainerDark">#1D2026</color>
     <color name="colorSurfaceVariantDark">#292D34</color>
 
     <color name="chipBgPositive">#143326</color>
@@ -113,7 +114,7 @@
     <color name="colorSecondaryLight">#880B5DB3</color>
     <color name="colorBackgroundFloatingLight">#F2F3F7</color>
 
-    <color name="navBarColorLight">#F8F9FB</color>
+    <color name="navBarColorLight">#F1F3F7</color>
 
     <color name="accentGoodLight">#0B5DB3</color>
     <color name="accentBadLight">#BF263B</color>
@@ -130,8 +131,8 @@
     <color name="colorControlActivatedLight">#0B5DB3</color>
     <color name="colorControlActivatedBadLight">#BF263B</color>
     <color name="colorSwitchThumbNormalLight">#6B707B</color>
-    <color name="colorSurfaceLight">#F8F9FB</color>
-    <color name="colorSurfaceContainerLight">#EFEFF3</color>
+    <color name="colorSurfaceLight">#F1F3F7</color>
+    <color name="colorSurfaceContainerLight">#FFFFFF</color>
     <color name="colorSurfaceVariantLight">#E3E5EA</color>
 
     <color name="chipBackgroundColorLight">#DCE7F6</color>
