@@ -44,6 +44,16 @@ class UtilitiesTest {
     }
     
     @Test
+    fun `an unknown country has no flag, everything else stays`() {
+        assertEquals("🇮🇳", Utilities.withoutUnknownFlag(Utilities.getFlag("IN")))
+        assertEquals("🇽🇰", Utilities.withoutUnknownFlag(Utilities.getFlag("XK")))
+        assertEquals("", Utilities.withoutUnknownFlag(Utilities.getFlag("ZZ")))
+        assertEquals("", Utilities.withoutUnknownFlag(Utilities.getFlag(null)))
+        // the DNS log shows other signs in the same place
+        for (sign in listOf("⚠️", "", "🚫", "abcd")) assertEquals(sign, Utilities.withoutUnknownFlag(sign))
+    }
+
+    @Test
     fun testGetFlag() {
         assertEquals("🇮🇳", Utilities.getFlag("IN"))
         assertEquals("🇺🇸", Utilities.getFlag("US"))

@@ -1,6 +1,7 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.trafficlogs
 
+import com.celzero.bravedns.util.Utilities
 import android.graphics.Typeface
 import android.view.View
 import androidx.compose.foundation.*
@@ -45,7 +46,7 @@ import com.celzero.bravedns.ui.compose.themeColor
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     LogText(b.connectionAppName, Modifier.weight(.65f).padding(start = 8.dp, end = 10.dp), lines = 2, overflow = TextOverflow.StartEllipsis, font = light, colorAttr = R.attr.primaryLightColorText)
                     Box(Modifier.weight(.2f), contentAlignment = Alignment.Center) { LogText(b.connLatencyTxt, Modifier.background(themeColor(R.attr.background)).padding(5.dp), size = R.dimen.mini_font_text_view, lines = 1, font = light, weight = FontWeight.Bold) }
-                    Box(Modifier.weight(.15f), contentAlignment = Alignment.Center) { Text(b.connectionFlag.text?.toString().orEmpty(), Modifier.alpha(.9f), fontSize = 26.sp, maxLines = 1) }
+                    Box(Modifier.weight(.15f), contentAlignment = Alignment.Center) { Text(Utilities.withoutUnknownFlag(b.connectionFlag.text?.toString().orEmpty()), Modifier.alpha(.9f), fontSize = 26.sp, maxLines = 1) }
                 }
                 Row(Modifier.fillMaxWidth().padding(bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(.65f).padding(start = 8.dp, end = 10.dp)) {

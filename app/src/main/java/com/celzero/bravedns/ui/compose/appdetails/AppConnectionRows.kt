@@ -1,6 +1,7 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.appdetails
 
+import com.celzero.bravedns.util.Utilities
 import com.celzero.bravedns.ui.compose.resources.obtainOrderedStyledAttributes
 
 import android.annotation.SuppressLint
@@ -108,7 +109,7 @@ private fun Modifier.connectionState(node: WgControlState): Modifier =
 @Composable private fun AppConnectionFlag(node: WgControlState, modifier: Modifier, alpha: Float, country: Boolean = false) {
     if (node.visibility == View.GONE) return
     Box(modifier.size(32.dp).alpha(alpha).connectionState(node), contentAlignment = Alignment.Center) {
-        Text(wgAnnotatedText(node.text), maxLines = 1, softWrap = false, textAlign = TextAlign.Center,
+        Text(Utilities.withoutUnknownFlag(node.text.toString()), maxLines = 1, softWrap = false, textAlign = TextAlign.Center,
             color = node.textColor?.let(::Color) ?: connectionTextColor(),
             style = utilityTextStyle(appearance = if (country) 0 else androidx.appcompat.R.style.TextAppearance_AppCompat_Headline,
                 size = node.textSizeSp ?: 26f, weight = node.textStyle))

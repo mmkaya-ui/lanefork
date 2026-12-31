@@ -1,5 +1,6 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.celzero.bravedns.ui.compose.firewallapps
+import com.celzero.bravedns.ui.compose.simple.PageTitle
 import com.celzero.bravedns.ui.compose.controls.*
 import com.celzero.bravedns.ui.compose.fields.OriginalTextField
 import com.celzero.bravedns.ui.compose.fields.OriginalFieldStyle
@@ -27,7 +28,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.Dp
 import com.celzero.bravedns.ui.compose.utilities.utilityTextStyle
 import com.celzero.bravedns.ui.compose.utilities.utilityDimensionSp
@@ -52,8 +52,9 @@ import kotlinx.coroutines.launch
     LaunchedEffect(b.scrollToTopGeneration){if(b.scrollToTopGeneration>0)scroll.scrollToItem(0)}
     Surface(color=themeColor(R.attr.background)) {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+            PageTitle(stringResource(R.string.apps_info_title))
             // The search, chips and filter summary shared one themed card before migration.
-            SettingsCard(Modifier.testTag("firewall_search_card"), contentPadding = 0.dp) {
+            SettingsCard(Modifier.padding(horizontal = 10.dp).testTag("firewall_search_card"), contentPadding = 0.dp) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(.8f)) {
                         OriginalTextField(
@@ -106,7 +107,7 @@ import kotlinx.coroutines.launch
                     maxLines = 1)
             }
             // Keep the weighted spacer in a bounded row: horizontalScroll would give it infinite width.
-            Row(Modifier.fillMaxWidth().padding(horizontal = 5.dp).testTag("firewall_bulk_actions"),
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("firewall_bulk_actions"),
                 verticalAlignment = Alignment.CenterVertically) {
                 AppListIcon(b.ffaAppInfoIcon, R.drawable.ic_info_white, R.string.fapps_info_dialog_message,
                     modifier = Modifier.size(24.dp))
@@ -165,7 +166,7 @@ import kotlinx.coroutines.launch
 @Composable fun FirewallAppRowContent(b:FirewallAppRowState) {
     // Explicit row style and margins mirror list_item_firewall_app, independently of other cards.
     OriginalCardSurface(
-        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+        Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 2.dp),
         style = R.style.Widget_Rethink_MaterialCardView,
     ) {
         Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).testTag("firewall_app_row"),
@@ -186,7 +187,7 @@ import kotlinx.coroutines.launch
                     val secondaryStyle = utilityTextStyle(
                         size = utilityDimensionSp(LocalContext.current, R.dimen.small_font_subheading_text))
                     Text(b.firewallAppToggleOther.text.toString(), style = secondaryStyle,
-                        color = themeColor(R.attr.colorOnSurfaceVariant), fontStyle = FontStyle.Italic)
+                        color = themeColor(R.attr.colorOnSurfaceVariant))
                     Text(b.firewallAppDataUsage.text.toString(), style = secondaryStyle,
                         color = themeColor(R.attr.colorOnSurfaceVariant))
                 }
@@ -196,7 +197,7 @@ import kotlinx.coroutines.launch
                 if (node.isVisible) {
                     IconButton({ node.performClick() }, enabled = node.isEnabled,
                         modifier = Modifier.size(48.dp)
-                            .border(.1.dp, themeColor(R.attr.colorOutline), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f), MaterialTheme.shapes.medium)
                             .testTag("firewall_row_network_$i")) {
                         Box(Modifier.size(24.dp).semanticsLabel(stringResource(label))) {
                             DrawableImage(node.drawable, Modifier.fillMaxSize())

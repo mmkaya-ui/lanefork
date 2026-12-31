@@ -152,8 +152,7 @@ object Utilities {
     fun getFlagForIp(ip: String, context: Context): String {
         val address = runCatching { HostName(ip).asAddress()?.toInetAddress() }.getOrNull() ?: return ""
         val country = getCountryCode(address, context)
-        // a private address has a made-up code, which would show as a flag with a question mark
-        return if (country == null || country !in java.util.Locale.getISOCountries()) "" else getFlag(country)
+        return withoutUnknownFlag(getFlag(country))
     }
 
     private fun initCountryMapIfNeeded(context: Context) {
@@ -167,6 +166,18 @@ object Utilities {
             // SwallowedException: Exception is logged, countryMap remains null as fallback
             Logger.e(LOG_TAG_VPN, "err fetching country map ${e.message}", e)
         }
+    }
+
+    /** Codes that have a flag: the countries, and two that the list of countries leaves out. */
+    private val flagCodes by lazy { Locale.getISOCountries().toSet() + setOf("XK", "EU") }
+
+    /** Empty when the country is unknown. A private address has a made-up code, whose flag is a question mark. */
+    fun withoutUnknownFlag(flag: String): String {
+        if (flag == UNKNOWN_COUNTRY_FLAG) return ""
+        if (flag.length != 4) return flag
+        val code = listOf(flag.codePointAt(0), flag.codePointAt(2)).map { it - 0x1F1E6 }
+        if (code.any { it !in 0..25 }) return flag
+        return if ("${'A' + code[0]}${'A' + code[1]}" in flagCodes) flag else ""
     }
 
     fun getFlag(countryCode: String?): String {

@@ -2,6 +2,7 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.statistics
 
+import com.celzero.bravedns.util.Utilities
 import android.graphics.Typeface
 import android.content.Context
 import android.graphics.drawable.Drawable
@@ -34,7 +35,7 @@ internal fun StatisticsRow(title: String, subtitle: String?, flag: String, count
     Column(Modifier.fillMaxWidth().testTag(tag).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(vertical = 8.dp, horizontal = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                if (icon != null) DrawableImage(icon, Modifier.size(22.dp)) else Text(flag, style = utilityTextStyle(size = 18f), maxLines = 1)
+                if (icon != null) DrawableImage(icon, Modifier.size(22.dp)) else Text(Utilities.withoutUnknownFlag(flag), style = utilityTextStyle(size = 18f), maxLines = 1)
             }
             Column(Modifier.weight(1f).padding(start = 12.dp, end = 10.dp)) {
                 Text(title, style = utilityTextStyle(size = 14f, weight = Typeface.BOLD), color = themeColor(R.attr.primaryTextColor), maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -5,9 +5,13 @@
  */
 package com.celzero.bravedns.ui.compose.dns
 
+import androidx.compose.ui.semantics.onClick
+import com.celzero.bravedns.ui.compose.simple.Chevron
+import com.celzero.bravedns.ui.compose.simple.MainButton
+import com.celzero.bravedns.ui.compose.simple.PlainCard
+import com.celzero.bravedns.ui.compose.simple.SideButton
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -52,12 +56,12 @@ fun BlocklistsContent(state: Blocklists.State, updateDays: Int, act: BlocklistAc
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         LazyColumn(
             Modifier.fillMaxSize().safeDrawingPadding().testTag("bl_lists"),
-            contentPadding = PaddingValues(20.dp),
+            contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Text(stringResource(R.string.bl_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-                Text(stringResource(R.string.bl_intro), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.bl_title), Modifier.padding(start = 4.dp, top = 4.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.bl_intro), Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
             item { if (chosen.isEmpty()) Recommended(act) else Status(state, updateDays, act) }
             BlocklistGroup.entries.filter { it != BlocklistGroup.OWN && BlocklistCatalog.offers(it) }.forEach { group ->
@@ -78,13 +82,11 @@ fun BlocklistsContent(state: Blocklists.State, updateDays: Int, act: BlocklistAc
 
 @Composable
 private fun Recommended(act: BlocklistActions) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    PlainCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.bl_start_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.bl_start_text), style = MaterialTheme.typography.bodyMedium)
-            Button({ act.turnOn(BlocklistCatalog.RECOMMENDED, true) }, Modifier.testTag("bl_start")) {
-                Text(stringResource(R.string.bl_start_button))
-            }
+            MainButton(stringResource(R.string.bl_start_button), modifier = Modifier.padding(top = 8.dp).testTag("bl_start")) { act.turnOn(BlocklistCatalog.RECOMMENDED, true) }
         }
     }
 }
@@ -93,8 +95,8 @@ private fun Recommended(act: BlocklistActions) {
 private fun Status(state: Blocklists.State, updateDays: Int, act: BlocklistActions) {
     val busy = state.lists.values.any { it.busy }
     val used = state.choices.sumOf { state.lists[it.id]?.used ?: 0 }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    PlainCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 Modifier.fillMaxWidth().toggleable(state.on, role = Role.Switch) { act.pause(!it) }.testTag("bl_on"),
                 verticalAlignment = Alignment.CenterVertically
@@ -114,7 +116,7 @@ private fun Status(state: Blocklists.State, updateDays: Int, act: BlocklistActio
                 }
             }
             Text(stringResource(R.string.bl_update_hint), style = MaterialTheme.typography.bodySmall)
-            OutlinedButton(act::updateNow, Modifier.testTag("bl_update"), enabled = !busy) { Text(stringResource(R.string.bl_update_now)) }
+            SideButton(stringResource(R.string.bl_update_now), modifier = Modifier.testTag("bl_update"), enabled = !busy, onClick = act::updateNow)
         }
     }
 }
@@ -124,19 +126,19 @@ private val UPDATE_CHOICES = listOf(1 to R.string.bl_daily, 7 to R.string.bl_wee
 @Composable
 private fun GroupHeader(group: BlocklistGroup, on: Int, open: Boolean, toggle: () -> Unit) {
     val action = stringResource(if (open) R.string.bl_hide_lists else R.string.bl_show_lists)
-    Column(Modifier.fillMaxWidth().clickable(onClickLabel = action, onClick = toggle).padding(vertical = 8.dp).testTag("bl_group_${group.name}")) {
+    PlainCard(Modifier.semantics { onClick(action) { toggle(); true } }.testTag("bl_group_${group.name}"), toggle) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(group.title), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-            if (on > 0) Text(stringResource(R.string.bl_group_on, on), color = themeColor(R.attr.accentGood), style = MaterialTheme.typography.labelLarge)
-            Text(if (open) "  ▴" else "  ▾")
+            if (on > 0) Text(stringResource(R.string.bl_group_on, on), Modifier.padding(end = 8.dp), color = themeColor(R.attr.accentGood), style = MaterialTheme.typography.labelLarge)
+            Chevron(open)
         }
-        Text(stringResource(group.hint), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(group.hint), Modifier.padding(top = 2.dp, end = 28.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
 @Composable
 private fun ListRow(l: BlocklistSource, choice: Blocklists.Choice?, s: Blocklists.ListState?, act: BlocklistActions) {
-    Column(Modifier.fillMaxWidth().padding(start = 8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Row(
             Modifier.fillMaxWidth().toggleable(choice != null, role = Role.Switch) { if (it) act.turnOn(l.id, l.ranked) else act.turnOff(l.id) }
                 .testTag("bl_${l.id}"),
