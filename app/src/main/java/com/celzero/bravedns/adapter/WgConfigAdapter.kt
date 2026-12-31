@@ -422,7 +422,7 @@ class WgConfigAdapter(private val context: Context, private val listener: DnsSta
                 b.interfaceAppsCount.text = context.getString(R.string.routing_remaining_apps)
                 b.interfaceAppsCount.setTextColor(fetchColor(context, R.attr.primaryLightColorText))
             } else {
-                b.interfaceAppsCount.text = context.getString(R.string.firewall_card_status_active, appsCount.toString())
+                b.interfaceAppsCount.text = context.resources.getQuantityString(R.plurals.vpn_apps, appsCount, appsCount)
                 if (appsCount == 0) {
                     b.interfaceAppsCount.setTextColor(fetchColor(context, R.attr.accentBad))
                 } else {
@@ -440,13 +440,7 @@ class WgConfigAdapter(private val context: Context, private val listener: DnsSta
                 val time = getUpTime(stats)
                 val rxtx = getRxTx(stats)
                 if (time.isNotEmpty()) {
-                    val t = context.getString(R.string.logs_card_duration, time)
-                    b.interfaceActiveUptime.text =
-                        context.getString(
-                            R.string.two_argument_space,
-                            context.getString(R.string.lbl_active),
-                            t
-                        )
+                    b.interfaceActiveUptime.text = context.getString(R.string.vpn_started, time.toString().replaceFirstChar(Char::lowercase))
                 } else {
                     b.interfaceActiveUptime.text = context.getString(R.string.lbl_active)
                 }

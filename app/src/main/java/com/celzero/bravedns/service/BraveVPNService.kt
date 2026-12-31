@@ -5075,6 +5075,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
                 updateSplitProxyInfo(pid)
             }
             refreshOrPauseOrResumeOrReAddProxies("onProxyAdded")
+            Widgets.refresh(this@BraveVPNService)
         }
     }
 
@@ -5094,6 +5095,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
         io("rmvProxyDns") {
             val rmvd = vpnAdapter?.handleOnProxyRemoved(pid)
             Logger.i(LOG_TAG_VPN, "onProxyRemoved: handled proxy removed for $pid, success? $rmvd")
+            Widgets.refresh(this@BraveVPNService)
         }
     }
 

@@ -5,6 +5,8 @@
  */
 package com.celzero.bravedns.service
 
+import android.app.Activity
+import android.app.Application
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -42,9 +44,11 @@ import com.celzero.bravedns.ui.compose.lines.Lines
 import com.celzero.bravedns.ui.compose.lines.Station
 import com.celzero.bravedns.ui.compose.lines.stationsOf
 import com.celzero.bravedns.ui.compose.simple.saidOf
+import com.celzero.bravedns.util.AppLanguage
 import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_UI
+import com.celzero.bravedns.util.Protocol
 import com.celzero.bravedns.util.Utilities
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -81,12 +85,13 @@ abstract class LaneWidget : AppWidgetProvider() {
 }
 
 object Widgets : KoinComponent {
-    private const val REST_MS = 10 * 60 * 1000L
+    private const val REST_MS = 2 * 60 * 1000L
     private val ALL = listOf(StatusWidget::class.java, BadgeWidget::class.java, TodayWidget::class.java, SwitchWidget::class.java, BreakWidget::class.java, AppWidget::class.java)
     private val persistentState by inject<PersistentState>()
 
     /** Costs next to nothing when there is no widget. */
     fun refresh(context: Context) {
+        AppLanguage.apply(context.applicationContext)
         val manager = AppWidgetManager.getInstance(context) ?: return
         ALL.forEach { kind ->
             val ids = manager.getAppWidgetIds(ComponentName(context, kind))
@@ -94,6 +99,18 @@ object Widgets : KoinComponent {
             context.sendBroadcast(Intent(context, kind).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids))
         }
     }
+
+    /** Draws the widgets anew when the app is left, from whichever of its screens: something may have been changed there. */
+    fun watch(app: Application) = app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+        private var shown = 0
+        override fun onActivityStarted(activity: Activity) { shown++ }
+        override fun onActivityStopped(activity: Activity) { if (--shown <= 0) refresh(app) }
+        override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
+        override fun onActivityResumed(activity: Activity) = Unit
+        override fun onActivityPaused(activity: Activity) = Unit
+        override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
+        override fun onActivityDestroyed(activity: Activity) = Unit
+    })
 
     @Volatile private var drawnAt = 0L
 
@@ -393,9 +410,10 @@ class BreakWidget : LaneWidget() {
 /** The line of one app. */
 class AppWidget : LaneWidget() {
     override suspend fun views(context: Context, id: Int, height: Int): RemoteViews {
+        // by its own name, as apps that share an id count as one in most places
         val wanted = chosen(context, id)
-        val app = Roads.apps().firstOrNull { it.packageName == wanted }
-        return if (app == null) empty(context, id) else views(context, app, laneOf(Roads.read(), app.uid))
+        val app = FirewallManager.getAppInfoSnapshot().values.firstOrNull { it.packageName == wanted && it.uid > 0 && it.tombstoneTs <= 0L }?.let { RoadApp(it.uid, it.packageName, it.appName) }
+        return if (app == null) empty(context, id) else views(context, app, wayOf(Roads.read(), VpnController.isAppPaused(), app.uid))
     }
 
     override fun onDeleted(context: Context, ids: IntArray) {
@@ -409,23 +427,36 @@ class AppWidget : LaneWidget() {
 
         internal fun choose(context: Context, id: Int, packageName: String) = notes(context).edit { putString(id.toString(), packageName) }
 
-        /** The id of a [Road] or [Lane.NONE], and never [Lane.REST]: here only the outcome counts. */
-        internal suspend fun laneOf(map: RoadMap, uid: Int): String = when {
-            FirewallManager.connectionStatus(uid) == FirewallManager.ConnectionStatus.BOTH -> Lane.NONE
-            FirewallManager.appStatus(uid) == FirewallManager.FirewallStatus.EXCLUDE -> Roads.OUTSIDE
-            else -> map.roads.firstOrNull { road -> road.apps.any { it.uid == uid } }?.id ?: map.roads.firstOrNull { it.takesRest }?.id ?: Roads.OUTSIDE
+        /** [lane]: whose colour it has, [Lane.NONE] for red. [note]: what it says, or null for the name of the VPN. */
+        internal data class Way(val lane: String, val note: Int?)
+
+        /** What becomes of the connections of an app right now, not what was chosen for it. */
+        internal suspend fun wayOf(map: RoadMap, paused: Boolean, uid: Int): Way {
+            if (!map.running) return Way(Roads.OUTSIDE, R.string.hero_off)
+            // whoever is blocked stays blocked during a pause
+            if (FirewallManager.connectionStatus(uid) == FirewallManager.ConnectionStatus.BOTH) return Way(Lane.NONE, R.string.lane_offline)
+            if (paused) return Way(Roads.OUTSIDE, R.string.hero_paused)
+            if (FirewallManager.appStatus(uid) == FirewallManager.FirewallStatus.EXCLUDE) return Way(Roads.OUTSIDE, R.string.lane_direct)
+            // the same rules that every connection is checked against
+            val allowed = RouteWatch.allowed(RouteWatch.Connection(uid, Protocol.TCP.protocolType, emptyList(), "", 0))
+            val own = ProxyManager.getProxyIdsForApp(uid).toList()
+            // its own come first, and one that is down is passed over
+            val vpns = map.vpns.filter { it.id in allowed && it.state != Road.State.OFF }.sortedBy { v -> own.indexOf(v.id).let { if (it < 0) own.size else it } }
+            vpns.firstOrNull { it.state == Road.State.RUNS }?.let { return Way(it.id, null) }
+            vpns.firstOrNull { it.state == Road.State.STARTING }?.let { return Way(it.id, R.string.mk_road_starting) }
+            return when {
+                Roads.OUTSIDE !in allowed -> Way(Lane.NONE, R.string.lane_down_waits)
+                vpns.isNotEmpty() -> Way(Lane.NONE, R.string.lane_down_out)
+                else -> Way(Roads.OUTSIDE, R.string.lane_direct)
+            }
         }
 
-        internal fun views(context: Context, app: RoadApp, lane: String): RemoteViews = RemoteViews(context.packageName, R.layout.widget_app).apply {
+        internal fun views(context: Context, app: RoadApp, way: Way): RemoteViews = RemoteViews(context.packageName, R.layout.widget_app).apply {
             val icon = (context.resources.displayMetrics.density * 48).toInt()
             setImageViewBitmap(R.id.widget_icon, Utilities.getIcon(context, app.packageName, app.name)?.toBitmap(icon, icon))
-            setInt(R.id.widget_ground1, "setColorFilter", if (lane == Lane.NONE) context.getColor(R.color.widget_red) else Lines.fillOf(lane).toArgb())
+            setInt(R.id.widget_ground1, "setColorFilter", if (way.lane == Lane.NONE) context.getColor(R.color.widget_red) else Lines.fillOf(way.lane).toArgb())
             setTextViewText(R.id.widget_head, app.name)
-            setTextViewText(R.id.widget_body, when (lane) {
-                Lane.NONE -> context.getString(R.string.lane_offline)
-                Roads.OUTSIDE -> context.getString(R.string.lane_direct)
-                else -> Roads.nameOf(lane)
-            })
+            setTextViewText(R.id.widget_body, way.note?.let(context::getString) ?: Roads.nameOf(way.lane))
             setOnClickPendingIntent(R.id.widget_root, Widgets.openApp(context, app))
         }
 

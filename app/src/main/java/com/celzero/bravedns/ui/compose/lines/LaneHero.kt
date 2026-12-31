@@ -91,10 +91,19 @@ internal fun stationsOf(r: Resources, map: RoadMap, running: Boolean, resting: S
         }
     }
     if (all.size <= most) return all
-    // the ones that are in trouble must not be among those that are only counted
-    if (most == 1) return all.sortedBy { it.ground != Paint.Red }.take(1)
-    val shown = all.dropLast(1).sortedBy { it.ground != Paint.Red }.take(most - if (most > 2) 2 else 1) + if (most > 2) listOf(all.last()) else emptyList()
+    // the ones that are in trouble must not be among those that are only counted, and one that is off comes last
+    val sorted = all.zip(roads).sortedBy { (_, road) -> weightOf(road) }.map { it.first }
+    if (most == 1) return sorted.take(1)
+    val end = all.last().takeIf { most > 2 && it.id == Roads.OUTSIDE }
+    val shown = (sorted - setOfNotNull(end)).take(most - if (end != null) 2 else 1) + listOfNotNull(end)
     return shown + Station("more", r.getString(R.string.mk_say_more, all.size - shown.size), "", Paint.Resting, Paint.OnResting, Paint.RestingLine)
+}
+
+private fun weightOf(road: Road) = when {
+    road.state == Road.State.DOWN -> 0
+    road.state == Road.State.OFF -> 3
+    road.takesRest || road.apps.isNotEmpty() || road.sites.isNotEmpty() -> 1
+    else -> 2
 }
 
 /** What goes over [road], in a few words. */

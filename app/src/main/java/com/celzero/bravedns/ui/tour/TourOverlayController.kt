@@ -179,7 +179,10 @@ class TourOverlayController(
             val screenHeight = constraints.maxHeight
             val targetForTooltip = destination
             val top = targetForTooltip?.let { rect ->
-                val side = if (step.tooltipSide == TooltipSide.AUTO) { if (screenHeight - rect.bottom >= 280) TooltipSide.BELOW else TooltipSide.ABOVE } else step.tooltipSide
+                val wanted = if (step.tooltipSide == TooltipSide.AUTO) { if (screenHeight - rect.bottom >= 280) TooltipSide.BELOW else TooltipSide.ABOVE } else step.tooltipSide
+                // its buttons must not end up below the edge of the screen
+                val fits = rect.bottom + 16f + tooltipHeight <= screenHeight || rect.top - 16f < tooltipHeight
+                val side = if (fits) wanted else TooltipSide.ABOVE
                 if (side == TooltipSide.BELOW) rect.bottom + 16f else (rect.top - tooltipHeight - 16f).coerceAtLeast(16f)
             } ?: 16f
             Canvas(Modifier.fillMaxSize().alpha(fade.value).pointerInput(currentStepIndex, terminal) {

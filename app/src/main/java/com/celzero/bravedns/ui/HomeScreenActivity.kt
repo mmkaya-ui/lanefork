@@ -16,7 +16,6 @@
  */
 package com.celzero.bravedns.ui
 
-import com.celzero.bravedns.service.Widgets
 import com.celzero.bravedns.ui.compose.chrome.rootNavigationItems
 import android.app.UiModeManager
 import android.content.Context
@@ -678,8 +677,6 @@ class HomeScreenActivity : BaseActivity() {
 
     override fun onStop() {
         super.onStop()
-        // whatever was changed in here
-        Widgets.refresh(applicationContext)
         // mark that app is going to background
         appInBackground = true
         Logger.v(LOG_TAG_UI, "home screen activity is stopped, app going to background")

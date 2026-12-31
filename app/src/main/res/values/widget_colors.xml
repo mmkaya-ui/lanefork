@@ -13,5 +13,6 @@
     <color name="widget_ink">#0E1726</color>
     <color name="widget_blue">#4DA3FF</color>
     <color name="widget_red">#FF6B6F</color>
+    <color name="widget_orange">#FF8F52</color>
     <color name="widget_grey">#93A1BA</color>
 </resources>

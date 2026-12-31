@@ -6,6 +6,7 @@
 package com.celzero.bravedns.ui.compose.simple
 
 import androidx.compose.ui.test.assertTextContains
+import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.service.CulpritSearch
 import com.celzero.bravedns.service.Culprit
 import android.app.Application
@@ -258,9 +259,11 @@ class SimpleScreensTest {
     fun `the status says only what is known`() {
         val r = compose.activity.resources
         val s = Samples.simple
-        assertEquals("412 ads and trackers blocked today. Everything goes through Sweden, with 1 exception.", statusOf(r, s, true).body)
+        // the edition for Google Play has no lists against ads
+        val (what, open) = if (BuildConfig.AD_BLOCKING) "ads and trackers" to "Ads and trackers" else "lookups" to "Dangerous sites"
+        assertEquals("412 $what blocked today. Everything goes through Sweden, with 1 exception.", statusOf(r, s, true).body)
         assertEquals("Everything goes through Sweden, with 1 exception.", statusOf(r, s.copy(blockedToday = null), true).body)
-        assertTrue(statusOf(r, s.copy(blocking = Blocking.OFF), true).body.startsWith("Ads and trackers are not blocked."))
+        assertTrue(statusOf(r, s.copy(blocking = Blocking.OFF), true).body.startsWith("$open are not blocked."))
         assertEquals("Off", statusOf(r, s, false).head)
         val down = s.copy(map = RoadMap(true, listOf(Samples.sweden.copy(state = Road.State.DOWN), Samples.outside)))
         assertTrue(statusOf(r, down, true).alarm)

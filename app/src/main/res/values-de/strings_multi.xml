@@ -833,6 +833,11 @@
     <string name="widget_today_name">Blockiert</string>
     <string name="widget_today_about">Wie viel in den letzten 24 Stunden blockiert wurde</string>
     <string name="widget_switch_name">Leitung wechseln</string>
+    <string name="vpn_started">Gestartet: %1$s</string>
+    <plurals name="vpn_apps">
+        <item quantity="one">%1$d App</item>
+        <item quantity="other">%1$d Apps</item>
+    </plurals>
     <string name="widget_switch_about">Alles mit einem Tippen über eine andere Leitung schicken</string>
     <string name="widget_break_name">Pause</string>
     <string name="widget_break_about">15 Minuten Pause mit einem Tippen</string>

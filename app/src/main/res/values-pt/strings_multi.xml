@@ -859,6 +859,12 @@
     <string name="widget_today_name">Bloqueado</string>
     <string name="widget_today_about">Quanto foi bloqueado nas últimas 24 horas</string>
     <string name="widget_switch_name">Mudar de linha</string>
+    <string name="vpn_started">Iniciada: %1$s</string>
+    <plurals name="vpn_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="many">%1$d apps</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
     <string name="widget_switch_about">Enviar tudo por outra linha com um toque</string>
     <string name="widget_break_name">Pausa</string>
     <string name="widget_break_about">Uma pausa de 15 minutos com um toque</string>

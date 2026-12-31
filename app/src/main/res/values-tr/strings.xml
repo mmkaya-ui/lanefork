@@ -628,7 +628,7 @@
     <string name="dc_setting_dns_cache_desc">Aynı istekleri birleştirir, yanıtları önbellekte tutar, hatalara karşı daha dayanıklıdır.</string>
     <string name="key_length_explanation_base64">: WireGuard base64 anahtarları 44 karakter (32 bayt) olmalı</string>
     <string name="fapps_info_bypass_msg">Genel güvenlik duvarı kurallarını atla.</string>
-    <string name="wireguard_disclaimer">DNS %1$s adresine yönlendiriliyor.</string>
+    <string name="wireguard_disclaimer">DNS sorguları şuraya gidiyor: %1$s.</string>
     <string name="ssv_most_blocked_ips_heading" description="This label will appear on the stats screen as a header for most blocked ips">En çok engellenen IP\'ler</string>
     <string name="fapps_info_unmetered_msg">Kotasız (Wi-Fi) ağda izin ver / engelle.</string>
     <string name="fapps_exclude_block_dialog_title" translatable="true">Uygulamaları hariç tut</string>

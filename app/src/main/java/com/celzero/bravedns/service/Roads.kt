@@ -81,17 +81,26 @@ object Roads {
 
     private suspend fun stateOf(id: String, active: Boolean, running: Boolean): Road.State {
         if (!active || !running) return Road.State.OFF
-        val state = stateOf(VpnController.getProxyStatusById(id).first)
-        if (state != Road.State.RUNS) return state
-        val stats = VpnController.getProxyStats(id) ?: return state
-        return if (noWordYet(stats.lastOK, System.currentTimeMillis() - stats.since)) Road.State.STARTING else state
+        val status = VpnController.getProxyStatusById(id).first
+        val stats = VpnController.getProxyStats(id) ?: return stateOf(status, 0L, 0L, 0L)
+        return stateOf(status, stats.lastOK, System.currentTimeMillis() - stats.since, stats.tx)
     }
 
-    /** The engine says "up" as soon as it has started a VPN, before the server has answered at all. */
-    internal fun noWordYet(lastOk: Long, age: Long) = lastOk <= 0L && age in 0 until FIRST_WORD_MS
+    /**
+     * The engine calls a VPN "up" or "idle" from its start on, and again and again later, even if the
+     * server never answers. So only one that has answered, at [lastOk], is said to run.
+     * [age]: how long ago it was started. [sent]: how many bytes went to the server since.
+     */
+    internal fun stateOf(status: Int?, lastOk: Long, age: Long, sent: Long): Road.State {
+        val said = stateOf(status)
+        if (lastOk > 0L || status == null || status == Backend.TPU || status == Backend.END) return said
+        if (age in 0 until FIRST_WORD_MS) return Road.State.STARTING
+        // not asked yet, so it cannot have failed to answer
+        return if (sent <= 0L && said != Road.State.DOWN) Road.State.STARTING else Road.State.DOWN
+    }
 
-    // by then the engine itself has found out that nobody answers
-    private const val FIRST_WORD_MS = 120_000L
+    // it asks every five seconds
+    private const val FIRST_WORD_MS = 30_000L
 
     internal fun stateOf(status: Int?): Road.State = when (status) {
         // idle is fine: the VPN wakes up with the first packet

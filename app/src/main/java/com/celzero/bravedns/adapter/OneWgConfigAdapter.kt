@@ -288,13 +288,7 @@ class OneWgConfigAdapter(private val context: Context, private val listener: Dns
                 val time = getUpTime(stats)
 
                 if (time.isNotEmpty()) {
-                    val t = context.getString(R.string.logs_card_duration, time)
-                    b.interfaceActiveUptime.text =
-                        context.getString(
-                            R.string.two_argument_space,
-                            context.getString(R.string.lbl_active),
-                            t
-                        )
+                    b.interfaceActiveUptime.text = context.getString(R.string.vpn_started, time.toString().replaceFirstChar(Char::lowercase))
                 } else {
                     b.interfaceActiveUptime.text = context.getString(R.string.lbl_active)
                 }

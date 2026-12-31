@@ -60,6 +60,7 @@ import com.celzero.bravedns.service.AppLock
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.VpnController
+import com.celzero.bravedns.service.Widgets
 import com.celzero.bravedns.ui.BaseActivity
 import com.celzero.bravedns.ui.LauncherSwitcher
 import com.celzero.bravedns.ui.activity.AppLockActivity.Companion.APP_LOCK_ALIAS
@@ -837,6 +838,8 @@ class MiscSettingsActivity : BaseActivity(), PcapFilesBottomSheet.PcapModeSelect
             b.settingsBiometricDesc.text =
                 getString(R.string.two_argument_colon, getString(R.string.settings_biometric_desc), items[bioMetricType.action])
             persistentState.biometricAuthType = bioMetricType.action
+            // with a lock on, no widget may lead past it
+            Widgets.refresh(applicationContext)
             // whoever is here has just unlocked the app
             if (bioMetricType.mins > 0) AppLock.opened() else AppLock.close()
             if (bioMetricType.enabled()) {

@@ -836,6 +836,11 @@
     <string name="widget_today_name">Engellenen</string>
     <string name="widget_today_about">Son 24 saatte ne kadar engellendi</string>
     <string name="widget_switch_name">Hat değiştir</string>
+    <string name="vpn_started">Açıldı: %1$s</string>
+    <plurals name="vpn_apps">
+        <item quantity="one">%1$d uygulama</item>
+        <item quantity="other">%1$d uygulama</item>
+    </plurals>
     <string name="widget_switch_about">Tek dokunuşla her şeyi başka bir hattan gönder</string>
     <string name="widget_break_name">Mola</string>
     <string name="widget_break_about">Tek dokunuşla 15 dakika mola</string>

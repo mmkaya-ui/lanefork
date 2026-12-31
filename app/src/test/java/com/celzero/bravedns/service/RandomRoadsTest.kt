@@ -9,6 +9,7 @@ import org.junit.Assert.assertEquals
 import android.app.NotificationManager
 import android.content.Context
 import android.net.ConnectivityManager
+import com.celzero.bravedns.R
 import com.celzero.bravedns.data.AppConfig
 import com.celzero.bravedns.data.ConnTrackerMetaData
 import com.celzero.bravedns.database.WgConfigFilesImmutable
@@ -19,6 +20,7 @@ import com.celzero.bravedns.shadows.LenientResourcesShadow
 import com.celzero.bravedns.shadows.ShadowBackend
 import com.celzero.bravedns.shadows.ShadowGoSeq
 import com.celzero.bravedns.shadows.ShadowMark
+import com.celzero.bravedns.ui.compose.lines.Lane
 import com.celzero.bravedns.util.Constants.Companion.INVALID_UID
 import com.celzero.bravedns.util.Constants.Companion.UID_EVERYBODY
 import com.celzero.bravedns.wireguard.Config
@@ -316,6 +318,47 @@ class RandomRoadsTest {
         }
         // a test that only ever sees one outcome would prove little
         assertTrue(seen.toString(), listOf(OUTSIDE, WAITS, "wg").all { (seen[it.take(2)] ?: 0) > SETUPS / 20 })
+    }
+
+    private fun map() = RoadMap(true, now.vpns.map { Road("wg${it.id}", "vpn${it.id}", if (!it.on) Road.State.OFF else if (it.up) Road.State.RUNS else Road.State.DOWN) })
+
+    /** The widget of an app must name the way its connections really take, whatever was chosen for it. */
+    @Test
+    fun `the widget of an app says where it really goes`() = runBlocking {
+        coEvery { FirewallManager.connectionStatus(any()) } returns FirewallManager.ConnectionStatus.ALLOW
+        coEvery { FirewallManager.appStatus(any()) } returns FirewallManager.FirewallStatus.NONE
+        val seen = mutableMapOf<String, Int>()
+        for (seed in 1..SETUPS) {
+            val s = Random(seed).setup().copy(siteApp = "", ipApp = "", siteAll = "", ipAll = "")
+            put(s)
+            val way = AppWidget.wayOf(map(), false, APP)
+            val said = when (way.note) {
+                null -> way.lane
+                R.string.lane_direct, R.string.lane_down_out -> OUTSIDE
+                R.string.lane_down_waits -> WAITS
+                else -> "?"
+            }
+            assertEquals("seed $seed\n$s", road(), said)
+            // a VPN that failed is in red, one that was never meant to run is not
+            if (way.note == R.string.lane_down_out) assertTrue("$s", s.vpns.any { it.on && !it.up })
+            assertEquals(way.note == R.string.lane_down_waits || way.note == R.string.lane_down_out, way.lane == Lane.NONE)
+            seen.merge(said.take(2) + way.note, 1, Int::plus)
+        }
+        assertTrue("$seen", seen.size == 4 && seen.values.all { it > 20 })
+    }
+
+    @Test
+    fun `the widget of an app knows off, paused and blocked`() = runBlocking {
+        coEvery { FirewallManager.connectionStatus(any()) } returns FirewallManager.ConnectionStatus.BOTH
+        put(Setup(listOf(Vpn(1, on = true)), appVpns = setOf(1)))
+        assertEquals(R.string.lane_offline, AppWidget.wayOf(map(), false, APP).note)
+        // it stays blocked during a pause, see BraveVPNService.newBuilder
+        assertEquals(R.string.lane_offline, AppWidget.wayOf(map(), true, APP).note)
+        assertEquals(AppWidget.Companion.Way(Roads.OUTSIDE, R.string.hero_off), AppWidget.wayOf(map().copy(running = false), false, APP))
+        coEvery { FirewallManager.connectionStatus(any()) } returns FirewallManager.ConnectionStatus.ALLOW
+        assertEquals(AppWidget.Companion.Way(Roads.OUTSIDE, R.string.hero_paused), AppWidget.wayOf(map(), true, APP))
+        coEvery { FirewallManager.appStatus(any()) } returns FirewallManager.FirewallStatus.EXCLUDE
+        assertEquals(AppWidget.Companion.Way(Roads.OUTSIDE, R.string.lane_direct), AppWidget.wayOf(map(), false, APP))
     }
 
     /** The constant check must neither raise a false alarm nor miss a connection that got out. */

@@ -6,6 +6,7 @@
 package com.celzero.bravedns.service
 
 import android.app.Application
+import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.database.WgConfigFilesImmutable
 import com.celzero.bravedns.service.WireguardManager.Use
 import com.celzero.bravedns.service.LeakTest.Verdict
@@ -52,11 +53,21 @@ class SimpleLogicTest {
     fun `an idle vpn runs, an unknown one does not`() {
         assertEquals(Road.State.RUNS, Roads.stateOf(Backend.TZZ))
         assertEquals(Road.State.STARTING, Roads.stateOf(Backend.TUP))
-        assertTrue("just started, no answer yet", Roads.noWordYet(0, 5_000))
-        assertFalse("it has answered", Roads.noWordYet(1_767_000_000_000, 5_000))
-        assertFalse("from here on the engine knows better", Roads.noWordYet(0, 120_000))
         assertEquals(Road.State.DOWN, Roads.stateOf(null as Int?))
         assertEquals(Road.State.DOWN, Roads.stateOf(Backend.TNT))
+    }
+
+    @Test
+    fun `a vpn whose server never answered is not said to run`() {
+        val answered = 1_767_000_000_000
+        for (status in listOf(Backend.TOK, Backend.TZZ, Backend.TUP, Backend.TNT, Backend.TKO)) {
+            assertEquals("$status, just started", Road.State.STARTING, Roads.stateOf(status, 0, 5_000, 296))
+            assertEquals("$status, asked and asked", Road.State.DOWN, Roads.stateOf(status, 0, 30_000, 592))
+            assertEquals("$status, an hour later", Road.State.DOWN, Roads.stateOf(status, 0, 3_600_000, 9_000))
+            assertEquals("$status, it has answered", Roads.stateOf(status), Roads.stateOf(status, answered, 3_600_000, 9_000))
+        }
+        assertEquals("nothing was sent yet", Road.State.STARTING, Roads.stateOf(Backend.TZZ, 0, 3_600_000, 0))
+        for (status in listOf(null, Backend.TPU, Backend.END)) assertEquals("$status", Road.State.DOWN, Roads.stateOf(status, 0, 5_000, 0))
     }
 
     private fun choices(vararg ids: String) = ids.map { Blocklists.Choice(it, optimized = true) }
@@ -64,9 +75,10 @@ class SimpleLogicTest {
     @Test
     fun `a level is recognised by its lists, also with others on top`() {
         assertEquals(Blocking.OFF, SimpleMode.blockingOf(emptyList()))
-        assertEquals(Blocking.LIGHT, SimpleMode.blockingOf(choices("hz_light")))
-        assertEquals(Blocking.BALANCED, SimpleMode.blockingOf(choices("hz_pro", "something")))
-        assertEquals(Blocking.STRICT, SimpleMode.blockingOf(choices("hz_proplus", "hz_tifmini")))
+        val (light, balanced, strict) = if (BuildConfig.AD_BLOCKING) listOf("hz_light", "hz_pro", "hz_proplus") else listOf("hz_tifmini", "hz_tifmed", "hz_tif")
+        assertEquals(Blocking.LIGHT, SimpleMode.blockingOf(choices(light)))
+        assertEquals(Blocking.BALANCED, SimpleMode.blockingOf(choices(balanced, "something")))
+        assertEquals(Blocking.STRICT, SimpleMode.blockingOf(choices(strict, if (BuildConfig.AD_BLOCKING) "hz_tifmini" else "hz_fake")))
         assertNull(SimpleMode.blockingOf(choices("something")))
         Blocking.entries.flatMap { it.lists.keys }.forEach { id -> assertTrue(id, BlocklistCatalog.all.any { it.id == id }) }
     }

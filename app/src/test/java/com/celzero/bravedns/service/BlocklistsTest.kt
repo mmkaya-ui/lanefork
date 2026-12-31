@@ -95,6 +95,7 @@ class BlocklistsTest {
 
     @Test
     fun `file holds the same names and damaged ones are refused`() {
+        org.junit.Assume.assumeTrue("Windows locks a file that is mapped, Android does not", File.separatorChar == '/')
         val file = folder.newFile("list")
         val set = parse("||a.example^", "0.0.0.0 b.example", "@@||c.a.example^")
         DomainSet.write(set, file)

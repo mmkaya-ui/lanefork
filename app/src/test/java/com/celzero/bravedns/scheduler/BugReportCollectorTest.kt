@@ -56,6 +56,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -117,6 +118,9 @@ class BugReportCollectorTest {
             }
         }
 
+    // Windows has none of these
+    private fun needsShell() = assumeTrue("needs sh, cat and kill, as on Android and Linux", File("/bin/sh").canExecute())
+
     private fun isPidAlive(pid: Long): Boolean =
         ProcessBuilder("kill", "-0", pid.toString()).start().waitFor() == 0
 
@@ -169,6 +173,7 @@ class BugReportCollectorTest {
     @Test
     fun `doWork collects prefs console logs logcat and exit infos into zip and advances checkpoint`() =
         runBlocking {
+            needsShell()
             PreferenceManager.getDefaultSharedPreferences(appContext)
                 .edit()
                 .putString("test_pref_key", "test_pref_val")
@@ -220,6 +225,7 @@ class BugReportCollectorTest {
     @Test
     fun `doWork bounds hung logcat process with timeout preserves partial output and still zips`() =
         runBlocking {
+            needsShell()
             val pidFile = File(appContext.cacheDir, "hung_logcat.pid")
             pidFile.delete()
 
@@ -264,6 +270,7 @@ class BugReportCollectorTest {
     @Test
     fun `cancelling doWork during hung logcat destroys child process cleans temp dir and skips checkpoint`() =
         runBlocking {
+            needsShell()
             val pidFile = File(appContext.cacheDir, "cancel_logcat.pid")
             pidFile.delete()
             checkpointTs = 500L
@@ -318,6 +325,7 @@ class BugReportCollectorTest {
     @Test
     fun `oversized logcat output is tail-capped so report and exit infos are preserved`() =
         runBlocking<Unit> {
+            needsShell()
             val oversizedSrc = File(appContext.cacheDir, "oversized_logcat.txt")
             // ~5 MB file (> MAX_LOGCAT_BYTES = 4 MB) with numbered lines
             oversizedSrc.bufferedWriter().use { writer ->
@@ -392,6 +400,7 @@ class BugReportCollectorTest {
     @Test
     fun `getHistoricalProcessExitReasons throwing OEM exception still zips logs without advancing checkpoint`() =
         runBlocking {
+            needsShell()
             checkpointTs = 1200L
             val am = mockk<ActivityManager>()
             // Simulates Samsung Android 11 b/189975360

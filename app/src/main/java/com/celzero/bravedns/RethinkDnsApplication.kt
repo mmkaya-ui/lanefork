@@ -16,6 +16,7 @@
  */
 package com.celzero.bravedns
 
+import com.celzero.bravedns.util.AppLanguage
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_SCHEDULER
 import android.app.Application
@@ -60,7 +61,9 @@ class RethinkDnsApplication : Application(), Configuration.Provider {
             koin.loadModules(AppModules)
         }
 
+        AppLanguage.apply(this)
         QuickSettingsTileHelper.requestTileUpdate(this)
+        com.celzero.bravedns.service.Widgets.watch(this)
 
         val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -74,6 +77,12 @@ class RethinkDnsApplication : Application(), Configuration.Provider {
             get<AppConfig>().ensureDnsIsSelected()
             scheduleJobs()
         }
+    }
+
+    // Android has just put the language of the phone back
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AppLanguage.apply(this)
     }
 
     private suspend fun scheduleJobs() {

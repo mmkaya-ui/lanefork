@@ -844,6 +844,12 @@
     <string name="widget_today_name">Blocked</string>
     <string name="widget_today_about">How much was blocked in the last 24 hours</string>
     <string name="widget_switch_name">Change the line</string>
+    <string name="widget_preview_vpn" translatable="false">VPN</string>
+    <string name="vpn_started">Started %1$s</string>
+    <plurals name="vpn_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
     <string name="widget_switch_about">Send everything over another line with one tap</string>
     <string name="widget_break_name">Pause</string>
     <string name="widget_break_about">A pause of 15 minutes with one tap</string>

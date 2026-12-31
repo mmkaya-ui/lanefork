@@ -22,6 +22,7 @@ import android.net.TransportInfo
 import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import com.celzero.bravedns.BuildConfig
 import com.celzero.bravedns.database.WgConfigFilesImmutable
 import com.celzero.bravedns.util.ConnectivityCheckHelper
 import com.celzero.bravedns.util.InternetProtocol
@@ -276,6 +277,9 @@ class ConnectionMonitorTest {
         monitor.onVpnStop()
     }
 
+    /** The edition for Google Play never reads the name of a Wi-Fi. */
+    private fun readable(ssid: String) = ssid.takeIf { BuildConfig.WIFI_NAMES }
+
     @Test
     @Config(sdk = [28])
     fun `getNetworkSSID returns wifi manager ssid on pre-S`() {
@@ -291,7 +295,7 @@ class ConnectionMonitorTest {
 
         val out = monitor.getNetworkSSID(network, cap)
 
-        assertEquals("OfficeWiFi", out)
+        assertEquals(readable("OfficeWiFi"), out)
     }
 
     @Test
@@ -308,7 +312,7 @@ class ConnectionMonitorTest {
 
         val out = monitor.getNetworkSSID(network, cap)
 
-        assertEquals("Cafe", out)
+        assertEquals(readable("Cafe"), out)
     }
 
     @Test
@@ -1107,7 +1111,7 @@ class ConnectionMonitorTest {
 
             val last = changes.last()
             assertFalse(last.isActiveNetworkCellular)
-            assertEquals("HomeWifi", last.activeSsid)
+            assertEquals(readable("HomeWifi"), last.activeSsid)
         }
 
     @Test

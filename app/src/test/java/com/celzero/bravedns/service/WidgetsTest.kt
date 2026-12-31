@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.service
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.content.pm.PackageManager
@@ -24,6 +25,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
+import io.mockk.verify
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -33,6 +35,7 @@ import org.junit.runner.RunWith
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -66,6 +69,14 @@ class WidgetsTest {
         return v
     }
 
+    @Test fun `the list of widgets shows an example, not an empty one`() {
+        val lanes = draw("list-lanes", RemoteViews(c.packageName, R.layout.widget_status_preview), 330, 210)
+        assertEquals(listOf("You are protected", "VPN", "Direct"), listOf(R.id.widget_head, R.id.widget_line1, R.id.widget_line2).map { lanes.said(it) })
+        val switch = draw("list-switch", RemoteViews(c.packageName, R.layout.widget_switch_preview), 330, 70)
+        assertEquals(listOf("VPN", "Direct"), listOf(R.id.widget_on_name1, R.id.widget_name3).map { switch.said(it) })
+        assertEquals(listOf(true, false), listOf(R.id.widget_on1, R.id.widget_idle1).map { switch.shown(it) })
+    }
+
     private fun all(name: String) {
         draw("$name-lanes", StatusWidget.views(c, Samples.simple, false), 330, 210)
         draw("$name-lanes-small", StatusWidget.views(c, Samples.simple, false, 118), 330, 118)
@@ -74,8 +85,9 @@ class WidgetsTest {
         Widgets.Mood.entries.forEach { draw("$name-break-$it", BreakWidget.views(c, it), 155, 70) }
         draw("$name-today", TodayWidget.views(c, 1412, listOf(3L, 9, 5, 0, 14, 30, 22, 41)), 155, 155)
         draw("$name-switch", SwitchWidget.views(c, Samples.map), 330, 70)
-        draw("$name-app", AppWidget.views(c, Samples.bank, Roads.OUTSIDE), 155, 70)
-        draw("$name-app-offline", AppWidget.views(c, Samples.chat, Lane.NONE), 155, 70)
+        draw("$name-app", AppWidget.views(c, Samples.bank, AppWidget.Companion.Way(Roads.OUTSIDE, R.string.lane_direct)), 155, 70)
+        draw("$name-app-waits", AppWidget.views(c, Samples.chat, AppWidget.Companion.Way(Lane.NONE, R.string.lane_down_waits)), 155, 70)
+        draw("$name-app-off", AppWidget.views(c, Samples.mail, AppWidget.Companion.Way(Roads.OUTSIDE, R.string.hero_off)), 155, 70)
     }
 
     @Test fun `every widget can be drawn in the light`() = all("light")
@@ -98,6 +110,16 @@ class WidgetsTest {
         // the one in trouble is the one to show
         assertEquals("Home (Flint 2)  No connection, waiting", small.said(R.id.widget_line1))
         assertEquals(false, small.shown(R.id.widget_row2))
+        // more than there is room for: what is off or empty is only counted
+        val off = Samples.home.copy(id = "wg4", state = Road.State.OFF)
+        val empty = Road("wg5", "Empty", Road.State.RUNS)
+        val used = Road("wg6", "Used", Road.State.RUNS, apps = listOf(Samples.tv))
+        val many = Samples.simple.copy(map = RoadMap(true, listOf(off, empty, used, Samples.outside)))
+        val full = draw("lanes-many", StatusWidget.views(c, many, false), 330, 210)
+        assertEquals(listOf("Used  Television", "Direct  My Bank", "2 more"), listOf(R.id.widget_line1, R.id.widget_line2, R.id.widget_line3).map { full.said(it) })
+        assertEquals("Used  Television", draw("lanes-many-one", StatusWidget.views(c, many, false, 118), 330, 118).said(R.id.widget_line1))
+        val paused = draw("lanes-many-paused", StatusWidget.views(c, many, true), 330, 210)
+        assertEquals(listOf("Used  Paused", "Direct  Everything goes this way", "2 more"), listOf(R.id.widget_line1, R.id.widget_line2, R.id.widget_line3).map { paused.said(it) })
         assertEquals("Paused", draw("lanes-paused", StatusWidget.views(c, Samples.simple, true), 330, 210).said(R.id.widget_head))
     }
 
@@ -137,6 +159,22 @@ class WidgetsTest {
             }
         } finally {
             unmockkObject(VpnController)
+        }
+    }
+
+    @Test
+    fun `leaving the app draws the widgets anew, going from page to page does not`() {
+        mockkObject(Widgets)
+        try {
+            Widgets.watch(c)
+            val first = Robolectric.buildActivity(Activity::class.java).setup()
+            val second = Robolectric.buildActivity(Activity::class.java).setup()
+            first.pause().stop()
+            verify(exactly = 0) { Widgets.refresh(any()) }
+            second.pause().stop()
+            verify(exactly = 1) { Widgets.refresh(any()) }
+        } finally {
+            unmockkObject(Widgets)
         }
     }
 

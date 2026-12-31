@@ -17,6 +17,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -49,6 +50,7 @@ class ConfigSealerTest {
 
     @Test
     fun `configs of older versions are read and then encrypted`() = runBlocking {
+        assumeTrue("Windows does not replace a file the way Android does", File.separatorChar == '/')
         file.writeBytes(config)
         assertArrayEquals(config, WireguardConfigFileManager.read(file))
         WireguardConfigFileManager.sealIfPlain(file)
@@ -61,6 +63,7 @@ class ConfigSealerTest {
 
     @Test
     fun `a broken keystore never costs a config`() = runBlocking {
+        assumeTrue("Windows does not replace a file the way Android does", File.separatorChar == '/')
         ConfigSealer.keys = { throw ProviderException("keystore is broken") }
         WireguardConfigFileManager.write(file, config)
         assertArrayEquals(config, WireguardConfigFileManager.read(file))

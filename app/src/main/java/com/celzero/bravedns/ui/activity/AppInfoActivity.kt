@@ -673,25 +673,11 @@ class AppInfoActivity : BaseActivity() {
         connectionStatus: FirewallManager.ConnectionStatus
     ) {
         val statusText = getFirewallText(firewallStatus, connectionStatus)
-        val statusWithTime = if (::appInfo.isInitialized && appInfo.modifiedTs > 0) {
-            val now = System.currentTimeMillis()
-            val uptime = now - appInfo.modifiedTs
-            val relativeTime = DateUtils.getRelativeTimeSpanString(
-                now - uptime,
-                now,
-                DateUtils.MINUTE_IN_MILLIS,
-                DateUtils.FORMAT_ABBREV_RELATIVE
-            )
-            "$statusText $relativeTime"
-        } else {
-            statusText
-        }
-
         b.aadFirewallStatus.text =
             htmlToSpannedText(
                 getString(
                     R.string.ada_firewall_status,
-                    statusWithTime
+                    statusText
                 )
             )
 

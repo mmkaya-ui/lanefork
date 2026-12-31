@@ -382,14 +382,9 @@ class WgMainActivity :
             appConfig.getConnectedDnsObservable().removeObservers(this)
         } else {
             appConfig.getConnectedDnsObservable().observe(this) { dns ->
-                var dnsNames: String = dns.ifEmpty { "" }
-                if (persistentState.splitDns) {
-                    if (activeConfigs.isNotEmpty()) {
-                        dnsNames += ", "
-                    }
-                    dnsNames += activeConfigs.joinToString(",") { it.getName() }
-                }
-                b.wgWireguardDisclaimer.text = getString(R.string.wireguard_disclaimer, dnsNames)
+                val vpns = if (persistentState.splitDns) activeConfigs.map { it.getName() } else emptyList()
+                val names = (listOf(dns) + vpns).filter { it.isNotEmpty() }
+                b.wgWireguardDisclaimer.text = getString(R.string.wireguard_disclaimer, names.joinToString(", "))
             }
         }
     }
@@ -402,8 +397,13 @@ class WgMainActivity :
                 expendFab()
             }
         }
-        b.importFab.setOnClickListener { pickFile(tunnelFileImportResultLauncher) }
+        b.importFab.setOnClickListener {
+            // so that the new VPN can be seen on coming back
+            collapseFab()
+            pickFile(tunnelFileImportResultLauncher)
+        }
         b.qrCodeFab.setOnClickListener {
+            collapseFab()
             try {
                 qrImportResultLauncher.launch(
                     ScanOptions()
@@ -420,6 +420,7 @@ class WgMainActivity :
             }
         }
         b.pasteFab.setOnClickListener {
+            collapseFab()
             val clip = getSystemService(ClipboardManager::class.java)
                 ?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString().orEmpty()
             // prefill only what looks like a config, so that nothing else copied is ever shown
@@ -453,8 +454,14 @@ class WgMainActivity :
         }
         b.onChangeServer = { startActivity(VpnServersActivity.intent(this, it)) }
         b.onProviderFile = { pickFile(downloadImportLauncher) }
-        b.shareFab.setOnClickListener { startActivity(Intent(this, GuestShareActivity::class.java)) }
-        b.createFab.setOnClickListener { openTunnelEditorActivity() }
+        b.shareFab.setOnClickListener {
+            collapseFab()
+            startActivity(Intent(this, GuestShareActivity::class.java))
+        }
+        b.createFab.setOnClickListener {
+            collapseFab()
+            openTunnelEditorActivity()
+        }
         b.deleteAllFab.setOnClickListener { showDeleteAllInterfacesDialog() }
 
         b.wgGeneralToggleBtn.setOnClickListener {

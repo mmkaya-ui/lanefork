@@ -21,6 +21,7 @@ import com.celzero.bravedns.database.Severity
 import com.celzero.bravedns.scheduler.WorkScheduler
 import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.PersistentState
+import com.celzero.bravedns.service.Widgets
 import com.celzero.bravedns.ui.bottomsheet.PcapFilesBottomSheet
 import com.celzero.bravedns.ui.LauncherSwitcher
 import com.celzero.bravedns.ui.compose.networksettings.MiscSettingsState
@@ -138,7 +139,7 @@ class MiscSettingsActivityRobolectricTest {
             single { persistent }; single { config }; single { refresh }; single { events }; single { scheduler }
         }) }
         // Neither object has an eager I/O initializer. Stub their external sinks explicitly.
-        mockkObject(Logger, LauncherSwitcher)
+        mockkObject(Logger, LauncherSwitcher, Widgets)
         every { Logger.v(any(), any()) } just Runs
         every { Logger.d(any(), any()) } just Runs
         every { Logger.i(any(), any()) } just Runs
@@ -167,7 +168,7 @@ class MiscSettingsActivityRobolectricTest {
         } else verify { config wasNot Called }
         verify { scheduler wasNot Called }
         unmockkStatic(BiometricManager::class)
-        unmockkObject(Logger, LauncherSwitcher)
+        unmockkObject(Logger, LauncherSwitcher, Widgets)
         stopKoin()
         ShadowDialog.reset()
     }
@@ -501,6 +502,8 @@ class MiscSettingsActivityRobolectricTest {
         canAuthenticate = BiometricManager.BIOMETRIC_SUCCESS; launch(); click("settings_biometric_rl")
         dialogText(host().getString(R.string.settings_biometric_dialog_option_1)).performClick()
         verify(exactly = 1) { persistent.biometricAuthType = 1 }
+        // a widget drawn before would still lead past the lock
+        verify(exactly = 1) { Widgets.refresh(any()) }
         verify(exactly = 1) { LauncherSwitcher.switchLauncherAlias(any(), AppLockActivity.APP_LOCK_ALIAS, AppLockActivity.HOME_ALIAS) }
         node("settings_biometric_desc").assertTextContains(host().getString(R.string.settings_biometric_dialog_option_1), substring = true)
     }
