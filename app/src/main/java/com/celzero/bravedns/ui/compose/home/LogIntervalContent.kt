@@ -2,6 +2,7 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.home
 
+import com.celzero.bravedns.ui.compose.simple.PlainCard
 import com.celzero.bravedns.ui.compose.simple.SheetHandle
 import com.celzero.bravedns.ui.compose.simple.EmptyNote
 import com.celzero.bravedns.ui.compose.simple.LaneIcons
@@ -12,7 +13,6 @@ import android.graphics.drawable.Drawable
 import android.view.View
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -106,11 +106,9 @@ fun LogIntervalContent(b: LogIntervalPresentation) {
 
 @Composable
 private fun IntervalCount(node: HomeNode, label: Int, color: Color, modifier: Modifier) {
-    Surface(modifier, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, themeColor(R.attr.border))) {
-        Column(Modifier.padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(node.text?.toString().orEmpty(), color = color, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Text(stringResource(label).uppercase(LocalLocale.current.platformLocale), color = themeColor(R.attr.primaryLightColorText).copy(alpha = .88f), fontSize = 11.sp)
-        }
+    PlainCard(modifier) {
+        Text(node.text?.toString().orEmpty(), color = color, style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(label), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

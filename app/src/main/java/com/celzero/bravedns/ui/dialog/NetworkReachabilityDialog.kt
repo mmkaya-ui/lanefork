@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2025 RethinkDNS and its authors
  *
@@ -38,7 +39,6 @@ import com.celzero.bravedns.service.PersistentState
 import com.celzero.bravedns.service.VpnController
 import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.UIUtils
-import com.google.android.material.button.MaterialButton
 import inet.ipaddr.IPAddress.IPVersion
 import inet.ipaddr.IPAddressString
 import kotlinx.coroutines.Dispatchers
@@ -88,8 +88,8 @@ class NetworkReachabilityDialog(private val activity: Activity,
     }
 
     private fun initViews() {
-        binding.saveButton.text = context.getString(R.string.lbl_save).uppercase()
-        binding.testButton.text = context.getString(R.string.lbl_test).uppercase()
+        binding.saveButton.text = context.getString(R.string.lbl_save)
+        binding.testButton.text = context.getString(R.string.lbl_test)
 
         useAuto = persistentState.performAutoNetworkConnectivityChecks
         if (useAuto) {

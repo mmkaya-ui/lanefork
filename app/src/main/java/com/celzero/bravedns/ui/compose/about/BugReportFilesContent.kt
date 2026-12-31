@@ -2,6 +2,8 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.about
 
+import androidx.compose.ui.semantics.heading
+import com.celzero.bravedns.ui.compose.simple.MainButton
 import com.celzero.bravedns.ui.compose.simple.SheetHandle
 import com.celzero.bravedns.ui.compose.controls.*
 import android.content.Context
@@ -17,7 +19,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -60,7 +61,7 @@ fun BugReportFilesContent(b: BugReportFilesState) {
     Surface(color = themeColor(R.attr.background)) {
         Column(Modifier.fillMaxSize().padding(horizontal = 10.dp).padding(bottom = 20.dp)) {
             SheetHandle()
-            Text(stringResource(R.string.about_bug_report), Modifier.padding(horizontal = 25.dp, vertical = 10.dp), fontWeight = FontWeight.Bold, fontSize = 16.sp, color = themeColor(R.attr.primaryLightColorText))
+            Text(stringResource(R.string.about_bug_report), Modifier.padding(horizontal = 25.dp, vertical = 10.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(stringResource(R.string.bug_report_files_desc), Modifier.padding(horizontal = 25.dp).padding(bottom = 10.dp), fontSize = 12.sp, color = themeColor(R.attr.primaryLightColorText))
             Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp), verticalAlignment = Alignment.CenterVertically) {
                 DiagnosticCheckbox(b.brbsProcInfoCheckbox, stringResource(R.string.bug_report_include_proc_info), "bugreport.proc")
@@ -82,9 +83,7 @@ fun BugReportFilesContent(b: BugReportFilesState) {
                 }
             }
             HorizontalDivider(Modifier.padding(horizontal = 15.dp), color = themeColor(R.attr.border))
-            OriginalButton("bottom_sheet_bug_report_files:brbs_send_button", { b.brbsSendButton.performClick() }, Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 10.dp).heightIn(min = 48.dp).alpha(b.brbsSendButton.alpha).testTag("bugreport.send"), enabled = b.brbsSendButton.isEnabled) {
-                Text(b.brbsSendButton.text.toString())
-            }
+            MainButton(b.brbsSendButton.text.toString(), modifier = Modifier.padding(horizontal = 15.dp, vertical = 10.dp).testTag("bugreport.send"), enabled = b.brbsSendButton.isEnabled) { b.brbsSendButton.performClick() }
         }
     }
 }

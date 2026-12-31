@@ -1,14 +1,15 @@
 // Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.utilities
+import com.celzero.bravedns.ui.compose.simple.SideButton
+import com.celzero.bravedns.ui.compose.simple.PlainCard
+import com.celzero.bravedns.ui.compose.simple.MainButton
 import com.celzero.bravedns.ui.compose.controls.*
 import com.celzero.bravedns.ui.compose.fields.originalFieldFamily
 import androidx.compose.ui.focus.onFocusChanged
 import com.celzero.bravedns.ui.compose.controls.showState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -33,42 +34,45 @@ import com.celzero.bravedns.ui.compose.themeColor
 @Composable fun ReachabilityScreen(ui: ReachabilityUiState) {
     Surface(color = themeColor(R.attr.background)) {
         Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
+            Text(stringResource(R.string.settings_connectivity_checks), Modifier.padding(start = 5.dp, bottom = 16.dp).semantics { heading() }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy((-1).dp)) {
                 ReachabilityMode(ui.autoToggleBtn, Modifier.weight(1f))
                 ReachabilityMode(ui.manualToggleBtn, Modifier.weight(1f))
             }
             Text(stringResource(R.string.bypasses_network_restrictions), Modifier.padding(5.dp), style = utilityTextStyle(size = 14f), color = themeColor(R.attr.primaryLightColorText))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                UtilityImage(ui.protocolV4, Modifier.size(16.dp), stringResource(R.string.settings_ip_text_ipv4))
-                Text(stringResource(R.string.settings_ip_text_ipv4), Modifier.weight(1f).padding(8.dp).semantics { heading() }, style = utilityTextStyle(size = 18f), color = themeColor(R.attr.secondaryTextColor))
-                if (ui.resetChip.isVisible) OriginalChip("dialog_input_ips:reset_chip", selected = false, selectable = false, onClick = { ui.resetChip.performClick() }, label = { UtilityText(ui.resetChip) }, enabled = ui.resetChip.isEnabled, modifier = Modifier.testTag(ui.resetChip.tag))
+            PlainCard(Modifier.padding(top = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    UtilityImage(ui.protocolV4, Modifier.size(16.dp), stringResource(R.string.settings_ip_text_ipv4))
+                    Text(stringResource(R.string.settings_ip_text_ipv4), Modifier.weight(1f).padding(8.dp).semantics { heading() }, style = utilityTextStyle(size = 18f), color = themeColor(R.attr.secondaryTextColor))
+                    if (ui.resetChip.isVisible) OriginalChip("dialog_input_ips:reset_chip", selected = false, selectable = false, onClick = { ui.resetChip.performClick() }, label = { UtilityText(ui.resetChip) }, enabled = ui.resetChip.isEnabled, modifier = Modifier.testTag(ui.resetChip.tag))
+                }
+                ProbeField(ui.ipv4Address1, ui.progressIpv41, ui.statusIpv41, "IPv4 1")
+                ProbeField(ui.ipv4Address2, ui.progressIpv42, ui.statusIpv42, "IPv4 2")
+                if (ui.urlV4Layout1.isVisible) ProbeField(ui.urlV4Address1, ui.progressUrlV41, ui.statusUrlV41, "URL IPv4 1")
+                if (ui.urlV4Layout2.isVisible) ProbeField(ui.urlV4Address2, ui.progressUrlV42, ui.statusUrlV42, "URL IPv4 2")
             }
-            ProbeField(ui.ipv4Address1, ui.progressIpv41, ui.statusIpv41, "IPv4 1")
-            ProbeField(ui.ipv4Address2, ui.progressIpv42, ui.statusIpv42, "IPv4 2")
-            if (ui.urlV4Layout1.isVisible) ProbeField(ui.urlV4Address1, ui.progressUrlV41, ui.statusUrlV41, "URL IPv4 1")
-            if (ui.urlV4Layout2.isVisible) ProbeField(ui.urlV4Address2, ui.progressUrlV42, ui.statusUrlV42, "URL IPv4 2")
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                UtilityImage(ui.protocolV6, Modifier.size(16.dp), stringResource(R.string.settings_ip_text_ipv6))
-                Text(stringResource(R.string.settings_ip_text_ipv6), Modifier.padding(8.dp).semantics { heading() }, style = utilityTextStyle(size = 18f), color = themeColor(R.attr.secondaryTextColor))
+            PlainCard(Modifier.padding(top = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    UtilityImage(ui.protocolV6, Modifier.size(16.dp), stringResource(R.string.settings_ip_text_ipv6))
+                    Text(stringResource(R.string.settings_ip_text_ipv6), Modifier.padding(8.dp).semantics { heading() }, style = utilityTextStyle(size = 18f), color = themeColor(R.attr.secondaryTextColor))
+                }
+                ProbeField(ui.ipv6Address1, ui.progressIpv61, ui.statusIpv61, "IPv6 1")
+                ProbeField(ui.ipv6Address2, ui.progressIpv62, ui.statusIpv62, "IPv6 2")
+                if (ui.urlV6Layout1.isVisible) ProbeField(ui.urlV6Address1, ui.progressUrlV61, ui.statusUrlV61, "URL IPv6 1")
+                if (ui.urlV6Layout2.isVisible) ProbeField(ui.urlV6Address2, ui.progressUrlV62, ui.statusUrlV62, "URL IPv6 2")
             }
-            ProbeField(ui.ipv6Address1, ui.progressIpv61, ui.statusIpv61, "IPv6 1")
-            ProbeField(ui.ipv6Address2, ui.progressIpv62, ui.statusIpv62, "IPv6 2")
-            if (ui.urlV6Layout1.isVisible) ProbeField(ui.urlV6Address1, ui.progressUrlV61, ui.statusUrlV61, "URL IPv6 1")
-            if (ui.urlV6Layout2.isVisible) ProbeField(ui.urlV6Address2, ui.progressUrlV62, ui.statusUrlV62, "URL IPv6 2")
             UtilityText(ui.errorMessage, Modifier.padding(5.dp).semantics { liveRegion = LiveRegionMode.Polite })
-            Spacer(Modifier.height(25.dp))
-            Row(Modifier.fillMaxWidth()) { ReachabilityAction(ui.saveButton, Modifier.weight(1f)); ReachabilityAction(ui.testButton, Modifier.weight(1f)) }
+            Row(Modifier.fillMaxWidth().padding(top = 16.dp), Arrangement.spacedBy(12.dp)) {
+                val test = ui.testButton; val save = ui.saveButton
+                if (test.isVisible) SideButton(test.text.toString(), modifier = Modifier.weight(1f).height(56.dp).testTag(test.tag), enabled = test.isEnabled) { test.performClick() }
+                if (save.isVisible) MainButton(save.text.toString(), modifier = Modifier.weight(1f).height(56.dp).testTag(save.tag), enabled = save.isEnabled) { save.performClick() }
+            }
         }
     }
 }
 @Composable private fun ReachabilityMode(control: UtilityControl, modifier: Modifier) {
     OriginalButton(control.tag.replace('.', ':'), { control.performClick() }, enabled = control.isEnabled, modifier = modifier.testTag(control.tag), selected = control.isChecked, segmentIndex = if (control.tag.endsWith("auto_toggle_btn")) 0 else 1, segmentCount = 2, contentColor = control.textColor?.let(::Color), backgroundTint = control.backgroundTintList) {
         Text(control.text.toString(), style = utilityTextStyle(size = control.fontSize))
-    }
-}
-@Composable private fun ReachabilityAction(control: UtilityControl, modifier: Modifier) {
-    if (control.isVisible) OriginalButton(control.tag.replace('.', ':'), { control.performClick() }, enabled = control.isEnabled, modifier = modifier.padding(10.dp).testTag(control.tag)) {
-        Text(control.text.toString(), style = utilityTextStyle(control.textAppearance, control.fontSize))
     }
 }
 @Composable private fun ProbeField(field: UtilityControl, progress: UtilityControl, status: UtilityControl, label: String) {

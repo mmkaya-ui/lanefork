@@ -2,6 +2,8 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.about
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import com.celzero.bravedns.ui.compose.simple.SheetHandle
 import com.celzero.bravedns.ui.compose.controls.*
 
@@ -64,7 +66,7 @@ fun DnsRecordTypesContent(b: DnsRecordTypesState) {
     Surface(color = themeColor(R.attr.background)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(bottom = 40.dp)) {
             SheetHandle()
-            Text(stringResource(R.string.cd_allowed_dns_record_types_heading), Modifier.padding(horizontal = 25.dp, vertical = 10.dp), fontSize = 16.sp, color = themeColor(R.attr.primaryLightColorText))
+            Text(stringResource(R.string.cd_allowed_dns_record_types_heading), Modifier.padding(horizontal = 25.dp, vertical = 10.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(stringResource(R.string.cd_allowed_dns_record_types_desc), Modifier.padding(horizontal = 25.dp).padding(bottom = 10.dp), fontSize = 12.sp, color = themeColor(R.attr.primaryLightColorText))
             Row(Modifier.fillMaxWidth().padding(horizontal = 25.dp).padding(top = 5.dp, bottom = 15.dp).selectableGroup(),
                 horizontalArrangement = Arrangement.spacedBy((-1).dp)) {
