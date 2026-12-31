@@ -2,6 +2,13 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.networksheets
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import com.celzero.bravedns.ui.compose.simple.Group
+import com.celzero.bravedns.ui.compose.simple.MenuRow
+import com.celzero.bravedns.ui.compose.simple.PlainCard
 import com.celzero.bravedns.ui.compose.controls.*
 import android.graphics.Camera
 import android.graphics.Matrix
@@ -32,7 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.utilities.utilityTextStyle
@@ -68,7 +74,7 @@ fun OrbotSheetContent(b: OrbotSheetState) {
             }
             Text(b.orbotStatus.text.toString(), Modifier.align(Alignment.CenterHorizontally).padding(15.dp).semantics { liveRegion = LiveRegionMode.Polite },
                 color = themeColor(R.attr.primaryLightColorText), textAlign = TextAlign.Center, style = utilityTextStyle(size = dimen(R.dimen.default_font_text_view)))
-            Column(Modifier.fillMaxWidth().padding(horizontal = 5.dp)) {
+            Group(Modifier.padding(horizontal = 16.dp)) {
                 OrbotChoice("bs_orbot_radio_http", b.bsOrbotHttpRl, b.bsOrbotRadioHttp, R.string.orbot_http, R.string.orbot_http_desc)
                 OrbotChoice("bs_orbot_radio_socks5", b.bsSocks5OrbotRl, b.bsOrbotRadioSocks5, R.string.orbot_socks5, R.string.orbot_socks5_desc)
                 OrbotChoice("bs_orbot_radio_both", b.bsOrbotBothRl, b.bsOrbotRadioBoth, R.string.orbot_both, R.string.orbot_both_desc)
@@ -111,50 +117,50 @@ private fun OrbotChoice(sourceId: String, row: WgControlState, radio: WgControlS
     if (row.visibility == View.GONE) return
     val label = stringResource(title)
     // Row and radio deliberately remain distinct targets: the baseline callbacks differ when selected.
-    Row(Modifier.fillMaxWidth().testTag("orbot_row_$title").padding(bottom = 1.dp).clickable(enabled = row.isClickable && row.isEnabled, role = Role.RadioButton) { row.performClick() }
-        .semantics { selected = radio.isChecked }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(start = 15.dp, end = 5.dp)) {
-            Text(label, color = themeColor(R.attr.primaryTextColor), style = utilityTextStyle(size = dimen(R.dimen.large_font_text_view)))
-            Text(stringResource(description), Modifier.alpha(.88f), color = themeColor(R.attr.primaryLightColorText), style = utilityTextStyle(size = dimen(R.dimen.default_font_text_view)))
+    PlainCard(Modifier.testTag("orbot_row_$title").semantics { role = Role.RadioButton; selected = radio.isChecked },
+        onClick = if (row.isClickable && row.isEnabled) ({ row.performClick() }) else null) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(description), Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            }
+            OriginalRadioButton("bottom_sheet_orbot:$sourceId", radio.isChecked, if (radio.isClickable) ({ clickSheetRadio(radio) }) else null, Modifier.testTag("orbot_radio_$title").semantics { contentDescription = label; if (!radio.isClickable) disabled() },
+                enabled = radio.isEnabled)
         }
-        OriginalRadioButton("bottom_sheet_orbot:$sourceId", radio.isChecked, if (radio.isClickable) ({ clickSheetRadio(radio) }) else null, Modifier.testTag("orbot_radio_$title").semantics { contentDescription = label; if (!radio.isClickable) disabled() },
-            enabled = radio.isEnabled)
     }
 }
 
 @Composable
 fun BackupRestoreSheetContent(b: BackupRestoreSheetState) {
-    Surface(color = themeColor(R.attr.background)) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
+    Surface(color = MaterialTheme.colorScheme.background) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 40.dp)) {
             SheetHandle()
-            SelectionContainer(Modifier.align(Alignment.CenterHorizontally).padding(top = 15.dp, bottom = 35.dp)) {
-                Text(stringResource(R.string.brbs_title), textAlign = TextAlign.Center, color = themeColor(R.attr.primaryLightColorText),
-                    style = utilityTextStyle(size = dimen(R.dimen.heading_font_text_view), weight = android.graphics.Typeface.BOLD))
+            Text(stringResource(R.string.brbs_title), Modifier.padding(start = 4.dp, top = 12.dp, bottom = 16.dp).semantics { heading() },
+                color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall)
+            if (b.brbsProgressContainer.isVisible) Column(Modifier.padding(start = 4.dp, end = 4.dp, bottom = 16.dp), Arrangement.spacedBy(8.dp)) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                Text(b.brbsProgressText.text.toString(), style = MaterialTheme.typography.bodyMedium)
             }
-            Column(Modifier.padding(horizontal = 5.dp)) {
-                if (b.brbsProgressContainer.isVisible) {
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                    Text(b.brbsProgressText.text.toString())
-                }
-                Row(Modifier.fillMaxWidth().alpha(b.brbsIncludeLogsRow.alpha)
-                    .clickable(enabled = b.brbsIncludeLogsRow.isEnabled, role = Role.Switch) { b.brbsIncludeLogsRow.performClick() }
-                    .padding(horizontal = 10.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.brbs_include_logs_title))
-                        Text(stringResource(R.string.brbs_include_logs_desc), style = MaterialTheme.typography.bodySmall)
-                    }
-                    Switch(b.brbsIncludeLogsSwitch.isChecked, null, enabled = b.brbsIncludeLogsSwitch.isEnabled)
-                }
+            Group {
                 BackupRow(b.brbsBackup, R.drawable.ic_backup, R.string.brbs_backup_title, R.string.brbs_backup_desc)
-                Spacer(Modifier.height(20.dp))
-                BackupRow(b.brbsRestore, R.drawable.ic_restore, R.string.brbs_restore_title, R.string.brbs_restore_desc)
-                Text(stringResource(R.string.brbs_backup_restore_desc), Modifier.fillMaxWidth().padding(top = 20.dp).alpha(.88f),
-                    color = themeColor(R.attr.primaryLightColorText), textAlign = TextAlign.Center, style = utilityTextStyle(size = dimen(R.dimen.default_font_text_view)))
-                SelectionContainer {
-                    Text(b.brbsAppVersion.text.toString(), Modifier.fillMaxWidth().alpha(.88f), textAlign = TextAlign.Center,
-                        color = themeColor(android.R.attr.textColorPrimary), style = utilityTextStyle(size = dimen(R.dimen.default_font_text_view), family = "monospace"))
+                PlainCard(Modifier.alpha(b.brbsIncludeLogsRow.alpha).semantics { role = Role.Switch; toggleableState = ToggleableState(b.brbsIncludeLogsSwitch.isChecked) },
+                    onClick = if (b.brbsIncludeLogsRow.isEnabled) ({ b.brbsIncludeLogsRow.performClick() }) else null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f).padding(start = 56.dp, end = 16.dp)) {
+                            Text(stringResource(R.string.brbs_include_logs_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
+                            Text(stringResource(R.string.brbs_include_logs_desc), Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Switch(b.brbsIncludeLogsSwitch.isChecked, null, enabled = b.brbsIncludeLogsSwitch.isEnabled)
+                    }
                 }
+            }
+            Spacer(Modifier.height(16.dp))
+            Group { BackupRow(b.brbsRestore, R.drawable.ic_restore, R.string.brbs_restore_title, R.string.brbs_restore_desc) }
+            Text(stringResource(R.string.brbs_backup_restore_desc), Modifier.padding(start = 4.dp, end = 4.dp, top = 16.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            SelectionContainer {
+                Text(b.brbsAppVersion.text.toString(), Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -162,14 +168,8 @@ fun BackupRestoreSheetContent(b: BackupRestoreSheetState) {
 
 @Composable
 private fun BackupRow(control: WgControlState, icon: Int, title: Int, description: Int) {
-    Row(Modifier.fillMaxWidth().testTag("backup_row_$title").alpha(control.alpha).padding(bottom = 1.dp).clickable(enabled = control.isEnabled, role = Role.Button) { control.performClick() }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-        Image(painterResource(icon), null, Modifier.padding(5.dp).size(32.dp).padding(5.dp).alpha(.5f))
-        Column(Modifier.weight(1f).padding(horizontal = 5.dp)) {
-            Text(stringResource(title), color = themeColor(R.attr.primaryTextColor), style = utilityTextStyle(size = dimen(R.dimen.extra_large_font_text_view)))
-            Text(stringResource(description), color = themeColor(R.attr.primaryLightColorText), style = utilityTextStyle(size = dimen(R.dimen.large_font_text_view)))
-        }
-        Image(painterResource(R.drawable.ic_right_arrow_white), null, Modifier.padding(10.dp))
-    }
+    MenuRow(stringResource(title), stringResource(description), painterResource(icon), Modifier.testTag("backup_row_$title").alpha(control.alpha), help = false,
+        onClick = if (control.isEnabled) ({ control.performClick() }) else null)
 }
 
 @Composable

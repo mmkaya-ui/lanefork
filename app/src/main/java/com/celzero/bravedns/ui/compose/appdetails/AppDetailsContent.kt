@@ -2,6 +2,21 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.appdetails
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import com.celzero.bravedns.ui.compose.simple.Chevron
+import com.celzero.bravedns.ui.compose.simple.Group
+import com.celzero.bravedns.ui.compose.simple.LaneIcons
+import com.celzero.bravedns.ui.compose.simple.MenuRow
+import com.celzero.bravedns.ui.compose.simple.PlainCard
+import com.celzero.bravedns.ui.compose.simple.RowParts
+import com.celzero.bravedns.ui.compose.simple.SectionTitle
 import com.celzero.bravedns.ui.compose.controls.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -17,9 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.platform.LocalContext
 import com.celzero.bravedns.ui.compose.utilities.utilityTextStyle
-import com.celzero.bravedns.ui.compose.utilities.utilityDimensionSp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
@@ -27,7 +40,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextAlign
 import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.help.HelpIcon
-import androidx.cardview.R as CardR
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.wireguard.*
 import com.celzero.bravedns.ui.stats.StatsViewMode
@@ -50,22 +62,22 @@ private data class Section(val type:AppInsightsSection,val heading:WgControlStat
                 OriginalButton("activity_app_details:aad_rethink_warning_proceed", {b.aadRethinkWarningProceed.performClick()}, Modifier.padding(top=32.dp).testTag("app_warning_proceed")) { Text(stringResource(R.string.app_info_rethink_warning_proceed)) }
             }
             if(b.aadAppParentRl.isVisible) {
-                Row(Modifier.fillMaxWidth().padding(start=20.dp,end=12.dp,top=20.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically) {
-                    DrawableImage(b.aadAppDetailIcon.drawable,Modifier.size(64.dp))
-                    Column(Modifier.weight(1f).padding(start=16.dp)) {
-                        Text(b.aadAppDetailName.text.toString(),fontSize=20.sp)
-                        SelectionContainer { Text(b.aadPkgName.text.toString(),fontSize=12.sp) }
-                        Text(wgAnnotatedText(b.aadFirewallStatus.text),Modifier.padding(top=6.dp),fontSize=14.sp)
-                        Text(b.aadDataUsageStatus.text.toString(),fontSize=12.sp)
+                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 20.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    DrawableImage(b.aadAppDetailIcon.drawable, Modifier.size(64.dp))
+                    Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                        Text(b.aadAppDetailName.text.toString(), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall)
+                        Text(wgAnnotatedText(b.aadFirewallStatus.text), Modifier.padding(top = 2.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+                        Text(b.aadDataUsageStatus.text.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        SelectionContainer { Text(b.aadPkgName.text.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
                     }
-                    IconButton({b.aadAppInfoIcon.performClick()}, Modifier.size(40.dp)) { Icon(painterResource(R.drawable.ic_info_white),stringResource(R.string.about_settings_app_info), Modifier.size(24.dp), tint = themeColor(R.attr.primaryLightColorText)) }
+                    IconButton({ b.aadAppInfoIcon.performClick() }) { Icon(painterResource(R.drawable.ic_info_white), stringResource(R.string.about_settings_app_info), Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
-                Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Text(stringResource(R.string.ada_firewall_title),Modifier.weight(1f).semantics { heading() },fontSize=14.sp)
-                    Chip(stringResource(R.string.lbl_notes),b.aadNotesChip, "aad_notes_chip")
+                Row(Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    SectionTitle(stringResource(R.string.ada_firewall_title), Modifier.weight(1f))
+                    Chip(stringResource(R.string.lbl_notes), b.aadNotesChip, "aad_notes_chip")
                 }
-                Surface(Modifier.padding(horizontal=8.dp,vertical=12.dp),shape=RoundedCornerShape(16.dp),color=themeColor(CardR.attr.cardBackgroundColor)) {
-                    Column {
+                Group(Modifier.padding(horizontal = 16.dp)) {
+                    PlainCard {
                         val rules = listOf(
                             Triple(b.aadAppSettingsBlockWifi,R.string.ada_app_unmetered,R.drawable.ic_firewall_wifi_on_grey),
                             Triple(b.aadAppSettingsBlockMd,R.string.ada_app_metered,R.drawable.ic_firewall_data_on_grey),
@@ -73,24 +85,23 @@ private data class Section(val type:AppInsightsSection,val heading:WgControlStat
                             Triple(b.aadAppSettingsBypassDnsFirewall,R.string.ada_app_bypass_dns_firewall,R.drawable.ic_firewall_bypass_off),
                             Triple(b.aadAppSettingsBypassUniv,R.string.ada_app_bypass_univ,R.drawable.ic_firewall_bypass_off),
                             Triple(b.aadAppSettingsExclude,R.string.ada_app_exclude,R.drawable.ic_firewall_exclude_off))
-                        rules.chunked(3).forEachIndexed { row,values -> Row(Modifier.fillMaxWidth()) {
-                            values.forEachIndexed { column,(node,label,defaultIcon) ->
-                                Column(Modifier.weight(1f).heightIn(min=72.dp).alpha(node.alpha).clickable(enabled=node.isEnabled,role=Role.Button){node.performClick()}.padding(8.dp).testTag("app_rule_${row*3+column}"),horizontalAlignment=Alignment.CenterHorizontally) {
-                                    Image(painterResource(node.imageResource?:defaultIcon),null,Modifier.size(24.dp))
-                                    Text(stringResource(label),Modifier.padding(top=8.dp),fontSize=12.sp,textAlign=TextAlign.Center)
+                        rules.chunked(3).forEachIndexed { row, values -> Row(Modifier.fillMaxWidth()) {
+                            values.forEachIndexed { column, (node, label, defaultIcon) ->
+                                Column(Modifier.weight(1f).heightIn(min = 88.dp).clip(MaterialTheme.shapes.medium).alpha(node.alpha).clickable(enabled = node.isEnabled, role = Role.Button) { node.performClick() }
+                                    .padding(horizontal = 4.dp, vertical = 12.dp).testTag("app_rule_${row * 3 + column}"), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Image(painterResource(node.imageResource ?: defaultIcon), null, Modifier.size(28.dp))
+                                    Text(stringResource(label), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
                                 }
                             }
                         } }
-                        HorizontalDivider(Modifier.padding(horizontal=16.dp,vertical=4.dp))
-                        Row(Modifier.padding(12.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                            RuleCount(b.aadIpBlockHeader,b.aadIpBlockCard,R.string.lbl_ip_rules,Modifier.weight(1f))
-                            RuleCount(b.aadDomainBlockHeader,b.aadDomainBlockCard,R.string.lbl_domain_rules,Modifier.weight(1f))
-                        }
-                        SwitchRow("exclude_proxy_switch",b.excludeProxyRl,b.excludeProxySwitch,R.string.exclude_apps_from_proxy,R.drawable.ic_proxy_white,if(b.aadProxyDetails.isVisible)b.aadProxyDetails.text.toString() else "")
-                        SwitchRow("exclude_proxy_switch",b.vpnOnlyRl,b.vpnOnlySwitch,R.string.app_vpn_only,R.drawable.ic_firewall_lockdown_off,stringResource(R.string.app_vpn_only_desc))
-                        SwitchRow("temp_allow_switch",b.tempAllowRl,b.tempAllowSwitch,R.string.temp_allow_label,R.drawable.ic_firewall_shield,b.tempAllowDesc.text.toString().ifEmpty{stringResource(R.string.temp_allow_desc)})
                     }
+                    RuleCount(b.aadIpBlockHeader, b.aadIpBlockCard, R.string.lbl_ip_rules, LaneIcons.Rules)
+                    RuleCount(b.aadDomainBlockHeader, b.aadDomainBlockCard, R.string.lbl_domain_rules, LaneIcons.Globe)
+                    SwitchRow("exclude_proxy_switch", b.excludeProxyRl, b.excludeProxySwitch, R.string.exclude_apps_from_proxy, LaneIcons.Outside, if (b.aadProxyDetails.isVisible) b.aadProxyDetails.text.toString() else "")
+                    SwitchRow("exclude_proxy_switch", b.vpnOnlyRl, b.vpnOnlySwitch, R.string.app_vpn_only, LaneIcons.Lock, stringResource(R.string.app_vpn_only_desc))
+                    SwitchRow("temp_allow_switch", b.tempAllowRl, b.tempAllowSwitch, R.string.temp_allow_label, LaneIcons.Pause, b.tempAllowDesc.text.toString().ifEmpty { stringResource(R.string.temp_allow_desc) })
                 }
+                Spacer(Modifier.height(16.dp))
                 if(b.aadViewModeToggleGroup.isVisible) Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),horizontalArrangement=Arrangement.End) {
                     ModeButton(b.mode==StatsViewMode.LIST,R.drawable.ic_view_list,R.string.cd_stats_switch_to_list){b.onMode(StatsViewMode.LIST)}
                     ModeButton(b.mode==StatsViewMode.INSIGHTS,R.drawable.ic_view_chart,R.string.cd_stats_switch_to_insights){b.onMode(StatsViewMode.INSIGHTS)}
@@ -110,7 +121,7 @@ private data class Section(val type:AppInsightsSection,val heading:WgControlStat
                     val items=b.insightsSnapshots[section.type].orEmpty()
                     if(if(insights) items.isNotEmpty() else section.heading.isVisible) {
                         FlowRow(Modifier.fillMaxWidth().padding(start=20.dp,end=12.dp,top=16.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(section.type.title),Modifier.weight(1f).align(Alignment.CenterVertically).semantics{heading()},fontSize=14.sp)
+                            Text(stringResource(section.type.title), Modifier.weight(1f).align(Alignment.CenterVertically).semantics { heading() }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
                             if(!insights && section.type==AppInsightsSection.ACTIVE_CONNS) Chip(stringResource(R.string.close_all),b.aadCloseConnsChip, "aad_close_conns_chip")
                             Chip(stringResource(R.string.ssv_see_more),if(insights)section.insightsMore else section.more, if (insights) "aad_ia_active_conns_chip" else "aad_active_conns_chip")
                         }
@@ -144,21 +155,22 @@ private data class Section(val type:AppInsightsSection,val heading:WgControlStat
         contentColor = node.textColor?.let { androidx.compose.ui.graphics.Color(it) }, backgroundTint = node.backgroundTintList) { Text(label) }
 }
 
-@Composable private fun RuleCount(count:WgControlState,node:WgControlState,label:Int,modifier:Modifier) {
-    Surface({node.performClick()},modifier,shape=RoundedCornerShape(12.dp),color=themeColor(R.attr.homeScreenBtnBackground)) {
-        Column(Modifier.padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-            Text(count.text.toString(), color=themeColor(R.attr.accentGood),
-                style=utilityTextStyle(size=utilityDimensionSp(LocalContext.current,R.dimen.extra_large_font_text_view),weight=android.graphics.Typeface.BOLD))
-            Text(stringResource(label), Modifier.padding(top=2.dp), color=themeColor(R.attr.primaryLightColorText),
-                style=utilityTextStyle(size=utilityDimensionSp(LocalContext.current,R.dimen.default_font_text_view)), textAlign=TextAlign.Center)
-        }
-    }
+@Composable private fun RuleCount(count: WgControlState, node: WgControlState, label: Int, icon: ImageVector) {
+    MenuRow(stringResource(label), null, rememberVectorPainter(icon), help = false, end = {
+        Text(count.text.toString(), Modifier.padding(horizontal = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
+        Chevron()
+    }) { node.performClick() }
 }
-@Composable private fun SwitchRow(sourceId:String,row:WgControlState,switch:WgControlState,title:Int,icon:Int,desc:String) {
-    Row(Modifier.fillMaxWidth().clickable(role=Role.Switch){row.performClick()}.semantics{toggleableState=if(switch.isChecked)androidx.compose.ui.state.ToggleableState.On else androidx.compose.ui.state.ToggleableState.Off}.padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
-        Icon(painterResource(icon),null,Modifier.padding(end=12.dp).size(24.dp))
-        Column(Modifier.weight(1f)){Text(stringResource(title),fontSize=14.sp);if(desc.isNotEmpty())Text(desc,fontSize=12.sp)}
-        HelpIcon(title)
-        OriginalSwitch("activity_app_details:$sourceId",switch.isChecked,onCheckedChange=null)
+@Composable private fun SwitchRow(sourceId: String, row: WgControlState, switch: WgControlState, title: Int, icon: ImageVector, desc: String) {
+    PlainCard(Modifier.semantics { role = Role.Switch; toggleableState = ToggleableState(switch.isChecked) }, onClick = { row.performClick() }) {
+        RowParts(icon, {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                HelpIcon(title)
+                OriginalSwitch("activity_app_details:$sourceId", switch.isChecked, onCheckedChange = null)
+            }
+        }) { Text(stringResource(title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge) }
+        // below the switch, where it has the whole width
+        if (desc.isNotEmpty()) Text(desc, Modifier.padding(start = if (LocalDensity.current.fontScale > 1.2f) 0.dp else 56.dp, top = 4.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
     }
 }
