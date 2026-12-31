@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.activity
 
@@ -19,14 +20,14 @@ class ConfigChangeTest : SafeRootHostTest() {
     @Test fun testHomeScreenStateRetentionOnRotation() {
         launch()
         compose.onNodeWithTag("fhs_dns_on_off_btn").assertIsDisplayed().performClick()
-        compose.onNodeWithTag("fhs_dns_on_off_btn").assertTextContains("SYNTHETIC PROTECTION 1")
+        compose.onNodeWithTag("fhs_dns_on_off_btn").assertTextContains("Synthetic protection 1")
         // Actual saved-instance restoration, preserving the original rotation obligation.
         org.robolectric.RuntimeEnvironment.setQualifiers("en-rUS-w800dp-h360dp-land")
         recreateHost()
-        compose.onNodeWithTag("fhs_dns_on_off_btn").assertIsDisplayed().assertTextContains("SYNTHETIC PROTECTION 1")
+        compose.onNodeWithTag("fhs_dns_on_off_btn").assertIsDisplayed().assertTextContains("Synthetic protection 1")
         org.robolectric.RuntimeEnvironment.setQualifiers("en-rUS-w360dp-h800dp-port")
         recreateHost()
-        compose.onNodeWithTag("fhs_dns_on_off_btn").assertIsDisplayed().assertTextContains("SYNTHETIC PROTECTION 1")
+        compose.onNodeWithTag("fhs_dns_on_off_btn").assertIsDisplayed().assertTextContains("Synthetic protection 1")
     }
     @Test fun selectedDestinationAndHighlightSurviveActualRecreation() {
         launch()

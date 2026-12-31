@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.activity
 
@@ -25,7 +26,7 @@ import org.robolectric.annotation.GraphicsMode
 class FirewallActivityTest : SafeFirewallHostTest() {
     @Test fun testFirewallActivityDisplay() {
         assertNativeSettingsPage()
-        compose.onNodeWithText(activity.getString(R.string.firewall_act_universal_tab)).assertIsDisplayed()
+        compose.onNodeWithText(activity.getString(R.string.firewall_mode_info_title)).assertIsDisplayed()
         compose.onNodeWithText(activity.getString(R.string.univ_firewall_heading)).assertIsDisplayed().assertHasClickAction()
     }
     @Test fun actualFirewallHostRecreationRetainsItsNativePage() {
