@@ -90,9 +90,12 @@ One VPN can also run through another. If the one in between is down, your VPN wa
 ### Block ads and trackers
 
 More than 40 lists from HaGeZi, OISD, AdGuard, Steven Black, 1Hosts and NoCoin, or any list of your own. They come straight from their makers,
-and the phone does the matching itself.
+and the phone does the matching itself. You can turn on several: a name is blocked if one of them has it.
 
-Some also come in an **Optimized** version. Most entries on a big blocklist are names nobody ever looks up, so I kept only the ones that matter:
+19 of them also come in an **Optimized** version, among them all the big ad lists. That is the same list cut short, not several lists merged into
+one. Most entries on a big blocklist are names nobody ever looks up, so the phone keeps only those that match the most looked-up names and the most
+visited sites, at most a fifth of the list. Once a day it adds what your own apps looked up and only the full list would have blocked, if the DNS
+log is on. Five examples:
 
 | | Entries | Optimized | Still blocks, weighted by real traffic |
 | --- | --: | --: | --: |
