@@ -23,8 +23,8 @@ a screenshot in an [issue](https://github.com/mmkaya-ui/lanefork/issues) is the 
 | :-: | :-: | :-: | :-: |
 | ![The home screen says in a few sentences where everything goes](docs/simple.png) | ![The map of all lines](docs/lines.png) | ![What was blocked and why](docs/why.png) | ![Result of the leak test](docs/leaks.png) |
 
-The pictures on this page are the app's own screens, filled with made-up data. They show the code as it is here. In version 0.90 some of
-them look a little different.
+The pictures on this page are the app's own screens, filled with made-up data. They show the code as it is here. Version 0.90
+still has the old look.
 
 ## Compared with Rethink
 
@@ -59,7 +59,7 @@ This is in the code and passes its tests, but nobody has used it on a real phone
 
 | What does this app need? | What happens to a connection | Back to an earlier day | Say it, and see what it would change |
 | :-: | :-: | :-: | :-: |
-| ![The app asks whether it works now](docs/find.png) | ![Five steps from the app to the internet](docs/layers.png) | ![Settings saved on the last days](docs/days.png) | ![A sentence turned into two rules](docs/words.png) |
+| ![The app asks whether it works now](docs/find.png) | ![The steps from an app to the internet, one below the other](docs/layers.png) | ![Settings saved on the last days](docs/days.png) | ![A sentence turned into two rules](docs/words.png) |
 
 - **Find what an app needs.** An app is broken, and one of 30 blocked addresses is the reason. Lanefork lets part of them through, asks "does
   it work now?", and halves the rest each time. After about seven answers you know which one it was, and decide whether to allow it.
@@ -72,6 +72,7 @@ This is in the code and passes its tests, but nobody has used it on a real phone
 - **Home in a few words.** "Everything goes through Sweden. My Bank stays outside." Tap a name to change it. The big button now pauses for 15
   minutes, and *Stop* is the small one.
 - **Move over from Rethink.** Your rules, VPNs and settings come along with a backup file from Rethink, in [three steps](docs/move.png).
+- **A new look.** Large titles, one main button on a screen, settings in groups, and a first page that says what the app does.
 - **Also new, and described further down:** the constant check of every connection, a VPN that waits when the one in between is down, taking a
   VPN to another device, a pause that ends by itself, and the notice about new versions.
 
