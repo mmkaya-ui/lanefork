@@ -50,8 +50,8 @@ class PlayEditionTest {
     }
 
     @Test
-    fun `Google Play needs Android 7 for its protection, the whole app still runs on 6`() {
-        assertEquals(if (BuildConfig.AD_BLOCKING) 23 else 24, context.applicationInfo.minSdkVersion)
+    fun `both editions need Android 7`() {
+        assertEquals(24, context.applicationInfo.minSdkVersion)
     }
 
     @Test

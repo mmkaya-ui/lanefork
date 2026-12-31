@@ -242,7 +242,7 @@ Google and Cloudflare, to see whether the internet is there. That is the whole l
 
 ## Install
 
-You need a 64-bit ARM phone, which is nearly every phone of the last years. The app is developed with Pixels and Android 17 in mind.
+You need a 64-bit ARM phone with Android 7 or newer, which is nearly every phone of the last years. The app is developed with Pixels and Android 17 in mind.
 
 1. Download the APK from [Releases](https://github.com/mmkaya-ui/lanefork/releases) and open it.
 2. Allow the VPN when Android asks.
@@ -255,7 +255,7 @@ version and tells you; you can turn that off under "More".
 
 An edition for Google Play is in preparation. It has no lists and no preset DNS servers against ads and trackers, because Google does not
 want apps that use Android's VPN to touch the ads of others. Lists against malware, scams and whole topics are in it. It also has no rules by
-Wi-Fi name, as these need your location in the background, and it needs Android 7, while this one runs on Android 6 too. It has its own app id, `mmkaya.app.lanefork`, so it never replaces this one. **This page describes the whole app.**
+Wi-Fi name, as these need your location in the background. It has its own app id, `mmkaya.app.lanefork`, so it never replaces this one. **This page describes the whole app.**
 
 ## Which rule wins?
 

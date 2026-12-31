@@ -78,6 +78,7 @@ android {
     defaultConfig {
         // its own id, so that it installs next to the original app; the code keeps the package names of Rethink
         applicationId = "mmkaya.app.multivpn"
+        // Android 7: Google Play's automatic protection takes nothing older, and the app was never tried on Android 6
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // the engine is built for this one only; a library brings files for others, and Play would offer the app there
@@ -98,7 +99,7 @@ android {
             storeFile =
                 keystoreProperties.getProperty("storeFile")?.let { file(it) } ?: file("/dev/null")
             storePassword = keystoreProperties.getProperty("storePassword", "")
-            enableV1Signing = true // required for minSdk 23 (Android 6.0) on full
+            enableV1Signing = true // Android 7 and newer read the two below; this one is for older tools that check the file
             enableV2Signing = true // Android 7.0–8.1
             enableV3Signing = true // Android 9.0+ (supports v3 verification & key rotation)
         }
@@ -200,8 +201,6 @@ android {
             dimension = "releaseChannel"
             // its own id: Google Play must never "update" the whole app to this edition
             applicationId = "mmkaya.app.lanefork"
-            // Google Play's automatic protection takes nothing older than Android 7; the whole app still runs on 6
-            minSdk = 24
             buildConfigField("boolean", "AD_BLOCKING", "false")
             // rules by the name of a Wi-Fi need the location in the background, which Google Play hardly allows
             buildConfigField("boolean", "WIFI_NAMES", "false")

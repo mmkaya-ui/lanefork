@@ -202,8 +202,8 @@ class ConnectionMonitorTest {
     }
 
     @Test
-    @Config(sdk = [Config.OLDEST_SDK]) // Android 6 in the whole app, 7 in the edition for Google Play
-    fun `transport callback onAvailable on Android 6 pushes network change`() = runTest(scheduler) {
+    @Config(sdk = [Config.OLDEST_SDK]) // Android 7
+    fun `transport callback onAvailable on Android 7 pushes network change`() = runTest(scheduler) {
         every { persistentState.vpnBuilderPolicy } returns VpnBuilderPolicy.AUTO.ordinal
         val callbackSlot = slot<ConnectivityManager.NetworkCallback>()
         every {
@@ -882,8 +882,8 @@ class ConnectionMonitorTest {
     }
 
     @Test
-    @Config(sdk = [Config.OLDEST_SDK]) // Android 6 in the whole app, 7 in the edition for Google Play
-    fun `android 6 transport callback does not include location info flag`() {
+    @Config(sdk = [Config.OLDEST_SDK]) // Android 7
+    fun `android 7 transport callback does not include location info flag`() {
         val monitor = newMonitor()
         val transportCallback = monitor.transportCallback()
         assertNotNull(transportCallback)
