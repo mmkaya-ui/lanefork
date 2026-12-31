@@ -17,10 +17,13 @@
 package com.celzero.bravedns.ui.bottomsheet
 
 import android.app.Dialog
+import android.graphics.Outline
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import androidx.core.widget.NestedScrollView
+import com.celzero.bravedns.R
 import com.celzero.bravedns.util.TextSelectionGuard
 import com.celzero.bravedns.util.useTransparentBackground
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -66,6 +69,7 @@ abstract class BaseBottomSheetDialogFragment : BottomSheetDialogFragment() {
 
         bottomSheet.layoutParams.height = bottomSheetHeight
         bottomSheet.requestLayout()
+        roundTop(bottomSheet)
 
         // stale focused child would crash NestedScrollView's focus-scroll on resize
         guardScrollViewFocus(bottomSheet)
@@ -78,6 +82,17 @@ abstract class BaseBottomSheetDialogFragment : BottomSheetDialogFragment() {
             state = BottomSheetBehavior.STATE_EXPANDED
             skipCollapsed = true
         }
+    }
+
+    // the content fills the sheet up to its edge, so the edge itself has to be cut round
+    private fun roundTop(sheet: View) {
+        val radius = resources.getDimension(R.dimen.bottom_sheet_corner_radius)
+        sheet.outlineProvider = object : ViewOutlineProvider() {
+            // older phones cut only shapes with four equal corners: the lower two lie below the sheet
+            override fun getOutline(view: View, outline: Outline) =
+                outline.setRoundRect(0, 0, view.width, view.height + radius.toInt(), radius)
+        }
+        sheet.clipToOutline = true
     }
 
     // focus-scroll during sheet resize crashes when the NSV is not itself the focus target

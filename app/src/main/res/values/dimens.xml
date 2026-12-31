@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Changed for Lanefork in 2026, see NOTICE. -->
 <resources>
-    <dimen name="bottom_sheet_corner_radius">16dp</dimen>
+    <dimen name="bottom_sheet_corner_radius">28dp</dimen>
     <dimen name="bottom_sheet_top_padding">8dp</dimen>
     <dimen name="dots_margin_bottom">10dp</dimen>
     <dimen name="default_padding">16dp</dimen>

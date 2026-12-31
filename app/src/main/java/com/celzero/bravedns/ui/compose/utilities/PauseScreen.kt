@@ -48,7 +48,7 @@ import androidx.compose.ui.focus.onFocusChanged
             }
             Text(ui.pacTimerDesc.text.toString(), Modifier.padding(bottom = 32.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-            MainButton(stringResource(R.string.notification_action_resume_vpn), LaneIcons.Play, Modifier.testTag(ui.pacStopIv.tag)) { ui.pacStopIv.performClick() }
+            MainButton(stringResource(R.string.notif_dialog_pause_dialog_positive), LaneIcons.Play, Modifier.testTag(ui.pacStopIv.tag)) { ui.pacStopIv.performClick() }
         }
     }
 }

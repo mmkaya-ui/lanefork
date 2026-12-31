@@ -1071,6 +1071,7 @@
 
     <style name="BottomSheet" parent="Theme.Material3.DayNight.BottomSheetDialog">
         <item name="android:background">@drawable/bg_bottom_sheet_dialog_fragment</item>
+        <item name="paddingBottomSystemWindowInsets">true</item>
     </style>
 
     <style name="App.Dialog.NoDim" parent="ThemeOverlay.Material3.MaterialAlertDialog">
@@ -1120,7 +1121,9 @@
         <item name="textAppearanceDisplaySmall">@style/TextAppearance.Rethink.DisplaySmall</item>
 
         <item name="bottomSheetStyle">@style/BottomSheet</item>
-        <item name="android:navigationBarColor">?attr/navBarColor</item>
+        <!-- the sheet reaches down to the edge of the screen -->
+        <item name="enableEdgeToEdge">true</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowIsFloating">false</item>
     </style>
 
@@ -1161,7 +1164,7 @@
         <item name="controlActivated">@color/colorControlActivated</item>
         <item name="controlActivatedBad">@color/colorControlActivatedBad</item>
         <item name="android:windowIsFloating">false</item>
-        <item name="android:navigationBarColor">@color/navBarColor</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
 
         <item name="primaryTextColor">?attr/colorOnSurface</item>
         <item name="primaryLightColorText">?attr/colorOnSurfaceVariant</item>
@@ -1238,7 +1241,7 @@
         <item name="controlActivated">@color/colorControlActivatedLight</item>
         <item name="controlActivatedBad">@color/colorControlActivatedBadLight</item>
         <item name="android:windowIsFloating">false</item>
-        <item name="android:navigationBarColor">@color/navBarColorLight</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
 
         <item name="primaryTextColor">?attr/colorOnSurface</item>
         <item name="primaryLightColorText">?attr/colorOnSurfaceVariant</item>
@@ -1311,7 +1314,7 @@
         <item name="buttonBackground">@color/buttonBackgroundBlack</item>
         <item name="navBarColor">@color/navBarColorBlack</item>
         <item name="android:windowIsFloating">false</item>
-        <item name="android:navigationBarColor">@color/navBarColorBlack</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
 
         <item name="primaryTextColor">?attr/colorOnSurface</item>
         <item name="primaryLightColorText">?attr/colorOnSurfaceVariant</item>
@@ -1393,7 +1396,7 @@
         <item name="controlActivated">@color/colorControlActivatedLightPlus</item>
         <item name="controlActivatedBad">@color/colorControlActivatedBadLightPlus</item>
         <item name="android:windowIsFloating">false</item>
-        <item name="android:navigationBarColor">@color/navBarColorLightPlus</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
 
         <item name="primaryTextColor">?attr/colorOnSurface</item>
         <item name="primaryLightColorText">?attr/colorOnSurfaceVariant</item>
@@ -1473,7 +1476,7 @@
         <item name="controlActivated">@color/colorControlActivatedBlackPlus</item>
         <item name="controlActivatedBad">@color/colorControlActivatedBadBlackPlus</item>
         <item name="android:windowIsFloating">false</item>
-        <item name="android:navigationBarColor">@color/navBarColorBlackPlus</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
 
         <item name="primaryTextColor">?attr/colorOnSurface</item>
         <item name="primaryLightColorText">?attr/colorOnSurfaceVariant</item>
@@ -1546,7 +1549,7 @@
         <item name="buttonBackground">@color/accentGoodBG</item>
         <item name="navBarColor">@color/navBarColorBG</item>
         <item name="android:windowIsFloating">false</item>
-        <item name="android:navigationBarColor">@color/navBarColorBG</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
 
         <item name="primaryTextColor">?attr/colorOnSurface</item>
         <item name="primaryLightColorText">?attr/colorOnSurfaceVariant</item>
