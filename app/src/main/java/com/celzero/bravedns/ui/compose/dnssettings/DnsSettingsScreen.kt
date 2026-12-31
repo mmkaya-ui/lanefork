@@ -29,7 +29,7 @@ import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.settings.SettingsCard
 import com.celzero.bravedns.ui.compose.simple.PageTitle
 import com.celzero.bravedns.ui.compose.simple.SectionTitle
-import com.celzero.bravedns.ui.compose.settings.NoDimDialogWindow
+import com.celzero.bravedns.ui.compose.settings.SoftDialogWindow
 
 @Composable
 fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDns: (String) -> Unit) {
@@ -140,7 +140,7 @@ fun DnsSettingsScreen(b: DnsSettingsState, onRestore: () -> Unit, onCopySystemDn
 }
 
 @Composable private fun DnsPrompt(title: String, message: String, dismiss: () -> Unit, positive: String, confirm: () -> Unit, secondary: String, secondaryAction: () -> Unit) {
-    NoDimDialogWindow(onDismissRequest = dismiss, properties = DialogProperties()) {
+    SoftDialogWindow(onDismissRequest = dismiss, properties = DialogProperties()) {
         Surface(shape = MaterialTheme.shapes.extraLarge, color = themeColor(R.attr.background)) {
             Column(Modifier.padding(24.dp).verticalScroll(rememberScrollState())) {
                 Text(title, style = MaterialTheme.typography.headlineSmall, color = themeColor(R.attr.primaryTextColor))

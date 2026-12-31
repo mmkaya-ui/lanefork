@@ -24,7 +24,7 @@ import androidx.compose.ui.window.Dialog
 import com.celzero.bravedns.R
 import com.celzero.bravedns.RethinkDnsApplication.Companion.DEBUG
 import com.celzero.bravedns.database.ConsoleLog
-import com.celzero.bravedns.ui.compose.NoDimDialogWindow
+import com.celzero.bravedns.ui.compose.SoftDialogWindow
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.util.Constants.Companion.TIME_FORMAT_1
 import com.celzero.bravedns.util.Utilities
@@ -77,7 +77,7 @@ internal fun consoleLevelColorAttribute(message: String) = when (message.firstOr
 @Composable fun ConsoleLevelDialog(level: Int, fileTrace: Boolean, onLevel: (Int) -> Unit, onFileTrace: (Boolean) -> Unit, dismiss: () -> Unit) {
     val options = listOf(R.string.settings_gologger_dialog_option_0, R.string.settings_gologger_dialog_option_1, R.string.settings_gologger_dialog_option_2, R.string.settings_gologger_dialog_option_3, R.string.settings_gologger_dialog_option_4, R.string.settings_gologger_dialog_option_5, R.string.settings_gologger_dialog_option_6, R.string.settings_gologger_dialog_option_7)
     Dialog(dismiss) {
-        NoDimDialogWindow()
+        SoftDialogWindow()
         Surface(shape = MaterialTheme.shapes.extraLarge, color = themeColor(R.attr.colorSurfaceContainerHigh)) {
             Column(Modifier.padding(vertical = 24.dp)) {
                 Text(stringResource(R.string.console_log_title), Modifier.padding(horizontal = 24.dp), style = MaterialTheme.typography.headlineSmall)

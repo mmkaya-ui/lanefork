@@ -792,4 +792,6 @@
     <string name="mk_welcome_add">Add your VPNs</string>
     <string name="mk_welcome_add_text">Scan a QR code, open a file, or paste the text your VPN service gives you. WireGuard, SOCKS5 and HTTP work.</string>
     <string name="mk_welcome_start_text">Android asks for your permission first. You can change everything later.</string>
+    <string name="mk_rules_empty_sites">Block or trust a website for every app at once, or send it through a VPN. Tap + to add one.</string>
+    <string name="mk_rules_empty_addresses">Block or trust an address for every app at once, or send it through a VPN. Tap + to add one.</string>
 </resources>

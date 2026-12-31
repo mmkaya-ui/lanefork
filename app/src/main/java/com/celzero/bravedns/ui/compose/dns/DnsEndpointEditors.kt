@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.dns
 
@@ -36,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.celzero.bravedns.R
-import com.celzero.bravedns.ui.compose.NoDimDialogWindow
+import com.celzero.bravedns.ui.compose.SoftDialogWindow
 import com.celzero.bravedns.ui.compose.themeColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -147,7 +148,7 @@ private enum class DnsEditorButtons(val cancelSource: String, val applySource: S
 
 @Composable private fun DnsEditorDialog(title: String, onDismiss: () -> Unit, onApply: () -> Unit, buttons: DnsEditorButtons, content: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        NoDimDialogWindow()
+        SoftDialogWindow()
         // The source layout insets below are independent of the unverified alert-window shell.
         Surface(Modifier.imePadding().padding(16.dp).widthIn(max = 600.dp).fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
             Column(Modifier.padding(20.dp)) {

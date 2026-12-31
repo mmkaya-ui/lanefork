@@ -3,6 +3,7 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.trafficlogs
 
+import com.celzero.bravedns.util.Utilities
 import com.celzero.bravedns.ui.compose.controls.*
 
 import android.text.Spanned
@@ -12,8 +13,6 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -32,7 +31,7 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.celzero.bravedns.R
-import com.celzero.bravedns.ui.compose.NoDimDialogWindow
+import com.celzero.bravedns.ui.compose.SoftDialogWindow
 import com.celzero.bravedns.ui.compose.themeColor
 
 data class LogInfoDialogState(val title: String?, val description: CharSequence, val icon: Int? = null, val fullWidth: Boolean = true, val iconNode: LogControlState? = null)
@@ -53,7 +52,7 @@ internal fun logAnnotated(text: CharSequence): AnnotatedString {
 }
 @Composable fun LogInfoDialog(state: LogInfoDialogState, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = !state.fullWidth)) {
-        NoDimDialogWindow()
+        SoftDialogWindow()
         Surface(Modifier.widthIn(max = 600.dp).fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = themeColor(R.attr.colorSurfaceContainerHigh)) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { IconButton(onDismiss, Modifier.size(30.dp)) { com.celzero.bravedns.ui.compose.utilities.utilityImage(android.R.drawable.ic_menu_close_clear_cancel, Modifier.size(30.dp), stringResource(R.string.lbl_cancel)) } }
@@ -86,14 +85,14 @@ internal fun logAnnotated(text: CharSequence): AnnotatedString {
     }
 }
 @Composable private fun DetailCard(modifier: Modifier = Modifier, hero: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
-    Card(modifier.fillMaxWidth(), shape = RoundedCornerShape(if (hero) 20.dp else 16.dp), border = BorderStroke(1.dp, themeColor(R.attr.border)), colors = CardDefaults.cardColors(containerColor = themeColor(androidx.cardview.R.attr.cardBackgroundColor)), content = content)
+    Card(modifier.fillMaxWidth(), shape = RoundedCornerShape(if (hero) 24.dp else 20.dp), colors = CardDefaults.cardColors(containerColor = themeColor(androidx.cardview.R.attr.cardBackgroundColor)), content = content)
 }
 @Composable private fun DetailLabel(label: Int, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(stringResource(label).uppercase(), Modifier.alpha(.88f), fontSize = logTextSize(R.dimen.mini_font_text_view), color = themeColor(R.attr.primaryLightColorText)); content()
     }
 }
-@Composable private fun ColumnScope.Handle() { Spacer(Modifier.height(10.dp)); Box(Modifier.align(Alignment.CenterHorizontally).size(60.dp, 3.dp).background(themeColor(R.attr.border))); Spacer(Modifier.height(34.dp)) }
+@Composable private fun ColumnScope.Handle() { Spacer(Modifier.height(12.dp)); Box(Modifier.align(Alignment.CenterHorizontally).size(32.dp, 4.dp).background(themeColor(R.attr.border), RoundedCornerShape(2.dp))); Spacer(Modifier.height(20.dp)) }
 @Composable private fun RuleRow(row: LogControlState, title: String, state: LogControlState, glyph: LogControlState? = null) {
     if (row.visibility == View.GONE) return
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(enabled = row.isEnabled) { row.performClick() }.padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -117,7 +116,7 @@ internal fun logAnnotated(text: CharSequence): AnnotatedString {
                 Icon(painterResource(R.drawable.ic_right_arrow_small), null, Modifier.size(14.dp).alpha(.5f))
             }
             HorizontalDivider(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp).alpha(.5f), color = themeColor(R.attr.border))
-            DetailLabel(R.string.bsct_meta_destination) { Row { Text(b.bsConnConnectionFlag.text?.toString().orEmpty(), Modifier.padding(end = 10.dp).widthIn(min = 22.dp), fontSize = 18.sp); SelectionContainer { LogText(b.bsConnConnectionTypeHeading, font = FontFamily.Monospace, lines = 1, overflow = TextOverflow.Ellipsis) } } }
+            DetailLabel(R.string.bsct_meta_destination) { Row { Text(Utilities.withoutUnknownFlag(b.bsConnConnectionFlag.text?.toString().orEmpty()), Modifier.padding(end = 10.dp).widthIn(min = 22.dp), fontSize = 18.sp); SelectionContainer { LogText(b.bsConnConnectionTypeHeading, font = FontFamily.Monospace, lines = 1, overflow = TextOverflow.Ellipsis) } } }
             DetailLabel(R.string.lbl_domain) { SelectionContainer { LogText(b.bsConnDnsCacheText, colorAttr = R.attr.primaryLightColorText) } }
             DetailLabel(R.string.bsct_meta_info) {
                 if (b.bsConnSummaryDetailLl.isVisible) FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -148,7 +147,7 @@ internal fun logAnnotated(text: CharSequence): AnnotatedString {
         DetailCard(hero = true) {
             Row(Modifier.fillMaxWidth().clickable { b.dnsBlockHeaderContainer.performClick() }.padding(start = 16.dp, end = 16.dp, top = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                 LogDrawable(b.dnsBlockFavIcon, Modifier.padding(end = 12.dp).size(24.dp), stringResource(R.string.fav_icon))
-                if (b.dnsBlockHeaderFlag.isVisible) Text(b.dnsBlockHeaderFlag.text?.toString().orEmpty(), Modifier.padding(end = 12.dp).widthIn(min = 24.dp), fontSize = 18.sp)
+                if (b.dnsBlockHeaderFlag.isVisible) Text(Utilities.withoutUnknownFlag(b.dnsBlockHeaderFlag.text?.toString().orEmpty()), Modifier.padding(end = 12.dp).widthIn(min = 24.dp), fontSize = 18.sp)
                 Column(Modifier.weight(1f)) { LogText(b.dnsBlockUrl, size = R.dimen.heading_font_text_view, weight = FontWeight.Bold, lines = 2, overflow = TextOverflow.Ellipsis); LogText(b.dnsBlockBlockedDesc, Modifier.padding(top = 4.dp), lines = 2, overflow = TextOverflow.Ellipsis, colorAttr = R.attr.primaryLightColorText) }
                 Icon(painterResource(R.drawable.ic_right_arrow_small), stringResource(R.string.bsdl_open_domain_connections), Modifier.padding(start = 8.dp).size(20.dp).alpha(.5f))
             }
@@ -162,7 +161,7 @@ internal fun logAnnotated(text: CharSequence): AnnotatedString {
                 if (b.dnsBlockIpHeader.hasClickListener) Modifier.clickable { b.dnsBlockIpHeader.performClick() } else Modifier
             )) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(b.dnsBlockConnectionFlag.text?.toString().orEmpty(), Modifier.padding(end = 10.dp).widthIn(min = 22.dp), fontSize = 18.sp)
+                    Text(Utilities.withoutUnknownFlag(b.dnsBlockConnectionFlag.text?.toString().orEmpty()), Modifier.padding(end = 10.dp).widthIn(min = 22.dp), fontSize = 18.sp)
                     SelectionContainer(Modifier.weight(1f)) {
                         LogText(b.dnsBlockIpAddress, Modifier.then(
                             if (b.dnsBlockIpAddress.hasClickListener) Modifier.clickable { b.dnsBlockIpAddress.performClick() } else Modifier

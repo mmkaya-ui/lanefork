@@ -1,10 +1,11 @@
+// Changed for Lanefork in 2026, see NOTICE.
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.firewallapps
+import com.celzero.bravedns.util.dimBehind
 import com.celzero.bravedns.ui.compose.controls.*
 import android.app.Activity
 import android.app.Dialog
 import android.view.Window
-import android.view.WindowManager
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import com.celzero.bravedns.ui.compose.themeColor
@@ -82,6 +83,6 @@ fun showFirewallInfoDialog(activity:Activity) {
             }
         }
     }
-    dialog.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);dialog.window?.setDimAmount(0f)
+    dialog.window?.dimBehind()
     UIUtils.capDialogWidth(dialog);dialog.show()
 }

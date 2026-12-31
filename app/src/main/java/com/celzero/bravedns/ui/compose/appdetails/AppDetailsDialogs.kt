@@ -1,12 +1,13 @@
+// Changed for Lanefork in 2026, see NOTICE.
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.appdetails
+import com.celzero.bravedns.util.dimBehind
 import com.celzero.bravedns.ui.compose.controls.*
 import com.celzero.bravedns.ui.compose.fields.OriginalTextField
 import com.celzero.bravedns.ui.compose.fields.OriginalFieldStyle
 import android.app.Activity
 import android.app.Dialog
 import android.view.Window
-import android.view.WindowManager
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -21,7 +22,6 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.celzero.bravedns.R
-import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.wireguard.setWgContent
 import com.celzero.bravedns.util.UIUtils
 
@@ -42,7 +42,7 @@ fun filterAppNotes(old:TextFieldValue,next:TextFieldValue):TextFieldValue {
 }
 private fun nativeDialog(activity:Activity):Dialog=Dialog(activity,R.style.App_Dialog_NoDim).apply {
     requestWindowFeature(Window.FEATURE_NO_TITLE)
-    window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);window?.setDimAmount(0f)
+    window?.dimBehind()
     UIUtils.capDialogWidth(this)
 }
 fun showAppNotesDialog(activity:Activity,draft:AppNotesDraft,onSave:()->Unit,onCancel:()->Unit,onDismiss:()->Unit):Dialog {

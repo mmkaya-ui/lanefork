@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -21,7 +22,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.widget.NestedScrollView
 import com.celzero.bravedns.util.TextSelectionGuard
-import com.celzero.bravedns.util.useTransparentNoDimBackground
+import com.celzero.bravedns.util.useTransparentBackground
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -56,7 +57,7 @@ abstract class BaseBottomSheetDialogFragment : BottomSheetDialogFragment() {
 
     override fun onStart() {
         super.onStart()
-        dialog?.useTransparentNoDimBackground()
+        dialog?.useTransparentBackground()
 
         val sheetDialog = dialog as? BottomSheetDialog ?: return
         val bottomSheet =

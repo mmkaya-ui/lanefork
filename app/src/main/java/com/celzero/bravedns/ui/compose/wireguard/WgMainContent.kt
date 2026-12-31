@@ -2,13 +2,14 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.wireguard
 
+import com.celzero.bravedns.ui.compose.simple.EmptyNote
+import com.celzero.bravedns.ui.compose.simple.LaneIcons
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -45,10 +46,7 @@ import com.celzero.bravedns.R
                 if (b.wgGeneralInterfaceList.isVisible) b.wgGeneralInterfaceList.adapter?.Content(Modifier.weight(1f))
                 if (b.oneWgInterfaceList.isVisible) b.oneWgInterfaceList.adapter?.Content(Modifier.weight(1f))
             }
-            if (b.wgEmptyView.isVisible) Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                WgText(b.wgNoConfigText)
-                Image(painterResource(R.drawable.illustrations_no_record), null, Modifier.sizeIn(maxWidth = 280.dp, maxHeight = 280.dp))
-            }
+            if (b.wgEmptyView.isVisible) EmptyNote(LaneIcons.Lines, b.wgNoConfigText.text.toString(), Modifier.align(Alignment.Center))
             // the list steps back while the choices are open, and a tap on it closes them
             val closes = if (b.createFab.isVisible) Modifier.pointerInput(b) { detectTapGestures { b.wgAddFab.performClick() } } else Modifier
             if (b.createFab.isVisible) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = 0.88f)).then(closes))

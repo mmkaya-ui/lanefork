@@ -2,6 +2,8 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.home
 
+import com.celzero.bravedns.ui.compose.simple.EmptyNote
+import com.celzero.bravedns.ui.compose.simple.LaneIcons
 import androidx.compose.ui.platform.LocalLocale
 import com.celzero.bravedns.ui.compose.controls.*
 import android.content.Context
@@ -94,10 +96,7 @@ fun LogIntervalContent(b: LogIntervalPresentation) {
             IntervalCount(b.bsLaiAllowedCount, R.string.lbl_allowed, themeColor(androidx.appcompat.R.attr.colorPrimary), Modifier.weight(1f))
             IntervalCount(b.bsLaiBlockedCount, R.string.lbl_blocked, themeColor(R.attr.accentBad), Modifier.weight(1f))
         }
-        if (b.bsLaiEmpty.isVisible) Column(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(painterResource(R.drawable.illustrations_no_record), stringResource(R.string.log_activity_interval_empty), Modifier.fillMaxWidth().padding(horizontal = 30.dp))
-            Text(stringResource(R.string.log_activity_interval_empty), Modifier.padding(top = 8.dp), textAlign = TextAlign.Center, color = themeColor(R.attr.primaryLightColorText).copy(alpha = .88f), fontSize = 11.sp)
-        }
+        if (b.bsLaiEmpty.isVisible) EmptyNote(LaneIcons.Days, stringResource(R.string.log_activity_interval_empty))
         if (b.bsLaiRecycler.isVisible) Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
             b.bsLaiRecycler.adapter?.let { adapter -> repeat(adapter.getItemCount()) { index -> adapter.Row(index) } }
         }

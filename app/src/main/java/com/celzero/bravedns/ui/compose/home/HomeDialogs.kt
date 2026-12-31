@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.home
 
@@ -8,12 +9,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.celzero.bravedns.ui.compose.NoDimDialogWindow
+import com.celzero.bravedns.ui.compose.SoftDialogWindow
 
 /** A transient, per-dialog terminal gate. It never changes a VPN or permission policy. */
 class HomeDialog(
@@ -68,7 +68,7 @@ fun HomeDialogs(presentation: HomePresentation) {
             title = { Text(homeAnnotatedText(dialog.title)) },
             text = { Text(homeAnnotatedText(dialog.message)) },
             confirmButton = {
-                NoDimDialogWindow()
+                SoftDialogWindow()
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     dialog.buttons.sortedBy { when (it.which) { -3 -> 0; -2 -> 1; else -> 2 } }.forEach { action ->
                         OriginalButton(when (action.which) { -2 -> "@dialog_negative"; -3 -> "@dialog_neutral"; else -> "@dialog_positive" }, onClick = { dialog.choose(action) }) { Text(action.label.toString()) }

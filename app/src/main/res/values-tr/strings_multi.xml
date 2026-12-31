@@ -790,4 +790,6 @@
     <string name="mk_welcome_add">VPN\'lerini ekle</string>
     <string name="mk_welcome_add_text">QR kodu tara, dosya aç ya da VPN hizmetinin verdiği metni yapıştır. WireGuard, SOCKS5 ve HTTP çalışır.</string>
     <string name="mk_welcome_start_text">Android önce iznini sorar. Her şeyi sonra değiştirebilirsin.</string>
+    <string name="mk_rules_empty_sites">Bir siteyi tüm uygulamalar için engelle, serbest bırak ya da bir VPN’den geçir. Eklemek için + düğmesine dokun.</string>
+    <string name="mk_rules_empty_addresses">Bir adresi tüm uygulamalar için engelle, serbest bırak ya da bir VPN’den geçir. Eklemek için + düğmesine dokun.</string>
 </resources>

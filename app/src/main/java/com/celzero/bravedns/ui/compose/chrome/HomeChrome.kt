@@ -37,7 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.celzero.bravedns.R
-import com.celzero.bravedns.ui.compose.NoDimDialogWindow
+import com.celzero.bravedns.ui.compose.SoftDialogWindow
 import com.celzero.bravedns.ui.compose.help.HelpOnHold
 import com.celzero.bravedns.ui.compose.help.helpTexts
 import com.celzero.bravedns.ui.compose.themeColor
@@ -183,7 +183,7 @@ fun HomeChromeDialogContent(dialog: HomeChromeDialog, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = { dialog.dismiss(onDismiss) },
         title = { Text(dialog.title) },
-        text = { NoDimDialogWindow(); Text(dialog.message) },
+        text = { SoftDialogWindow(); Text(dialog.message) },
         confirmButton = {
             OriginalButton("@dialog_positive", onClick = { dialog.positive(onDismiss) }, modifier = Modifier.testTag("root_dialog_positive")) {
                 Text(dialog.positiveLabel)

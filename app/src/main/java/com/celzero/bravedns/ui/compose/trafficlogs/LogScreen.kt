@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 package com.celzero.bravedns.ui.compose.trafficlogs
@@ -18,7 +19,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,6 +32,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.themeColor
@@ -90,7 +91,7 @@ data class LogFilterChip(val key: String, val label: String, val selected: Boole
     @Composable fun Content() {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             OriginalTextField(state.search.query, { state.search.setQuery(it) }, Modifier.weight(1f).focusRequester(editorFocus).testTag("log-search"),
-                singleLine = true, placeholder = { Text(hint) }, leadingIcon = {
+                singleLine = true, placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge) }, leadingIcon = {
                     // The baseline's already-visible SearchView editor never invokes the root
                     // click listener on focus. Only the root/search affordance expands it and
                     // clears the initial query; tapping or refocusing the editor preserves it.
@@ -106,7 +107,7 @@ data class LogFilterChip(val key: String, val label: String, val selected: Boole
         filters()
     }
     if (state.showSearch) {
-        if (boxed) OriginalCardSurface(Modifier.fillMaxWidth().padding(5.dp).testTag("log-search-card"),
+        if (boxed) OriginalCardSurface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).testTag("log-search-card"),
             cornerRadius = 16.dp, contentColor = themeColor(R.attr.primaryTextColor)) { Content() }
         else Column(Modifier.fillMaxWidth()) { Content() }
     }
@@ -143,7 +144,7 @@ data class LogFilterChip(val key: String, val label: String, val selected: Boole
         state.message?.let { Text(it, Modifier.align(Alignment.TopCenter).padding(24.dp), color = themeColor(R.attr.primaryTextColor)) }
         if (!state.showList) empty?.invoke()
         if (state.showList && fastScroll) LogFastScroller(list, Modifier.align(Alignment.CenterEnd), thumbColorAttribute)
-        if (showHeader && headerVisible && header.isNotEmpty()) Text(header, Modifier.align(Alignment.TopCenter).padding(top = 10.dp).border(1.dp, themeColor(R.attr.border), RoundedCornerShape(100.dp)).padding(horizontal = 10.dp, vertical = 5.dp), color = themeColor(R.attr.primaryTextColor), fontSize = logTextSize(R.dimen.default_font_text_view))
+        if (showHeader && headerVisible && header.isNotEmpty()) Text(header, Modifier.align(Alignment.TopCenter).padding(top = 10.dp).background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(100.dp)).padding(horizontal = 14.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.onSecondaryContainer, fontSize = logTextSize(R.dimen.default_font_text_view))
     }
 }
 private object NoLogPrefetch : LazyListPrefetchStrategy {

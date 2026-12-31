@@ -1,12 +1,13 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.networksettings
 
+import com.celzero.bravedns.util.dimBehind
 import com.celzero.bravedns.ui.compose.controls.*
 import com.celzero.bravedns.ui.compose.wireguard.WgControlState
 import com.celzero.bravedns.ui.compose.wireguard.setWgContent
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 
 import android.app.Activity
@@ -15,7 +16,6 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.DialogInterface
 import android.view.Window
-import android.view.WindowManager
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
@@ -150,8 +150,7 @@ class NetworkAlertDialogBuilder(private val context: Context, private val theme:
             }
         }
         if (theme == R.style.App_Dialog_NoDim) {
-            dialog.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            dialog.window?.setDimAmount(0f)
+            dialog.window?.dimBehind()
         }
         UIUtils.capDialogWidth(dialog)
         return dialog

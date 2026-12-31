@@ -49,10 +49,12 @@ internal class CustomRuleActions(
     private fun done(open: (Serializable) -> Unit, rule: suspend () -> Serializable?) {
         owner.lifecycleScope.launch(mainDispatcher) {
             val item = withContext(ioDispatcher) { rule() } ?: return@launch
-            state.input = ""; state.error = null; state.editorOpen = false
+            close()
             open(item)
         }
     }
+    /** The rule is saved: a window that stayed open would look as if nothing had happened. */
+    private fun close() { state.input = ""; state.error = null; state.editorOpen = false }
     private suspend fun validIp(input: String): Pair<IPAddress, Int>? {
         val value = port.normalize(input)
         val (ip, number) = withContext(ioDispatcher) { port.parseIp(value) }
@@ -75,8 +77,8 @@ internal class CustomRuleActions(
         val input = state.input
         owner.lifecycleScope.launch(mainDispatcher) {
             val (ip, number) = validIp(input) ?: return@launch
+            close()
             if (previous == null) {
-                state.input = ""; state.error = null
                 io { port.addIp(uid, ip, number, status) }
                 toast(R.string.ci_dialog_added_success)
                 log("Added IP rule: $ip, Port: $number, Status: $status, UID: $uid")
@@ -92,6 +94,7 @@ internal class CustomRuleActions(
         val status = if (block) DomainRulesManager.Status.BLOCK else DomainRulesManager.Status.TRUST
         val input = if (previous == null) state.input else state.input.trim()
         val normalized = validDomain(input, type) ?: return
+        close()
         if (previous == null) {
             io { port.addDomain(normalized, status, type, uid) }
             toast(R.string.cd_toast_added)

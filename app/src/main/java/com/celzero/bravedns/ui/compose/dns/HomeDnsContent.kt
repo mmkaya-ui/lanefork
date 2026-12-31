@@ -5,6 +5,9 @@
  */
 package com.celzero.bravedns.ui.compose.dns
 
+import androidx.compose.material3.FilledTonalButton
+import com.celzero.bravedns.ui.compose.simple.MainButton
+import com.celzero.bravedns.ui.compose.simple.SideButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -75,7 +78,7 @@ fun HomeDnsContent(
                 TextButton({ server = router }, Modifier.testTag("home_router")) { Text(stringResource(R.string.home_dns_use_router, router)) }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton({ address?.let(onTest) }, Modifier.testTag("home_test"), enabled = address != null && test != HomeDnsTest.Running) {
+                FilledTonalButton({ address?.let(onTest) }, Modifier.testTag("home_test"), enabled = address != null && test != HomeDnsTest.Running) {
                     Text(stringResource(R.string.home_dns_test))
                 }
                 TestResult(test)
@@ -89,7 +92,7 @@ fun HomeDnsContent(
             )
             if (names.isNotEmpty() && needsLocation) {
                 Text(stringResource(R.string.home_dns_location), color = themeColor(R.attr.accentBad), style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(onAskLocation, Modifier.testTag("home_location")) { Text(stringResource(R.string.home_dns_location_button)) }
+                FilledTonalButton(onAskLocation, Modifier.testTag("home_location")) { Text(stringResource(R.string.home_dns_location_button)) }
             }
 
             Heading(R.string.home_dns_away)
@@ -108,13 +111,9 @@ fun HomeDnsContent(
                 Switch(strict, null)
             }
 
-            Button({ onSave(edited) }, Modifier.fillMaxWidth().testTag("home_save"), enabled = address != null && edited != saved) {
-                Text(stringResource(if (saved.enabled) R.string.home_dns_save else R.string.home_dns_turn_on))
-            }
+            MainButton(stringResource(if (saved.enabled) R.string.home_dns_save else R.string.home_dns_turn_on), modifier = Modifier.testTag("home_save"), enabled = address != null && edited != saved) { onSave(edited) }
             if (saved.enabled) {
-                OutlinedButton({ onSave(saved.copy(enabled = false)) }, Modifier.fillMaxWidth().testTag("home_off")) {
-                    Text(stringResource(R.string.home_dns_turn_off))
-                }
+                SideButton(stringResource(R.string.home_dns_turn_off), modifier = Modifier.testTag("home_off")) { onSave(saved.copy(enabled = false)) }
             }
             Heading(R.string.home_dns_help_title)
             Text(stringResource(R.string.home_dns_help_text), style = MaterialTheme.typography.bodySmall)

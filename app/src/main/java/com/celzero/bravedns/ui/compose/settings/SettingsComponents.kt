@@ -2,7 +2,7 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.settings
 
-import android.view.WindowManager
+import com.celzero.bravedns.util.dimBehind
 import androidx.annotation.AttrRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -53,26 +53,23 @@ fun SettingsCard(
     }
 }
 
-/** Use inside an existing Compose Dialog to retain the baseline no-dim window. */
+/** Use inside an existing Compose Dialog: what lies behind it steps back. */
 @Composable
-fun NoDimDialogWindow() {
+fun SoftDialogWindow() {
     val view = LocalView.current
     SideEffect {
-        (view.parent as? DialogWindowProvider)?.window?.apply {
-            clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            setDimAmount(0f)
-        }
+        (view.parent as? DialogWindowProvider)?.window?.dimBehind()
     }
 }
 
 @Composable
-fun NoDimDialogWindow(
+fun SoftDialogWindow(
     onDismissRequest: () -> Unit,
     properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false),
     content: @Composable () -> Unit,
 ) {
     Dialog(onDismissRequest, properties = properties) {
-        NoDimDialogWindow()
+        SoftDialogWindow()
         content()
     }
 }

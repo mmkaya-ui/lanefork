@@ -26,7 +26,6 @@ import com.celzero.bravedns.database.*
 import com.celzero.bravedns.ui.compose.themeColor
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 class EventsState {
     val logs = LogScreenState()
@@ -43,7 +42,7 @@ internal val LogAccelerateDecelerate = Easing { fraction -> ((kotlin.math.cos((f
     val color = Color(eventSeverityColor(event.severity))
     val hasDetails = !event.details.isNullOrBlank()
     val icon = when (event.severity) { Severity.LOW -> R.drawable.ic_tick_normal; Severity.MEDIUM -> R.drawable.ic_app_info_accent; Severity.HIGH -> R.drawable.ic_block_accent; Severity.CRITICAL -> R.drawable.ic_block }
-    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).combinedClickable(onClick = { if (hasDetails) expanded = !expanded }, onLongClick = { onCopy(event.message) }).testTag("event-${event.id}"), shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = themeColor(androidx.cardview.R.attr.cardBackgroundColor))) {
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).combinedClickable(onClick = { if (hasDetails) expanded = !expanded }, onLongClick = { onCopy(event.message) }).testTag("event-${event.id}"), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = themeColor(androidx.cardview.R.attr.cardBackgroundColor))) {
         // Measure the content normally, then stretch the severity stripe to that height.
         // IntrinsicSize queries crash when the label uses a subcomposed control.
         Box(Modifier.padding(12.dp)) {
@@ -54,7 +53,7 @@ internal val LogAccelerateDecelerate = Easing { fraction -> ((kotlin.math.cos((f
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.Center) {
                         Icon(painterResource(icon), event.severity.name, Modifier.size(24.dp), tint = color)
-                        com.celzero.bravedns.ui.compose.controls.OriginalLabel("item_event:event_type_chip") { Text(event.eventType.name.replace("_", " ")) }
+                        Text(event.eventType.name.replace("_", " "), Modifier.background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.labelSmall)
                         Text(event.severity.name, Modifier.background(color).padding(horizontal = 10.dp, vertical = 4.dp), color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
                     }
                     if (hasDetails) Icon(painterResource(R.drawable.ic_arrow_down), null, Modifier.size(24.dp).rotate(rotation), tint = themeColor(R.attr.svgStrokeColor))

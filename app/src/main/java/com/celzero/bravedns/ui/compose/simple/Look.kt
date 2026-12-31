@@ -5,6 +5,7 @@
  */
 package com.celzero.bravedns.ui.compose.simple
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateDpAsState
@@ -180,6 +181,18 @@ internal fun IconTile(icon: ImageVector, modifier: Modifier = Modifier, color: C
 internal fun IconTile(icon: Painter, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
     Box(modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(color.copy(alpha = 0.15f)), Alignment.Center) {
         Icon(icon, null, Modifier.size(22.dp), tint = color)
+    }
+}
+
+/** A page or list without anything in it: a quiet sign, what is missing and, if there is one, the next step. */
+@Composable
+internal fun EmptyNote(icon: ImageVector, title: String, modifier: Modifier = Modifier, note: String? = null) {
+    Column(modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 24.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+        Box(Modifier.size(72.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape), Alignment.Center) {
+            Icon(icon, null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+        }
+        Text(title, Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        if (note != null) Text(note, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
     }
 }
 

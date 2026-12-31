@@ -31,7 +31,7 @@ import com.celzero.bravedns.R
 import com.celzero.bravedns.ui.compose.chrome.homeNavigationClearance
 import com.celzero.bravedns.data.AppConnection
 import com.celzero.bravedns.data.DataUsageSummary
-import com.celzero.bravedns.ui.compose.NoDimDialogWindow
+import com.celzero.bravedns.ui.compose.SoftDialogWindow
 import com.celzero.bravedns.ui.compose.appdetails.AppCountryMap
 import com.celzero.bravedns.ui.compose.appdetails.appDonutSweeps
 import com.celzero.bravedns.ui.compose.simple.PageTitle
@@ -104,7 +104,7 @@ internal fun SummaryStatisticsScreen(state: SummaryStatisticsState) {
         }
     }
     if (state.closeDialog) AlertDialog(onDismissRequest = { state.closeDialog = false },
-        title = { NoDimDialogWindow(); Text(stringResource(R.string.close_conns_dialog_title)) },
+        title = { SoftDialogWindow(); Text(stringResource(R.string.close_conns_dialog_title)) },
         text = { Text(stringResource(R.string.close_conns_dialog_desc, stringResource(R.string.lbl_all_apps).lowercase())) },
         confirmButton = { OriginalButton("@dialog_positive", onClick = { if (state.closeDialog) { state.closeDialog = false; state.onConfirmClose() } }, modifier = Modifier.testTag("stats_confirm_close")) { Text(stringResource(R.string.lbl_proceed)) } },
         dismissButton = { OriginalButton("@dialog_negative", onClick = { state.closeDialog = false }, modifier = Modifier.testTag("stats_cancel_close")) { Text(stringResource(R.string.lbl_cancel)) } })

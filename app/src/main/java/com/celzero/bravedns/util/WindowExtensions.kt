@@ -146,40 +146,43 @@ private fun AppCompatActivity.updateWindowForBlurs(
     }
 }
 
-fun Dialog.useTransparentNoDimBackground(
+/** What lies behind a window steps back a little. Without it, a window has no edge on a page of the same colour. */
+fun Window.dimBehind() {
+    addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+    setDimAmount(0.32f)
+}
+
+fun Dialog.useTransparentBackground(
     @ColorInt color: Int = Color.TRANSPARENT
 ) {
-    // clear the dim behind flag so the underlying activity is not dimmed
-    window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-    // explicitly set dim amount to 0
-    window?.setDimAmount(0f)
+    window?.dimBehind()
     // set transparent (or given) background
     window?.setBackgroundDrawable(color.toDrawable())
 }
 
-fun AppCompatDialog.useTransparentNoDimBackground(
+fun AppCompatDialog.useTransparentBackground(
     @ColorInt color: Int = Color.TRANSPARENT
 ) {
-    (this as Dialog?)?.useTransparentNoDimBackground(color)
+    (this as Dialog?)?.useTransparentBackground(color)
 }
 
-fun BottomSheetDialog.useTransparentNoDimBackground(
+fun BottomSheetDialog.useTransparentBackground(
     @ColorInt color: Int = Color.TRANSPARENT
 ) {
-    (this as Dialog?)?.useTransparentNoDimBackground(color)
+    (this as Dialog?)?.useTransparentBackground(color)
 }
 
 /** Allow calling the helper directly on a DialogFragment/BottomSheetDialogFragment. */
-fun DialogFragment?.useTransparentNoDimBackground(
+fun DialogFragment?.useTransparentBackground(
     @ColorInt color: Int = Color.TRANSPARENT
 ) {
-    this?.dialog?.useTransparentNoDimBackground(color)
+    this?.dialog?.useTransparentBackground(color)
 }
 
-fun BottomSheetDialogFragment?.useTransparentNoDimBackground(
+fun BottomSheetDialogFragment?.useTransparentBackground(
     @ColorInt color: Int = Color.TRANSPARENT
 ) {
-    this?.dialog?.useTransparentNoDimBackground(color)
+    this?.dialog?.useTransparentBackground(color)
 }
 
 // Keyed by Window (one per Activity instance) so concurrent activities never

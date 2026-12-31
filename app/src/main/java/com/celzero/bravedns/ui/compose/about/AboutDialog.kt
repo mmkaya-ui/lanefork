@@ -3,6 +3,7 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.about
 
+import com.celzero.bravedns.util.dimBehind
 import com.celzero.bravedns.ui.compose.controls.*
 import android.app.Activity
 import android.app.Dialog
@@ -10,7 +11,6 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.DialogInterface
 import android.view.Window
-import android.view.WindowManager
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.ui.Alignment
@@ -71,8 +71,7 @@ class AboutDialogBuilder(private val context: Context, private val theme: Int = 
             }
         }
         if (theme == R.style.App_Dialog_NoDim) {
-            dialog.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            dialog.window?.setDimAmount(0f)
+            dialog.window?.dimBehind()
         }
         UIUtils.capDialogWidth(dialog)
         return dialog

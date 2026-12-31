@@ -2,10 +2,11 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.dns
 
+import androidx.compose.foundation.background
+import com.celzero.bravedns.ui.compose.simple.PageTitle
 import com.celzero.bravedns.ui.compose.controls.*
 import android.content.Context
 import android.view.View
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -31,7 +32,6 @@ import com.celzero.bravedns.R
 import com.celzero.bravedns.data.BlockFreeDnsItem
 import com.celzero.bravedns.data.BlockFreeDnsType
 import com.celzero.bravedns.ui.compose.themeColor
-import com.celzero.bravedns.ui.compose.utilities.utilityTextStyle
 import androidx.compose.ui.text.style.TextAlign
 import com.celzero.bravedns.ui.compose.wireguard.WgControlState
 
@@ -69,30 +69,29 @@ internal class BlockFreeDnsListState(selectedKey: String, val onItemSelected: (B
     val context = LocalContext.current
     Surface(color = themeColor(R.attr.background)) {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-            Text("Block Free DNS", Modifier.padding(start = 17.dp, top = 15.dp, end = 20.dp), color = MaterialTheme.colorScheme.primary, style = utilityTextStyle(appearance = com.google.android.material.R.style.TextAppearance_Material3_TitleSmall_Emphasized))
-            Text("Select a DNS that passes all queries through without blocking. This is used as a fallback when your active DNS is unavailable.", Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp), color = themeColor(R.attr.primaryLightColorText), fontSize = 12.sp)
-            if (b.bfdSelectedCard.visibility == View.VISIBLE) OriginalCardSurface(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp), cornerRadius = 12.dp, elevation = 0.dp, containerColor = themeColor(R.attr.chipBgColorPositive)) {
+            PageTitle("Block Free DNS")
+            Text("Select a DNS that passes all queries through without blocking. This is used as a fallback when your active DNS is unavailable.", Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp), color = themeColor(R.attr.primaryLightColorText), fontSize = 14.sp)
+            if (b.bfdSelectedCard.visibility == View.VISIBLE) OriginalCardSurface(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp), cornerRadius = 20.dp, elevation = 0.dp, containerColor = themeColor(R.attr.chipBgColorPositive)) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Selected:", color = themeColor(R.attr.primaryTextColor), fontSize = 12.sp)
                     Text(b.bfdSelectedName.text.toString(), Modifier.padding(start = 6.dp), color = themeColor(R.attr.primaryTextColor), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             val labels = listOf("All", "Rethink", "DoH", "DoT", "DNSCrypt", "ODoH", "DNS Proxy")
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 b.bfdFilterChipGroup.ids.forEachIndexed { index, id ->
                     OriginalChip("activity_block_free_dns:" + context.resources.getResourceEntryName(id), b.bfdFilterChipGroup.checkedId == id, { b.bfdFilterChipGroup.check(id) }, { Text(labels[index]) }, Modifier.testTag("blockfree-filter-$id"))
                 }
             }
-            HorizontalDivider(Modifier.padding(horizontal = 8.dp), thickness = .5.dp, color = themeColor(R.attr.divider))
-            LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 items(list.items, key = { it.key }) { item ->
                     val checked = item.key == list.selectedKey
-                    OriginalCardSurface(Modifier.fillMaxWidth(), cornerRadius = 12.dp, elevation = 0.dp, border = BorderStroke(.5.dp, themeColor(R.attr.border))) {
-                        Row(Modifier.fillMaxWidth().testTag("blockfree-item-${item.key}").semantics { selected = checked }.clickable(role = Role.RadioButton) { list.onItemSelected(item) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OriginalCardSurface(Modifier.fillMaxWidth(), cornerRadius = 20.dp, elevation = 0.dp) {
+                        Row(Modifier.fillMaxWidth().testTag("blockfree-item-${item.key}").semantics { selected = checked }.clickable(role = Role.RadioButton) { list.onItemSelected(item) }.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(item.name, Modifier.weight(1f, false), color = themeColor(R.attr.primaryTextColor), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    OriginalLabel("list_item_block_free_dns:bfd_item_type_chip", Modifier.padding(start = 10.dp)) { Text(item.type.label) }
+                                    Text(item.type.label, Modifier.padding(start = 10.dp).background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.small).padding(horizontal = 8.dp, vertical = 3.dp), color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.labelMedium)
                                 }
                                 Text(if (item.type == BlockFreeDnsType.SYSTEM) "Underlying network's DNS" else item.url, Modifier.padding(top = 10.dp), color = themeColor(R.attr.primaryLightColorText), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }

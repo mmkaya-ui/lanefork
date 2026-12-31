@@ -610,7 +610,7 @@
     <string name="settings_default_dns_heading" translatable="true">Yedek DNS\'i seç</string>
     <string name="fapps_bypass_dns_firewall_dialog_title" translatable="true">Uygulamaları atlayın</string>
     <string name="fapps_bypass_block_dialog_message" translatable="true"><i>Listelenen</i> uygulamalar için Evrensel güvenlik duvarı kurallarını atlayın?</string>
-    <string name="ci_trust_rule" translatable="true">Güvenilirlik</string>
+    <string name="ci_trust_rule" translatable="true">Güven</string>
     <string name="cd_dns_alg_heading" translatable="true">Gelişmiş DNS filtreleme (deneysel)</string>
     <string name="lbl_qr_code" translatable="true">QR kod</string>
     <string name="ssv_most_contacted_ips_heading" description="This label will appear on the stats screen as a header for most visited ips" translatable="true">En Çok İleti̇şi̇me Geçi̇len IP\'ler</string>

@@ -2,6 +2,7 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.networksheets
 
+import com.celzero.bravedns.util.dimBehind
 import com.celzero.bravedns.ui.compose.resources.obtainOrderedStyledAttributes
 
 import android.app.Activity
@@ -134,8 +135,7 @@ fun showOrbotInfoDialog(activity: Activity, context: Context, title: String, des
     dialog.setCancelable(true)
     dialog.setCanceledOnTouchOutside(true)
     dialog.setWgContent(activity) { OrbotInfoContent(title, description) { dialog.dismiss() } }
-    dialog.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-    dialog.window?.setDimAmount(0f)
+    dialog.window?.dimBehind()
     dialog.show()
     dialog.window?.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
     UIUtils.capDialogWidth(dialog)

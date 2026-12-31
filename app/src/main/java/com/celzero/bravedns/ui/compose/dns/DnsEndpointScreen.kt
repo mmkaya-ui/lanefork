@@ -1,6 +1,9 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.dns
 
+import com.celzero.bravedns.ui.compose.simple.EmptyNote
+import com.celzero.bravedns.ui.compose.simple.LaneIcons
 import com.celzero.bravedns.ui.compose.controls.*
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -24,7 +27,6 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
@@ -39,7 +41,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.celzero.bravedns.R
-import com.celzero.bravedns.ui.compose.NoDimDialogWindow
+import com.celzero.bravedns.ui.compose.SoftDialogWindow
 import com.celzero.bravedns.ui.compose.settings.SettingsCard
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.ui.compose.utilities.utilityTextStyle
@@ -97,11 +99,7 @@ private class DnsEndpointSourceIdentity(private val endpoint: Any) {
 }
 
 @Composable internal fun DnsEmptyState(title: Int, description: Int, modifier: Modifier = Modifier) {
-    Column(modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(painterResource(R.drawable.illustrations_no_record), null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
-        Text(stringResource(title), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        Text(stringResource(description), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium, color = themeColor(R.attr.primaryLightColorText), textAlign = TextAlign.Center)
-    }
+    EmptyNote(LaneIcons.Globe, stringResource(title), modifier, stringResource(description))
 }
 
 @Composable internal fun DnsEndpointRow(item: DnsEndpointRowState, ioDispatcher: CoroutineDispatcher = Dispatchers.IO) {
@@ -180,7 +178,7 @@ private class DnsEndpointSourceIdentity(private val endpoint: Any) {
     val owner = LocalLifecycleOwner.current
     val entries = remember(source, owner) { source.asFlow().flowWithLifecycle(owner.lifecycle, Lifecycle.State.STARTED) }.collectAsLazyPagingItems()
     Dialog(onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        if (noDim) NoDimDialogWindow()
+        if (noDim) SoftDialogWindow()
         Surface(Modifier.widthIn(max = 600.dp).fillMaxWidth().fillMaxHeight(), color = themeColor(R.attr.background)) {
             Column(Modifier.padding(10.dp)) {
                 Text(stringResource(R.string.cd_dnscrypt_relay_heading), Modifier.padding(horizontal = 20.dp, vertical = 5.dp), color = themeColor(R.attr.accentGood), style = MaterialTheme.typography.titleMedium)

@@ -3,6 +3,8 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 package com.celzero.bravedns.ui.compose.rules
 
+import com.celzero.bravedns.ui.compose.simple.EmptyNote
+import com.celzero.bravedns.ui.compose.simple.LaneIcons
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -22,8 +24,6 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -37,7 +37,6 @@ import androidx.compose.ui.platform.*
 import androidx.compose.ui.res.*
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.*
@@ -58,7 +57,7 @@ import com.celzero.bravedns.service.EventLogger
 import com.celzero.bravedns.service.FirewallManager
 import com.celzero.bravedns.service.IpRulesManager
 import com.celzero.bravedns.ui.activity.CustomRulesActivity
-import com.celzero.bravedns.ui.compose.settings.NoDimDialogWindow
+import com.celzero.bravedns.ui.compose.settings.SoftDialogWindow
 import com.celzero.bravedns.ui.compose.themeColor
 import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.Utilities
@@ -95,11 +94,10 @@ internal fun <T : Serializable> RulesPage(domain: Boolean, uid: Int, rules: Cust
     val hint = name?.takeIf { domain || it.isNotEmpty() }?.let { stringResource(R.string.two_argument_colon, it.take(10), baseHint) } ?: baseHint
     Surface(Modifier.fillMaxSize(), color = themeColor(R.attr.background)) {
         Box(Modifier.fillMaxSize().imePadding()) {
-            if (size == 0) Column(Modifier.align(Alignment.Center).verticalScroll(rememberScrollState()).padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(if (domain) R.string.cd_no_rules_text else R.string.ci_no_rules_text), fontSize = 18.sp)
-                Image(painterResource(R.drawable.illustrations_no_record), null, Modifier.width(220.dp).padding(top = 30.dp))
-            } else Column(Modifier.fillMaxSize()) {
-                OriginalCardSurface(Modifier.fillMaxWidth().padding(4.dp), cornerRadius = 16.dp) {
+            if (size == 0) EmptyNote(LaneIcons.Rules, stringResource(if (domain) R.string.cd_no_rules_text else R.string.ci_no_rules_text), Modifier.align(Alignment.Center).verticalScroll(rememberScrollState()),
+                if (appSpecific && uid == Constants.UID_EVERYBODY) stringResource(if (domain) R.string.mk_rules_empty_sites else R.string.mk_rules_empty_addresses) else null)
+            else Column(Modifier.fillMaxSize()) {
+                OriginalCardSurface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), cornerRadius = 20.dp) {
                     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
                         OriginalTextField(state.query, { updateRulesSearch(state, it, onQuery) }, Modifier.weight(.9f).testTag("rules_search"), style = OriginalFieldStyle.Search, textStyle = androidx.compose.ui.text.TextStyle(fontSize = if (name != null) 14.sp else TextUnit.Unspecified),
                             singleLine = true, placeholder = { Text(hint, fontSize = if (name != null) 14.sp else TextUnit.Unspecified) },
@@ -133,7 +131,7 @@ internal fun <T : Serializable> RulesPage(domain: Boolean, uid: Int, rules: Cust
                     }
                 }
             }
-            Column(Modifier.align(Alignment.BottomEnd).padding(30.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.align(Alignment.BottomEnd).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (appSpecific && uid == Constants.UID_EVERYBODY) {
                     SmallFloatingActionButton({
                         if (!fragments.isStateSaved && fragments.findFragmentByTag(RulesImportBottomSheet.TAG) == null) {
@@ -162,7 +160,7 @@ internal fun RuleEditor(domain: Boolean, uid: Int, state: RulesPageState, onSubm
     RuleDialog(stringResource(if (domain) R.string.cd_dialog_title else R.string.ci_dialog_title), { state.editorOpen = false }, sourceLayout = true) {
         Text(stringResource(if (domain) R.string.cd_dialog_desc else R.string.ci_dialog_desc),
             Modifier.fillMaxWidth().padding(start = 5.dp).padding(5.dp).testTag("rule_editor_description"),
-            style = utilityTextStyle(size = 11f), color = themeColor(R.attr.primaryLightColorText))
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (domain) FlowRow(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             OriginalChip("dialog_add_custom_domain:dacd_domain_chip", state.domainType == DomainRulesManager.DomainType.DOMAIN, { state.error = null; state.domainType = DomainRulesManager.DomainType.DOMAIN }, { Text(stringResource(R.string.lbl_domain), fontSize = 12.sp) }, Modifier.padding(3.dp))
             OriginalChip("dialog_add_custom_domain:dacd_wildcard_chip", state.domainType == DomainRulesManager.DomainType.WILDCARD, { state.error = null; state.domainType = DomainRulesManager.DomainType.WILDCARD }, { Text(stringResource(R.string.lbl_wildcard), fontSize = 12.sp) }, Modifier.padding(3.dp))
@@ -191,22 +189,22 @@ internal fun RuleEditor(domain: Boolean, uid: Int, state: RulesPageState, onSubm
             TextButton(onRoute, Modifier.testTag("rule_route")) { Text(stringResource(R.string.route_add_button)) }
         }
         RuleButtons(Modifier.padding(top = 10.dp)) {
-            OriginalButton(if (domain) "dialog_add_custom_domain:dacd_cancel_btn" else "dialog_add_custom_ip:daci_cancel_btn", { state.editorOpen = false }, Modifier.testTag("rule_editor_done")) { Text(stringResource(R.string.fapps_info_dialog_positive_btn)) }
-            OriginalButton(if (domain) "dialog_add_custom_domain:dacd_trust_btn" else "dialog_add_custom_ip:daci_trust_btn", { onSubmit(false) }, Modifier.padding(start = if (domain) 10.dp else 0.dp).testTag("rule_allow")) { Text(stringResource(if (!domain && uid == Constants.UID_EVERYBODY) R.string.bypass_universal else R.string.ci_trust_rule)) }
-            OriginalButton(if (domain) "dialog_add_custom_domain:dacd_block_btn" else "dialog_add_custom_ip:daci_block_btn", { onSubmit(true) }, Modifier.padding(start = if (domain) 10.dp else 0.dp).testTag("rule_block")) { Text(stringResource(R.string.block)) }
+            TextButton({ state.editorOpen = false }, Modifier.testTag("rule_editor_done")) { Text(stringResource(R.string.lbl_cancel)) }
+            FilledTonalButton({ onSubmit(false) }, Modifier.testTag("rule_allow")) { Text(stringResource(if (!domain && uid == Constants.UID_EVERYBODY) R.string.bypass_universal else R.string.ci_trust_rule)) }
+            Button({ onSubmit(true) }, Modifier.testTag("rule_block")) { Text(stringResource(R.string.block)) }
         }
     }
 }
 /** Custom-layout content insets are separate from the still-unverified dialog window shell. */
 @Composable internal fun RuleDialog(title: String, onDismiss: () -> Unit, sourceLayout: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        NoDimDialogWindow()
+        SoftDialogWindow()
         Surface(Modifier.padding(16.dp).widthIn(max = 560.dp).fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
-            color = if (sourceLayout) themeColor(R.attr.background) else MaterialTheme.colorScheme.surface) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(if (sourceLayout) 10.dp else 20.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(if (sourceLayout) 14.dp else 24.dp),
                 verticalArrangement = if (sourceLayout) Arrangement.Top else Arrangement.spacedBy(10.dp)) {
                 if (sourceLayout) Text(title, Modifier.fillMaxWidth().padding(10.dp).testTag("rule_editor_title"),
-                    style = utilityTextStyle(androidx.appcompat.R.style.TextAppearance_AppCompat_Subhead, size = 14f), color = themeColor(R.attr.primaryTextColor))
+                    style = MaterialTheme.typography.titleLarge)
                 else Text(title, style = MaterialTheme.typography.titleLarge, fontSize = 20.sp)
                 content()
             }
@@ -214,7 +212,7 @@ internal fun RuleEditor(domain: Boolean, uid: Int, state: RulesPageState, onSubm
     }
 }
 @Composable internal fun RuleButtons(modifier: Modifier = Modifier, content: @Composable FlowRowScope.() -> Unit) {
-    FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, content = content)
+    FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), content = content)
 }
 @Composable internal fun RuleConfirmDialog(title: String, message: String, confirm: String, onConfirm: () -> Unit, onCancel: () -> Unit, onDismiss: () -> Unit) {
     RuleDialog(title, onDismiss) { Text(message); RuleButtons {
@@ -248,7 +246,7 @@ internal data class RuleAppMetadata(val name: String = "", val icon: ImageBitmap
 }
 @Composable internal fun RuleAppHeader(uid: Int, domain: Boolean, onMore: () -> Unit) {
     val app = rememberRuleApp(uid, domain)
-    Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         RuleAppIcon(app.icon); Text(app.name, Modifier.weight(1f).padding(horizontal = 8.dp), fontSize = 16.sp)
         OriginalButton(if (domain) "list_item_custom_all_domain:custom_domain_see_more_chip" else "list_item_custom_all_ip:custom_ip_see_more_chip", onMore) { Text(stringResource(R.string.ssv_see_more)) }
     }
@@ -258,7 +256,7 @@ internal data class RuleAppMetadata(val name: String = "", val icon: ImageBitmap
     var flag by remember(ip.ipAddress, ip.wildcard) { mutableStateOf("") }
     LaunchedEffect(ip.ipAddress, ip.wildcard) { if (!ip.wildcard) flag = withContext(Dispatchers.IO) {
         val inet = try { IPAddressString(ip.ipAddress).hostAddress.toInetAddress() } catch (_: Exception) { null }
-        Utilities.getFlag(Utilities.getCountryCode(inet, context))
+        Utilities.withoutUnknownFlag(Utilities.getFlag(Utilities.getCountryCode(inet, context)))
     } }
     return flag
 }
@@ -268,20 +266,20 @@ internal data class RuleAppMetadata(val name: String = "", val icon: ImageBitmap
     val status = if (item is CustomDomain) item.status else (item as CustomIp).status
     val modified = if (item is CustomDomain) item.modifiedTs else (item as CustomIp).modifiedDateTime
     val title = if (item is CustomDomain) item.domain else (item as CustomIp).let { stringResource(R.string.ci_ip_label, it.ipAddress, it.port.toString()) }
-    Row(Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(5.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         if (selecting) { val label = stringResource(R.string.compose_rule_select, title); OriginalCheckbox(if (domain) { if (header) "list_item_custom_all_domain:custom_domain_checkbox" else "list_item_custom_domain:custom_domain_checkbox" } else { if (header) "list_item_custom_all_ip:custom_ip_checkbox" else "list_item_custom_ip:custom_ip_checkbox" }, selected, { onCheck() }, Modifier.semantics { contentDescription = label }) }
-        if (item is CustomIp) Text(rememberRuleFlag(item), Modifier.padding(end = 8.dp), fontSize = 30.sp)
-        Column(Modifier.weight(1f)) { Text(title, fontSize = 16.sp); RuleStatusDescription(domain, status, modified, if (domain && !header) R.string.ci_trust_rule else R.string.ci_trust_txt, true); RouteSummaryLine(if (item is CustomDomain) item.proxyId else (item as CustomIp).proxyId) }
+        if (item is CustomIp) rememberRuleFlag(item).let { if (it.isNotEmpty()) Text(it, Modifier.padding(end = 10.dp), fontSize = 24.sp) }
+        Column(Modifier.weight(1f)) { Text(title, style = MaterialTheme.typography.titleMedium); RuleStatusDescription(domain, status, modified, if (domain && !header) R.string.ci_trust_rule else R.string.ci_trust_txt); RouteSummaryLine(if (item is CustomDomain) item.proxyId else (item as CustomIp).proxyId) }
         RuleStatusBadge(domain, status, modifier = Modifier.padding(start = 5.dp, end = 10.dp))
         IconButton(onEdit) { Icon(painterResource(R.drawable.ic_edit_icon_grey), stringResource(R.string.compose_rule_edit), Modifier.size(24.dp).alpha(.5f), tint = Color.Unspecified) }
         IconButton(onDetails) { Icon(painterResource(R.drawable.ic_arrow_down_small), stringResource(R.string.compose_rule_details), Modifier.alpha(.5f), tint = Color.Unspecified) }
     }
 }
-@Composable internal fun RuleStatusDescription(domain: Boolean, status: Int, modified: Long, trust: Int = R.string.ci_trust_txt, italic: Boolean = false) {
+@Composable internal fun RuleStatusDescription(domain: Boolean, status: Int, modified: Long, trust: Int = R.string.ci_trust_txt) {
     val label = stringResource(ruleStatusLabel(domain, status, trust))
     val time = DateUtils.getRelativeTimeSpanString(modified, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE)
-    val text = stringResource(R.string.ci_desc, if (italic) "<i>$label</i>" else label, time)
-    Text(if (italic) AnnotatedString.fromHtml(text) else AnnotatedString(text), fontSize = if (italic) 11.sp else 12.sp)
+    val text = stringResource(R.string.ci_desc, label, time)
+    Text(AnnotatedString(text), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
 }
 internal fun ruleStatusLabel(domain: Boolean, status: Int, trust: Int): Int = if (domain) when (DomainRulesManager.Status.getStatus(status)) {
     DomainRulesManager.Status.NONE -> R.string.cd_no_rule_txt
