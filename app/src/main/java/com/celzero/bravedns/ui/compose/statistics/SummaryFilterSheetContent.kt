@@ -1,6 +1,9 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.statistics
 
+import com.celzero.bravedns.ui.compose.simple.SheetHandle
+import com.celzero.bravedns.ui.compose.simple.MainButton
 import com.celzero.bravedns.ui.compose.controls.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -20,8 +23,8 @@ import com.celzero.bravedns.ui.bottomsheet.SummaryStatsFilterBottomSheet.Section
 @Composable
 internal fun SummaryFilterSheetContent(selection: SummaryFilterSelection, providers: Boolean, onApply: () -> Unit) {
     Surface {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
-            HorizontalDivider(Modifier.width(60.dp).align(Alignment.CenterHorizontally).padding(bottom = 14.dp), thickness = 3.dp)
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+            SheetHandle()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_filter), null, Modifier.size(22.dp))
                 Text(stringResource(R.string.ssv_filter_heading), Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.titleMedium)
@@ -42,7 +45,7 @@ internal fun SummaryFilterSheetContent(selection: SummaryFilterSelection, provid
                     }
                 }
             }
-            OriginalButton("bottom_sheet_summary_stats_filter:ssfc_apply", onClick = onApply, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("stats_filter_apply")) { Text(stringResource(R.string.lbl_apply)) }
+            MainButton(stringResource(R.string.lbl_apply), modifier = Modifier.padding(top = 12.dp).testTag("stats_filter_apply"), onClick = onApply)
         }
     }
 }

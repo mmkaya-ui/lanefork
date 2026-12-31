@@ -2,6 +2,10 @@
 /* Copyright 2026 RethinkDNS and its authors. Licensed under Apache-2.0. */
 package com.celzero.bravedns.ui.compose.controls
 
+import android.os.Build
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.ColorUtils
+import android.graphics.drawable.GradientDrawable
 import com.celzero.bravedns.ui.compose.resources.obtainOrderedStyledAttributes
 
 import android.content.Context
@@ -106,7 +110,6 @@ private fun OriginalControl(
         if (pressed) android.R.attr.state_pressed else -android.R.attr.state_pressed,
         if (focused) android.R.attr.state_focused else -android.R.attr.state_focused,
         if (hovered) android.R.attr.state_hovered else -android.R.attr.state_hovered)
-    val foreground = contentColor ?: look.textColor.resolve(states)
     val fill = (containerColor ?: (backgroundTint ?: look.fill).resolve(states)).compositeOver(look.surface.resolve(states))
     // Keep the unmodified resource as a template. A fresh copy on tint changes restores intrinsic
     // source tint when a controller clears an override, instead of retaining the previous tint.
@@ -118,6 +121,10 @@ private fun OriginalControl(
             }
         }
     }
+    val behind = if (look.background == null) fill
+        else drawableTint?.resolve(states)
+            ?: (look.background as? GradientDrawable)?.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.N }?.color.resolve(states)
+    val foreground = (contentColor ?: look.textColor.resolve(states)).let { if (enabled) it.readableOn(behind) else it }
     val stroke = look.stroke.resolve(states)
     val shape = segmentIndex?.let { OriginalSegmentShape(look.shape, it, segmentCount) } ?: look.shape
     val clickModifier = if (!interactive) Modifier else if (selected == null) Modifier.clickable(enabled = enabled, role = Role.Button,
@@ -181,6 +188,14 @@ private fun OriginalControl(
 /** Intrinsic painter dimensions are physical pixels; explicit style dimensions are already dp. */
 internal fun originalIconExtent(intrinsicPixels: Float, density: Density): Dp =
     if (intrinsicPixels.isFinite() && intrinsicPixels > 0f) with(density) { intrinsicPixels.toDp() } else 24.dp
+
+/** The colors of the old styles were not chosen for each other: text that cannot be read turns white or black. */
+internal fun Color.readableOn(ground: Color): Color {
+    if (ground.alpha < .9f || alpha == 0f) return this
+    val solid = ground.copy(alpha = 1f)
+    fun contrast(text: Color) = ColorUtils.calculateContrast(text.compositeOver(solid).toArgb(), solid.toArgb())
+    return if (contrast(this) >= 3.0) this else listOf(Color.White, Color.Black).maxBy(::contrast)
+}
 
 private fun ColorStateList?.resolve(states: IntArray): Color =
     this?.let { Color(it.getColorForState(states, it.defaultColor)) } ?: Color.Transparent

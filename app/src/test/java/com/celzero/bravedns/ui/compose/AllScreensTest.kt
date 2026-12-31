@@ -155,6 +155,16 @@ class AllScreensTest {
             "log-interval" to { com.celzero.bravedns.ui.compose.home.LogIntervalContent(com.celzero.bravedns.ui.compose.home.LogIntervalPresentation(c)) },
             "report-files" to { BugReportFilesContent(BugReportFilesState(c)) },
             "countries" to { ProxyCountriesSheetContent(ProxyCountriesSheetState(c)) },
+            "app-filter" to {
+                com.celzero.bravedns.ui.compose.firewallapps.FirewallFilterContent(com.celzero.bravedns.ui.compose.firewallapps.FirewallFilterState().apply {
+                    categories = listOf("System Apps", "System Services", "Games"); selectedCategories += "Games"
+                })
+            },
+            "stats-filter" to {
+                com.celzero.bravedns.ui.compose.statistics.SummaryFilterSheetContent(
+                    com.celzero.bravedns.ui.compose.statistics.SummaryFilterSelection(emptySet()) {}, true) {}
+            },
+            "stats-empty" to { com.celzero.bravedns.ui.compose.statistics.PagedStatisticsScreen("Most blocked apps", "Last 1 hr", true, null) },
             "vpn-wifi" to { WgSsidContent(WgSsidState(c), null) },
             "welcome" to { WelcomeScreen(WelcomeUiState(), {}, {}) },
             "welcome-apps" to { WelcomeScreen(WelcomeUiState().apply { currentItem = 2 }, {}, {}) },

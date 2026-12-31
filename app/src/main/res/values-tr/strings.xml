@@ -1039,4 +1039,11 @@
     <string name="location_disclosure_negative">Şimdi değil</string>
     <string name="welcome_grant_and_start">İzin ver ve başla</string>
     <string name="hsf_vpn_lockdown_prepare_failure">Başka bir uygulama \"VPN olmadan bağlantıları engelle\" ile Her zaman açık VPN olarak ayarlıyken Lanefork başlayamaz. Devam etmek için VPN ayarlarını değiştirin.</string>
+    <string name="ssv_filter_heading">Bölümleri seç</string>
+    <string name="ssv_filter_providers">Sağlayıcılar</string>
+    <string name="ssv_filter_countries">Ülkeler</string>
+    <string name="ssv_filter_domains">Alan adları</string>
+    <string name="ssv_filter_blocklist">Engelleme listeleri</string>
+    <string name="ssv_filter_ips">IP adresleri</string>
+    <string name="ssv_blocklists_heading">En çok engelleyen listeler</string>
 </resources>

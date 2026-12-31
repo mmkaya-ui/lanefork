@@ -1,6 +1,8 @@
 // Changed for Lanefork in 2026, see NOTICE.
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.celzero.bravedns.ui.compose.firewallapps
+import com.celzero.bravedns.ui.compose.simple.SideButton
+import com.celzero.bravedns.ui.compose.simple.MainButton
 import com.celzero.bravedns.ui.compose.simple.SheetHandle
 import com.celzero.bravedns.util.dimBehind
 import com.celzero.bravedns.ui.compose.controls.*
@@ -38,7 +40,7 @@ class FirewallFilterState {
     fun selectSort(value:AppListActivity.SortOption){if(sort==value)return;sort=value;onSort(value)}
 }
 @Composable fun FirewallFilterContent(b:FirewallFilterState) {
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(10.dp).padding(bottom = 40.dp)) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(10.dp).padding(bottom = 16.dp)) {
         SheetHandle()
         Text(stringResource(R.string.fapps_filter_filter_heading),modifier=Modifier.padding(horizontal = 15.dp, vertical = 10.dp), color=themeColor(R.attr.secondaryTextColor), fontSize=14.sp)
         FlowRow(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 5.dp, bottom = 2.dp), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -55,9 +57,9 @@ class FirewallFilterState {
             val labels=listOf(R.string.fapps_filter_sort_name,R.string.fapps_filter_sort_package,R.string.fapps_filter_sort_uid)
             AppListActivity.SortOption.entries.forEachIndexed{i,sort->OriginalChip("item_chip_filter:(anonymous)", b.sort==sort, {b.selectSort(sort)}, label={Text(stringResource(labels[i]))}, modifier=Modifier.testTag("firewall_sort_${sort.name}"))}
         }
-        FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
-            OriginalButton("bottom_sheet_firewall_sort_filter:fs_clear", {b.fsClear.performClick()}, Modifier.testTag("firewall_filter_clear")){Text(stringResource(R.string.fapps_filter_clear_btn))}
-            OriginalButton("bottom_sheet_firewall_sort_filter:fs_apply", {b.fsApply.performClick()}, Modifier.testTag("firewall_filter_apply")){Text(stringResource(R.string.lbl_apply))}
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 16.dp), Arrangement.spacedBy(12.dp)) {
+            SideButton(stringResource(R.string.fapps_filter_clear_btn), modifier = Modifier.weight(1f).height(56.dp).testTag("firewall_filter_clear")) { b.fsClear.performClick() }
+            MainButton(stringResource(R.string.lbl_apply), modifier = Modifier.weight(1f).height(56.dp).testTag("firewall_filter_apply")) { b.fsApply.performClick() }
         }
     }
 }

@@ -1,3 +1,4 @@
+// Changed for Lanefork in 2026, see NOTICE.
 /*
  * Copyright 2026 RethinkDNS and its authors
  *
@@ -199,7 +200,7 @@ class WelcomeIllustrationView @JvmOverloads constructor(
 
         dnsHeaderLabel = context.getString(R.string.dc_doh)
         dnsListsBadge =
-            context.getString(R.string.rsv_blocklist_count_text, "190+").uppercase(locale)
+            context.getString(R.string.rsv_blocklist_count_text, "40+").uppercase(locale)
         dnsRows = listOf(
             DnsDemoRow("ads.tracker.net", blockedBadge, negativeColor),
             DnsDemoRow("telemetry.sdk.io", blockedBadge, negativeColor),
