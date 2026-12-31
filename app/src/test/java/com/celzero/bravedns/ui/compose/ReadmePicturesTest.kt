@@ -47,6 +47,8 @@ import com.celzero.bravedns.ui.compose.dns.BlocklistActions
 import com.celzero.bravedns.ui.compose.dns.BlocklistsContent
 import com.celzero.bravedns.ui.compose.dns.HomeDnsContent
 import com.celzero.bravedns.ui.compose.dns.HomeDnsTest
+import com.celzero.bravedns.ui.compose.lines.AppLane
+import com.celzero.bravedns.ui.compose.lines.LanePicker
 import com.celzero.bravedns.ui.compose.lines.RouteMapContent
 import com.celzero.bravedns.ui.compose.rules.AddressRoutePicker
 import com.celzero.bravedns.ui.compose.rules.RouteTunnel
@@ -157,6 +159,21 @@ class ReadmePicturesTest {
     fun simple() = picture("simple") {
         val state = SimpleMode.State(map, SimpleMode.Blocking.BALANCED, SimpleMode.VpnFor.EVERYTHING, "wg1", true, false, 412, 0)
         SimpleHomeContent(state, true, listOf(chat, tv, bank, mail), emptyList(), "192.168.8.1", mockk(relaxed = true))
+    }
+
+    @Test
+    fun down() = picture("down") {
+        val broken = RoadMap(true, listOf(sweden, house.copy(state = Road.State.DOWN), outside))
+        SimpleHomeContent(SimpleMode.State(broken, SimpleMode.Blocking.BALANCED, SimpleMode.VpnFor.EVERYTHING, "wg1", true, false, 412, 0), true, listOf(chat, tv, bank, mail), emptyList(), "192.168.8.1", mockk(relaxed = true))
+    }
+
+    @Test
+    fun app() = picture("app") {
+        Column(Modifier.padding(16.dp)) {
+            Text("TV", style = MaterialTheme.typography.headlineSmall)
+            Text("Which line should it take?", Modifier.padding(top = 4.dp, bottom = 16.dp))
+            LanePicker(AppLane(RoadMap(true, listOf(sweden, house, Road("wg3", "Japan", Road.State.OFF, waits = true), outside)), "wg1")) {}
+        }
     }
 
     @Test

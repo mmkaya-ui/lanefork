@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCREENS = ROOT / "app/build/reports/screens"
 DOCS = ROOT / "docs"
-NAMES = ("simple", "lines", "layers", "why", "find", "days", "move", "words", "address", "services", "blocklists", "home", "leaks", "share")
+NAMES = ("simple", "down", "lines", "app", "layers", "why", "find", "days", "move", "words", "address", "services", "blocklists", "home", "leaks", "share")
 WIDTH, CORNER = 720, 44
 
 
